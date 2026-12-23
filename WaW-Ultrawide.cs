@@ -1,4 +1,4 @@
-// Compile together with MW2-Ultrawide.cs and /define:WAW.
+// Shared experimental scanner. Build with /define:WAW or /define:COD4.
 // This build uses a conservative data layout heuristic, not a verified game hash.
 using System;
 using System.Diagnostics;
@@ -6,15 +6,21 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
+#if WAW
 [assembly: System.Reflection.AssemblyTitle("World at War Ultrawide - Experimental")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - World at War (Experimental)")]
 [assembly: System.Reflection.AssemblyDescription("Experimental single-player patcher. Tested on simulated files only.")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+#endif
 
 internal static partial class Game
 {
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
+#if WAW
     static readonly string Target = Path.Combine(Folder, "CoDWaW.exe");
+#elif COD4
+    static readonly string Target = Path.Combine(Folder, GameFile);
+#endif
     static readonly string Backup = Target + ".ultrawide.bak";
     const float Stock = 16f / 9f;
     static string observed;
@@ -30,18 +36,31 @@ internal static partial class Game
     static byte[] Read(string file)
     {
         FileInfo info = new FileInfo(file);
+#if COD4
+        if (!info.Exists)
+            throw new IOException("Place COD4-Ultrawide-Experimental.exe beside iw3sp.exe in the original 2007 game folder.");
+        if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("File links are unsupported. Use the original game file and backup.");
+        if (info.Length < 1024 || info.Length > 64 * 1024 * 1024)
+            throw new IOException("Unexpected file size. Use an unmodified COD4 single-player EXE.");
+#else
         if (!info.Exists)
             throw new IOException("Place WaW-Ultrawide-Experimental.exe in the same folder as CoDWaW.exe and reopen it.");
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("File links are unsupported. Use the original game file and backup.");
         if (info.Length < 1024 || info.Length > 64 * 1024 * 1024)
             throw new IOException("Unexpected file size. Use an unmodified World at War single-player EXE.");
+#endif
         return File.ReadAllBytes(file);
     }
 
     static void Require(bool condition)
     {
+#if COD4
+        if (!condition) throw new IOException("Unrecognized file. Use the original 32-bit COD4 (2007) single-player EXE.");
+#else
         if (!condition) throw new IOException("Unrecognized file. This test build requires a 32-bit World at War single-player EXE.");
+#endif
     }
 
     // Only consider aligned floats in initialized, non-executable data. A renderer
@@ -72,7 +91,12 @@ internal static partial class Game
             string name = Encoding.ASCII.GetString(bytes, h, 8).TrimEnd('\0');
             if (name != ".rdata" && name != ".data" && name != ".rsrc") continue;
             string strings = Encoding.ASCII.GetString(bytes, start, size);
+#if COD4
+            game |= IsCod4(strings);
+            if (name == ".rsrc") game |= IsCod4(Encoding.Unicode.GetString(bytes, start, size));
+#else
             game |= IsWaW(strings) || (name == ".rsrc" && IsWaW(Encoding.Unicode.GetString(bytes, start, size)));
+#endif
             if (name == ".rsrc") continue;
             aspect |= strings.IndexOf("r_aspectRatio\0", StringComparison.OrdinalIgnoreCase) >= 0;
             int end = start + size;
@@ -87,6 +111,9 @@ internal static partial class Game
                     wide |= neighbor == 16f / 10f;
                 }
                 if (!standard || !wide) continue;
+#if COD4
+                if (IsRatioTable(bytes, start, end, i)) continue;
+#endif
                 if (found != -1) throw new IOException("Multiple possible aspect ratios found. This test build cannot safely choose one.");
                 found = i;
             }
@@ -97,11 +124,13 @@ internal static partial class Game
         return found;
     }
 
+#if WAW
     static bool IsWaW(string text)
     {
         return text.IndexOf("CoDWaW", StringComparison.OrdinalIgnoreCase) >= 0 ||
                text.IndexOf("World at War", StringComparison.OrdinalIgnoreCase) >= 0;
     }
+#endif
 
     sealed class Snapshot
     {
@@ -140,8 +169,13 @@ internal static partial class Game
     internal static void Change(int expected, int selection)
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
+#if COD4
+        if (Process.GetProcessesByName("iw3sp").Length != 0)
+            throw new IOException("Close COD4 before making changes.");
+#else
         if (Process.GetProcessesByName("CoDWaW").Length != 0)
             throw new IOException("Close World at War before making changes.");
+#endif
         Snapshot state = Inspect();
         if (state.Index != expected || state.CurrentHash != observed)
             throw new IOException("The game file changed. Reopen the patcher.");

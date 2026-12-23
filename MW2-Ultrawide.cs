@@ -20,7 +20,7 @@ internal sealed class Preset
     public override string ToString() { return Family + "     |     " + Modes; }
 }
 
-#if WAW
+#if WAW || MW3 || COD4
 internal static partial class Game
 {
 #else
@@ -41,7 +41,7 @@ internal static class Game
         new Preset("32:9", 3840, 1080, "    /    5120 x 1440    /    7680 x 2160")
     };
 
-#if !WAW
+#if !WAW && !MW3 && !COD4
     internal static int Preferred()
     {
         try
@@ -187,8 +187,12 @@ internal sealed class MenuWindow : Form
 
     internal MenuWindow()
     {
-#if WAW
+#if COD4
+        Text = "Call of Duty 4 Ultrawide - Experimental";
+#elif WAW
         Text = "World at War Ultrawide - Experimental";
+#elif MW3
+        Text = "MW3 Ultrawide";
 #else
         Text = "MW2 Ultrawide";
 #endif
@@ -200,8 +204,12 @@ internal sealed class MenuWindow : Form
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(540, 438);
-#if WAW
+#if COD4
+        Caption("COD4   /   2007     •     SINGLE PLAYER     •     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+#elif WAW
         Caption("WORLD AT WAR   /   2008     •     SINGLE PLAYER     •     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+#elif MW3
+        Caption("MW3   /   2011     •     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
 #else
         Caption("MW2   /   2009     •     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
 #endif
@@ -265,10 +273,18 @@ internal sealed class MenuWindow : Form
             state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
             list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             message.ForeColor = Muted;
-#if WAW
+#if COD4
+            message.Text = result ?? (current >= 0
+                ? "Experimental patch detected. Close COD4 before switching presets or restoring the original. Keep the backup beside iw3sp.exe."
+                : "Untested on the actual game. Only simulated files were tested. Back up iw3sp.exe separately before applying this experimental patch.");
+#elif WAW
             message.Text = result ?? (current >= 0
                 ? "Experimental patch detected. Untested on the actual game. Close World at War before switching presets or restoring your backup."
                 : "Untested on the actual game. Only simulated files were tested. Applying the patch backs up CoDWaW.exe and may invalidate its signature.");
+#elif MW3
+            message.Text = result ?? (current >= 0
+                ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto or 16:9."
+                : "Choose your in-game resolution above. Keep aspect ratio on Auto or 16:9. Patching backs up iw5sp.exe and invalidates its digital signature until restored.");
 #else
             message.Text = result ?? (current >= 0
                 ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto."
@@ -290,10 +306,14 @@ internal sealed class MenuWindow : Form
     {
         try
         {
-#if WAW
+#if WAW || COD4
             Game.Change(current, selection);
             LoadState(selection < 0 ? "Backup restored and verified."
                 : "File change verified. Try your native resolution on Auto. If the image is still stretched, select 16:9. Restore the backup if the game has issues.");
+#elif MW3
+            Game.Change(current, selection);
+            LoadState(selection < 0 ? "Original Steam file restored and verified."
+                : "Patch verified. Launch MW3 and select your native resolution. Keep aspect ratio on Auto or 16:9.");
 #else
             Game.Change(current, selection);
             LoadState(selection < 0 ? "Original Steam file restored and verified."

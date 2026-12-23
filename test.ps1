@@ -1,5 +1,5 @@
 # Run in a new PowerShell 7 process on Windows. The supplied file is read-only input.
-param([Parameter(Mandatory=$true)][string]$OriginalFile)
+param([Parameter(Mandatory=$true)][string]$OriginalFile, [switch]$UseRelease)
 $ErrorActionPreference = 'Stop'
 $stock = '2F8C9CFDA1B8C0FB308FD9719577154E8222FC7654F5E8F1BF54579BCA69D805'
 $legacy = 'B541A95A469C727173C8F7BFAF3ED6AD630D6650D33EB5EF9429ADA14C0BA7E6'
@@ -8,7 +8,11 @@ if ((Get-FileHash -LiteralPath $inputFile).Hash -ne $stock) {
     throw 'Provide an original build 25374375 iw4sp.exe or its unmodified backup.'
 }
 if (Get-Process -Name iw4sp -ErrorAction SilentlyContinue) { throw 'Close MW2 first.' }
-& (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
+$toolSource = 'MW2-Ultrawide.exe'
+if (-not $UseRelease) {
+    & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
+    $toolSource = 'bin\MW2-Ultrawide.exe'
+}
 $work = Join-Path ([IO.Path]::GetTempPath()) ('mw2-test-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $target = Join-Path $work 'iw4sp.exe'
@@ -32,7 +36,7 @@ function Confirm-Rejection([int]$from, [int]$to, [string]$reason) {
     throw "Expected rejection ($reason)"
 }
 try {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'bin\MW2-Ultrawide.exe') -Destination $tool
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $toolSource) -Destination $tool
     $decoy = [IO.Directory]::CreateDirectory((Join-Path $work 'other')).FullName
     $other = Join-Path $decoy 'iw4sp.exe'
     Copy-Item -LiteralPath $inputFile -Destination $other
@@ -66,6 +70,9 @@ try {
     }
     Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $legacy) 'legacy 32:9 compatibility'
     Confirm-Rejection -1 1 'game file changed'
+    [IO.File]::Delete($backup)
+    Confirm-Rejection 4 -1 'backup is missing'
+    Copy-Item -LiteralPath $inputFile -Destination $backup
     Invoke-TestChange 4 -1
     Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $stock) 'byte-for-byte restoration'
     $expected[100] = $expected[100] -bxor 1

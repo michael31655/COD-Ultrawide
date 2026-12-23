@@ -1,7 +1,9 @@
 # Private game data, player settings and backups
 *.exe
 !/MW2-Ultrawide.exe
+!/MW3-Ultrawide.exe
 !/WaW-Ultrawide-Experimental.exe
+!/COD4-Ultrawide-Experimental.exe
 *.dll
 *.bak
 *.tmp
@@ -12,6 +14,7 @@
 *.ff
 *.iwd
 players/
+players2/
 main/
 zone/
 reshade-shaders/

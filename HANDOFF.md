@@ -1,28 +1,47 @@
-# COD Ultrawide — maintainer handoff
+# COD Ultrawide - maintainer handoff
 
-Start with [README.md](README.md). Build two independent, single-file Windows x64 patchers with [build.ps1](build.ps1). The project uses the .NET Framework C# compiler and Windows Forms. Neither patcher requires the other EXE.
+Start with [README.md](README.md) for downloads and setup. [build.ps1](build.ps1) compiles four standalone Windows x64 patchers using C# and Windows Forms. The menu and presets live in [MW2-Ultrawide.cs](MW2-Ultrawide.cs). The compiler selects the game at build time. No patcher needs any of the other three.
 
-## World at War test build
+## Current verification
 
-- Compile [MW2-Ultrawide.cs](MW2-Ultrawide.cs) and [WaW-Ultrawide.cs](WaW-Ultrawide.cs) together with `/define:WAW`. The first file supplies the common presets and UI. The second supplies a separate game implementation. The MW2 build omits the define and WaW source. Keep executable selection at compile time.
-- The WaW tool only targets a sibling `CoDWaW.exe` and creates `CoDWaW.exe.ultrawide.bak` on first apply. It defaults to 32:9 and does not read local player profiles. Never fall back to scanning another folder, patch multiplayer or ship a game file.
-- This is an unverified heuristic. It expects a 32-bit x86 PE, a game identifier, an aspect setting and a single aligned 16:9 float in non-executable initialized data with 4:3 and 16:10 within 512 bytes. These assumptions may reject genuine versions or permit a false match. There is no known-good WaW hash or verified file offset. Never reuse the MW2 offset.
-- The current file must match the backup after normalizing the candidate. Every output is generated from the backup and checked before and after replacement. A backup proves consistency only. It does not prove the original file is genuine.
-- Run `pwsh -NoProfile -File .\test-waw.ps1` to test a fresh build or add `-UseRelease` for the repository EXE. All 24 synthetic checks passed, including malformed files, ambiguity, switching, unrelated constants, backup corruption and restoration. A separate GUI smoke test applied 3440 × 1440, switched to 5120 × 1440 and restored the simulated file using the buttons.
-- **Next milestone** — with permission and a locally supplied clean game file, verify the layout, determine the exact build, size, hash and renderer offset, add a tested build profile and compare in-game views. Keep the experimental label until that work is complete. Never upload the game file.
+| Target | Additional source and compiler symbol | Test script | Passing checks |
+| --- | --- | --- | --- |
+| MW2 (2009) | Default build | `test.ps1` | 16 on a Steam backup copy |
+| MW3 (2011) | `MW3-Ultrawide.cs` with `MW3` | `test-mw3.ps1` | 20 on a Steam backup copy |
+| COD4 (2007) | `WaW-Ultrawide.cs` and `COD4-Ultrawide.cs` with `COD4` | `test-cod4.ps1` | 30 simulated |
+| World at War (2008) | `WaW-Ultrawide.cs` with `WAW` | `test-waw.ps1` | 24 simulated |
+
+All 90 automated checks passed on the root release files. Use the commands in the README in separate PowerShell 7 processes. Add `-UseRelease` to each test command to exercise the root EXEs directly. By default each script builds from source. Use only disposable copies for manual tests. Opening the window must never create a backup or patch a game. No in-game visuals have been verified.
+
+## Experimental COD4 and World at War builds
+
+Both target original single-player releases. Keep **Experimental** in the filename, title and menu. The tools only use the game beside the patcher. They default to 32:9 without reading profiles.
+
+| Build | Sibling file | Backup created on first apply |
+| --- | --- | --- |
+| COD4 | `iw3sp.exe` | `iw3sp.exe.ultrawide.bak` |
+| World at War | `CoDWaW.exe` | `CoDWaW.exe.ultrawide.bak` |
+
+[WaW-Ultrawide.cs](WaW-Ultrawide.cs) holds the shared scanner and backup logic. It requires a 32-bit x86 PE with game and aspect-setting markers. It looks for a unique aligned 16:9 float in initialized non-executable data with 4:3 and 16:10 within 512 bytes. [COD4-Ultrawide.cs](COD4-Ultrawide.cs) adds COD4 identification and rejects values in dense ascending or descending numeric tables. Never replace all matches. Unknown layouts may reject a genuine file or match an unrelated constant. Neither game has a confirmed offset or known original hash.
+
+After first apply, the file must match the saved original outside the candidate value. Each output is generated from the backup and verified before and after replacement. The backup establishes consistency only. Keep a separate original.
+
+`test-cod4.ps1` runs the shared synthetic suite in COD4 mode with additional rejection cases. The tests cover malformed files, ambiguity, unrelated constants, switching, backup corruption and restoration. Separate UI checks for each game applied 3440 x 1440, switched to 5120 x 1440 and restored the simulated original.
+
+Before removing either experimental label, inspect a clean local copy with permission. Record its build, size, hash and actual renderer reference. Add a validated profile and compare in-game views against a 16:9 baseline. Never ship any game files.
 
 ## Release procedure
 
-Use the public repository [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide). Keep one EXE per game and attach every current patcher to each release. Keep asset names stable for the README links. The original v1.0.0 tag identifies the initial MW2 commit. The experimental WaW addition is a later commit on main. Link that source commit in the edited release notes without moving the tag.
+Use [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide). Keep one standalone EXE per game. Attach all four current tools to each release and preserve asset names for the README links.
 
-1. Run the relevant tests in separate PowerShell 7 sessions. Check the UI and update this document. For a new game, update the build, the asset list in `release.ps1`, README, tests and ignore rules together.
-2. Run `.\release.ps1` for local preparation. It builds and checks both outputs, prints hashes and does not publish by default. Copy tested, changed EXEs into the repository root before committing. Recompilation can change the PE timestamp and .NET module ID.
-3. For an authorized **new** release only, use a clean checkout of remote main and authenticated GitHub CLI. Run `.\release.ps1 -Publish -Tag vX.Y.Z` with an unused numeric tag. This builds and attaches both fresh binaries. Manual GitHub releases still require selecting both assets. Check published asset names and SHA-256 digests. Keep original tags intact when editing a release.
-4. Do not publish game files, private paths or the retired MW2 prototype. Keep release and README warnings accurate.
+1. For a new game, update the build, `release.ps1` asset list and notes, README, handoff, tests and ignore rules together. Never publish backups, game files, personal paths or the retired MW2 prototype.
+2. Run `.\release.ps1` for local preparation. It builds four outputs under `bin` and prints SHA-256 hashes. Test the builds and the menu. Copy changed EXEs into the repository root and rerun all tests with `-UseRelease`. A fresh compile may change the PE timestamp and module ID.
+3. When editing [v1.0.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v1.0.0), leave the original tag intact. Its automatic source archives contain the initial MW2 version. Link the exact four-game source commit in the notes. Retain unchanged assets and verify all four published names and digests against the tested root copies.
+4. Only for an authorized new release, use a clean checkout synced to remote main and authenticated GitHub CLI. Run `.\release.ps1 -Publish -Tag vX.Y.Z` with an unused numeric tag. This rebuilds and attaches all four fresh binaries. Compare published hashes to that run's output.
 
 ## Modern Warfare 2
 
-The original goal was a usable 5120 × 1440 display in MW2 (2009) single-player. The game was already rendering at that resolution with `r_aspectRatio` on `auto`, but the engine selected the 16:9 constant. A generic widescreen utility had failed. The first local prototype applied 32:9 to a fixed installation path. It is retired and deliberately excluded from Git.
+The original goal was a usable 5120 Ã— 1440 display in MW2 (2009) single-player. The game was already rendering at that resolution with `r_aspectRatio` on `auto`, but the engine selected the 16:9 constant. A generic widescreen utility had failed. The first local prototype applied 32:9 to a fixed installation path. It is retired and deliberately excluded from Git.
 
 The current tool is portable. It offers five presets, shows the installed state, previews the proportions and restores the original. Preserve the requirement that **only the copy of iw4sp.exe beside the patcher can be changed**. Opening the menu must never modify the game.
 
@@ -54,7 +73,7 @@ The last inspected installation had the legacy 32:9 patch and an intact original
 | Original SHA-256 | `2F8C9CFDA1B8C0FB308FD9719577154E8222FC7654F5E8F1BF54579BCA69D805` |
 | 32:9 SHA-256 | `B541A95A469C727173C8F7BFAF3ED6AD630D6650D33EB5EF9429ADA14C0BA7E6` |
 | Renderer constant | File offset `0x384088`, four-byte little-endian float |
-| Stock → 32:9 | `39 8E E3 3F` → `39 8E 63 40` |
+| Stock â†’ 32:9 | `39 8E E3 3F` â†’ `39 8E 63 40` |
 | Original backup | `iw4sp.exe.original-25374375.bak` |
 
 Two copies of the original float exist. Inspection of the aspect selector identified a reference to `0x384088` alongside the 4:3 and 16:10 branches. Leave the numeric table at `0x3661D0` untouched. A global byte replacement would change both. The signature becomes invalid when the game binary changes. Restoration was verified against the complete original hash.
@@ -62,7 +81,36 @@ Two copies of the original float exist. Inspection of the aspect selector identi
 ### MW2 verification record and next work
 
 - The automated suite checks folder isolation with a decoy working directory, config preferences, all five exact outputs, backup preservation, the legacy hash, stale state rejection, restoration, backup corruption and unknown modifications.
-- Earlier menu tests used disposable copies and exercised Apply at 3440 × 1440, switching to 5120 × 1440 and restoring. Missing-file and already-applied states were inspected. A missing backup on a patched copy was also tested separately.
-- Next, validate a reproducible in-game viewpoint at 5120 × 1440 against a 16:9 baseline. Compare object proportions, peripheral view, aiming, menus, HUD and cutscenes. Record observations separately from file-level tests. Close the game after a test.
+- Earlier menu tests used disposable copies and exercised Apply at 3440 Ã— 1440, switching to 5120 Ã— 1440 and restoring. Missing-file and already-applied states were inspected. The suite now includes missing-backup rejection on a patched copy.
+- Next, validate a reproducible in-game viewpoint at 5120 Ã— 1440 against a 16:9 baseline. Compare object proportions, peripheral view, aiming, menus, HUD and cutscenes. Record observations separately from file-level tests. Close the game after a test.
 - When adding a preset, retain recognition of existing installed values and update the independent ratios and index expectations in `test.ps1`. The two 21:9 modes reduce to 64:27 and 43:18.
 - If Steam updates the executable, work on a clean copy. Verify the new build, size, hash and renderer reference independently. Use separate backup names and test fixtures for each supported build. Keep rejection of unknown files and preserve old restore support.
+
+## Modern Warfare 3
+
+Ultrawide for the original Modern Warfare 3 (2011) single player, same presets and portable workflow as MW2. Compile MW2-Ultrawide.cs and MW3-Ultrawide.cs together with /define:MW3. The profile uses fixed offsets and a known original hash. `Preferred()` reads `players2/config.cfg`. That file was absent on the reviewed installation. If the file or a supported resolution is missing, the menu defaults to 32:9. Check the selected preset before applying.
+
+### Verified MW3 Steam build
+
+| Property | Value |
+| --- | --- |
+| Game | Steam app 42680, build 24615914, Windows x64 single-player |
+| Executable size | 5,625,400 bytes |
+| Original SHA-256 | `A97D2BBC7E495E4CF1A3B7E9A021E25B2C7B461D63F2B88D3CFE8782E8DC1023` |
+| 32:9 SHA-256 | `52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109` |
+| Renderer constants | File offsets `0x1BCEF3` and `0x1BCFDC`, four-byte little-endian floats |
+| Stock â†’ 32:9 | `39 8E E3 3F` â†’ `39 8E 63 40` at both offsets |
+| Original backup | `iw5sp.exe.original-24615914.bak` |
+
+### MW3 disassembly evidence
+
+The aspect selector is one x64 function at RVA 0x1BDA40-0x1BDD4C. It writes the chosen ratio into [rbx+0x18] of a mode struct. Two branches write 16/9 as an immediate (mov dword ptr [rbx+0x18], 0x3FE38E39): the explicit 16:9 setting (0x1BCEF3) and Auto detection (0x1BCFDC). Auto computes floor(16 * height / width + 0.5) and picks 16:9 below 10; every preset lands below 10 (3440x1440 â†’ 7, 3840x1080 â†’ 5), so Auto and explicit 16:9 are both covered. The 4:3 and 16:10 branches stay untouched. A later ucomiss compares the ratio against 4/3 (constant at RVA 0x3EF92C), so patching 16/9 does not change which legacy back-buffer table runs; widths of 1280 and above resolve identically in both tables anyway.
+
+Two further 16/9 copies exist in .rdata: 0x3F6CC8 (a cvar default table next to safeArea_adjusted_vertical) and 0x45C2D0 (a descending ratio table from 2.0 to ~1.52). Both are left untouched, like the MW2 numeric table at 0x3661D0. Detect() rejects any file whose two constants disagree or whose remaining bytes differ from the verified hash, so a manual single-offset hex edit fails closed.
+
+### MW3 review and next work
+
+- Reviewed the Qwen implementation against a signed original Steam backup. Both immediate values feed the same renderer field. The installed 32:9 file matched the predicted output byte for byte. Only four individual bytes changed across the two floats. No blocking file-level issue was found.
+- The 20 checks cover original hash validation, folder isolation, opening without writes, resolution preferences and fallback, all five two-offset outputs, switching, backup preservation, missing or corrupt backups, both partial-patch directions, unrelated modifications and full restoration.
+- A GUI test on a disposable copy verified startup without a backup, applying 3440 x 1440, switching to 5120 x 1440 and restoring the original bytes. The live game was never patched by these tests.
+- Next, compare the same viewpoint at 16:9 and ultrawide. Check HUD, aiming and cutscenes and account for any local ReShade configuration. Close the game after testing. If Steam updates the executable, validate both renderer offsets and the full new hash before supporting another build.

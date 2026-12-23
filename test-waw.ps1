@@ -1,17 +1,20 @@
 # PowerShell 7. All test game files are synthetic, with no executable code.
-param([switch]$UseRelease)
+param([switch]$UseRelease, [switch]$COD4)
 $ErrorActionPreference = 'Stop'
-$name = 'WaW-Ultrawide-Experimental.exe'
+$toolName = if ($COD4) { 'COD4-Ultrawide-Experimental.exe' } else { 'WaW-Ultrawide-Experimental.exe' }
+$gameFile = if ($COD4) { 'iw3sp.exe' } else { 'CoDWaW.exe' }
+$mpFile = if ($COD4) { 'iw3mp.exe' } else { 'CoDWaWmp.exe' }
+$name = $toolName
 if (-not $UseRelease) {
     & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
-    $name = 'bin\WaW-Ultrawide-Experimental.exe'
+    $name = Join-Path 'bin' $toolName
 }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('waw-test-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
-$tool = Join-Path $work 'WaW-Ultrawide-Experimental.exe'
-$target = Join-Path $work 'CoDWaW.exe'
+$tool = Join-Path $work $toolName
+$target = Join-Path $work $gameFile
 $backup = $target + '.ultrawide.bak'
-$other = Join-Path $work 'CoDWaWmp.exe'
+$other = Join-Path $work $mpFile
 $mw = Join-Path $work 'iw4sp.exe'
 function New-WawFixture {
     $bytes = [byte[]]::new(8192)
@@ -30,7 +33,8 @@ function New-WawFixture {
     Set-Number 392 7680
     Set-Number 396 512
     Set-Number 412 0x40000040
-    [Text.Encoding]::ASCII.GetBytes("CoDWaW.exe`0r_aspectRatio`0").CopyTo($bytes,544)
+    [Text.Encoding]::ASCII.GetBytes($gameFile).CopyTo($bytes,544)
+    [Text.Encoding]::ASCII.GetBytes("r_aspectRatio`0").CopyTo($bytes,560)
     Set-Number 1024 ([single](4/3))
     Set-Number 1040 ([single](16/10))
     Set-Number 1060 ([single](16/9))
@@ -65,8 +69,31 @@ try {
     $hash = Get-Digest $stock
     [IO.File]::WriteAllBytes($other,$stock)
     [IO.File]::WriteAllBytes($mw,$stock)
-    Confirm-Refusal { Get-Detected } 'same folder'
-    foreach ($pos in @(0,132,544,555,415,1040,1060,393)) {
+    Confirm-Refusal { Get-Detected } $(if ($COD4) { 'beside iw3sp.exe' } else { 'same folder' })
+    if ($COD4) {
+        foreach ($wrong in @('iw3mp.exe','CoDWaW.exe','iw5sp.exe')) {
+            $bad = $stock.Clone()
+            [Text.Encoding]::ASCII.GetBytes($wrong).CopyTo($bad,544)
+            [IO.File]::WriteAllBytes($target,$bad)
+            Confirm-Refusal { Get-Detected } 'Unrecognized'
+        }
+        $table = $stock.Clone()
+        foreach ($n in -3..3) {
+            [BitConverter]::GetBytes([single](256/(144+$n))).CopyTo($table,1060+4*$n)
+        }
+        [IO.File]::WriteAllBytes($target,$table)
+        Confirm-Refusal { Get-Detected } 'No supported'
+        $textSection = $stock.Clone()
+        $textSection[415] = 0x60
+        [IO.File]::WriteAllBytes($target,$textSection)
+        Confirm-Refusal { Get-Detected } 'Unrecognized'
+        $outside = $stock.Clone()
+        [Array]::Clear($outside,1040,4)
+        [BitConverter]::GetBytes([single](16/10)).CopyTo($outside,1576)
+        [IO.File]::WriteAllBytes($target,$outside)
+        Confirm-Refusal { Get-Detected } 'No supported'
+    }
+    foreach ($pos in @(0,132,544,560,415,1040,1060,393)) {
         $bad = $stock.Clone()
         $bad[$pos] = 0
         [IO.File]::WriteAllBytes($target,$bad)
