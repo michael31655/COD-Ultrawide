@@ -1,6 +1,7 @@
 # Private game data, player settings and backups
 *.exe
 !/MW2-Ultrawide.exe
+!/WaW-Ultrawide-Experimental.exe
 *.dll
 *.bak
 *.tmp

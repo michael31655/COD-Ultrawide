@@ -20,6 +20,10 @@ internal sealed class Preset
     public override string ToString() { return Family + "     |     " + Modes; }
 }
 
+#if WAW
+internal static partial class Game
+{
+#else
 internal static class Game
 {
     // Resolve from this assembly, never from a shortcut's working directory.
@@ -28,6 +32,7 @@ internal static class Game
     static readonly string Backup = Target + ".original-25374375.bak";
     const string Original = "2F8C9CFDA1B8C0FB308FD9719577154E8222FC7654F5E8F1BF54579BCA69D805";
     const int Size = 4480056, Offset = 0x384088;
+#endif
     internal static readonly Preset[] Choices = {
         new Preset("21:9", 2560, 1080, "    /    5120 x 2160"),
         new Preset("21:9", 3440, 1440),
@@ -36,6 +41,7 @@ internal static class Game
         new Preset("32:9", 3840, 1080, "    /    5120 x 1440    /    7680 x 2160")
     };
 
+#if !WAW
     internal static int Preferred()
     {
         try
@@ -131,6 +137,7 @@ internal static class Game
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
+#endif
 }
 
 internal sealed class MenuWindow : Form
@@ -180,7 +187,11 @@ internal sealed class MenuWindow : Form
 
     internal MenuWindow()
     {
+#if WAW
+        Text = "World at War Ultrawide - Experimental";
+#else
         Text = "MW2 Ultrawide";
+#endif
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -189,7 +200,11 @@ internal sealed class MenuWindow : Form
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(540, 438);
+#if WAW
+        Caption("WORLD AT WAR   /   2008     •     SINGLE PLAYER     •     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+#else
         Caption("MW2   /   2009     •     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
+#endif
         Caption("Ultrawide display", 22, 39, 490, 42, 29, Color.White, true);
         state = Caption("", 24, 83, 492, 24, 14, Muted);
         preview.SetBounds(26, 118, 488, 95);
@@ -250,9 +265,15 @@ internal sealed class MenuWindow : Form
             state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
             list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             message.ForeColor = Muted;
+#if WAW
+            message.Text = result ?? (current >= 0
+                ? "Experimental patch detected. Untested on the actual game. Close World at War before switching presets or restoring your backup."
+                : "Untested on the actual game. Only simulated files were tested. Applying the patch backs up CoDWaW.exe and may invalidate its signature.");
+#else
             message.Text = result ?? (current >= 0
                 ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto."
                 : "Choose your in-game resolution above. Keep aspect ratio on Auto. Patching backs up iw4sp.exe and invalidates its digital signature until restored.");
+#endif
         }
         catch (Exception ex)
         {
@@ -269,9 +290,15 @@ internal sealed class MenuWindow : Form
     {
         try
         {
+#if WAW
+            Game.Change(current, selection);
+            LoadState(selection < 0 ? "Backup restored and verified."
+                : "File change verified. Try your native resolution on Auto. If the image is still stretched, select 16:9. Restore the backup if the game has issues.");
+#else
             Game.Change(current, selection);
             LoadState(selection < 0 ? "Original Steam file restored and verified."
                 : "Patch verified. Launch MW2 through Steam and select your native resolution. Leave aspect ratio on Auto.");
+#endif
         }
         catch (Exception ex)
         {

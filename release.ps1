@@ -1,0 +1,32 @@
+# Prepare every game for a future release. The default run is local only.
+param(
+    [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+$')][string]$Tag,
+    [switch]$Publish
+)
+$ErrorActionPreference = 'Stop'
+$repo = 'michael31655/COD-Ultrawide'
+$names = @('MW2-Ultrawide.exe','WaW-Ultrawide-Experimental.exe')
+$assets = @()
+& (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
+foreach ($name in $names) {
+    $asset = Join-Path $PSScriptRoot "bin\$name"
+    if (!(Test-Path -LiteralPath $asset -PathType Leaf) -or (Get-Item -LiteralPath $asset).Length -eq 0) {
+        throw "Missing release asset $name"
+    }
+    $assets += $asset
+    Get-FileHash -LiteralPath $asset
+}
+if (-not $Publish) { return }
+if (!$Tag) { throw 'Specify a new version tag with -Tag.' }
+Push-Location -LiteralPath $PSScriptRoot
+try {
+    $pending = git status --porcelain --untracked-files=normal
+    if ($LASTEXITCODE -ne 0 -or $pending) { throw 'Publish from a clean Git checkout.' }
+    $head = git rev-parse HEAD
+    if ($LASTEXITCODE -ne 0 -or !$head) { throw 'Cannot read the local commit.' }
+    $remote = gh api "repos/$repo/commits/main" --jq '.sha'
+    if ($LASTEXITCODE -ne 0 -or $remote -ne $head) { throw 'Check out the current remote main commit before publishing.' }
+    $notes = 'Download one Windows x64 EXE for your game and place it beside the single-player game file. MW2-Ultrawide.exe supports iw4sp.exe (build 25374375). WaW-Ultrawide-Experimental.exe is experimental for CoDWaW.exe and has only been tested on simulated files. See the README for setup and restoration.'
+    & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes
+    if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }
+} finally { Pop-Location }

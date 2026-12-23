@@ -11,3 +11,8 @@ $output = Join-Path $bin 'MW2-Ultrawide.exe'
 & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ "/out:$output" $source
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
 Get-FileHash -LiteralPath $output -Algorithm SHA256
+$waw = Join-Path $PSScriptRoot 'WaW-Ultrawide.cs'
+$output = Join-Path $bin 'WaW-Ultrawide-Experimental.exe'
+& $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:WAW "/out:$output" $source $waw
+if ($LASTEXITCODE -ne 0) { throw 'World at War compilation failed.' }
+Get-FileHash -LiteralPath $output -Algorithm SHA256
