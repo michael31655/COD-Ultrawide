@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   verify-and-attach:
-    if: github.repository == 'michael31655/COD-Ultrawide' && github.event.before == 'aab107e0ba98d249a9c08fd797f58d9ac61067d4'
+    if: github.repository == 'michael31655/COD-Ultrawide' && github.event.before == '74c325af440911516e7a52f767a90be1930489d6'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -50,12 +50,16 @@ jobs:
           endpoint="repos/$GH_REPO/releases/tags/v1.0.0"
           gh api "$endpoint" > before.json
           jq -e '.tag_name == "v1.0.0" and .draft == false' before.json
+          download_asset() {
+            echo "Downloading $1"
+            curl -fsSL --retry 3 "https://github.com/$GH_REPO/releases/download/v1.0.0/$1" -o "$2"
+          }
           missing=()
           while read -r hash file; do
             if jq -e --arg file "$file" '.assets[] | select(.name == $file)' before.json > /dev/null; then
-              gh release download v1.0.0 -p "$file"
+              download_asset "$file" "$file"
             else
-              gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/$file?ref=aab107e0ba98d249a9c08fd797f58d9ac61067d4" > "$file"
+              gh api "repos/$GH_REPO/contents/$file?ref=aab107e0ba98d249a9c08fd797f58d9ac61067d4" --jq '.content' | base64 --decode > "$file"
               missing+=("$file")
             fi
           done < checksums
@@ -65,7 +69,7 @@ jobs:
           fi
           mkdir verified
           while read -r hash file; do
-            gh release download v1.0.0 -p "$file" -D verified
+            download_asset "$file" "verified/$file"
           done < checksums
           (cd verified && sha256sum --check ../checksums)
           id=$(jq -r .id before.json)
