@@ -1,0 +1,290 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+
+internal sealed class Preset
+{
+    public readonly string Family, Modes;
+    public readonly float Ratio;
+    public Preset(string family, int width, int height, string extra = "")
+    {
+        Family = family;
+        Modes = width + " x " + height + extra;
+        Ratio = (float)width / height;
+    }
+    public override string ToString() { return Family + "     |     " + Modes; }
+}
+
+internal static class Game
+{
+    // Resolve from this assembly, never from a shortcut's working directory.
+    static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
+    static readonly string Target = Path.Combine(Folder, "iw4sp.exe");
+    static readonly string Backup = Target + ".original-25374375.bak";
+    const string Original = "2F8C9CFDA1B8C0FB308FD9719577154E8222FC7654F5E8F1BF54579BCA69D805";
+    const int Size = 4480056, Offset = 0x384088;
+    internal static readonly Preset[] Choices = {
+        new Preset("21:9", 2560, 1080, "    /    5120 x 2160"),
+        new Preset("21:9", 3440, 1440),
+        new Preset("24:10", 3840, 1600),
+        new Preset("32:10", 3840, 1200, "    /    5120 x 1600"),
+        new Preset("32:9", 3840, 1080, "    /    5120 x 1440    /    7680 x 2160")
+    };
+
+    internal static int Preferred()
+    {
+        try
+        {
+            string cfg = Path.Combine(Folder, "players", "config.cfg");
+            if (File.Exists(cfg) && new FileInfo(cfg).Length < 1048576)
+            {
+                Match m = Regex.Match(File.ReadAllText(cfg), @"(?im)^\s*seta\s+r_mode\s+""(\d{3,5})x(\d{3,5})""");
+                if (m.Success)
+                {
+                    float value = (float)int.Parse(m.Groups[1].Value) / int.Parse(m.Groups[2].Value);
+                    for (int i = 0; i < Choices.Length; i++)
+                        if (Choices[i].Ratio == value) return i;
+                }
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return Choices.Length - 1;
+    }
+
+    static string Hash(byte[] bytes)
+    {
+        using (SHA256 sha = SHA256.Create())
+            return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
+    }
+
+    static byte[] Read(string file)
+    {
+        FileInfo info = new FileInfo(file);
+        if (!info.Exists)
+            throw new IOException("Place MW2-Ultrawide.exe in the same folder as iw4sp.exe, then reopen it.");
+        if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Use the actual game files in this folder. File links are unsupported.");
+        if (info.Length != Size)
+            throw new IOException("Unexpected file size for " + info.Name + ". Requires Steam build 25374375.");
+        return File.ReadAllBytes(file);
+    }
+
+    static void SetRatio(byte[] bytes, float ratio)
+    {
+        // Only the renderer constant. Leave the unrelated table at 0x3661D0 alone.
+        Buffer.BlockCopy(BitConverter.GetBytes(ratio), 0, bytes, Offset, 4);
+    }
+
+    // Accept only a known preset (including the first 32:9 patch) or stock.
+    // Check every other byte against the original build by normalizing in memory.
+    internal static int Detect()
+    {
+        byte[] bytes = Read(Target);
+        float value = BitConverter.ToSingle(bytes, Offset);
+        int index = Array.FindIndex(Choices, p => p.Ratio == value);
+        SetRatio(bytes, 16f / 9f);
+        if ((index < 0 && value != 16f / 9f) || Hash(bytes) != Original)
+            throw new IOException("Unknown version or modification. Only Steam build 25374375 is supported.");
+        return index;
+    }
+
+    internal static void Change(int expected, int selection)
+    {
+        if (selection < -1 || selection >= Choices.Length)
+            throw new ArgumentOutOfRangeException("selection");
+        if (Process.GetProcessesByName("iw4sp").Length > 0)
+            throw new IOException("Close MW2 before changing the game file.");
+        if (Detect() != expected)
+            throw new IOException("The game file changed. Reopen the patcher.");
+        if (selection == expected) return;
+
+        if (!File.Exists(Backup))
+        {
+            if (expected != -1)
+                throw new IOException("The original backup is missing. Restore the backup beside iw4sp.exe or verify the game files in Steam.");
+            File.Copy(Target, Backup, false);
+        }
+        byte[] output = Read(Backup);
+        if (Hash(output) != Original)
+            throw new IOException("The backup does not match the original Steam file. No changes made.");
+        if (selection >= 0) SetRatio(output, Choices[selection].Ratio);
+        string wanted = Hash(output);
+        string temp = Target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (FileStream stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
+            {
+                stream.Write(output, 0, output.Length);
+                stream.Flush(true);
+            }
+            if (Hash(Read(temp)) != wanted || Detect() != expected)
+                throw new IOException("Verification failed before replacement. Reopen the patcher.");
+            File.Replace(temp, Target, null);
+            if (Hash(Read(Target)) != wanted)
+                throw new IOException("Verification failed after replacement. Keep the original backup.");
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+}
+
+internal sealed class MenuWindow : Form
+{
+    static readonly Color Lime = Color.FromArgb(191, 233, 105);
+    static readonly Color Muted = Color.FromArgb(177, 190, 189);
+    static readonly Color Ink = Color.FromArgb(20, 25, 27);
+    static readonly Color Slate = Color.FromArgb(36, 44, 46);
+    readonly ComboBox list = new ComboBox();
+    readonly Panel preview = new Panel();
+    readonly Label state, message;
+    readonly Button apply, restore;
+    int current = -2;
+
+    sealed class MenuButton : Button
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Enabled) { base.OnPaint(e); return; }
+            e.Graphics.Clear(Slate);
+            TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle,
+                Color.FromArgb(157, 170, 171), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        }
+    }
+
+    Label Caption(string text, int x, int y, int w, int h, float size, Color color, bool bold = false)
+    {
+        Label l = new Label { Text = text, ForeColor = color, BackColor = Color.Transparent,
+            Font = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel),
+            TextAlign = ContentAlignment.MiddleLeft };
+        l.SetBounds(x, y, w, h);
+        Controls.Add(l);
+        return l;
+    }
+
+    Button ActionButton(string name, int x, bool primary)
+    {
+        Button button = new MenuButton { Text = name, FlatStyle = FlatStyle.Flat,
+            BackColor = primary ? Lime : Slate, ForeColor = primary ? Ink : Color.White,
+            Font = new Font("Segoe UI", 15, FontStyle.Bold, GraphicsUnit.Pixel),
+            Cursor = Cursors.Hand, UseVisualStyleBackColor = false };
+        button.FlatAppearance.BorderSize = 0;
+        button.SetBounds(x, 371, 236, 44);
+        Controls.Add(button);
+        return button;
+    }
+
+    internal MenuWindow()
+    {
+        Text = "MW2 Ultrawide";
+        StartPosition = FormStartPosition.CenterScreen;
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        MaximizeBox = false;
+        ShowIcon = false;
+        BackColor = Ink;
+        AutoScaleDimensions = new SizeF(96, 96);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        ClientSize = new Size(540, 438);
+        Caption("MW2   /   2009     •     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
+        Caption("Ultrawide display", 22, 39, 490, 42, 29, Color.White, true);
+        state = Caption("", 24, 83, 492, 24, 14, Muted);
+        preview.SetBounds(26, 118, 488, 95);
+        preview.BackColor = Slate;
+        preview.Paint += DrawPreview;
+        Controls.Add(preview);
+        Caption("Aspect ratio and resolution", 24, 223, 492, 25, 15, Color.White, true);
+        list.SetBounds(26, 254, 488, 32);
+        list.Font = new Font("Segoe UI", 16, FontStyle.Regular, GraphicsUnit.Pixel);
+        list.DropDownStyle = ComboBoxStyle.DropDownList;
+        list.AccessibleName = "Aspect ratio and resolution";
+        list.Items.AddRange(Game.Choices);
+        Controls.Add(list);
+        message = Caption("", 24, 288, 492, 74, 14, Muted);
+        apply = ActionButton("Apply patch", 278, true);
+        restore = ActionButton("Restore original", 26, false);
+        list.SelectedIndexChanged += delegate { RefreshButtons(); preview.Invalidate(); };
+        apply.Click += delegate { RunChange(list.SelectedIndex); };
+        restore.Click += delegate { RunChange(-1); };
+        LoadState(null);
+    }
+
+    void DrawPreview(object sender, PaintEventArgs e)
+    {
+        if (list.SelectedIndex < 0) return;
+        float h = preview.Height * .69f, w = h * Game.Choices[list.SelectedIndex].Ratio;
+        float x = (preview.Width - w) / 2f, y = (preview.Height - h) / 2f;
+        Graphics g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using (Brush tint = new SolidBrush(Color.FromArgb(49, Lime)))
+        using (Pen line = new Pen(Lime, 1.5f))
+        using (Brush center = new SolidBrush(Ink))
+        using (StringFormat format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+        {
+            g.FillRectangle(tint, x, y, w, h);
+            float middle = h * 16 / 9;
+            g.FillRectangle(center, (preview.Width - middle) / 2, y, middle, h);
+            g.DrawRectangle(line, x, y, w, h);
+            g.DrawString(Game.Choices[list.SelectedIndex].Family, list.Font, Brushes.White,
+                new RectangleF(x, y, w, h), format);
+        }
+    }
+
+    void RefreshButtons()
+    {
+        list.Enabled = current >= -1;
+        apply.Enabled = list.Enabled && list.SelectedIndex >= 0 && list.SelectedIndex != current;
+        apply.BackColor = apply.Enabled ? Lime : Slate;
+        apply.Text = current >= 0 && list.SelectedIndex == current ? "Already applied" : "Apply patch";
+        restore.Enabled = current >= 0;
+    }
+
+    void LoadState(string result)
+    {
+        try
+        {
+            current = Game.Detect();
+            state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
+            list.SelectedIndex = current >= 0 ? current : Game.Preferred();
+            message.ForeColor = Muted;
+            message.Text = result ?? (current >= 0
+                ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto."
+                : "Choose your in-game resolution above. Keep aspect ratio on Auto. Patching backs up iw4sp.exe and invalidates its digital signature until restored.");
+        }
+        catch (Exception ex)
+        {
+            current = -2;
+            state.Text = "No compatible game file in this folder";
+            list.SelectedIndex = Game.Choices.Length - 1;
+            message.ForeColor = Color.FromArgb(255, 199, 125);
+            message.Text = ex.Message;
+        }
+        RefreshButtons();
+    }
+
+    void RunChange(int selection)
+    {
+        try
+        {
+            Game.Change(current, selection);
+            LoadState(selection < 0 ? "Original Steam file restored and verified."
+                : "Patch verified. Launch MW2 through Steam and select your native resolution. Leave aspect ratio on Auto.");
+        }
+        catch (Exception ex)
+        {
+            LoadState(null);
+            MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    [STAThread]
+    static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new MenuWindow());
+    }
+}

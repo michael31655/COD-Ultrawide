@@ -1,0 +1,27 @@
+# Private game data, player settings and backups
+*.exe
+!/MW2-Ultrawide.exe
+*.dll
+*.bak
+*.tmp
+*.log
+*.cfg
+*.ini
+*.iw4
+*.ff
+*.iwd
+players/
+main/
+zone/
+reshade-shaders/
+
+# Machine-specific prototype and local builds
+MW2-32x9.*
+bin/
+obj/
+trial-*/
+.vs/
+*.pdb
+*.user
+Thumbs.db
+Desktop.ini
