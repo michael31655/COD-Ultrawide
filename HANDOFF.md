@@ -6,7 +6,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | --- | --- | --- |
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
 | [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Confirmed working in game. Installs a mod file |
-| [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | File-tested |
+| [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | Confirmed working in game. Full campaign completed without issues |
 | [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Experimental |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD |
 | [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Experimental |
@@ -23,7 +23,7 @@ Advanced Warfare may have a different launcher. Compare the native view and each
 ### Next steps
 
 1. At the next World at War rebuild, remove "Experimental" from the window title and file details, and update the title check in `tests/test-backup.ps1`. The current EXE still shows it. Ask the player whether the mod works with ReShade installed, which has not been reported.
-2. With the player's go-ahead, replace `WaW-Ultrawide-patcher.exe` on the v1.0.0 release with the committed copy and update the World at War text in the release notes. The current download is the old EXE editor that stops the game from starting, and the README links to it. Verify the public download against the SHA-256 in the WaW handoff.
+2. With the player's go-ahead, replace `WaW-Ultrawide-patcher.exe` on the v1.0.0 release with the committed copy and update the World at War row and text in the release notes, where it is marked broken. Also remove the README note about the older download. The current download is the old EXE editor that stops the game from starting, and the README links to it. Verify the public download against the SHA-256 in the WaW handoff.
 3. Test Black Ops II in game. Its EXE has the same layout as World at War and may refuse its edit the same way.
 4. When convenient, run the full suite on Windows, which needs PowerShell 7. The current EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
 
@@ -95,6 +95,8 @@ The [backup suite](tests/test-backup.ps1) checks controls, presets, apply, reope
 The WSGF reports for [Ghosts](https://www.wsgf.org/dr/call-duty-ghosts), [Call of Duty 4](https://www.wsgf.org/dr/call-duty-4-modern-warfare) and [World at War](https://www.wsgf.org/dr/call-duty-world-war) describe the 16:9 value used by these tools.
 
 ## Publishing
+
+The game tables in the README, [release.ps1](release.ps1) and the GitHub release notes share the same labels. Use "Confirmed in game, file-tested on Steam build N" once the player confirms a game. **Works** shows whether the patcher offered there is confirmed, in testing or known to be broken. **Full campaign** is checked only when the player reports finishing the whole campaign with the patch installed and no issues. The player edits the release notes directly, so read the live text before changing it.
 
 Keep game tables in original release order, oldest first. Include the year in each row.
 

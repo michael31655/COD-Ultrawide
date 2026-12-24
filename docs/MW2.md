@@ -1,6 +1,6 @@
 # Modern Warfare 2 (2009) campaign handoff
 
-**File-tested. A visual comparison in game is still pending.**
+**Confirmed working in game. The player completed the full campaign with the patch installed and no issues (reported December 24, 2026). The resolution and preset were not specified.**
 
 [Game profile](../games/MW2/MW2-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
@@ -28,7 +28,7 @@ Two copies of the original float exist. Inspection of the aspect selector identi
 
 - The automated suite checks folder isolation with a decoy working directory, config preferences, all five exact outputs, backup preservation, the legacy hash, stale state rejection, restoration, backup corruption and unknown modifications.
 - Earlier menu tests used disposable copies and exercised Apply at 3440 x 1440, switching to 5120 x 1440 and restoring. Missing-file and already-applied states were inspected. The suite now includes missing-backup rejection on a patched copy.
-- Next, validate a reproducible in-game viewpoint at 5120 x 1440 against a 16:9 baseline. Compare object proportions, peripheral view, aiming, menus, HUD and cutscenes. Record observations separately from file-level tests. Close the game after a test.
+- For any later comparison, use a reproducible in-game viewpoint at 5120 x 1440 against a 16:9 baseline. Compare object proportions, peripheral view, aiming, menus, HUD and cutscenes. Record observations separately from file-level tests. Close the game after a test.
 - When adding a preset, retain recognition of existing installed values and update the independent ratios and index expectations in `tests/test-single.ps1`. The two 21:9 modes reduce to 64:27 and 43:18.
 - If Steam updates the executable, work on a clean copy. Verify the new build, size, hash and renderer reference independently. Use independent validation and test fixtures for each supported build. Keep rejection of unknown files and preserve old restore support.
 

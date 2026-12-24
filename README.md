@@ -8,21 +8,25 @@ Play classic Call of Duty games on ultrawide monitors from 21:9 to 32:9.
 
 Download one EXE from the table or [browse all downloads](https://github.com/michael31655/COD-Ultrawide/releases/latest). No installer needed.
 
-| Game | Download or guide | Single-player EXE | Status |
-| --- | --- | --- | --- |
-| Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
-| World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 |
-| Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
-| Black Ops (2010), campaign | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
-| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
-| Black Ops II (2012), campaign | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
-| Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
-| Advanced Warfare (2014), campaign | [Screenshot comparison](games/AW) | `s1_sp64_ship.exe` | **Experimental**, diagnostics only. No patcher yet. |
-| Black Ops III (2015), campaign | [Screenshot comparison](games/BO3) | `BlackOps3.exe` (shared) | **Experimental**, diagnostics only. No patcher yet. |
+| Game | Download or guide | Single-player EXE | Status | Full campaign | Works |
+| --- | --- | --- | --- | :---: | :---: |
+| Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 | :white_large_square: | :white_check_mark: |
+| World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 | :white_large_square: | :white_check_mark: |
+| Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Confirmed in game, file-tested on Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
+| Black Ops (2010), campaign | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 | :white_large_square: | :yellow_circle: |
+| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Confirmed in game, file-tested on Steam build 24615914 | :white_large_square: | :white_check_mark: |
+| Black Ops II (2012), campaign | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 | :white_large_square: | :yellow_circle: |
+| Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |
+| Advanced Warfare (2014), campaign | [Screenshot comparison](games/AW) | `s1_sp64_ship.exe` | **Experimental**, diagnostics only. No patcher yet. | - | - |
+| Black Ops III (2015), campaign | [Screenshot comparison](games/BO3) | `BlackOps3.exe` (shared) | **Experimental**, diagnostics only. No patcher yet. | - | - |
+
+**Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
 **File-tested** means the patcher passed checks on a copy of the EXE. **Confirmed** means a player tested it in game.
 
 **World at War** on Steam will not start with an edited EXE, so its tool works differently. **Install mod** adds one file, `faultrep.dll`, and **Remove mod** deletes it. The game EXE is not changed. The name does not clash with ReShade's `d3d9.dll`, though the two have not been tested together. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one.
+
+The World at War download above is still the older version, which stops the Steam game from starting. The confirmed version is [WaW-Ultrawide-patcher.exe in this repository](games/WaW/WaW-Ultrawide-patcher.exe).
 
 ## Installation
 

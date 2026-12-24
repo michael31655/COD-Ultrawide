@@ -43,17 +43,19 @@ try {
     $notes = @'
 Download one Windows x64 patcher for your game. **Campaign only.** Place it beside the listed single-player EXE. Leave multiplayer and separate Zombies executables untouched.
 
-| Game | Single-player EXE | Status |
-| --- | --- | --- |
-| Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
-| World at War (2008), campaign | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 |
-| Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Steam build 25374375, file-tested |
-| Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
-| Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
-| Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
-| Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
-| Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/AW). No patcher yet. |
-| Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/BO3). No patcher yet. |
+| Game | Single-player EXE | Status | Full campaign | Works |
+| --- | --- | --- | :---: | :---: |
+| Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 | :white_large_square: | :white_check_mark: |
+| World at War (2008), campaign | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 | :white_large_square: | :white_check_mark: |
+| Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Confirmed in game, file-tested on Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
+| Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 | :white_large_square: | :yellow_circle: |
+| Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Confirmed in game, file-tested on Steam build 24615914 | :white_large_square: | :white_check_mark: |
+| Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 | :white_large_square: | :yellow_circle: |
+| Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |
+| Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/AW). No patcher yet. | - | - |
+| Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/BO3). No patcher yet. | - | - |
+
+**Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
 New backups use the original EXE name plus .bak. Keep any older backup beside the game. The patcher verifies it and copies it to the new name on your next change.
 
