@@ -32,13 +32,37 @@ Append `.bak` to the complete EXE filename. Opening the menu checks the backup w
 
 On first apply, verify the unpatched bytes, write a unique temporary file beside the game, flush it to disk and verify its hash. Rename it to the permanent backup with a non-overwriting move. Reopen the backup with a read lock that blocks writes and deletion, verify it and build the new output from those bytes. Stage the output, check that the target is unchanged and replace it. The lock lasts through the final verification. Restoration keeps the backup. For unrecognized COD4 and WaW sizes the saved hash confirms consistency with the original input only.
 
+## Manual recovery
+
+If the patcher will not open, close the game and show file extensions in Explorer. Move the patched EXE aside. Copy the verified backup for the same build and rename the copy to the [original filename](README.md#switch-or-undo). Keep the backup intact.
+
 ## Verification
 
-Use PowerShell 7 on Windows x64 with the .NET Framework 4.x compiler. Build one profile with `.\build.ps1 -Game MW3` or run [release.ps1](release.ps1) without switches to build all seven under `bin` and print hashes. Test disposable copies using [the suite runner](README.md#build-and-test). Copy the exact tested EXEs to their matching game folders and rerun with `-UseRelease`. A rebuild can change the PE timestamp and module ID.
+Use PowerShell 7 on Windows x64 with the .NET Framework 4.x compiler. Build one profile with `.\build.ps1 -Game MW3` or run [release.ps1](release.ps1) without switches to build all seven under `bin` and print hashes. Use the commands below to test disposable copies. Copy the exact tested EXEs to their matching game folders and rerun with `-UseRelease`. A rebuild can change the PE timestamp and module ID.
+
+Substitute paths to your original EXEs or verified backups. Each suite runs in a separate process and works on temporary copies. Use `-UseRelease` to test the game-folder downloads. The Ghosts simulation always builds a separate test tool.
+
+```powershell
+$originals = @{
+    COD4 = 'C:\path\to\iw3sp.exe'
+    WaW = 'C:\path\to\CoDWaW.exe'
+    MW2 = 'C:\path\to\iw4sp.exe'
+    BO1 = 'C:\path\to\BlackOps.exe'
+    MW3 = 'C:\path\to\iw5sp.exe'
+    BO2 = 'C:\path\to\t6sp.exe'
+    Ghosts = 'C:\path\to\iw6sp64_ship.exe'
+}
+.\test-all.ps1 -Originals $originals -Preview
+.\test-all.ps1 -Originals $originals -Preview -UseRelease
+```
+
+`-Preview` saves menu images in `bin/<ID>/` without launching a game. Add `-AllowMissing` for partial checks. This skips missing originals and uses simulated files for any missing COD4 or World at War menu tests.
 
 The latest release check passed 364 checks using six Steam originals and synthetic fixtures. COD4 was unavailable, so its scanner, menu and backup tests used simulated data. Repeat with a real `iw3sp.exe` when available. A full run with all seven originals should report 388 checks. File tests cannot establish launch or visual behavior.
 
 The [backup suite](tests/test-backup.ps1) checks controls, presets, apply, reopen, switch, restore and reapply. It covers legacy backups, conflicting or corrupt files, missing backups, blocked paths and locked targets. A rejected operation must leave existing files intact and clear temporary files. Preserve the backup timestamp. Never create a new backup from patched bytes.
+
+The WSGF reports for [Ghosts](https://www.wsgf.org/dr/call-duty-ghosts), [Call of Duty 4](https://www.wsgf.org/dr/call-duty-4-modern-warfare) and [World at War](https://www.wsgf.org/dr/call-duty-world-war) describe the 16:9 value used by these tools.
 
 ## Publishing
 
