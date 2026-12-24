@@ -119,34 +119,101 @@ internal static partial class Game
             throw new IOException("The game file changed. Reopen the patcher.");
         if (selection == expected) return;
 
-        if (!File.Exists(Backup))
+        ChangeFromBackup(expected, Original, delegate(byte[] output)
         {
-            if (expected != -1)
-                throw new IOException("The original backup is missing. Restore the backup beside " + GameFile + " or verify the game files in Steam.");
-            File.Copy(Target, Backup, false);
-        }
-        byte[] output = Read(Backup);
-        if (Hash(output) != Original)
-            throw new IOException("The backup does not match the original Steam file. No changes made.");
-        if (selection >= 0) SetRatio(output, Choices[selection].Ratio);
-        string wanted = Hash(output);
-        string temp = Target + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            using (FileStream stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
-            {
-                stream.Write(output, 0, output.Length);
-                stream.Flush(true);
-            }
-            if (Hash(Read(temp)) != wanted || Detect() != expected)
-                throw new IOException("Verification failed before replacement. Reopen the patcher.");
-            File.Replace(temp, Target, null);
-            if (Hash(Read(Target)) != wanted)
-                throw new IOException("Verification failed after replacement. Keep the original backup.");
-        }
-        finally { if (File.Exists(temp)) File.Delete(temp); }
+            if (selection >= 0) SetRatio(output, Choices[selection].Ratio);
+        }, () => Detect() == expected);
     }
 #endif
+    internal static string BackupName { get { return Path.GetFileName(Backup); } }
+
+    static IOException MissingBackup()
+    {
+        return new IOException("The original backup is missing. Put " + BackupName +
+            " back in this folder or verify the game files in Steam.");
+    }
+
+    // Read-only menu check. Never make a backup just by opening the window.
+    internal static bool CheckBackup(int current)
+    {
+        if (Directory.Exists(Backup))
+            throw new IOException("A folder is using the backup name. Move that folder before applying a patch.");
+        if (!File.Exists(Backup))
+        {
+            if (current != -1) throw MissingBackup();
+            return false;
+        }
+#if WAW || COD4
+        // Inspect already compared the backup with the current unpatched bytes.
+        string expected = observedOriginal;
+#else
+        string expected = Original;
+#endif
+        VerifiedOriginal(expected);
+        return true;
+    }
+
+    static byte[] VerifiedOriginal(string originalHash)
+    {
+        byte[] bytes = Read(Backup);
+        if (Hash(bytes) != originalHash)
+            throw new IOException("The backup does not match the original game file. No changes made.");
+        return bytes;
+    }
+
+    // Publish only complete, verified files. The final rename for a new backup
+    // never overwrites another file, even if two patchers start at once.
+    static void Stage(byte[] bytes, string wanted, Action<string> commit)
+    {
+        string temp = Target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        bool created = false;
+        try
+        {
+            using (FileStream stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                created = true;
+                stream.Write(bytes, 0, bytes.Length);
+                stream.Flush(true);
+            }
+            if (Hash(Read(temp)) != wanted)
+                throw new IOException("Temporary file did not pass verification. No changes made.");
+            commit(temp);
+            created = false;
+        }
+        finally { if (created) File.Delete(temp); }
+    }
+
+    static void ChangeFromBackup(int expected, string originalHash, Action<byte[]> edit, Func<bool> unchanged)
+    {
+        if (!File.Exists(Backup))
+        {
+            if (expected != -1) throw MissingBackup();
+            if (Directory.Exists(Backup))
+                throw new IOException("A folder is using the backup name. No changes made.");
+            byte[] original = Read(Target);
+            if (Hash(original) != originalHash)
+                throw new IOException("The game file changed. Reopen the patcher.");
+            Stage(original, originalHash, temp => File.Move(temp, Backup));
+        }
+
+        // Keep the verified backup readable but locked against writes and deletion
+        // throughout replacement. Restoring also leaves that original in place.
+        using (File.Open(Backup, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            byte[] output = VerifiedOriginal(originalHash);
+            edit(output);
+            string wanted = Hash(output);
+            Stage(output, wanted, delegate(string temp)
+            {
+                if (!unchanged())
+                    throw new IOException("The game file changed. Reopen the patcher.");
+                File.Replace(temp, Target, null);
+            });
+            if (Hash(Read(Target)) != wanted)
+                throw new IOException("Verification failed after replacement. Keep " + BackupName + ".");
+        }
+    }
+
 }
 
 internal sealed class MenuWindow : Form
@@ -157,7 +224,7 @@ internal sealed class MenuWindow : Form
     static readonly Color Slate = Color.FromArgb(36, 44, 46);
     readonly ComboBox list = new ComboBox();
     readonly Panel preview = new Panel();
-    readonly Label state, message;
+    readonly Label state, message, backupStatus;
     readonly Button apply, restore;
     int current = -2;
 
@@ -189,7 +256,7 @@ internal sealed class MenuWindow : Form
             Font = new Font("Segoe UI", 15, FontStyle.Bold, GraphicsUnit.Pixel),
             Cursor = Cursors.Hand, UseVisualStyleBackColor = false };
         button.FlatAppearance.BorderSize = 0;
-        button.SetBounds(x, 371, 236, 44);
+        button.SetBounds(x, 416, 236, 44);
         Controls.Add(button);
         return button;
     }
@@ -216,7 +283,7 @@ internal sealed class MenuWindow : Form
         BackColor = Ink;
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(540, 438);
+        ClientSize = new Size(540, 483);
 #if BO2
         Caption("BLACK OPS II   /   2012     \u2022     CAMPAIGN     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
 #elif BO1
@@ -244,6 +311,10 @@ internal sealed class MenuWindow : Form
         list.Items.AddRange(Game.Choices);
         Controls.Add(list);
         message = Caption("", 24, 288, 492, 74, 14, Muted);
+        backupStatus = Caption("", 26, 361, 488, 39, 14, Lime, true);
+        backupStatus.BackColor = Slate;
+        backupStatus.Padding = new Padding(9, 0, 5, 0);
+        backupStatus.TextAlign = ContentAlignment.MiddleLeft;
         apply = ActionButton("Apply patch", 278, true);
         restore = ActionButton("Restore original", 26, false);
         list.SelectedIndexChanged += delegate { RefreshButtons(); preview.Invalidate(); };
@@ -287,6 +358,9 @@ internal sealed class MenuWindow : Form
         try
         {
             current = Game.Detect();
+            bool saved = Game.CheckBackup(current);
+            backupStatus.ForeColor = saved ? Lime : Color.White;
+            backupStatus.Text = (saved ? "Backup verified" : "Auto backup on apply") + "    /    " + Game.BackupName;
             state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
             list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             message.ForeColor = Muted;
@@ -315,7 +389,9 @@ internal sealed class MenuWindow : Form
         catch (Exception ex)
         {
             current = -2;
-            state.Text = "No compatible game file in this folder";
+            state.Text = "Check the game file and backup";
+            backupStatus.ForeColor = Color.FromArgb(255, 199, 125);
+            backupStatus.Text = "Expected backup    /    " + Game.BackupName;
             list.SelectedIndex = Game.Choices.Length - 1;
             message.ForeColor = Color.FromArgb(255, 199, 125);
             message.Text = ex.Message;
@@ -327,27 +403,10 @@ internal sealed class MenuWindow : Form
     {
         try
         {
-#if BO2
             Game.Change(current, selection);
-            LoadState(selection < 0 ? "Original Steam file restored and verified."
-                : "Campaign file verified. Select your native resolution and Auto or Wide 16:9. Restore the original if the game has issues.");
-#elif BO1
-            Game.Change(current, selection);
-            LoadState(selection < 0 ? "Original Steam file restored and verified."
-                : "File change verified. Select your native resolution and Auto or Wide 16:9 in Black Ops. Restore the original if the game has issues.");
-#elif WAW || COD4
-            Game.Change(current, selection);
-            LoadState(selection < 0 ? "Backup restored and verified."
-                : "File change verified. Try your native resolution on Auto. If the image is still stretched, select 16:9. Restore the backup if the game has issues.");
-#elif MW3
-            Game.Change(current, selection);
-            LoadState(selection < 0 ? "Original Steam file restored and verified."
-                : "Patch verified. Launch MW3 and select your native resolution. Keep aspect ratio on Auto or 16:9.");
-#else
-            Game.Change(current, selection);
-            LoadState(selection < 0 ? "Original Steam file restored and verified."
-                : "Patch verified. Launch MW2 through Steam and select your native resolution. Leave aspect ratio on Auto.");
-#endif
+            LoadState(selection < 0
+                ? "Original restored and verified. Your backup stays in this folder for future use."
+                : "Patch verified. Use your native resolution on Auto or 16:9. To undo, close the game and click Restore original.");
         }
         catch (Exception ex)
         {

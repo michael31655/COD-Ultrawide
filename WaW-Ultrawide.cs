@@ -26,7 +26,7 @@ internal static partial class Game
 #endif
     static readonly string Backup = Target + ".ultrawide.bak";
     const float Stock = 16f / 9f;
-    static string observed;
+    static string observed, observedOriginal;
     internal static string ProfileMessage { get; private set; }
 
     internal static int Preferred() { return Choices.Length - 1; }
@@ -138,7 +138,6 @@ internal static partial class Game
 
     sealed class Snapshot
     {
-        internal byte[] Original;
         internal int Offset, Index;
         internal string CurrentHash, OriginalHash;
     }
@@ -146,10 +145,13 @@ internal static partial class Game
     static Snapshot Inspect()
     {
         byte[] current = Read(Target);
-        byte[] original = File.Exists(Backup) ? Read(Backup) : current;
+        bool hasBackup = File.Exists(Backup);
+        byte[] original = hasBackup ? Read(Backup) : current;
         if (current.Length != original.Length) throw new IOException("Backup size mismatch. Check the game version.");
         string currentHash = Hash(current), originalHash = Hash(original);
         bool knownSize = original.Length == SteamSize;
+        if (!hasBackup && knownSize && Array.Exists(Choices, p => p.Ratio == BitConverter.ToSingle(current, SteamOffset)))
+            throw MissingBackup();
         if (knownSize && originalHash.Replace("-", "") != SteamHash)
             throw new IOException("Unexpected game file or backup for Steam build " + SteamBuild +
                 ". Check the original backup and game version.");
@@ -167,8 +169,8 @@ internal static partial class Game
         }
         ProfileMessage = knownSize
             ? "Steam build " + SteamBuild + " verified. In-game results are unverified. Keep the automatic backup and use Auto or Wide 16:9."
-            : "Unverified version. The scanner found a possible ratio. Keep a separate copy of the original before trying this experimental patch.";
-        return new Snapshot { Original = original, Offset = offset, Index = index,
+            : "Unverified version. The scanner found a possible ratio. Use Restore original if the image looks wrong.";
+        return new Snapshot { Offset = offset, Index = index,
             CurrentHash = currentHash, OriginalHash = originalHash };
     }
 
@@ -176,6 +178,7 @@ internal static partial class Game
     {
         Snapshot state = Inspect();
         observed = state.CurrentHash;
+        observedOriginal = state.OriginalHash;
         return state.Index;
     }
 
@@ -193,31 +196,11 @@ internal static partial class Game
         if (state.Index != expected || state.CurrentHash != observed)
             throw new IOException("The game file changed. Reopen the patcher.");
         if (selection == expected) return;
-        if (!File.Exists(Backup))
+        ChangeFromBackup(expected, state.OriginalHash, delegate(byte[] output)
         {
-            if (expected != -1) throw new IOException("Missing original backup. Restore it before switching presets.");
-            File.Copy(Target, Backup, false);
-        }
-        if (Hash(Read(Backup)) != state.OriginalHash) throw new IOException("The backup failed verification.");
-        byte[] output = state.Original;
-        if (selection >= 0)
-            Buffer.BlockCopy(BitConverter.GetBytes(Choices[selection].Ratio), 0, output, state.Offset, 4);
-        string wanted = Hash(output);
-        string temp = Target + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            using (FileStream stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
-            {
-                stream.Write(output, 0, output.Length);
-                stream.Flush(true);
-            }
-            if (Hash(Read(temp)) != wanted || Hash(Read(Target)) != state.CurrentHash ||
-                Hash(Read(Backup)) != state.OriginalHash)
-                throw new IOException("Files changed before replacement. Reopen the patcher.");
-            File.Replace(temp, Target, null);
-            if (Hash(Read(Target)) != wanted) throw new IOException("File verification failed. Keep your backup.");
-            observed = wanted;
-        }
-        finally { if (File.Exists(temp)) File.Delete(temp); }
+            if (selection >= 0)
+                Buffer.BlockCopy(BitConverter.GetBytes(Choices[selection].Ratio), 0, output, state.Offset, 4);
+        }, () => Hash(Read(Target)) == state.CurrentHash);
+        observed = Hash(Read(Target));
     }
 }

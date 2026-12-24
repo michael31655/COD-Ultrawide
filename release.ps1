@@ -26,7 +26,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or !$head) { throw 'Cannot read the local commit.' }
     $remote = gh api "repos/$repo/commits/main" --jq '.sha'
     if ($LASTEXITCODE -ne 0 -or $remote -ne $head) { throw 'Check out the current remote main commit before publishing.' }
-    $notes = 'Download one Windows x64 EXE for your game. MW2 and MW3 target Steam single-player builds 25374375 and 24615914 respectively. Experimental builds were file-tested on Steam copies of COD4 (2737681), World at War (252004), Black Ops (87954) and Black Ops II campaign (26246181). In-game visuals remain unverified. See the README for setup, backups and restoration.'
+    $notes = 'Download one Windows x64 EXE for your game. MW2 and MW3 target Steam single-player builds 25374375 and 24615914 respectively. Experimental builds were file-tested on Steam copies of COD4 (2737681), World at War (252004), Black Ops (87954) and Black Ops II campaign (26246181). In-game visuals remain unverified. Apply patch saves and verifies the original beside the game EXE automatically. Close the game and choose Restore original to undo.'
     & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }
 } finally { Pop-Location }

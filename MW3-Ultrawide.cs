@@ -104,31 +104,9 @@ internal static partial class Game
             throw new IOException("The game file changed. Reopen the patcher.");
         if (selection == expected) return;
 
-        if (!File.Exists(Backup))
+        ChangeFromBackup(expected, Original, delegate(byte[] output)
         {
-            if (expected != -1)
-                throw new IOException("The original backup is missing. Restore the backup beside iw5sp.exe or verify the game files in Steam.");
-            File.Copy(Target, Backup, false);
-        }
-        byte[] output = Read(Backup);
-        if (Hash(output) != Original)
-            throw new IOException("The backup does not match the original Steam file. No changes made.");
-        if (selection >= 0) SetRatio(output, Choices[selection].Ratio);
-        string wanted = Hash(output);
-        string temp = Target + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            using (FileStream stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
-            {
-                stream.Write(output, 0, output.Length);
-                stream.Flush(true);
-            }
-            if (Hash(Read(temp)) != wanted || Detect() != expected)
-                throw new IOException("Verification failed before replacement. Reopen the patcher.");
-            File.Replace(temp, Target, null);
-            if (Hash(Read(Target)) != wanted)
-                throw new IOException("Verification failed after replacement. Keep the original backup.");
-        }
-        finally { if (File.Exists(temp)) File.Delete(temp); }
+            if (selection >= 0) SetRatio(output, Choices[selection].Ratio);
+        }, () => Detect() == expected);
     }
 }

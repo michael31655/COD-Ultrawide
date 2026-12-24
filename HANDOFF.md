@@ -13,7 +13,15 @@ Start with [README.md](README.md) for downloads and setup. [build.ps1](build.ps1
 | COD4 (2007) | `WaW-Ultrawide.cs` and `COD4-Ultrawide.cs` with `COD4` | `test-cod4.ps1` | 30 simulated + 22 Steam |
 | World at War (2008) | `WaW-Ultrawide.cs` with `WAW` | `test-waw.ps1` | 24 simulated + 22 Steam |
 
-All 183 automated checks (129 Steam and 54 synthetic) passed on both the source builds and the root EXEs. Use the commands in the README in separate PowerShell 7 processes. Add `-UseRelease` to each test command to exercise the root EXEs directly. By default each script builds from source. Use only disposable copies for manual tests. Opening the window must never create a backup or patch a game. No in-game visuals have been verified.
+The table covers 183 baseline checks. The backup suite adds 10 checks per game. All 243 automated checks (189 Steam and 54 synthetic) passed on both the source builds and the root EXEs. Use the commands in the README in separate PowerShell 7 processes. Add `-UseRelease` to each test command to exercise the root EXEs directly. By default each script builds from source. Use only disposable copies for manual tests. Opening the window must never create a backup or patch a game. No in-game visuals have been verified.
+
+## Automatic backup and restore
+
+All six games use `ChangeFromBackup` and `Stage` in [MW2-Ultrawide.cs](MW2-Ultrawide.cs). Keep the six names in the [recovery table](README.md#switch-or-undo) compatible with existing installs. The menu shows the expected filename before first apply and verifies an existing backup on open. Merely opening the menu must never create a file.
+
+On first apply, verify the unpatched bytes, write a unique temporary file beside the game, flush it to disk and verify its hash. Rename it to the permanent backup with a non-overwriting move. Reopen the backup with a read lock that blocks writes and deletion, verify it and build the new output from those bytes. Stage the output, check that the target is unchanged and replace it. The lock lasts through the final verification. Restoration keeps the backup. For unrecognized COD4 and WaW sizes the saved hash confirms consistency with the original input only.
+
+[test-backup.ps1](test-backup.ps1) exercises the menu on disposable copies. Run each of the six games in a fresh process as shown in the README. Use `-UseRelease` for the root EXEs and `-Preview` to render the initial and patched windows under `bin`. Check blocked backup paths, missing and truncated originals, first apply, switching, restore and reapply. Preserve the original backup timestamp and contents across these actions. A patched file must never become a replacement backup.
 
 ## Experimental Black Ops (2010)
 
@@ -57,7 +65,7 @@ Menu tests on copies applied 3440 x 1440, switched to 5120 x 1440 and restored e
 
 Use [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide). Keep one standalone EXE per game. Attach all six current tools to each release and preserve asset names for the README links.
 
-The six-game v1.0.0 update adds the Black Ops and Black Ops II campaign tools and replaces the earlier COD4 and World at War scanner builds. MW2 and MW3 are unchanged. All four experimental tools have been tested on real Steam files. Keep those labels until in-game checks pass. Use the GitHub connector and GitHub Actions for release work, without screen access.
+The v1.0.0 backup update refreshes all six EXEs and retains the previous backup names. All four experimental tools have been tested on real Steam files. Keep those labels until in-game checks pass. Use the GitHub connector and GitHub Actions for release work, without screen access.
 
 1. For a new game, update the build, `release.ps1` asset list and notes, README, handoff, tests and ignore rules together. Never publish backups, game files, personal paths or the retired MW2 prototype.
 2. Run `.\release.ps1` for local preparation. It builds six outputs under `bin` and prints SHA-256 hashes. Test the builds and the menu. Copy changed EXEs into the repository root and rerun all tests with `-UseRelease`. A fresh compile may change the PE timestamp and module ID.

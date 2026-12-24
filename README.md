@@ -2,6 +2,8 @@
 
 Portable aspect-ratio patchers for the original Call of Duty single-player games on Windows x64. Download the EXE for your game below or browse [all six downloads](https://github.com/michael31655/COD-Ultrawide/releases/latest). No installer or compilation required.
 
+**Backups are automatic.** The first time you click **Apply patch**, the tool saves and verifies the original EXE in the same folder before changing the game. The menu shows the exact backup name. To undo a patch, close the game and click **Restore original**.
+
 | Game | Download | Place beside | Status |
 | --- | --- | --- | --- |
 | Modern Warfare 2 (2009) | [MW2-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
@@ -12,7 +14,7 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 | World at War (2008) | [WaW-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-Experimental.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
 
 **What file-tested means**  
-All five presets, backup and restoration were checked on copies of the listed Steam executables. Launch and in-game visuals remain unverified. Keep a separate original and restore it if the game fails to launch or looks wrong. Test the campaign only. The tools do not target remasters, multiplayer or separate Zombies executables.
+All five presets, backup and restoration were checked on copies of the listed Steam executables. Launch and in-game visuals remain unverified. Use **Restore original** if the game fails to launch or looks wrong. Test the campaign only. The tools do not target remasters, multiplayer or separate Zombies executables.
 
 The updated COD4 and World at War builds check the full original hash for files of the tested size. Different sizes still use the experimental scanner and may select the wrong value. If you downloaded either tool when its menu said it had only been tested on simulated files, download the updated EXE above. Keep your existing backup.
 
@@ -20,7 +22,7 @@ The updated COD4 and World at War builds check the full original hash for files 
 
 1. Close the game. In Steam, browse its local files.
 2. Copy the matching patcher into the same folder as the single-player executable listed above.
-3. Run the patcher and select your resolution. The default is 32:9 if detection is unavailable. Click **Apply patch**. If you see **Already applied**, the preset is active.
+3. Run the patcher and select your resolution. The default is 32:9 if detection is unavailable. Click **Apply patch**. Look for **Backup verified** and leave the `.bak` file beside the game EXE. **Already applied** means the selected preset is active.
 4. Launch the game, select your native resolution and leave the aspect ratio on **Auto**. If necessary, try the in-game 16:9 option, which uses the modified value.
 
 These tools change the aspect-ratio floating-point value(s) in the game file. They do not set the resolution or adjust field of view separately. Multiplayer is outside their scope. All patchers are unsigned. Modifying a signed game file invalidates its signature until restored.
@@ -41,15 +43,22 @@ The two 21:9 entries have different pixel proportions. Use the listed resolution
 
 ## Switch or undo
 
-Close the game and rerun the same tool. Choose another preset and click **Apply patch**, or click **Restore original**. Keep the automatic backup in the game folder.
+Close the game and reopen the patcher. Choose another preset and click **Apply patch**, or click **Restore original** to put the original EXE back. Switching presets, restoring and reapplying all reuse the same backup. The patcher never overwrites it.
 
-- MW2 uses `iw4sp.exe.original-25374375.bak` and checks the entire original against a known hash.
-- MW3 uses `iw5sp.exe.original-24615914.bak` and checks the entire original against a known hash.
-- Black Ops uses `BlackOps.exe.original-87954.bak` and checks the entire original against a known hash.
-- Black Ops II uses `t6sp.exe.original-26246181.bak` and checks the original hash. It leaves player profiles untouched.
-- COD4 uses `iw3sp.exe.ultrawide.bak` and World at War uses `CoDWaW.exe.ultrawide.bak`. Both check that the current file matches the backup outside the ratio. Keep the backup beside the game even after switching presets.
+| Game | Game file | Automatic backup in the same folder |
+| --- | --- | --- |
+| Modern Warfare 2 | `iw4sp.exe` | `iw4sp.exe.original-25374375.bak` |
+| Modern Warfare 3 | `iw5sp.exe` | `iw5sp.exe.original-24615914.bak` |
+| Black Ops | `BlackOps.exe` | `BlackOps.exe.original-87954.bak` |
+| Black Ops II | `t6sp.exe` | `t6sp.exe.original-26246181.bak` |
+| Call of Duty 4 | `iw3sp.exe` | `iw3sp.exe.ultrawide.bak` |
+| World at War | `CoDWaW.exe` | `CoDWaW.exe.ultrawide.bak` |
 
-If a check fails, keep your backup and verify the game version. Steam's **Verify integrity of game files** can recover the game, but may update it or replace other modifications. No game files are included in this project.
+**If the patcher won't open**, close the game and enable file name extensions in Explorer. For the same game build, move the patched EXE aside, copy the verified backup in that folder and rename the copy to the game filename above. Keep the `.bak` file.
+
+**If the backup is missing or fails verification**, the tool stops. Return a misplaced backup to the same folder under its original name. If you cannot recover it or Steam has updated the game, use Steam's **Verify integrity of game files**. Steam may replace other modifications. Never rename a patched EXE to stand in for the original.
+
+No game files are included in this project.
 
 ## Build and test
 
@@ -65,8 +74,9 @@ pwsh -NoProfile -File .\test-steam.ps1 -Game BO2 -OriginalFile 'C:\path\to\t6sp.
 pwsh -NoProfile -File .\test.ps1 -OriginalFile 'C:\path\to\iw4sp.exe.original-25374375.bak'
 pwsh -NoProfile -File .\test-bo1.ps1 -OriginalFile 'C:\path\to\BlackOps.exe'
 pwsh -NoProfile -File .\test-mw3.ps1 -OriginalFile 'C:\path\to\iw5sp.exe'
+pwsh -NoProfile -File .\test-backup.ps1 -Game MW2 -OriginalFile 'C:\path\to\iw4sp.exe.original-25374375.bak'
 ```
 
-The build writes every standalone tool to `bin`. See [HANDOFF.md](HANDOFF.md) for implementation details, release steps and testing limits.
+Run `test-backup.ps1` once for each game using its original file and the matching `-Game` value (`MW2`, `MW3`, `BO1`, `BO2`, `COD4` or `WaW`). The build writes every standalone tool to `bin`. See [HANDOFF.md](HANDOFF.md) for implementation details, release steps and testing limits.
 
 The WSGF reports for [Call of Duty 4](https://www.wsgf.org/dr/call-duty-4-modern-warfare) and [World at War](https://www.wsgf.org/dr/call-duty-world-war) informed the experimental searches for the 16:9 value.
