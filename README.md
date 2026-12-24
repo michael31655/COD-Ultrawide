@@ -29,22 +29,40 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 **Ban risk:** Black Ops III and Infinite Warfare each use one EXE for the campaign, multiplayer and Zombies, so a mod file would also load online and could get you banned.
 
-**World at War** on Steam will not start with an edited EXE, so its tool works differently. **Install mod** adds one file, `faultrep.dll`, and **Remove mod** deletes it. The game EXE is not changed. The name does not clash with ReShade's `d3d9.dll`, though the two have not been tested together. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one.
+## EXE patchers and DLL mods
 
-**Black Ops** uses **Install mod** and **Remove mod** too. The mod is one file, `XINPUT1_3.dll`, and `BlackOps.exe` stays original. It also moves the HUD in slightly from the screen edges, because the earlier patcher could leave the compass and the cutscene skip prompt cut off. If you used the earlier patcher, close the game and click **Install mod** in the new one. It puts your original EXE back first. Remove the mod before playing multiplayer.
+Every download is an EXE you run beside the game, but there are two kinds. The buttons in the window show which one you have.
 
-**Advanced Warfare** also uses **Install mod** and **Remove mod**. The mod is one file, `hid.dll`, and the game EXE is not changed. Keep the in-game aspect ratio on **Auto**, because the menu has no 32:9 option. Multiplayer uses the same folder, so **remove the mod before playing multiplayer**.
+| | EXE patcher | DLL mod |
+| --- | --- | --- |
+| Games | Call of Duty 4, Modern Warfare 2, Modern Warfare 3, Black Ops II, Ghosts | World at War (Steam), Black Ops, Advanced Warfare |
+| What it does | Edits the single-player EXE | Adds one DLL file that the game loads when it starts. The game EXE stays original. |
+| To install | **Apply patch** | **Install mod** |
+| To switch ratio | Choose another preset and click **Apply patch** | Choose another preset and click **Change ratio** |
+| To undo | **Restore original**, which uses the automatic `.bak` backup | **Remove mod**, which deletes the DLL. No backup needed. |
+
+| EXE patcher (Modern Warfare 2) | DLL mod (Black Ops) |
+| --- | --- |
+| ![Modern Warfare 2 patcher with 32:9 applied, the backup verified and a Restore original button](games/MW2/MW2-Ultrawide.png) | ![Black Ops patcher with 32:9 selected, XINPUT1_3.dll installed and a Remove mod button](games/BO1/BO1-Ultrawide.png) |
+
+You don't need to download or copy a DLL yourself. The patcher contains it and puts it in the game folder. If another mod already uses the same filename, the patcher stops and leaves that file alone.
+
+| Game | File added | Good to know |
+| --- | --- | --- |
+| World at War (Steam) | `faultrep.dll` | Steam will not start this game with an edited EXE. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one. The name does not clash with ReShade's `d3d9.dll`, though the two have not been tested together. |
+| Black Ops | `XINPUT1_3.dll` | Also moves the HUD in slightly from the screen edges, because the earlier patcher could leave the compass and the cutscene skip prompt cut off. If you used the earlier patcher, close the game and click **Install mod** in the new one. It puts your original EXE back first. |
+| Advanced Warfare | `hid.dll` | Keep the in-game aspect ratio on **Auto**, because the menu has no 32:9 option. |
+
+**Playing multiplayer?** Remove the Black Ops or Advanced Warfare mod first.
 
 ## Installation
 
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
 2. Put the patcher beside the single-player EXE listed above.
-3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE. For World at War, Black Ops and Advanced Warfare, click **Install mod** instead.
+3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE. For World at War, Black Ops and Advanced Warfare, click **Install mod** instead. See [the difference](#exe-patchers-and-dll-mods).
 4. Launch the campaign at your monitor's native resolution. Set the aspect ratio to **Auto**. If the picture looks stretched, try **16:9**.
 
 **MW3** includes the HUD fix. If you used an older patcher, select the active preset and click **Apply HUD fix**. If you see **Undo HUD fix**, it's already active.
-
-![MW2 patcher with 32:9 selected and the backup verified](games/MW2/MW2-Ultrawide.png)
 
 ## Presets
 
@@ -77,7 +95,7 @@ Close the game and reopen the patcher. Apply a different preset or click **Resto
 
 **Upgrading?** Leave older `.ultrawide.bak` or `.original-<build>.bak` files in place. The patcher can reuse them.
 
-**Patcher won't open?** Follow the [manual restore steps](HANDOFF.md#manual-recovery).
+**Patcher won't open?** Follow the [manual restore steps](HANDOFF.md#manual-recovery). For a DLL mod, close the game and delete the file listed under [EXE patchers and DLL mods](#exe-patchers-and-dll-mods).
 
 **Missing or damaged backup?** Use Steam's **Verify integrity of game files**. This may replace other mods.
 
