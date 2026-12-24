@@ -19,7 +19,7 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 | Checks passed on that build | On Linux only. 33 real-file (`test-steam.ps1`), 31 synthetic (`test-scanner.ps1`), 10 menu checks with a temporary driver. |
 | Still to run | The test suites on Windows. The source compiles there with `build.ps1`. |
 | In-game result | The player confirmed the patch in game on December 24, 2026. No separate notes on the HUD, aiming or ReShade. The patcher window still says Experimental until the next rebuild. |
-| GitHub | Source and patcher are on `main`. The v1.0.0 download is still the old EXE editor, which stops the Steam version from starting. See the [next steps](../HANDOFF.md#next-steps). |
+| GitHub | Source and patcher are on `main`. The v1.0.0 download is this build, verified by SHA-256 on December 24, 2026. |
 
 ## Launch failure
 

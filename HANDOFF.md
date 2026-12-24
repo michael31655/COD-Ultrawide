@@ -18,16 +18,15 @@ Advanced Warfare may have a different launcher. Compare the native view and each
 
 ## Resume here (December 24, 2026)
 
-**The World at War source and patcher are on `main`, but the v1.0.0 download is still the old one.** The Steam version refuses an edited EXE with `Application load error 3:0000065432`. The tool now installs a small mod file, `faultrep.dll`, that sets the ratio as the game starts. The EXE is never edited. The player confirmed it in game on December 24, 2026. Read the [WaW handoff](docs/WaW.md) before changing anything.
+**The World at War source and patcher are on `main`, and the v1.0.0 download was replaced with the same build on December 24, 2026.** The Steam version refuses an edited EXE with `Application load error 3:0000065432`. The tool now installs a small mod file, `faultrep.dll`, that sets the ratio as the game starts. The EXE is never edited. The player confirmed it in game on December 24, 2026. Read the [WaW handoff](docs/WaW.md) before changing anything.
 
 ### Next steps
 
 1. At the next World at War rebuild, remove "Experimental" from the window title and file details, and update the title check in `tests/test-backup.ps1`. The current EXE still shows it. Ask the player whether the mod works with ReShade installed, which has not been reported.
-2. With the player's go-ahead, replace `WaW-Ultrawide-patcher.exe` on the v1.0.0 release with the committed copy and update the World at War row and text in the release notes, where it is marked broken. Also remove the README note about the older download. The current download is the old EXE editor that stops the game from starting, and the README links to it. Verify the public download against the SHA-256 in the WaW handoff.
-3. Test Black Ops II in game. Its EXE has the same layout as World at War and may refuse its edit the same way.
-4. When convenient, run the full suite on Windows, which needs PowerShell 7. The current EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
+2. Test Black Ops II in game. Its EXE has the same layout as World at War and may refuse its edit the same way.
+3. When convenient, run the full suite on Windows, which needs PowerShell 7. The current EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
 
-The local project folder is not a Git checkout. To push, clone the repository separately, check that `main` has not moved and copy the changed files in. Git on the player's PC is signed in to GitHub. GitHub CLI and PowerShell 7 are not installed there.
+The local project folder is not a Git checkout. To push, clone the repository separately, check that `main` has not moved and copy the changed files in. Git on the player's PC is signed in to GitHub. GitHub CLI and PowerShell 7 are not installed there. To change the release without them, push a one-time GitHub Actions workflow on a temporary branch, check the result and delete the branch.
 
 ## Working with the player
 

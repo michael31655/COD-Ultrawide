@@ -26,8 +26,6 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 **World at War** on Steam will not start with an edited EXE, so its tool works differently. **Install mod** adds one file, `faultrep.dll`, and **Remove mod** deletes it. The game EXE is not changed. The name does not clash with ReShade's `d3d9.dll`, though the two have not been tested together. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one.
 
-The World at War download above is still the older version, which stops the Steam game from starting. The confirmed version is [WaW-Ultrawide-patcher.exe in this repository](games/WaW/WaW-Ultrawide-patcher.exe).
-
 ## Installation
 
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
