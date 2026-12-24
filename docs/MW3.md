@@ -1,6 +1,6 @@
 # Modern Warfare 3 (2011) campaign handoff
 
-**Confirmed in game at 5120 x 1440, including the HUD. Other presets have file checks only.**
+**Confirmed in game at 5120 x 1440, including the HUD. Full campaign completed without issues. Other presets have file checks only.**
 
 [Game profile](../games/MW3/MW3-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
@@ -8,13 +8,11 @@ Place `MW3-Ultrawide-patcher.exe` beside `iw5sp.exe`. The game must be closed be
 
 The menu reads `players2/config.cfg` and defaults to 32:9. The player-tested EXE matched the 32:9 HUD hash below. To verify another preset, compare the same view and crosshair before and after the HUD correction.
 
-## Full playthrough (started December 24, 2026)
+## Full campaign (completed December 24, 2026)
 
-The player chose this game for their next full playthrough. A read-only check that day showed `iw5sp.exe` in their game folder already matches the 32:9 with HUD hash below, and `iw5sp.exe.original-24615914.bak` matches the original. Nothing needs to be applied first.
+The player reported finishing the campaign from start to finish without issues. Read-only checks before and after showed `iw5sp.exe` in their game folder matching the 32:9 with HUD hash below, so the playthrough used the current patch. **Full campaign Tested** is marked in the README, [release.ps1](../release.ps1) and the release notes.
 
-- If they finish without issues, mark **Full campaign Tested** in the README, [release.ps1](../release.ps1) and the release notes.
-- If something looks wrong or the game closes, get the mission name and a screenshot, then the exit code from Steam's `logs/gameprocess_log.txt`.
-- The longest logged run with the current patch before this was 36 seconds.
+This covers 32:9 at 5120 x 1440 only. If a later problem is reported, get the mission name and a screenshot, then the exit code from Steam's `logs/gameprocess_log.txt`.
 
 ## Verified MW3 Steam build
 

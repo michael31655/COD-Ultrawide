@@ -2,7 +2,7 @@
 
 **Experimental. File-tested only.**
 
-A DLL build that leaves `t6sp.exe` original is waiting for the player's test, which they moved to after their Modern Warfare 3 playthrough. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The rest of this page describes the older EXE patcher.
+A DLL build that leaves `t6sp.exe` original is ready for the player's first test. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The rest of this page describes the older EXE patcher.
 
 [Game profile](../games/BO2/BO2-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 

@@ -19,7 +19,7 @@ Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed
 - **Current run:** the mod log shows that the ratio was set and the HUD edges were moved in by 36 pixels at 5120 x 1440, and moved again after each reset by the game. The settings file had `r_mode "5120x1440"`, `r_aspectRatio "auto"` and `r_fullscreen "0"`.
 - **Same mod file:** the DLL inside the released patcher is exactly the one tested, SHA-256 `31E16A32BCA28E7229E566C5B0F3374A45004C647A6E40C1DD1A59586810CCE8` before the ratio is written. Its log and version details still say "test build". Only the patcher's wording changed after the test.
 - **Not reported yet:** how the compass, ammo and skip prompt look with the mod.
-- **Next test:** after the player finishes their Modern Warfare 3 playthrough. They asked to save this game until then.
+- **Next test:** longer play, when the player is ready. They saved this game until after Modern Warfare 3, which they finished on December 24, 2026.
 - **Not checked:** longer play, exclusive fullscreen, a connected controller, the Steam overlay, ReShade and a full campaign.
 
 ## How the mod works

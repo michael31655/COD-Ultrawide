@@ -1,6 +1,6 @@
 # Black Ops III (2015) campaign DLL test build
 
-Test build, source only. Not released, not part of the project's `build.ps1` or `release.ps1`, and not yet run in the game. Do not offer it as a download until the player has tested it. They plan to do that after finishing Modern Warfare 3.
+Test build, source only. Not released, not part of the project's `build.ps1` or `release.ps1`, and not yet run in the game. Do not offer it as a download until the player has tested it.
 
 ## Ban risk
 
