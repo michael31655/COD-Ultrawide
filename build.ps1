@@ -17,7 +17,7 @@ $output = Join-Path $bin 'WaW-Ultrawide-Experimental.exe'
 if ($LASTEXITCODE -ne 0) { throw 'World at War compilation failed.' }
 Get-FileHash -LiteralPath $output -Algorithm SHA256
 $mw3 = Join-Path $PSScriptRoot 'MW3-Ultrawide.cs'
-$output = Join-Path $bin 'MW3-Ultrawide-Experimental.exe'
+$output = Join-Path $bin 'MW3-Ultrawide.exe'
 & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:MW3 "/out:$output" $source $mw3
 if ($LASTEXITCODE -ne 0) { throw 'Modern Warfare 3 compilation failed.' }
 Get-FileHash -LiteralPath $output -Algorithm SHA256

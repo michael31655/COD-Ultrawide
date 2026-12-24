@@ -1,5 +1,5 @@
 # Run in a new PowerShell 7 process on Windows. The supplied file is read-only input.
-# Mirrors test.ps1 for the MW3 target: two patched offsets, players2 config, build 24615914.
+# Mirrors test.ps1 for the MW3 target: two aspect operands and the HUD divisor, players2 config, build 24615914.
 param([Parameter(Mandatory=$true)][string]$OriginalFile, [switch]$UseRelease)
 $ErrorActionPreference = 'Stop'
 $stock = 'A97D2BBC7E495E4CF1A3B7E9A021E25B2C7B461D63F2B88D3CFE8782E8DC1023'
@@ -8,16 +8,16 @@ if ((Get-FileHash -LiteralPath $inputFile).Hash -ne $stock) {
     throw 'Provide an original build 24615914 iw5sp.exe or its unmodified backup.'
 }
 if (Get-Process -Name iw5sp -ErrorAction SilentlyContinue) { throw 'Close MW3 first.' }
-$toolSource = 'MW3-Ultrawide-Experimental.exe'
-if (-not $UseRelease) {
+$toolSource = 'MW3-Ultrawide.exe'
+if (!$UseRelease) {
     & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
-    $toolSource = 'bin\MW3-Ultrawide-Experimental.exe'
+    $toolSource = 'bin\MW3-Ultrawide.exe'
 }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('mw3-test-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $target = Join-Path $work 'iw5sp.exe'
 $backup = $target + '.original-24615914.bak'
-$tool = Join-Path $work 'MW3-Ultrawide-Experimental.exe'
+$tool = Join-Path $work 'MW3-Ultrawide.exe'
 $initial = [Environment]::CurrentDirectory
 function Assert-PatchTest($condition, $description) {
     if (-not $condition) { throw "Failed $description" }
@@ -66,12 +66,33 @@ try {
         Invoke-TestChange ($i - 1) $i
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected, 0x1BCEF3)
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected, 0x1BCFDC)
+        # Independently encode the new RIP-relative address of the mode aspect.
+        [byte[]]$disp = 0x59,0x23,0x5C,0
+        $disp.CopyTo($expected,0x8CF0F)
         $hash = [BitConverter]::ToString($sha.ComputeHash($expected)).Replace('-', '')
         Assert-PatchTest (($detect.Invoke($null, $null) -eq $i) -and
             ((Get-FileHash -LiteralPath $target).Hash -eq $hash) -and
             ((Get-FileHash -LiteralPath $backup).Hash -eq $stock)) "preset $i and backup"
     }
-    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq '52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109') 'known 32:9 file hash'
+    $aspectHash = '52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109'
+    $hudHash = '384474C379A2D5CCAF16A8FCD77D153F37927B9439B67ED45A74FD85EA5EDFA1'
+    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $hudHash) 'known HUD 32:9 hash'
+    Invoke-TestChange 4 4
+    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $aspectHash) 'undo HUD alone matches deployed aspect-only file'
+    $aspect = [IO.File]::ReadAllBytes($target)
+    Invoke-TestChange 4 4
+    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $hudHash) 'upgrade aspect-only at same ratio'
+    [IO.File]::WriteAllBytes($target,$aspect)
+    Confirm-Rejection 4 -1 'game file changed'
+    $invalid = [IO.File]::ReadAllBytes($inputFile)
+    $disp.CopyTo($invalid,0x8CF0F)
+    [IO.File]::WriteAllBytes($target,$invalid)
+    Confirm-Rejection -1 0 'unknown version'
+    $aspect[0x8CF0F] = 0x59
+    [IO.File]::WriteAllBytes($target,$aspect)
+    Confirm-Rejection 4 -1 'unknown version'
+    [IO.File]::WriteAllBytes($target,$expected)
+    Assert-PatchTest ((Get-FileHash -LiteralPath $backup).Hash -eq $stock) 'HUD toggles preserve the original backup'
     Confirm-Rejection -1 1 'game file changed'
     [IO.File]::Delete($backup)
     Confirm-Rejection 4 -1 'backup is missing'

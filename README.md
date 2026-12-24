@@ -9,7 +9,7 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 | Game | Download | Single-player EXE | Status |
 | --- | --- | --- | --- |
 | Modern Warfare 2 (2009), campaign | [MW2-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
-| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-Experimental.exe) | `iw5sp.exe` | **Experimental**, file-tested on Steam build 24615914 |
+| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide.exe) | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
 | Black Ops (2010), campaign | [BO1-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-Experimental.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
 | Black Ops II (2012), campaign | [BO2-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-Experimental.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
 | Ghosts (2013), campaign | [Ghosts-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-Experimental.exe) | `iw6sp64_ship.exe` | **Experimental**, file-tested on Steam build 24723416 |
@@ -18,7 +18,7 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 
 **World at War (2008) is Experimental.** A player reported that the campaign would not launch after patching. If this happens, close the game and select **Restore original**. The cause is still unknown.
 
-**Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The public patcher changes the world aspect ratio only.
+**MW3 HUD correction** is included in `MW3-Ultrawide.exe` and was confirmed in the campaign at 5120 x 1440. **Apply patch** sets both the aspect ratio and HUD scale. If you already have an aspect-only patch, keep your backup, select the active preset and click **Apply HUD fix**. If you see **Undo HUD fix**, the correction is already active. That button keeps the aspect ratio. **Restore original** removes both changes.
 
 **What file-tested means**  
 All five presets, backup and restoration were checked on copies of the listed Steam executables. These checks do not verify in-game visuals. Use **Restore original** if the game fails to launch or looks wrong. Remastered editions are unsupported.
@@ -32,10 +32,10 @@ Place `Ghosts-Ultrawide-Experimental.exe` beside `iw6sp64_ship.exe` in the Call 
 
 1. Close the game. In Steam, browse its local files.
 2. Copy the matching patcher into the same folder as the single-player executable listed above.
-3. Run the patcher and select your resolution. The default is 32:9 if detection is unavailable. Click **Apply patch**. Look for **Backup verified** and leave the `.bak` file beside the game EXE. **Already applied** means the selected preset is active.
+3. Run the patcher and select your resolution. The default is 32:9 if detection is unavailable. Click **Apply patch**. Look for **Backup verified** and leave the `.bak` file beside the game EXE. For MW3, follow the HUD instructions above if the preset is already active. Other games show **Already applied**.
 4. Launch the single-player campaign, select your native resolution and leave the aspect ratio on **Auto**. If necessary, try the in-game 16:9 option, which uses the modified value.
 
-These tools change the aspect-ratio floating-point value(s) in the game file. They do not set the resolution or adjust field of view separately. Multiplayer is outside their scope. All patchers are unsigned. Modifying a signed game file invalidates its signature until restored.
+The patchers change aspect-ratio values in the game file. MW3 also adjusts HUD scaling. They do not set the resolution or adjust field of view separately. Multiplayer is outside their scope. All patchers are unsigned. Modifying a signed game file invalidates its signature until restored.
 
 ![MW2 Ultrawide showing an active 32:9 patch](MW2-Ultrawide.png)
 

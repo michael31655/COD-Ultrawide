@@ -7,14 +7,14 @@ Start with [README.md](README.md) for downloads and setup. [build.ps1](build.ps1
 | Campaign and single-player EXE | Additional source and compiler symbol | Test script | Passing checks |
 | --- | --- | --- | --- |
 | MW2 (2009) `iw4sp.exe` | Default build | `test.ps1` | 16 on a Steam backup copy |
-| MW3 (2011), Experimental `iw5sp.exe` | `MW3-Ultrawide.cs` with `MW3` | `test-mw3.ps1` | 20 on a Steam backup copy |
+| MW3 (2011) `iw5sp.exe` | `MW3-Ultrawide.cs` with `MW3` | `test-mw3.ps1` | 26 on a Steam backup copy |
 | Black Ops (2010) `BlackOps.exe` | `BO1-Ultrawide.cs` with `BO1` | `test-bo1.ps1` | 27 on a signed Steam file copy |
 | Black Ops II (2012) `t6sp.exe` | `BO2-Ultrawide.cs` with `BO2` | `test-steam.ps1 -Game BO2` | 22 on a Steam copy |
 | COD4 (2007) `iw3sp.exe` | `WaW-Ultrawide.cs` and `COD4-Ultrawide.cs` with `COD4` | `test-cod4.ps1` and `test-steam.ps1 -Game COD4` | 37 simulated + 24 Steam |
 | World at War (2008) `CoDWaW.exe` | `WaW-Ultrawide.cs` with `WAW` | `test-waw.ps1` and `test-steam.ps1 -Game WaW` | 31 simulated + 24 Steam |
 | Ghosts (2013) `iw6sp64_ship.exe` | `Ghosts-Ultrawide.cs` with `GHOSTS` | `test-steam.ps1 -Game Ghosts` and `test-ghosts.ps1` | 26 on a signed Steam copy + 18 simulated |
 
-The table covers 245 checks. The menu and backup suite adds 15 checks per game. Both the source and release runs passed all 350 checks (264 on Steam copies and 86 synthetic). Use [test-all.ps1](test-all.ps1) with the [README example](README.md#build-and-test) to repeat the 17 suites. Run each test in a separate PowerShell 7 process. Add `-UseRelease` to test the root EXEs. The Ghosts simulation always builds a temporary fixture-only tool. Use disposable copies for manual tests. Opening the menu must never create a backup or patch a game. See the MW3 section for the known 32:9 HUD issue.
+The table covers 251 checks. Menu and backup tests add 19 for MW3 and 15 for each other game. The full suite contains 360 checks (274 on Steam copies and 86 synthetic). Use [test-all.ps1](test-all.ps1) with the [README example](README.md#build-and-test) to repeat the 17 suites. Run each test in a separate PowerShell 7 process. Add `-UseRelease` to test the root EXEs. The Ghosts simulation always builds a temporary fixture-only tool. Use disposable copies for manual tests. Opening the menu must never create a backup or patch a game. See the MW3 section for the confirmed 32:9 HUD correction.
 
 ### Shared menu
 
@@ -91,7 +91,7 @@ Menu tests on copies applied 3440 x 1440, switched to 5120 x 1440 and restored e
 
 Use [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide). Keep one standalone EXE per game. Attach all seven current tools to each release and preserve asset names for the README links.
 
-The v1.0.0 release includes all seven tools, including Ghosts and the revised COD4 and WaW scanners. All six experimental tools have passed file checks on real Steam copies. Keep those labels until in-game checks pass. Use the GitHub connector and GitHub Actions for release work, without screen access.
+The v1.0.0 release includes all seven tools, including Ghosts and the revised COD4 and WaW scanners. All five experimental tools have passed file checks on real Steam copies. Keep those labels until in-game checks pass. Use the GitHub connector and GitHub Actions for release work, without screen access.
 
 1. For a new game, update the build, `release.ps1` asset list and notes, README, handoff, tests and ignore rules together. Label each campaign download with its single-player EXE in the README and release notes. Exclude multiplayer and separate Zombies executables. Never publish backups, game files, personal paths or the retired MW2 prototype.
 2. Run `.\release.ps1` for local preparation. It builds seven outputs under `bin` and prints SHA-256 hashes. Test the builds and the menu. Copy changed EXEs into the repository root and rerun all tests with `-UseRelease`. A fresh compile may change the PE timestamp and module ID.
@@ -147,9 +147,9 @@ Two copies of the original float exist. Inspection of the aspect selector identi
 
 ## Modern Warfare 3
 
-**Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The public patcher changes the world aspect ratio only. Keep MW3 Experimental until the HUD, aiming, menus and cutscenes have been checked in game.
+The campaign HUD correction is part of `MW3-Ultrawide.exe`. The player confirmed the 5120 x 1440 result in game on Steam build 24615914. The installed campaign EXE matched the new release output byte for byte. Other presets have file tests. See [MW3-HUD-RESUME.md](MW3-HUD-RESUME.md) for upgrade behavior and [HUD-STRETCH-METHOD.md](HUD-STRETCH-METHOD.md) for the scaling calculation.
 
-Ultrawide for the original Modern Warfare 3 (2011) single player, same presets and portable workflow as MW2. Compile MW2-Ultrawide.cs and MW3-Ultrawide.cs together with /define:MW3. The profile uses fixed offsets and a known original hash. `Preferred()` reads `players2/config.cfg`. That file was absent on the reviewed installation. If the file or a supported resolution is missing, the menu defaults to 32:9. Check the selected preset before applying.
+Ultrawide for the original Modern Warfare 3 (2011) single player, same presets and portable workflow as MW2. Compile MW2-Ultrawide.cs and MW3-Ultrawide.cs together with /define:MW3. The profile uses fixed offsets and a known original hash. `Preferred()` reads `players2/config.cfg`. If the file or a supported resolution is missing, the menu defaults to 32:9. Check the selected preset before applying.
 
 ### Verified MW3 Steam build
 
@@ -158,7 +158,9 @@ Ultrawide for the original Modern Warfare 3 (2011) single player, same presets a
 | Game | Steam app 42680, build 24615914, Windows x64 single-player |
 | Executable size | 5,625,400 bytes |
 | Original SHA-256 | `A97D2BBC7E495E4CF1A3B7E9A021E25B2C7B461D63F2B88D3CFE8782E8DC1023` |
-| 32:9 SHA-256 | `52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109` |
+| 32:9 with HUD SHA-256 | `384474C379A2D5CCAF16A8FCD77D153F37927B9439B67ED45A74FD85EA5EDFA1` |
+| HUD operand | File offset `0x8CF0F`, `B5 A3 36 00` to `59 23 5C 00` |
+| 32:9 aspect-only SHA-256 | `52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109` |
 | Renderer constants | File offsets `0x1BCEF3` and `0x1BCFDC`, four-byte little-endian floats |
 | Stock to 32:9 | `39 8E E3 3F` to `39 8E 63 40` at both offsets |
 | Original backup | `iw5sp.exe.original-24615914.bak` |
@@ -169,9 +171,8 @@ The aspect selector is one x64 function at RVA 0x1BDA40-0x1BDD4C. It writes the 
 
 Two further 16/9 copies exist in .rdata: 0x3F6CC8 (a cvar default table next to safeArea_adjusted_vertical) and 0x45C2D0 (a descending ratio table from 2.0 to ~1.52). Both are left untouched, like the MW2 numeric table at 0x3661D0. Detect() rejects any file whose two constants disagree or whose remaining bytes differ from the verified hash, so a manual single-offset hex edit fails closed.
 
-### MW3 review and next work
+### MW3 release checks
 
-- Reviewed the Qwen implementation against a signed original Steam backup. Both immediate values feed the same renderer field. The installed 32:9 file matched the predicted output byte for byte. Only four individual bytes changed across the two floats. No blocking file-level issue was found.
-- The 20 checks cover original hash validation, folder isolation, opening without writes, resolution preferences and fallback, all five two-offset outputs, switching, backup preservation, missing or corrupt backups, both partial-patch directions, unrelated modifications and full restoration.
-- A GUI test on a disposable copy verified startup without a backup, applying 3440 x 1440, switching to 5120 x 1440 and restoring the original bytes. The live game was never patched by these tests.
-- For any HUD candidate, compare the same viewpoint at 16:9 and ultrawide. Check HUD, aiming and cutscenes and account for any local ReShade configuration. Close the game after testing. If Steam updates the executable, validate both renderer offsets and the full new hash before supporting another build.
+- Run `test-mw3.ps1` and `test-backup.ps1 -Game MW3` with the original file or backup. Repeat with `-UseRelease` for the published build. The 26 file checks and 19 menu checks cover all presets, upgrade, HUD-only undo, backup preservation, malformed edits, stale state and byte-for-byte restore.
+- An older aspect-only patch at the selected preset offers **Apply HUD fix**. When the correction is active, the same button reads **Undo HUD fix**. Changing the preset applies both changes. **Restore original** restores the stock EXE and keeps the backup.
+- The stable patcher accepts files created by the successful HUD preview. Keep the existing original hash, backup name and validation of both aspect operands and the HUD operand. Recheck all three sites and the full original hash before supporting another Steam build.

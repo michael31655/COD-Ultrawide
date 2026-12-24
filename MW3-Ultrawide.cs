@@ -6,9 +6,9 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
-[assembly: System.Reflection.AssemblyTitle("MW3 Ultrawide - Experimental")]
+[assembly: System.Reflection.AssemblyTitle("MW3 Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare 3")]
-[assembly: System.Reflection.AssemblyDescription("Experimental campaign patcher for iw5sp.exe, Steam build 24615914.")]
+[assembly: System.Reflection.AssemblyDescription("Campaign aspect ratio and HUD patcher for iw5sp.exe, Steam build 24615914.")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 internal static partial class Game
@@ -78,19 +78,38 @@ internal static partial class Game
         Buffer.BlockCopy(value, 0, bytes, OffsetAuto, 4);
     }
 
-    // Accept only a known preset (at both offsets) or stock. Check every other
-    // byte against the original build by normalizing in memory. A file whose two
-    // constants disagree was modified outside this tool and fails closed.
-    internal static int Detect()
+    // Steam 24615914 only. The wide placement path already checks the active
+    // aspect at RVA 0x64FE6C. Use that same value for width / aspect, keeping
+    // the original viewport, centering, 4:3 multiplier and Y scale intact.
+    // divss xmm1,[rip+disp32] ends at RVA 0x8DB13. Only its operand changes.
+    const int HudOperand = 0x8CF0F;
+    const int StockDivisor = 0x3F7EC8 - 0x8DB13;
+    const int ActiveDivisor = 0x64FE6C - 0x8DB13;
+    internal static bool HudActive { get; private set; }
+
+    static int Inspect(out bool hud)
     {
         byte[] bytes = Read(Target);
         float value = BitConverter.ToSingle(bytes, OffsetExplicit);
-        if (BitConverter.ToSingle(bytes, OffsetAuto) != value)
-            throw new IOException("Unknown version or modification. Only Steam build 24615914 is supported.");
         int index = Array.FindIndex(Choices, p => p.Ratio == value);
+        int operand = BitConverter.ToInt32(bytes, HudOperand);
+        hud = operand == ActiveDivisor;
+        if (BitConverter.ToSingle(bytes, OffsetAuto) != value ||
+            (index < 0 && (value != 16f / 9f || hud)) ||
+            (!hud && operand != StockDivisor))
+            throw new IOException("Unknown version or incomplete MW3 patch. No changes made.");
         SetRatio(bytes, 16f / 9f);
-        if ((index < 0 && value != 16f / 9f) || Hash(bytes) != Original)
+        BitConverter.GetBytes(StockDivisor).CopyTo(bytes, HudOperand);
+        if (Hash(bytes) != Original)
             throw new IOException("Unknown version or modification. Only Steam build 24615914 is supported.");
+        return index;
+    }
+
+    internal static int Detect()
+    {
+        bool hud;
+        int index = Inspect(out hud);
+        HudActive = hud;
         return index;
     }
 
@@ -100,13 +119,21 @@ internal static partial class Game
             throw new ArgumentOutOfRangeException("selection");
         if (Process.GetProcessesByName("iw5sp").Length > 0)
             throw new IOException("Close MW3 before changing the game file.");
-        if (Detect() != expected)
-            throw new IOException("The game file changed. Reopen the patcher.");
-        if (selection == expected) return;
-
+        bool wasHud = HudActive;
+        Func<bool> unchanged = delegate {
+            bool actual;
+            return Inspect(out actual) == expected && actual == wasHud;
+        };
+        if (!unchanged()) throw new IOException("The game file changed. Reopen the patcher.");
+        if (selection == -1 && expected == -1) return;
+        // At the active preset, only toggle HUD correction. New presets apply both edits.
+        bool enableHud = selection >= 0 && (selection != expected || !wasHud);
         ChangeFromBackup(expected, Original, delegate(byte[] output)
         {
-            if (selection >= 0) SetRatio(output, Choices[selection].Ratio);
-        }, () => Detect() == expected);
+            if (selection < 0) return;
+            SetRatio(output, Choices[selection].Ratio);
+            if (enableHud) BitConverter.GetBytes(ActiveDivisor).CopyTo(output, HudOperand);
+        }, unchanged);
+        HudActive = enableHud;
     }
 }

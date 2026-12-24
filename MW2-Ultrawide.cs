@@ -276,7 +276,7 @@ internal sealed class MenuWindow : Form
 #elif WAW
         Text = "World at War Ultrawide - Experimental";
 #elif MW3
-        Text = "MW3 Ultrawide - Experimental";
+        Text = "MW3 Ultrawide";
 #else
         Text = "MW2 Ultrawide";
 #endif
@@ -299,7 +299,7 @@ internal sealed class MenuWindow : Form
 #elif WAW
         Caption("WORLD AT WAR   /   2008     \u2022     SINGLE PLAYER     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
 #elif MW3
-        Caption("MW3   /   2011     \u2022     CAMPAIGN     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+        Caption("MW3   /   2011     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
 #else
         Caption("MW2   /   2009     \u2022     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
 #endif
@@ -359,6 +359,14 @@ internal sealed class MenuWindow : Form
         apply.Enabled = list.Enabled && list.SelectedIndex >= 0 && list.SelectedIndex != current;
         apply.BackColor = apply.Enabled ? Lime : Slate;
         apply.Text = current >= 0 && list.SelectedIndex == current ? "Already applied" : "Apply patch";
+#if MW3
+        if (current >= 0 && list.SelectedIndex == current)
+        {
+            apply.Enabled = true;
+            apply.BackColor = Lime;
+            apply.Text = Game.HudActive ? "Undo HUD fix" : "Apply HUD fix";
+        }
+#endif
         restore.Enabled = current >= 0;
     }
 
@@ -398,9 +406,11 @@ internal sealed class MenuWindow : Form
                     ? "Experimental patch detected. Close the game before switching presets or restoring. Keep the backup in this folder."
                     : Game.ProfileMessage);
 #elif MW3
-            message.Text = result ?? (current >= 0
-                ? "Experimental campaign patch active. The HUD may stretch at 32:9. Use Auto or Wide 16:9. Close MW3 before restoring."
-                : "Experimental campaign patch. The HUD may stretch at 32:9. Patching backs up iw5sp.exe and invalidates its signature until restored.");
+            message.Text = current < 0
+                ? (result ?? "Apply patch sets the aspect ratio and corrects the HUD. Use Auto or Wide 16:9. Your original iw5sp.exe is backed up before patching.")
+                : Game.HudActive
+                    ? "HUD fix active. Undo HUD fix keeps your aspect ratio. Restore original removes both changes. Close MW3 first."
+                    : "Aspect ratio only. Apply HUD fix to correct the HUD without changing your ratio. Selecting a different preset applies both changes.";
 #else
             message.Text = result ?? (current >= 0
                 ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto."
