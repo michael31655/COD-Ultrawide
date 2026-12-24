@@ -16,6 +16,8 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-Experimental.exe) | `iw3sp.exe` | **Experimental**, file-tested on Steam build 2737681 |
 | World at War (2008), campaign | [WaW-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-Experimental.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
 
+**World at War (2008) is Experimental.** A player reported that the campaign would not launch after patching. If this happens, close the game and select **Restore original**. The cause is still unknown.
+
 **Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The v1.0.0 download keeps its original filename.
 
 **What file-tested means**  

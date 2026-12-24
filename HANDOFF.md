@@ -69,6 +69,8 @@ Next, test launch and the same campaign viewpoint at 16:9 and 5120 x 1440. Check
 
 ## World at War, COD4 and Black Ops II
 
+**World at War (2008) is Experimental.** A player reported that the campaign would not launch after patching. If this happens, close the game and select **Restore original**. The cause is still unknown.
+
 All three single-player tools remain experimental. File tests used disposable copies after Steam finished installation. Each file contains one exact 16:9 single-precision value (`39 8E E3 3F`) in `.rdata`. The 32:9 preset replaces it with `39 8E 63 40`. The offset is confirmed for the file layout only. Campaign rendering and launch behavior are still unverified.
 
 | Title | Steam app / build | Bytes | File offset | Single-player EXE and backup suffix |

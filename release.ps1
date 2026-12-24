@@ -52,7 +52,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | **Experimental**, file-tested on Steam build 2737681 |
 | World at War (2008), campaign | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
 
-MW3 has a known HUD stretch at 32:9. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
+A World at War campaign launch failure has been reported. MW3 has a known HUD stretch at 32:9. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
 '@
     & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }
