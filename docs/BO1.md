@@ -1,12 +1,28 @@
 # Black Ops (2010) campaign handoff
 
-**Experimental. File-tested only.**
+**Confirmed working in game on Steam build 87954. The game runs with the edited EXE.**
 
 [Game profile](../games/BO1/BO1-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
 Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed before changes. The automatic backup is `BlackOps.exe.bak`. Keep the older `BlackOps.exe.original-87954.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.
 
-Use the [shared one-offset implementation](../shared/SingleOffset.cs). Keep Experimental in the title and menu until in-game behavior is confirmed.
+Use the [shared one-offset implementation](../shared/SingleOffset.cs). The current build still says Experimental in its title and menu. Remove that at the next rebuild, along with the title check in [test-backup.ps1](../tests/test-backup.ps1).
+
+## In-game result (December 24, 2026)
+
+The player reported that the patch works. They gave no separate notes on the HUD, aiming, menus or cutscenes.
+
+| Item | State |
+| --- | --- |
+| Patcher tested | SHA-256 `FA25B45B9A12B029E7C79E52EC08DF8DE62DCB51EDC695E8B5E14C447C50BC26`, the same file as the v1.0.0 download |
+| Game EXE afterwards | Matches the 32:9 SHA-256 below, with the verified original in `BlackOps.exe.bak` |
+| Saved settings | `r_mode "5120x1440"`, `r_aspectRatio "auto"`, `r_fullscreen "1"` in `players/config.cfg` |
+
+- **Steam protection:** there is no `.bind` wrapper and the code is readable on disk. The EXE is a Steam CEG build: its debug path contains `CoDSteam_CEG_bin` and Steam's app manifest lists it under `checkguid`. The ratio edit did not stop the game from working.
+- **Other players' copies (unconfirmed):** CEG can produce a different EXE for each Steam account. If it does here, the full-file hash check would reject those copies as an unknown version. All testing so far used one player's copy. If someone reports that error, compare their EXE before changing the check.
+- **No borderless mode:** the confirmed test used fullscreen. The EXE has no `r_noborder` setting, its windowed style (`0x10C80000`) includes a title bar, and it has no DPI manifest, so Windows display scaling would also limit the window size. The player decided on December 24, 2026 not to add borderless. Do not start it unless they ask again.
+
+## File details
 
 | Property | Value |
 | --- | --- |
@@ -18,11 +34,11 @@ Use the [shared one-offset implementation](../shared/SingleOffset.cs). Keep Expe
 
 The `r_aspectRatio` selector has four entries. Auto selects the 16:9 branch for ultrawide modes when the derived height for a width of 16 is below 10. Wide 16:9 selects that branch directly. Both reach the same load at file offset `0x2B5D95`. Standard and Wide 16:10 load separate values. Verify all references again before accepting another build. Never scan and replace all matches.
 
-The file must match the full stock hash after normalizing a recognized preset in memory. The backup must match the stock hash as stored. The tool reads `players/config.cfg` for a supported `r_mode` if available. No config was present on the inspected installation, so the initial selection was 32:9.
+The file must match the full stock hash after normalizing a recognized preset in memory. The backup must match the stock hash as stored. The tool reads `players/config.cfg` for a supported `r_mode` if available. No config was present when the player first applied the patch, so the initial selection was 32:9.
 
-[test-single.ps1](../tests/test-single.ps1) with `-BO1` runs the shared suite with an independent Black Ops profile. The 27 checks include all five exact outputs, backup preservation, restoration, an MP decoy and rejection of modified or incompatible files. A separate menu test on a copy applied 3440 x 1440, switched to 5120 x 1440 and restored the signed original byte for byte. The installed game was left untouched.
+[test-single.ps1](../tests/test-single.ps1) with `-BO1` runs the shared suite with an independent Black Ops profile. The 27 checks include all five exact outputs, backup preservation, restoration, an MP decoy and rejection of modified or incompatible files. A separate menu test on a copy applied 3440 x 1440, switched to 5120 x 1440 and restored the signed original byte for byte.
 
-Next, test launch and the same campaign viewpoint at 16:9 and 5120 x 1440. Check Auto and Wide 16:9, aiming, HUD, menus and cutscenes. The aspect patch does not add missing resolutions. Record any display mode issues separately. Restore the backup if the game will not start.
+Still to record when the player mentions them: HUD, aiming, menus, cutscenes and a full campaign playthrough. The aspect patch does not add missing resolutions. Restore the backup if the game will not start.
 
 ## Reproduce the checks
 

@@ -7,7 +7,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
 | [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Confirmed working in game. Installs a mod file |
 | [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | Confirmed working in game. Full campaign completed without issues |
-| [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Experimental |
+| [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Confirmed working in game |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD |
 | [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Experimental |
 | [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
@@ -23,9 +23,11 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **Advanced Warfare is released.** The player confirmed the picture and HUD in game at 5120 x 1440 on December 24, 2026. Its patcher adds one mod file, `hid.dll`. Read the [AW handoff](docs/AW.md) before changing anything.
 
+**Black Ops is confirmed.** The player reported on December 24, 2026 that it works. It runs with the edited EXE, so it does not need a mod file. The patcher was not rebuilt: the committed file and the v1.0.0 download are the build the player tested. Read the [Black Ops handoff](docs/BO1.md) for what was and was not checked.
+
 ### Next steps
 
-1. At the next World at War rebuild, remove "Experimental" from the window title and file details, and update the title check in `tests/test-backup.ps1`. The current EXE still shows it. Ask the player whether the mod works with ReShade installed, which has not been reported.
+1. At the next World at War or Black Ops rebuild, remove "Experimental" from that tool's window title and file details, and update the title check in `tests/test-backup.ps1`. Both current EXEs still show it. For World at War, ask the player whether the mod works with ReShade installed, which has not been reported.
 2. Test Black Ops II in game. Its EXE has the same layout as World at War and may refuse its edit the same way.
 3. Ask the player whether Advanced Warfare's menus are readable in borderless mode and whether its movies stretch. See the [to-do list](docs/TODO.md#advanced-warfare).
 4. After every game is confirmed working, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).

@@ -48,7 +48,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 | :white_large_square: | :white_check_mark: |
 | World at War (2008), campaign | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 | :white_large_square: | :white_check_mark: |
 | Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Confirmed in game, file-tested on Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
-| Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 | :white_large_square: | :yellow_circle: |
+| Black Ops (2010), campaign | `BlackOps.exe` | Confirmed in game, file-tested on Steam build 87954 | :white_large_square: | :white_check_mark: |
 | Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Confirmed in game, file-tested on Steam build 24615914 | :white_large_square: | :white_check_mark: |
 | Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 | :white_large_square: | :yellow_circle: |
 | Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |

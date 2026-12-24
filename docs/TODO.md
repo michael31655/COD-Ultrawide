@@ -55,7 +55,7 @@ The reported edge distortion at 32:9 is probably normal wide field-of-view stret
 
 **Goal:** cutscenes keep their original shape instead of stretching, even if that leaves black bars at the sides. Gameplay keeps the correct aspect ratio and resolution. A 16:9 movie on a 5120 x 1440 screen would show at 2560 x 1440 with a 1280-pixel bar on each side.
 
-- [ ] Confirm the remaining games. Black Ops and Black Ops II are still experimental.
+- [ ] Confirm the remaining games. Black Ops II is still experimental.
 - [ ] For each game, check which cutscenes stretch. Prerecorded movies and scenes the game renders live may need different handling.
 - [ ] Find how each game sizes its movies, then discuss the method with the player before writing code. Do not convert the movie files in bulk.
 
