@@ -6,7 +6,7 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 
 **Campaign only.** Place the patcher beside the listed single-player EXE. Leave multiplayer and separate Zombies executables untouched.
 
-| Game | Download | Single-player EXE | Status |
+| Game | Download or guide | Single-player EXE | Status |
 | --- | --- | --- | --- |
 | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
 | World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
@@ -15,10 +15,8 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 | Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
 | Black Ops II (2012), campaign | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
 | Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
-
-### Experimental campaign research
-
-[Advanced Warfare (2014)](games/AW) and [Black Ops III (2015)](games/BO3) have a shared [screenshot comparison tool](shared/compare_view.py). It can help identify stretching and zoom at 32:9. Neither game has a patcher yet. The tool runs outside the game and leaves installed files untouched.
+| Advanced Warfare (2014), campaign | [Screenshot comparison](games/AW) | `s1_sp64_ship.exe` | **Experimental**, diagnostics only. No patcher yet. |
+| Black Ops III (2015), campaign | [Screenshot comparison](games/BO3) | `BlackOps3.exe` (shared) | **Experimental**, diagnostics only. No patcher yet. |
 
 **World at War (2008) is Experimental.** A player reported that the campaign would not launch after patching. If this happens, close the game and select **Restore original**. The cause is still unknown.
 
@@ -70,6 +68,8 @@ Close the game and reopen the patcher. Choose another preset and click **Apply p
 | Modern Warfare 3 (2011) | `iw5sp.exe` | `iw5sp.exe.bak` |
 | Black Ops II (2012) | `t6sp.exe` | `t6sp.exe.bak` |
 | Ghosts (2013) | `iw6sp64_ship.exe` | `iw6sp64_ship.exe.bak` |
+| Advanced Warfare (2014) | `s1_sp64_ship.exe` | None. The comparison tool reads screenshots only. |
+| Black Ops III (2015) | `BlackOps3.exe` (shared) | None. The comparison tool reads screenshots only. |
 
 **Upgrading from an older patcher?** Leave your `.ultrawide.bak` or `.original-<build>.bak` beside the game. If the new `.exe.bak` is missing, the next change copies the verified older backup to the new name. The older file stays intact. If both exist, the patcher checks the new file and stops if it fails verification.
 

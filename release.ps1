@@ -52,8 +52,8 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
 | Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
 | Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
-
-**Experimental research** covers [Advanced Warfare](https://github.com/michael31655/COD-Ultrawide/tree/main/games/AW) and [Black Ops III](https://github.com/michael31655/COD-Ultrawide/tree/main/games/BO3). Both have a screenshot comparison tool. Neither has a patcher yet.
+| Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/AW). No patcher yet. |
+| Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/BO3). No patcher yet. |
 
 New backups use the original EXE name plus .bak. Keep any older backup beside the game. The patcher verifies it and copies it to the new name on your next change.
 
