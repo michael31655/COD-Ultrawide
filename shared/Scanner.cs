@@ -69,7 +69,7 @@ internal static partial class Game
         Require(count > 0 && count <= 96 && optional >= 96 && table + 40 * count <= bytes.Length);
         int found = -1;
         int imageEnd = 0;
-        bool aspect = false, game = false, singlePlayer = false;
+        bool aspect = false, game = false, singlePlayer = false, wrapped = false;
         for (int s = 0; s < count; s++)
         {
             int h = table + 40 * s;
@@ -78,6 +78,9 @@ internal static partial class Game
             if (size == 0) continue;
             Require(start >= table + 40 * count && size > 0 && size <= bytes.Length - start);
             imageEnd = Math.Max(imageEnd, start + size);
+#if WAW
+            wrapped |= Encoding.ASCII.GetString(bytes, h, 8).TrimEnd('\0') == ".bind";
+#endif
             uint flags = BitConverter.ToUInt32(bytes, h + 36);
             if ((flags & 0x60000060u) != 0x40000040u) continue;
             string name = Encoding.ASCII.GetString(bytes, h, 8).TrimEnd('\0');
@@ -118,7 +121,7 @@ internal static partial class Game
         // A changed length must not turn a known Steam layout into a generic
         // scanner match. A title or MP filename alone does not identify SP.
         uncertain = bytes.Length != SteamSize &&
-            (imageEnd == SteamSize || found == SteamOffset || !singlePlayer);
+            (imageEnd == SteamSize || found == SteamOffset || !singlePlayer || wrapped);
         return found;
     }
 
@@ -172,7 +175,7 @@ internal static partial class Game
 #if COD4
             ? "Steam build " + SteamBuild + " verified. Use Auto or Wide 16:9. Applying the patch backs up iw3sp.exe in this folder."
 #else
-            ? "Steam build " + SteamBuild + " verified. In-game results are unverified. Keep the automatic backup and use Auto or Wide 16:9."
+            ? "Steam build " + SteamBuild + " found. Install adds one mod file, faultrep.dll, to this folder. The game EXE is not changed. Remove deletes the mod file."
 #endif
             : "Unverified version. The scanner found a possible ratio. Use Restore original if the image looks wrong.";
         return new Snapshot { Offset = offset, Index = index, RestoreOnly = uncertain,
@@ -185,6 +188,11 @@ internal static partial class Game
         RestoreOnly = state.RestoreOnly;
         observed = state.CurrentHash;
         observedOriginal = state.OriginalHash;
+#if WAW
+        SteamMode = observedOriginal.Replace("-", "") == SteamHash;
+        OldPatch = SteamMode && state.Index >= 0;
+        if (SteamMode && !OldPatch) return RatioPreset();
+#endif
         return state.Index;
     }
 
@@ -199,6 +207,21 @@ internal static partial class Game
             throw new IOException("Close World at War before making changes.");
 #endif
         Snapshot state = Inspect();
+#if WAW
+        if (state.OriginalHash.Replace("-", "") == SteamHash)
+        {
+            if (state.CurrentHash != observed || Detect() != expected)
+                throw new IOException("The game file changed. Reopen the patcher.");
+            // Undo an older file edit first. The game needs its original EXE to start.
+            if (OldPatch)
+                ChangeFromBackup(state.Index, state.OriginalHash, output => { },
+                    () => Hash(Read(Target)) == state.CurrentHash);
+            SetRatioFile(selection);
+            if (Detect() != selection)
+                throw new IOException("The mod file did not verify. Click Remove mod and try again.");
+            return;
+        }
+#endif
         if (state.Index != expected || state.CurrentHash != observed)
             throw new IOException("The game file changed. Reopen the patcher.");
         if (state.RestoreOnly && selection >= 0)

@@ -11,7 +11,7 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 | Game | Download or guide | Single-player EXE | Status |
 | --- | --- | --- | --- |
 | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
-| World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+| World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | **Experimental**, installs a mod file. Starts in game on Steam build 252004 |
 | Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
 | Black Ops (2010), campaign | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
 | Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
@@ -22,13 +22,13 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 **File-tested** means the patcher passed checks on a copy of the EXE. **Confirmed** means a player tested it in game.
 
-**World at War** may fail to launch after patching. If that happens, select **Restore original**.
+**World at War** on Steam will not start with an edited EXE, so its tool works differently. **Install mod** adds one file, `faultrep.dll`, and **Remove mod** deletes it. The game EXE is not changed. The name does not clash with ReShade's `d3d9.dll`, though the two have not been tested together. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one.
 
 ## Installation
 
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
 2. Put the patcher beside the single-player EXE listed above.
-3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE.
+3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE. For World at War, click **Install mod** instead.
 4. Launch the campaign at your monitor's native resolution. Set the aspect ratio to **Auto**. If the picture looks stretched, try **16:9**.
 
 **MW3** includes the HUD fix. If you used an older patcher, select the active preset and click **Apply HUD fix**. If you see **Undo HUD fix**, it's already active.
@@ -49,12 +49,12 @@ Match your exact resolution, especially for the two 21:9 options. For **5120 x 1
 
 ## Switch or undo
 
-Close the game and reopen the patcher. Apply a different preset or click **Restore original**. Keep the `.bak` file beside the game EXE.
+Close the game and reopen the patcher. Apply a different preset or click **Restore original**. Keep the `.bak` file beside the game EXE. For World at War, use **Change ratio** or **Remove mod**.
 
 | Game | Single-player EXE | Automatic backup in the same folder |
 | --- | --- | --- |
 | Call of Duty 4 (2007) | `iw3sp.exe` | `iw3sp.exe.bak` |
-| World at War (2008) | `CoDWaW.exe` | `CoDWaW.exe.bak` |
+| World at War (2008) | `CoDWaW.exe` | None. Click **Remove mod** to undo. |
 | Modern Warfare 2 (2009) | `iw4sp.exe` | `iw4sp.exe.bak` |
 | Black Ops (2010) | `BlackOps.exe` | `BlackOps.exe.bak` |
 | Modern Warfare 3 (2011) | `iw5sp.exe` | `iw5sp.exe.bak` |

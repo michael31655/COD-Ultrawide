@@ -99,11 +99,38 @@ try {
     [IO.File]::WriteAllBytes($target,$bytes)
     Assert-Check (((Get-State) -eq -1) -and !(Test-Path -LiteralPath $backup) -and
         (Get-FileHash -LiteralPath $target).Hash -eq $stock) 'stock detection without writes'
+    $library = Join-Path $dir 'faultrep.dll'
+    if ($Game -eq 'WaW') {
+        # The Steam EXE must stay original. Apply adds faultrep.dll and restore removes it.
+        [IO.File]::WriteAllBytes($library,[byte[]](1,2,3))
+        Confirm-Blocked { Set-Preset -1 4 } 'another mod using faultrep.dll'
+        Assert-Check ((Get-Item -LiteralPath $library).Length -eq 3) 'other faultrep.dll preserved'
+        [IO.File]::Delete($library)
+        $reshade = Join-Path $dir 'd3d9.dll'
+        [IO.File]::WriteAllBytes($reshade,[byte[]](4,5,6))
+        foreach ($i in 0..4) {
+            Set-Preset ($i-1) $i
+            $data = [IO.File]::ReadAllBytes($library)
+            $at = [Text.Encoding]::Latin1.GetString($data).IndexOf("COD-ULTRAWIDE-WAW`0") + 20
+            $want = [single]@((2560/1080),(3440/1440),(3840/1600),(3840/1200),(5120/1440))[$i]
+            Assert-Check (((Get-State) -eq $i) -and [BitConverter]::ToSingle($data,$at) -eq $want -and
+                (Get-FileHash -LiteralPath $target).Hash -eq $stock -and !(Test-Path -LiteralPath $backup)) "preset $i in mod file with original EXE"
+        }
+        Set-Preset 4 -1
+        Assert-Check (!(Test-Path -LiteralPath $library) -and (Get-State) -eq -1 -and
+            !(Test-Path -LiteralPath $backup)) 'remove deletes the mod file and leaves nothing behind'
+        Assert-Check ([Convert]::ToHexString([IO.File]::ReadAllBytes($reshade)) -eq '040506') 'ReShade d3d9.dll untouched'
+        [IO.File]::Delete($reshade)
+    }
     $ratios = @((2560/1080),(3440/1440),(3840/1600),(3840/1200),(5120/1440))
     foreach ($i in 0..4) {
-        Set-Preset ($i-1) $i
         $expected = $bytes.Clone()
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected,$offset)
+        if ($Game -eq 'WaW') {
+            # Reproduce the file edit left by an older patcher.
+            [IO.File]::WriteAllBytes($target,$expected)
+            [IO.File]::WriteAllBytes($backup,$bytes)
+        } else { Set-Preset ($i-1) $i }
         Assert-Check (((Get-State) -eq $i) -and (Get-FileHash -LiteralPath $target).Hash -eq (Get-Hash $expected) -and
             (Get-FileHash -LiteralPath $backup).Hash -eq $stock) "preset $i exact bytes and backup"
     }
@@ -119,8 +146,17 @@ try {
     Assert-Check ((Get-State) -eq 4) 'recognize existing 32:9 patch'
     Set-Preset 4 -1
     Assert-Check (((Get-State) -eq -1) -and (Get-FileHash -LiteralPath $target).Hash -eq $stock) 'byte-identical restore'
-    Set-Preset -1 4
-    Assert-Check ((Get-FileHash -LiteralPath $target).Hash -eq $wide) 'apply 32:9 directly'
+    if ($Game -eq 'WaW') {
+        [IO.File]::WriteAllBytes($target,$expected)
+        [void](Get-State)
+        Set-Preset 4 4
+        Assert-Check ((Get-FileHash -LiteralPath $target).Hash -eq $stock -and (Test-Path -LiteralPath $library) -and
+            (Get-State) -eq 4) 'apply repairs an older file edit'
+        [IO.File]::Delete($library)
+    } else {
+        Set-Preset -1 4
+        Assert-Check ((Get-FileHash -LiteralPath $target).Hash -eq $wide) 'apply 32:9 directly'
+    }
     $expected[100] = $expected[100] -bxor 1
     [IO.File]::WriteAllBytes($target,$expected)
     Confirm-Blocked { Set-Preset 4 -1 } 'externally changed game'
@@ -130,7 +166,7 @@ try {
     Assert-Check (!(Get-ChildItem -LiteralPath $dir -Filter '*.tmp')) 'no staging files'
     Assert-Check ((Get-FileHash -LiteralPath $inputPath).Hash -eq $stock) 'supplied file unchanged'
 } finally {
-    foreach ($item in @($target,$backup)) { [IO.File]::Delete($item) }
+    foreach ($item in @($target,$backup,(Join-Path $dir 'faultrep.dll'))) { [IO.File]::Delete($item) }
     foreach ($alt in $decoys) { [IO.File]::Delete((Join-Path $dir $alt)) }
     try { [IO.File]::Delete($tool); [IO.Directory]::Delete($dir) }
     catch { Write-Verbose "Loaded test tool retained at $tool" }

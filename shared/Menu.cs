@@ -180,6 +180,16 @@ internal sealed class MenuWindow : Form
         }
 #endif
         restore.Enabled = current >= 0;
+#if WAW
+        // Steam installs a mod file. Restore wording is only for an EXE edited by an older patcher.
+        if (Game.SteamMode)
+        {
+            bool installed = current >= 0 && !Game.OldPatch;
+            if (Game.OldPatch) { apply.Enabled = true; apply.BackColor = Lime; }
+            apply.Text = !installed ? "Install mod" : list.SelectedIndex == current ? "Installed" : "Change ratio";
+            restore.Text = Game.OldPatch ? "Restore original" : "Remove mod";
+        }
+#endif
     }
 
     void LoadState(string result)
@@ -187,10 +197,23 @@ internal sealed class MenuWindow : Form
         try
         {
             current = Game.Detect();
+#if WAW
+            bool saved = Game.CheckBackup(Game.SteamMode && !Game.OldPatch ? -1 : current);
+#else
             bool saved = Game.CheckBackup(current);
+#endif
             backupStatus.ForeColor = saved ? Lime : Color.White;
             backupStatus.Text = (saved ? "Backup verified" : "Auto backup on apply") + "    /    " + Game.BackupName;
             state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
+#if WAW
+            if (Game.SteamMode && !Game.OldPatch)
+            {
+                backupStatus.ForeColor = current >= 0 ? Lime : Color.White;
+                backupStatus.Text = current >= 0
+                    ? "Mod installed    /    faultrep.dll" : "Mod not installed    /    CoDWaW.exe is never changed";
+                state.Text = current >= 0 ? "Mod ratio    /    " + Game.Choices[current] : "Game ratio    /    Original 16:9";
+            }
+#endif
             list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             message.ForeColor = Muted;
 #if GHOSTS
@@ -218,7 +241,11 @@ internal sealed class MenuWindow : Form
 #if COD4
                     ? "Campaign patch active. Close COD4 before switching presets or restoring. Keep the backup in this folder."
 #else
-                    ? "Experimental patch detected. Close the game before switching presets or restoring. Keep the backup in this folder."
+                    ? Game.OldPatch
+                        ? "An older patcher changed CoDWaW.exe, which stops the game from starting. Close the game and click Install mod to fix it."
+                        : Game.SteamMode
+                            ? "Start the campaign from Steam as usual. Close the game before changing the ratio or removing the mod."
+                            : "Experimental patch detected. Close the game before switching presets or restoring. Keep the backup in this folder."
 #endif
                     : Game.ProfileMessage);
 #elif MW3
@@ -239,6 +266,9 @@ internal sealed class MenuWindow : Form
             state.Text = "Check the game file and backup";
             backupStatus.ForeColor = Color.FromArgb(255, 199, 125);
             backupStatus.Text = "Expected backup    /    " + Game.BackupName;
+#if WAW
+            if (Game.SteamMode && !Game.OldPatch) backupStatus.Text = "Mod file    /    faultrep.dll";
+#endif
             list.SelectedIndex = Game.Choices.Length - 1;
             message.ForeColor = Color.FromArgb(255, 199, 125);
             message.Text = ex.Message;
@@ -251,6 +281,15 @@ internal sealed class MenuWindow : Form
         try
         {
             Game.Change(current, selection);
+#if WAW
+            if (Game.SteamMode)
+            {
+                LoadState(selection < 0
+                    ? "Mod removed. The game is back to its original 16:9."
+                    : "Mod installed. Start the campaign from Steam and use your native resolution on Auto or Wide 16:9. To undo, close the game and click Remove mod.");
+                return;
+            }
+#endif
 #if GHOSTS_TEST
             LoadState(null);
 #else

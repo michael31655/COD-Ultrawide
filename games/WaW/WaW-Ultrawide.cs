@@ -1,6 +1,6 @@
 [assembly: System.Reflection.AssemblyTitle("World at War Ultrawide - Experimental")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - World at War (Experimental)")]
-[assembly: System.Reflection.AssemblyDescription("Experimental single-player patcher. Steam build 252004 file-tested. Gameplay unverified.")]
+[assembly: System.Reflection.AssemblyDescription("Experimental single-player patcher. Steam build 252004. CoDWaW.exe stays original.")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 internal static partial class Game

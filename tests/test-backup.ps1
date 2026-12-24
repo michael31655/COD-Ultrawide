@@ -22,6 +22,8 @@ if (Get-Process -Name $processName -ErrorAction SilentlyContinue) { throw "Close
 $source = Get-PatcherPath $Game -UseRelease:$UseRelease
 $toolName = Split-Path $source -Leaf
 $stock = (Get-FileHash -LiteralPath $OriginalFile).Hash
+# Steam WaW uses faultrep.dll. Synthetic WaW files still use the file edit.
+$ratioFile = $Game -eq 'WaW' -and $stock -eq '732900D158982C33E3121F0B86D22230BE79839BBCBFE3BDFC1238F408A7D64D'
 $folder = [IO.Directory]::CreateDirectory((Join-Path ([IO.Path]::GetTempPath()) ('backup-test-'+[guid]::NewGuid().ToString('N')))).FullName
 $tool = Join-Path $folder $toolName
 $target = Join-Path $folder "$processName.exe"
@@ -78,10 +80,38 @@ try {
     Assert-Backup ($form.Text -eq $title -and $list.SelectedIndex -eq 4 -and
         ($modes -join ',') -eq ($expectedModes -join ',')) 'game title, all five menu options and default without config'
     Assert-Backup ($list.AccessibleName -eq 'Aspect ratio and resolution' -and $previewPanel.Visible -and
-        $apply.Text -eq 'Apply patch' -and $restore.Text -eq 'Restore original' -and
+        $apply.Text -eq $(if ($ratioFile) { 'Install mod' } else { 'Apply patch' }) -and
+        $restore.Text -eq $(if ($ratioFile) { 'Remove mod' } else { 'Restore original' }) -and
         $previewPanel.Bottom -le $list.Top -and $list.Bottom -le $status.Top -and
         $status.Bottom -le $apply.Top -and $apply.Left -gt $restore.Right -and
         $restore.Top -eq $apply.Top) 'preview, selector, backup and buttons share the same layout'
+    if ($ratioFile) {
+        $library = Join-Path $folder 'faultrep.dll'
+        try {
+            Assert-Backup ($apply.Enabled -and !$restore.Enabled -and $status.Text.Contains('Mod not installed') -and !(Test-Path -LiteralPath $backup) -and
+                !(Test-Path -LiteralPath $library)) 'opening writes nothing'
+            Save-BackupPreview 'before'
+            $apply.PerformClick()
+            Assert-Backup ((Test-Path -LiteralPath $library) -and $restore.Enabled -and $apply.Text -eq 'Installed' -and
+                (Get-FileHash -LiteralPath $target).Hash -eq $stock -and !(Test-Path -LiteralPath $backup) -and
+                $status.Text.Contains('Mod installed')) 'install adds only the mod file'
+            Save-BackupPreview 'active'
+            $restore.PerformClick()
+            Assert-Backup (!(Test-Path -LiteralPath $library) -and $apply.Enabled -and !$restore.Enabled -and
+                (Get-FileHash -LiteralPath $target).Hash -eq $stock) 'restore removes the ratio file'
+            $patched = [IO.File]::ReadAllBytes($OriginalFile)
+            [BitConverter]::GetBytes([single](32/9)).CopyTo($patched,0x4AFAC0)
+            [IO.File]::WriteAllBytes($target,$patched)
+            Copy-Item -LiteralPath $OriginalFile -Destination $legacy
+            Update-BackupWindow
+            Assert-Backup ($apply.Enabled -and $apply.Text -eq 'Install mod' -and $restore.Enabled -and
+                $restore.Text -eq 'Restore original') 'older file edit can be repaired'
+            $apply.PerformClick()
+            Assert-Backup ((Get-FileHash -LiteralPath $target).Hash -eq $stock -and (Test-Path -LiteralPath $library) -and
+                (Get-FileHash -LiteralPath $legacy).Hash -eq $stock) 'apply repairs an older file edit'
+        } finally { [IO.File]::Delete($library) }
+        return
+    }
     $list.SelectedIndex = 4
     Assert-Backup ($apply.Enabled -and !$restore.Enabled -and !(Test-Path -LiteralPath $backup) -and
         $status.Text.Contains($name) -and $status.Text.Contains('on apply')) 'opening shows planned filename without writing'

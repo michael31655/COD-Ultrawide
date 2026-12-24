@@ -46,7 +46,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Game | Single-player EXE | Status |
 | --- | --- | --- |
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
-| World at War (2008), campaign | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+| World at War (2008), campaign | `CoDWaW.exe` | **Experimental**, Steam build 252004, game file stays original |
 | Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Steam build 25374375, file-tested |
 | Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
 | Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
@@ -57,7 +57,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 New backups use the original EXE name plus .bak. Keep any older backup beside the game. The patcher verifies it and copies it to the new name on your next change.
 
-A World at War campaign launch failure has been reported. MW3 includes the HUD fix. For an existing aspect-only patch, select the active preset and click **Apply HUD fix**. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
+World at War no longer edits the Steam EXE, which stopped the game from starting. If you used the older patcher, click **Install mod** in the new one to fix it. **Remove mod** undoes it. MW3 includes the HUD fix. For an existing aspect-only patch, select the active preset and click **Apply HUD fix**. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
 '@
     & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }

@@ -5,7 +5,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | Campaign | Single-player EXE | Evidence |
 | --- | --- | --- |
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
-| [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Experimental - launch failure reported |
+| [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Experimental. Installs a mod file. Starts in game, picture not confirmed yet |
 | [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | File-tested |
 | [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Experimental |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD |
@@ -16,17 +16,45 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 
 Advanced Warfare may have a different launcher. Compare the native view and each affected screen element before deciding which controls are useful. A five-preset menu is optional for this game. The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation.
 
+## Resume here (December 24, 2026)
+
+**The World at War source and patcher are on `main`, but the v1.0.0 download is still the old one.** The Steam version refuses an edited EXE with `Application load error 3:0000065432`. The tool now installs a small mod file, `faultrep.dll`, that sets the ratio as the game starts. The EXE is never edited. The player ran the build below and the game started. How the picture and HUD looked was not reported. Read the [WaW handoff](docs/WaW.md) before changing anything.
+
+### Next steps
+
+1. Ask the player whether 32:9 looks right in the campaign, including the HUD, and whether it works with ReShade installed. Record the answer in the WaW handoff, README and release notes.
+2. With the player's go-ahead, replace `WaW-Ultrawide-patcher.exe` on the v1.0.0 release with the committed copy and update the World at War text in the release notes. The current download is the old EXE editor that stops the game from starting, and the README links to it. Verify the public download against the SHA-256 in the WaW handoff.
+3. Test Black Ops II in game. Its EXE has the same layout as World at War and may refuse its edit the same way.
+4. When convenient, run the full suite on Windows, which needs PowerShell 7. The current EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
+
+The local project folder is not a Git checkout. To push, clone the repository separately, check that `main` has not moved and copy the changed files in. Git on the player's PC is signed in to GitHub. GitHub CLI and PowerShell 7 are not installed there.
+
+## Working with the player
+
+- Hand over a finished build in the game folder. The player runs it, starts the game and reports what happened. Do not ask the player to run build or test commands.
+- Ask before changing how a tool is used. Games that edit their EXE keep **Apply patch**, the automatic `.bak` backup and **Restore original**. World at War on Steam uses **Install mod** and **Remove mod** and makes no backup, as the player requested.
+- Stay on the requested game and task. Get the exact error message before designing a fix.
+- Build and test on Windows. Use a session that runs directly on the player's PC. The cloud session that did this work had no Windows shell and no write access to GitHub.
+- The tools are for single-player only.
+- Push or publish only when the player asks.
+
+### Building without Windows
+
+Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) on Windows. The current WaW test build was made elsewhere. To reproduce it, compile with `mcs -langversion:5 -nostdlib -noconfig` and reference `mscorlib`, `System`, `System.Core`, `System.Drawing` and `System.Windows.Forms` from the `v4.5` folder of [mono/reference-assemblies](https://github.com/mono/reference-assemblies). Never compile against the installed Mono runtime libraries. The result passes tests on Linux and then fails on Windows with "Method not found". Check that every referenced method exists in those assemblies before handing the EXE over.
+
 ## Project layout
 
 - `games/<ID>/` holds the profile, standalone `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. AW and BO3 have diagnostic guides. Both use [compare_view.py](shared/compare_view.py). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
 - [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all seven released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
-- [SingleOffset.cs](shared/SingleOffset.cs) handles MW2, BO1, BO2 and Ghosts. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
+- [SingleOffset.cs](shared/SingleOffset.cs) handles MW2, BO1, BO2 and Ghosts. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [RatioFile.cs](shared/RatioFile.cs) adds and removes the `faultrep.dll` used by the Steam version of WaW. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
 - [Backup.cs](shared/Backup.cs) handles recovery. Change only the sibling campaign file. Leave multiplayer, separate Zombies executables and settings alone.
 - `tests/` contains shared suites and paths. `bin/<ID>/` contains local builds and previews. Keep older builds, retired prototypes, game files, backups and private paths out of Git.
 
 An active patch selects its own preset. For an unpatched game, MW2 and BO1 read `players/config.cfg` and MW3 reads `players2/config.cfg`. The fallback for all games is 32:9.
 
 ## Backup compatibility
+
+This applies to every tool that edits its EXE. World at War on Steam uses it only to undo an edit left by an older patcher.
 
 Append `.bak` to the complete EXE filename. Opening the menu checks the backup without writing anything. Use the previous `.ultrawide.bak` or `.original-<build>.bak` only when the new file is absent. Verify that older backup and copy it to the new name on the next change, including restore. Never overwrite either file or bypass a corrupt new backup.
 
@@ -35,6 +63,8 @@ On first apply, verify the unpatched bytes, write a unique temporary file beside
 ## Manual recovery
 
 If the patcher will not open, close the game and show file extensions in Explorer. Move the patched EXE aside. Copy the verified backup for the same build and rename the copy to the [original filename](README.md#switch-or-undo). Keep the backup intact.
+
+For World at War on Steam, close the game and delete `faultrep.dll` from the game folder.
 
 ## Verification
 
@@ -58,7 +88,7 @@ $originals = @{
 
 `-Preview` saves menu images in `bin/<ID>/` without launching a game. Add `-AllowMissing` for partial checks. This skips missing originals and uses simulated files for any missing COD4 or World at War menu tests.
 
-The latest release check passed 364 checks using six Steam originals and synthetic fixtures. COD4 was unavailable, so its scanner, menu and backup tests used simulated data. Repeat with a real `iw3sp.exe` when available. A full run with all seven originals should report 388 checks. File tests cannot establish launch or visual behavior.
+The latest release check passed 364 checks using six Steam originals and synthetic fixtures. COD4 was unavailable, so its scanner, menu and backup tests used simulated data. Repeat with a real `iw3sp.exe` when available. That count predates the new WaW method, which changes the WaW totals. Record the new number after the next full Windows run. File tests cannot establish launch or visual behavior.
 
 The [backup suite](tests/test-backup.ps1) checks controls, presets, apply, reopen, switch, restore and reapply. It covers legacy backups, conflicting or corrupt files, missing backups, blocked paths and locked targets. A rejected operation must leave existing files intact and clear temporary files. Preserve the backup timestamp. Never create a new backup from patched bytes.
 

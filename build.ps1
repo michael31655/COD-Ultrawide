@@ -8,10 +8,13 @@ foreach ($id in $Game) {
     $output = Join-Path $bin "$id-Ultrawide-patcher.exe"
     $files = @('shared\Menu.cs','shared\Backup.cs',"games\$id\$id-Ultrawide.cs")
     if ($id -in 'COD4','WaW') { $files += 'shared\Scanner.cs' }
-    elseif ($id -ne 'MW3') { $files += 'shared\SingleOffset.cs' }
+    if ($id -eq 'WaW') { $files += 'shared\RatioFile.cs' }
+    if ($id -notin 'COD4','WaW','MW3') { $files += 'shared\SingleOffset.cs' }
     $sources = $files | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $symbol = $id.ToUpperInvariant()
-    & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ "/define:$symbol" "/out:$output" @sources
+    $extra = @()
+    if ($id -eq 'WaW') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\WaW\ratio\faultrep.dll') + ',ratio.dll' }
+    & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ "/define:$symbol" "/out:$output" @extra @sources
     if ($LASTEXITCODE -ne 0) { throw "$id compilation failed." }
     Get-FileHash -LiteralPath $output
 }
