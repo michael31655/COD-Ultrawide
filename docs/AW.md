@@ -1,12 +1,14 @@
 # Advanced Warfare campaign at 32:9
 
+**Experimental.** The [screenshot comparison tool](../games/AW) measures relative scale. Native gameplay, field of view and HUD behavior still need confirmation at 32:9.
+
 **Goal** — Retain the original vertical field of view and correct center proportions while showing additional world detail on both sides. Check aiming, weapon framing, menus, HUD and movies separately. Target the original Windows Steam campaign, app 209650, `s1_sp64_ship.exe`. The user has not yet tested the campaign. There is no AW release build.
 
 ## Launcher design
 
 The launcher may use a different interface from the seven aspect patchers. Decide which controls belong in it after comparing stock gameplay, the HUD, menus and movies at 32:9. If the game already expands the view correctly, skip the five-preset selector. Offer only corrections for the affected parts and explain what each option changes. Keep detection read-only and offer verified backup and restore for any file the tool changes.
 
-The [comparison script](../games/AW/compare-aw-view.py) is a diagnostic aid. Run it from the project root. See the [maintainer guide](../HANDOFF.md) before adding a build.
+The [comparison script](../shared/compare_view.py) is a diagnostic aid. Run it from the project root. See the [maintainer guide](../HANDOFF.md) before adding a build.
 
 ## Local baseline
 
@@ -36,7 +38,7 @@ No player configuration or Steam screenshots were available at inspection. The f
 
 ## Read-only measurement
 
-Run `python games/AW/compare-aw-view.py reference.png wide.png` with NumPy and Pillow. The tool measures relative X and Y magnification in several scene regions. It reads both images and writes no files. The measurements assume the same camera and an uncropped frame. Reject weak or ambiguous matches and visually confirm results. It cannot recover absolute FOV from those two frames alone.
+Run `python shared/compare_view.py reference.png wide.png` with NumPy and Pillow. The tool measures relative X and Y magnification in several scene regions. It reads both images and writes no files. The measurements assume the same camera and an uncropped frame. Reject weak or ambiguous matches and visually confirm results. It cannot recover absolute FOV from those two frames alone.
 
 - Both scales near 1 with extra scenery at the sides indicate horizontal expansion. Leave the world projection alone.
 - X near 2 with Y near 1 at 32:9 suggests a stretched 16:9 image. Check the selected aspect and display scaling before FOV.

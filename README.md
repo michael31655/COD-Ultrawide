@@ -1,6 +1,6 @@
 # COD Ultrawide
 
-Portable aspect-ratio patchers for the original Call of Duty single-player games on Windows x64. Choose the patcher for your game below. Each download is a standalone Windows EXE from the [latest release](https://github.com/michael31655/COD-Ultrawide/releases/latest). No installer or compilation required.
+Portable aspect-ratio patchers for the original Call of Duty single-player games on Windows x64. Choose the patcher for your game below. Each of the seven patchers is a standalone Windows EXE from the [latest release](https://github.com/michael31655/COD-Ultrawide/releases/latest). No installer or compilation required.
 
 **Backups are automatic.** The first time you click **Apply patch**, the tool saves and verifies the original EXE in the same folder before changing the game. The menu shows the exact backup name. To undo a patch, close the game and click **Restore original**.
 
@@ -15,6 +15,10 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 | Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
 | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
 | World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+
+### Experimental campaign research
+
+[Advanced Warfare (2014)](games/AW) and [Black Ops III (2015)](games/BO3) have a shared [screenshot comparison tool](shared/compare_view.py). It can help identify stretching and zoom at 32:9. Neither game has a patcher yet. The tool runs outside the game and leaves installed files untouched.
 
 **World at War (2008) is Experimental.** A player reported that the campaign would not launch after patching. If this happens, close the game and select **Restore original**. The cause is still unknown.
 
@@ -95,6 +99,6 @@ $originals = @{
 .\test-all.ps1 -Originals $originals -Preview -UseRelease
 ```
 
-`-Preview` saves menu images in `bin/<ID>/` without launching a game. Add `-AllowMissing` for partial checks. This skips missing originals and uses simulated files for any missing COD4 or World at War menu tests. See the [maintainer guide](HANDOFF.md) for the [per-game handoffs](docs), test details and release procedure. [Advanced Warfare](docs/AW.md) is under investigation and has no download yet.
+`-Preview` saves menu images in `bin/<ID>/` without launching a game. Add `-AllowMissing` for partial checks. This skips missing originals and uses simulated files for any missing COD4 or World at War menu tests. See the [maintainer guide](HANDOFF.md) for the [per-game handoffs](docs), test details and release procedure.
 
 The WSGF reports for [Ghosts](https://www.wsgf.org/dr/call-duty-ghosts), [Call of Duty 4](https://www.wsgf.org/dr/call-duty-4-modern-warfare) and [World at War](https://www.wsgf.org/dr/call-duty-world-war) describe the 16:9 value used by these tools.

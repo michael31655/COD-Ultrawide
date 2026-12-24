@@ -1,6 +1,6 @@
-"""Read-only screen geometry check for two stationary, uncropped gameplay captures.
+"""Experimental Advanced Warfare and Black Ops III campaign tool. Read-only screen geometry check for two stationary, uncropped gameplay captures.
 
-Usage: python compare-aw-view.py reference-16x9.png wide.png
+Usage: python shared/compare_view.py reference-16x9.png wide.png
 Requires NumPy and Pillow. No process, Steam or game file access.
 """
 import argparse

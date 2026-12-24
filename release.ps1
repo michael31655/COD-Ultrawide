@@ -53,6 +53,8 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
 | World at War (2008), campaign | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
 
+**Experimental research** covers [Advanced Warfare](https://github.com/michael31655/COD-Ultrawide/tree/main/games/AW) and [Black Ops III](https://github.com/michael31655/COD-Ultrawide/tree/main/games/BO3). Both have a screenshot comparison tool. Neither has a patcher yet.
+
 New backups use the original EXE name plus .bak. Keep any older backup beside the game. The patcher verifies it and copies it to the new name on your next change.
 
 A World at War campaign launch failure has been reported. MW3 includes the HUD fix. For an existing aspect-only patch, select the active preset and click **Apply HUD fix**. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.

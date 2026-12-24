@@ -11,13 +11,14 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
 | [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Experimental - launch failure reported |
-| [Advanced Warfare (2014)](docs/AW.md) | `s1_sp64_ship.exe` | Research only, no patcher |
+| [Advanced Warfare (2014)](docs/AW.md) | `s1_sp64_ship.exe` | Experimental, screenshot comparison only |
+| [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | Experimental, screenshot comparison only |
 
 Advanced Warfare may have a different launcher. Compare the native view and each affected screen element before deciding which controls are useful. A five-preset menu is optional for this game. The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation.
 
 ## Project layout
 
-- `games/<ID>/` holds the profile, standalone `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. AW has a read-only comparison script.
+- `games/<ID>/` holds the profile, standalone `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. AW and BO3 have diagnostic guides. Both use [compare_view.py](shared/compare_view.py). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
 - [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all seven released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
 - [SingleOffset.cs](shared/SingleOffset.cs) handles MW2, BO1, BO2 and Ghosts. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
 - [Backup.cs](shared/Backup.cs) handles recovery. Change only the sibling campaign file. Leave multiplayer, separate Zombies executables and settings alone.
