@@ -1,6 +1,6 @@
 # Black Ops III (2015) campaign handoff
 
-**Experimental.** The [comparison guide](../games/BO3) covers screenshots only. No patcher or in-game confirmation exists for this project yet. Keep multiplayer and Zombies out of scope.
+**Experimental.** The [comparison guide](../games/BO3) covers screenshots only. A [DLL test build](../experiments/BO3-DLL-test/README.md) is waiting for the player's first test. Nothing is confirmed in game yet. Keep multiplayer and Zombies out of scope.
 
 ## Steam baseline
 

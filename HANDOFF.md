@@ -12,14 +12,14 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Experimental. DLL build awaiting the player's test |
 | [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
 | [Advanced Warfare (2014)](docs/AW.md) | `s1_sp64_ship.exe` | Confirmed in game at 5120 x 1440, including the HUD. Installs a mod file |
-| [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | Experimental, screenshot comparison only |
+| [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | DLL build awaiting the player's test |
 | [Infinite Warfare (2016)](docs/TODO.md#infinite-warfare) | `iw7_ship.exe` (shared) | DLL build awaiting the player's test |
 
 The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation. The [to-do list](docs/TODO.md) covers open work on Black Ops, Black Ops II, Advanced Warfare, Infinite Warfare and Black Ops III.
 
 ## Resume here (December 24, 2026)
 
-**The notes and the source for the three DLL test builds are on `main`.** The player asked for this push on December 24, 2026. None of the three has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. The retired HUD test source is also only there. Ask before adding a download or marking a game confirmed.
+**The notes and the source for the four DLL test builds are on `main`.** The builds are for Black Ops, Black Ops II, Infinite Warfare and Black Ops III. The player asked for the pushes on December 24, 2026, and for the README and release notes to match. None of the four has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. The retired HUD test source is also only there. Ask before adding a download or marking a game confirmed.
 
 **The World at War source and patcher are on `main`, and the v1.0.0 download was replaced with the same build on December 24, 2026.** The Steam version refuses an edited EXE with `Application load error 3:0000065432`. The tool now installs a small mod file, `faultrep.dll`, that sets the ratio as the game starts. The EXE is never edited. The player confirmed it in game on December 24, 2026. Read the [WaW handoff](docs/WaW.md) before changing anything.
 
@@ -29,8 +29,8 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **Retired: Black Ops HUD margin test (not on GitHub).** On December 24, 2026 the player tested a separate build that adds a margin at the screen edges. The HUD looked better, but the game closed when the player died. Do not publish this build or merge it into the regular patcher.
 
-- **Evidence:** Steam logged the test run from 05:48:17 to 05:50:59 with exit code `0x8000DEAD`. Windows recorded no application fault and there is no dump. In `BlackOps.exe` that code appears once, in a function at VA `0x523050` that calls the Steam DRM code and then `ExitProcess`. So the game closed itself on purpose through its copy protection path.
-- **Likely cause:** the HUD build changes 80 bytes, most of them in program code at VA `0x4B88DA` and `0x4B8957`. The regular patch changes one data value and no code. Which check fired was not traced, so this is strongly indicated, not proven.
+- **Evidence:** Steam logged the test run from 05:48:17 to 05:50:59 with exit code `0x8000DEAD`. Windows recorded no application fault and there is no dump. That code belongs to the game's copy protection, so the game closed itself on purpose.
+- **Likely cause:** the HUD build changes 80 bytes, most of them in program code at VA `0x4B88DA` and `0x4B8957`. The regular patch changes one data value and no code. A later read-only check found that loading a save, as the game does after a death, runs a check that covers the changed code. The regular patch passes it. This was worked out from the file, not seen in the game.
 - **Regular patch:** it ran from 05:27:00 to 05:32:14 the same morning and exited with code 0. Whether the player died in that run is unknown.
 - **Also different in the crash run:** the game was switched to windowed mode about 80 seconds before it closed. That does not explain the exit code.
 - **Do not** adjust the code edit to get around the protection, and do not disable the check. Any other edit to the EXE's code carries the same risk.
@@ -70,17 +70,43 @@ If it passes, the next step is to turn it into the regular Black Ops patcher and
 - **Test plan:** start the campaign once without the mod at 5120 x 1440 and take screenshots of the HUD, the mission map and a cutscene. Then install the mod and compare.
 - **After the test:** read `COD-Ultrawide-IW.log` in the game folder and the exit code in Steam's `logs/gameprocess_log.txt`. If the game refuses to start or closes itself only with the mod, stop there and do not work around the protection.
 
+**Ready for the player's test: Black Ops III DLL build (source only, no download).** The player asked for it on December 24, 2026. Design, ban risk, test plan and log guide are in [experiments/BO3-DLL-test](experiments/BO3-DLL-test/README.md). The installer adds `hid.dll`, which uses the Advanced Warfare method. `BlackOps3.exe` stays original.
+
+- **Checked:** the DLL in nine cases of a stand-in 64-bit program with the game's memory layout, and 39 installer checks on copies.
+- **Not checked:** the real game, with or without the mod. Whether the 16:9 value exists after unpacking, and what it controls, is an inference.
+- **Online risk:** campaign, multiplayer and Zombies share one EXE. The player's PC already had an outbound firewall block for it. Remove the mod before going online.
+- **Installer:** `BO3-DLL-test-installer.exe`, SHA-256 `2FF5AA21...`, copied to the game folder but not run.
+- **Test order:** without the mod, then the **Check only** entry over about five starts, then 32:9.
+- **After the test:** read `COD-Ultrawide-BO3.log` in the game folder and the exit code in Steam's `logs/gameprocess_log.txt`. If the game refuses to start or closes itself only with the mod, stop there and do not work around the protection.
+
 ### Next steps
 
 1. Have the player test the Black Ops DLL build with the plan above.
 2. Have the player test the Black Ops II DLL build. Its EXE has the same layout as World at War, so the older EXE patcher is likely to be refused.
 3. Have the player test the Infinite Warfare DLL build with the plan above.
-4. At the next World at War or Black Ops rebuild, remove "Experimental" from that tool's window title and file details, and update the title check in `tests/test-backup.ps1`. Both current EXEs still show it. For World at War, ask the player whether the mod works with ReShade installed, which has not been reported.
-5. Ask the player whether Advanced Warfare's menus are readable in borderless mode and whether its movies stretch. See the [to-do list](docs/TODO.md#advanced-warfare).
-6. After every game is confirmed working, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
-7. When convenient, run the full suite on Windows, which needs PowerShell 7. The released World at War EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
+4. Have the player test the Black Ops III DLL build with the plan above.
+5. Have the player play about 30 minutes each of Call of Duty 4, Black Ops, Modern Warfare 3 and Ghosts, with a few deaths and a level change.
+6. At the next World at War or Black Ops rebuild, remove "Experimental" from that tool's window title and file details, and update the title check in `tests/test-backup.ps1`. Both current EXEs still show it. For World at War, ask the player whether the mod works with ReShade installed, which has not been reported.
+7. Ask the player whether Advanced Warfare's menus are readable in borderless mode and whether its movies stretch. See the [to-do list](docs/TODO.md#advanced-warfare).
+8. After every game is confirmed working, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
+9. When convenient, run the full suite on Windows, which needs PowerShell 7. The released World at War EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
 
 The local project folder is not a Git checkout. To push, clone the repository separately, check that `main` has not moved and copy the changed files in. Git on the player's PC is signed in to GitHub. GitHub CLI and PowerShell 7 are not installed there. To change the release without them, push a one-time GitHub Actions workflow on a temporary branch, check the result and delete the branch.
+
+## EXE patch or DLL
+
+The player asked on December 24, 2026 which method is most stable for the released EXE patches. MW2 was left out because it is already fully played. The check was read only.
+
+**Recommendation: keep the EXE patch for all four.** A DLL makes the same change in memory each time the game starts, and it adds new ways to fail, such as timing, antivirus flags and clashes with other mods. It only helps where the EXE cannot be edited, as with World at War and Advanced Warfare. The player has not replied to this yet.
+
+| Game | Best method | Reason |
+| --- | --- | --- |
+| Call of Duty 4 | EXE patch | One stored number, no game code. Steam accepted the edited EXE. |
+| Black Ops | EXE patch for the ratio | A DLL would write the same number. A DLL is only worth it for the HUD margin. |
+| Modern Warfare 3 | EXE patch | The fix is in game code, so a DLL would have to rewrite code while the game runs. |
+| Ghosts | EXE patch | One stored number, no game code. |
+
+**Still open:** the logged runs with the current patches are short, about 2 minutes for Call of Duty 4, 5 for Black Ops, 36 seconds for Modern Warfare 3 and 7 for Ghosts. All closed normally. No deaths are on record.
 
 ## Working with the player
 
@@ -151,7 +177,7 @@ The WSGF reports for [Ghosts](https://www.wsgf.org/dr/call-duty-ghosts), [Call o
 
 ## Publishing
 
-The game tables in the README, [release.ps1](release.ps1) and the GitHub release notes share the same labels. Use "Confirmed in game, file-tested on Steam build N" once the player confirms a game. **Works** shows whether the patcher offered there is confirmed, in testing or known to be broken. **Full campaign** is checked only when the player reports finishing the whole campaign with the patch installed and no issues. The player edits the release notes directly, so read the live text before changing it.
+The game tables in the README, [release.ps1](release.ps1) and the GitHub release notes share the same labels. Use "Confirmed in game, file-tested on Steam build N" once the player confirms a game. **Works** shows whether the game is confirmed, in testing or known to be broken. A test build without a download counts as in testing. **Full campaign Tested** is checked only when the player reports finishing the whole campaign with the patch installed and no issues. The player edits the release notes directly, so read the live text before changing it.
 
 Keep game tables in original release order, oldest first. Include the year in each row.
 

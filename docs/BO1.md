@@ -21,8 +21,8 @@ The player reported that the patch works. They later reported three HUD faults: 
 | Saved settings | `r_mode "5120x1440"`, `r_aspectRatio "auto"`, `r_fullscreen "1"` in `players/config.cfg` |
 
 - **Steam protection:** there is no `.bind` wrapper and the code is readable on disk. The EXE is a Steam CEG build: its debug path contains `CoDSteam_CEG_bin` and Steam's app manifest lists it under `checkguid`. The ratio edit did not stop the game from working.
-- **HUD edit retired:** a separate test build moved the HUD by changing program code. The HUD looked better, but the game closed itself with exit code `0x8000DEAD` when the player died. Do not publish it or repeat a code edit.
-- **Other players' copies (unconfirmed):** CEG can produce a different EXE for each Steam account. If it does here, the full-file hash check would reject those copies as an unknown version. All testing so far used one player's copy. If someone reports that error, compare their EXE before changing the check.
+- **HUD edit retired:** a separate test build moved the HUD by changing program code. The HUD looked better, but the game closed itself with exit code `0x8000DEAD` when the player died. A later read-only check found the likely cause: loading a save runs a check that covers the code this build changed. The regular patch passes that check. Do not publish the HUD build or repeat a code edit.
+- **Other players' copies (likely, unconfirmed):** CEG can produce a different EXE for each Steam account. If it does here, the full-file hash check would reject those copies as an unknown version. All testing so far used one player's copy. If someone reports that error, compare their EXE before changing the check.
 - **No borderless mode:** the confirmed test used fullscreen. The EXE has no `r_noborder` setting, its windowed style (`0x10C80000`) includes a title bar, and it has no DPI manifest, so Windows display scaling would also limit the window size. The player decided on December 24, 2026 not to add borderless. Do not start it unless they ask again.
 
 ## File details

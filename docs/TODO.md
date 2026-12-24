@@ -1,6 +1,6 @@
 # To do
 
-Work agreed with the player, last checked on December 24, 2026. Advanced Warfare is released and confirmed in game, with a few checks left. Black Ops and Black Ops II have DLL test builds waiting for the player's first test. Infinite Warfare has one too. Black Ops III has no code yet. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+Work agreed with the player, last checked on December 24, 2026. Advanced Warfare is released and confirmed in game, with a few checks left. Black Ops and Black Ops II have DLL test builds waiting for the player's first test. Infinite Warfare and Black Ops III have them too. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
@@ -8,9 +8,15 @@ Work agreed with the player, last checked on December 24, 2026. Advanced Warfare
 | [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus and movies |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
-| [Black Ops III (2015)](#black-ops-iii) | On the list, campaign only | Find out what is wrong at 32:9 |
+| [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Later | Wait until every game is confirmed working |
+
+## Longer play for the EXE patches
+
+An EXE patch is the better method for these four games. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll). The logged runs so far are short.
+
+- [ ] Play about 30 minutes each of Call of Duty 4, Black Ops, Modern Warfare 3 and Ghosts, with a few deaths and a level change.
 
 ## Black Ops
 
@@ -56,7 +62,8 @@ The regular patcher is confirmed and published. The DLL build is a separate test
 
 - [ ] Get screenshots at 5120 x 1440 of a mission with the HUD, a hub area, the pause menu and a cutscene. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Black_Ops_3) reports that the HUD, menus and hub areas stretch but missions look fine.
 - [ ] Decide whether the fault can be fixed by changing a value. A HUD fix may need changes to protected code, which this project does not attempt.
-- [ ] If it can be fixed, discuss the method with the player before writing code.
+- [x] Build a DLL test version. The player approved it on December 24, 2026, before the screenshots. See [experiments/BO3-DLL-test](../experiments/BO3-DLL-test/README.md).
+- [ ] Have the player test it: without the mod, then **Check only**, then 32:9.
 
 **Method:** a DLL, not an EXE edit. The code and most of `.rdata` in `BlackOps3.exe` are encrypted on disk. Another DLL mod setup [started only about half the time](https://github.com/Callum-Bell/BO3-Mod-Check-Patch/issues/4) after an October 2026 game update, so test launches repeatedly.
 
