@@ -6,9 +6,9 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
-[assembly: System.Reflection.AssemblyTitle("MW3 Ultrawide")]
+[assembly: System.Reflection.AssemblyTitle("MW3 Ultrawide - Experimental")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare 3")]
-[assembly: System.Reflection.AssemblyDescription("Single-player ultrawide patcher for iw5sp.exe, Steam build 24615914.")]
+[assembly: System.Reflection.AssemblyDescription("Experimental campaign patcher for iw5sp.exe, Steam build 24615914.")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 internal static partial class Game
@@ -62,7 +62,7 @@ internal static partial class Game
     {
         FileInfo info = new FileInfo(file);
         if (!info.Exists)
-            throw new IOException("Place MW3-Ultrawide.exe in the same folder as iw5sp.exe, then reopen it.");
+            throw new IOException("Place the MW3 patcher in the same folder as iw5sp.exe, then reopen it.");
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
         if (info.Length != Size)

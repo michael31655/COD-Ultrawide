@@ -147,7 +147,7 @@ Two copies of the original float exist. Inspection of the aspect selector identi
 
 ## Modern Warfare 3
 
-**Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The v1.0.0 download keeps its original filename. Keep MW3 Experimental until the HUD, aiming, menus and cutscenes have been checked in game.
+**Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The public patcher changes the world aspect ratio only. Keep MW3 Experimental until the HUD, aiming, menus and cutscenes have been checked in game.
 
 Ultrawide for the original Modern Warfare 3 (2011) single player, same presets and portable workflow as MW2. Compile MW2-Ultrawide.cs and MW3-Ultrawide.cs together with /define:MW3. The profile uses fixed offsets and a known original hash. `Preferred()` reads `players2/config.cfg`. That file was absent on the reviewed installation. If the file or a supported resolution is missing, the menu defaults to 32:9. Check the selected preset before applying.
 

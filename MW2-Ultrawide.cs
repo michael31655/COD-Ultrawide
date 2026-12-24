@@ -276,7 +276,7 @@ internal sealed class MenuWindow : Form
 #elif WAW
         Text = "World at War Ultrawide - Experimental";
 #elif MW3
-        Text = "MW3 Ultrawide";
+        Text = "MW3 Ultrawide - Experimental";
 #else
         Text = "MW2 Ultrawide";
 #endif
@@ -299,7 +299,7 @@ internal sealed class MenuWindow : Form
 #elif WAW
         Caption("WORLD AT WAR   /   2008     \u2022     SINGLE PLAYER     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
 #elif MW3
-        Caption("MW3   /   2011     \u2022     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
+        Caption("MW3   /   2011     \u2022     CAMPAIGN     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
 #else
         Caption("MW2   /   2009     \u2022     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
 #endif
@@ -399,8 +399,8 @@ internal sealed class MenuWindow : Form
                     : Game.ProfileMessage);
 #elif MW3
             message.Text = result ?? (current >= 0
-                ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto or 16:9."
-                : "Choose your in-game resolution above. Keep aspect ratio on Auto or 16:9. Patching backs up iw5sp.exe and invalidates its digital signature until restored.");
+                ? "Experimental campaign patch active. The HUD may stretch at 32:9. Use Auto or Wide 16:9. Close MW3 before restoring."
+                : "Experimental campaign patch. The HUD may stretch at 32:9. Patching backs up iw5sp.exe and invalidates its signature until restored.");
 #else
             message.Text = result ?? (current >= 0
                 ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto."

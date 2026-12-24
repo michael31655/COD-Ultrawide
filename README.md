@@ -9,7 +9,7 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 | Game | Download | Single-player EXE | Status |
 | --- | --- | --- | --- |
 | Modern Warfare 2 (2009), campaign | [MW2-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
-| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide.exe) | `iw5sp.exe` | **Experimental**, file-tested on Steam build 24615914 |
+| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-Experimental.exe) | `iw5sp.exe` | **Experimental**, file-tested on Steam build 24615914 |
 | Black Ops (2010), campaign | [BO1-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-Experimental.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
 | Black Ops II (2012), campaign | [BO2-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-Experimental.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
 | Ghosts (2013), campaign | [Ghosts-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-Experimental.exe) | `iw6sp64_ship.exe` | **Experimental**, file-tested on Steam build 24723416 |
@@ -18,7 +18,7 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 
 **World at War (2008) is Experimental.** A player reported that the campaign would not launch after patching. If this happens, close the game and select **Restore original**. The cause is still unknown.
 
-**Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The v1.0.0 download keeps its original filename.
+**Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The public patcher changes the world aspect ratio only.
 
 **What file-tested means**  
 All five presets, backup and restoration were checked on copies of the listed Steam executables. These checks do not verify in-game visuals. Use **Restore original** if the game fails to launch or looks wrong. Remastered editions are unsupported.

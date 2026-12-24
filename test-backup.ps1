@@ -18,7 +18,7 @@ $processName,$suffix = switch ($Game) {
     'WaW'  { 'CoDWaW', '.ultrawide.bak' }
 }
 if (Get-Process -Name $processName -ErrorAction SilentlyContinue) { throw "Close $processName before testing." }
-$toolName = if ($Game -in 'MW2','MW3') { "$Game-Ultrawide.exe" } else { "$Game-Ultrawide-Experimental.exe" }
+$toolName = if ($Game -eq 'MW2') { "$Game-Ultrawide.exe" } else { "$Game-Ultrawide-Experimental.exe" }
 $source = Join-Path $PSScriptRoot $toolName
 if (!$UseRelease) {
     & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
@@ -70,7 +70,7 @@ try {
     $list = Get-BackupControl 'list'
     $previewPanel = Get-BackupControl 'preview'
     $title = @{ MW2='MW2'; MW3='MW3'; WaW='World at War'; COD4='Call of Duty 4'; BO1='Black Ops'; BO2='Black Ops II'; Ghosts='Ghosts' }[$Game] + ' Ultrawide'
-    if ($Game -notin 'MW2','MW3') { $title += ' - Experimental' }
+    if ($Game -ne 'MW2') { $title += ' - Experimental' }
     $expectedModes = @(
         '21:9|2560x1080/5120x2160','21:9|3440x1440','24:10|3840x1600',
         '32:10|3840x1200/5120x1600','32:9|3840x1080/5120x1440/7680x2160'

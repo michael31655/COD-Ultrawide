@@ -8,16 +8,16 @@ if ((Get-FileHash -LiteralPath $inputFile).Hash -ne $stock) {
     throw 'Provide an original build 24615914 iw5sp.exe or its unmodified backup.'
 }
 if (Get-Process -Name iw5sp -ErrorAction SilentlyContinue) { throw 'Close MW3 first.' }
-$toolSource = 'MW3-Ultrawide.exe'
+$toolSource = 'MW3-Ultrawide-Experimental.exe'
 if (-not $UseRelease) {
     & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
-    $toolSource = 'bin\MW3-Ultrawide.exe'
+    $toolSource = 'bin\MW3-Ultrawide-Experimental.exe'
 }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('mw3-test-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $target = Join-Path $work 'iw5sp.exe'
 $backup = $target + '.original-24615914.bak'
-$tool = Join-Path $work 'MW3-Ultrawide.exe'
+$tool = Join-Path $work 'MW3-Ultrawide-Experimental.exe'
 $initial = [Environment]::CurrentDirectory
 function Assert-PatchTest($condition, $description) {
     if (-not $condition) { throw "Failed $description" }

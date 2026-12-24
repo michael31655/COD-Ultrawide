@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'michael31655/COD-Ultrawide'
-$names = @('MW2-Ultrawide.exe','MW3-Ultrawide.exe','WaW-Ultrawide-Experimental.exe','COD4-Ultrawide-Experimental.exe','BO1-Ultrawide-Experimental.exe','BO2-Ultrawide-Experimental.exe','Ghosts-Ultrawide-Experimental.exe')
+$names = @('MW2-Ultrawide.exe','MW3-Ultrawide-Experimental.exe','WaW-Ultrawide-Experimental.exe','COD4-Ultrawide-Experimental.exe','BO1-Ultrawide-Experimental.exe','BO2-Ultrawide-Experimental.exe','Ghosts-Ultrawide-Experimental.exe')
 $assets = @()
 # Preparation builds under bin. Publishing must use the exact tested, committed
 # copies in the repository root, since rebuilding changes their checksums.
