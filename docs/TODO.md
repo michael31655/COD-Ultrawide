@@ -1,14 +1,31 @@
 # To do
 
-Planned work agreed with the player on December 24, 2026. Advanced Warfare is released and confirmed in game, with a few checks left. The other games have no code yet. For released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+Work agreed with the player, last checked on December 24, 2026. Advanced Warfare is released and confirmed in game, with a few checks left. Black Ops and Black Ops II have DLL test builds waiting for the player's first test. Infinite Warfare has one too. Black Ops III has no code yet. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
+| [Black Ops (2010)](#black-ops) | Released. DLL version in testing | Player tests the DLL build |
+| [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus and movies |
-| [Infinite Warfare (2016)](#infinite-warfare) | Investigate further | Get 32:9 screenshots |
+| [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Black Ops III (2015)](#black-ops-iii) | On the list, campaign only | Find out what is wrong at 32:9 |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Later | Wait until every game is confirmed working |
+
+## Black Ops
+
+The regular patcher is confirmed and published. The DLL build is a separate test that also moves the HUD in from the screen edges. Do not offer it as a download until the player has tested it and agrees.
+
+- [x] Test the HUD margin as an EXE edit. The HUD looked better, but the game closed itself when the player died. That build is retired.
+- [x] Build a DLL version that changes stored numbers only. See [experiments/BO1-DLL-test](../experiments/BO1-DLL-test/README.md).
+- [ ] Player tests `BO1-DLL-test-installer.exe`. The steps are in the [maintainer handoff](../HANDOFF.md#resume-here-december-24-2026).
+- [ ] Get a screenshot or the wording of the off-center pop-up text. The DLL build does not fix it.
+
+## Black Ops II
+
+- [x] Build a DLL version that leaves `t6sp.exe` original. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md).
+- [ ] Player tests `BO2-DLL-test-installer.exe`. Check that the game starts and stays open, then the picture, HUD, menus and a cutscene.
+- [ ] If the HUD is wrong, use the log from that run to look for a fix that only changes stored numbers.
 
 ## Advanced Warfare
 
@@ -29,7 +46,9 @@ Planned work agreed with the player on December 24, 2026. Advanced Warfare is re
 - [x] Install the game. Steam app 292730, build 2715288, finished on December 24, 2026.
 - [x] Check the EXE, read only. `iw7_ship.exe` is the only game EXE in the folder. It is 48,612,264 bytes, SHA-256 `A883EE28EE9F552C63D8ED1E352F60501B2E256D8857CA178C6DD3AAE622723B`. Its code and `.rdata` look encrypted on disk and it has no plain 16:9 value, so an EXE edit is not practical.
 - [ ] Get screenshots at 5120 x 1440 of the HUD, the mission selection map and a cutscene.
-- [ ] Decide with the player whether it is in scope.
+- [x] Build a DLL test version. The player asked for another test build on December 24, 2026, so this went ahead before the screenshots. See [experiments/IW-DLL-test](../experiments/IW-DLL-test/README.md).
+- [ ] Have the player test it, first without the mod and then with it.
+- [ ] Decide with the player whether it stays in scope. [Activision's policy for this game](https://support.activision.com/call-of-duty--infinite-warfare/articles/call-of-duty-infinite-warfare-security-enforcement-policy) bans changing game data in memory and does not say whether the campaign is exempt. Campaign, multiplayer and Zombies share one EXE.
 
 **Reports conflict.** A [2016 player at 3440 x 1440](https://steamcommunity.com/app/292730/discussions/0/276237094313014839/) described a stretched HUD and cutscenes. [WSGF](https://www.wsgf.org/dr/call-duty-infinite-warfare) rates the HUD as fine but says some mission map information cannot be read. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Infinite_Warfare) lists Arxan anti-tamper protection, so a DLL is the likely method.
 
@@ -55,11 +74,11 @@ The reported edge distortion at 32:9 is probably normal wide field-of-view stret
 
 **Goal:** cutscenes keep their original shape instead of stretching, even if that leaves black bars at the sides. Gameplay keeps the correct aspect ratio and resolution. A 16:9 movie on a 5120 x 1440 screen would show at 2560 x 1440 with a 1280-pixel bar on each side.
 
-- [ ] Confirm the remaining games. Black Ops II is still experimental.
+- [ ] Confirm the remaining games: Black Ops II, Infinite Warfare and Black Ops III.
 - [ ] For each game, check which cutscenes stretch. Prerecorded movies and scenes the game renders live may need different handling.
 - [ ] Find how each game sizes its movies, then discuss the method with the player before writing code. Do not convert the movie files in bulk.
 
 ## Rules for all of these
 
 - Do not strip or defeat a game's protection.
-- Do not name a mod file `dxgi.dll`. Other mods on the player's PC already use that name in the Advanced Warfare, Black Ops III and Infinite Warfare folders.
+- Do not name a mod file `dxgi.dll`. Other mods on the player's PC use that name. On December 24, 2026 it was in the Black Ops, Modern Warfare 2 and Infinite Warfare folders.

@@ -2,6 +2,8 @@
 
 **Experimental. File-tested only.**
 
+A DLL build that leaves `t6sp.exe` original is waiting for the player's test. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The rest of this page describes the older EXE patcher.
+
 [Game profile](../games/BO2/BO2-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
 Place `BO2-Ultrawide-patcher.exe` beside `t6sp.exe`. The game must be closed before changes. The automatic backup is `t6sp.exe.bak`. Keep the older `t6sp.exe.original-26246181.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.

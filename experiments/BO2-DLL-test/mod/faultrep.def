@@ -1,0 +1,5 @@
+LIBRARY faultrep.dll
+EXPORTS
+    ReportCoreHang
+    ReportFault
+    CodUltrawide @200 NONAME DATA

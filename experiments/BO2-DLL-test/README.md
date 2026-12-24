@@ -1,0 +1,46 @@
+# Black Ops II (2012) campaign DLL test build
+
+Test build, source only. Not released, not part of the project's `build.ps1` or `release.ps1`, and not yet run in the game. Do not offer it as a download until the player has tested it.
+
+## Why a DLL
+
+`t6sp.exe` has the same Steam layout as World at War: it starts in `.bind` and its code is encrypted on disk. World at War refused an edited EXE, and its replacement `faultrep.dll` was confirmed in game. This build uses the same method. No game code is changed, in the file or in memory, and `t6sp.exe` stays original.
+
+If the game rejects the DLL or closes itself, stop there. Do not look for ways around the copy protection. The EXE's debug path contains `codSteam_CEG_bin`, so it may have the same kind of checks as Black Ops.
+
+## What it does
+
+| Part | Detail |
+|---|---|
+| File | `faultrep.dll`, 32-bit, beside `t6sp.exe`. The game imports only `ReportFault` from it. `d3d11.dll` and `dxgi.dll` stay free for ReShade. |
+| Passed on | `ReportFault` and `ReportCoreHang`, to the copy in Windows. Parts of Windows import the second one. |
+| Change | One float at VA `0xB26A60` (file `0x724C60`), 16:9 to the chosen ratio. It is the only 16:9 value in the readable data, next to 16:10 and 4:3. The page is made read-only again. |
+| Timing | After Steam's startup has replaced the first, middle and last code bytes. In the stand-in the write follows within about a millisecond. |
+| Check | Base address, time stamp and image size of Steam build 26246181. Any other EXE, including multiplayer and Zombies, is left alone. |
+| Log | `COD-Ultrawide-BO2.log` in the game folder, overwritten at each start. If that file is still held by an earlier process, the name gets the process number. |
+
+In Black Ops the matching value is read when the renderer starts and on a video restart, and Auto uses it for every ratio wider than 16:10. That Black Ops II does the same is an inference, because its code cannot be read on disk.
+
+## Not known yet
+
+- Whether the game starts and stays open with the DLL.
+- Whether the HUD, menus and movies are right. The HUD is drawn by Lua scripts that ask for the safe area and the aspect ratio. Old reports say a ratio-only fix left the HUD wrong. The in-game safe area setting only goes from 0.85 to 1.01.
+- Whether the game sees 5120 x 1440 in **Windowed (Fullscreen)**. It has no DPI manifest and the player's display is at 125%. If it is not DPI aware, it would see 4096 x 1152. The log shows which.
+
+## Reading the log
+
+1. `Ratio set.` and `16:9 already copied into game data: 0` mean the write came early enough, as far as can be seen.
+2. `code references to the ratio` should be at least 1.
+3. Each settled window size lists the size, the style, and where the game keeps its size and ratio. These places are the starting point for a HUD fix that only changes stored numbers.
+4. The last line is `The game closed.` unless Windows ended the process. Compare with the exit code in Steam's `logs/gameprocess_log.txt`.
+
+## Online modes
+
+Multiplayer and Zombies are separate Steam apps, 202990 and 212910, that install into the same folder. Neither is installed on the player's PC. `faultrep.dll` would probably load there too. It does nothing in them, but an unknown DLL in an online game with anti-cheat still carries a ban risk. Remove the mod before playing them.
+
+## Files
+
+- `mod/`: DLL source and build script. Uses MSYS2 `mingw64` GCC with `-m32`. Repeat builds are identical.
+- `BO2-DLL-test.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`. The shared file is unchanged.
+- `test/run.ps1 -Stock <original EXE>`: runs the DLL in a stand-in program with the game's memory layout. None of the game's or Steam's code runs. `-Timeout` adds the two-minute case.
+- `test/installer.ps1 -Stock <original EXE>`: tests the installer on copies. No window is shown.
