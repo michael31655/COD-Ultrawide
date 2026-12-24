@@ -7,8 +7,10 @@
 !/games/BO1/BO1-Ultrawide-patcher.exe
 !/games/BO2/BO2-Ultrawide-patcher.exe
 !/games/Ghosts/Ghosts-Ultrawide-patcher.exe
+!/games/AW/AW-Ultrawide-patcher.exe
 *.dll
 !/games/WaW/ratio/faultrep.dll
+!/games/AW/ratio/hid.dll
 *.bak
 *.tmp
 *.log

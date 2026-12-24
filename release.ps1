@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'michael31655/COD-Ultrawide'
-$games = @('COD4','WaW','MW2','BO1','MW3','BO2','Ghosts')
+$games = @('COD4','WaW','MW2','BO1','MW3','BO2','Ghosts','AW')
 $assets = @()
 # Preparation builds under bin. Publishing must use the exact tested, committed
 # copies under games, since rebuilding changes their checksums.
@@ -52,14 +52,14 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Confirmed in game, file-tested on Steam build 24615914 | :white_large_square: | :white_check_mark: |
 | Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 | :white_large_square: | :yellow_circle: |
 | Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |
-| Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/AW). No patcher yet. | - | - |
+| Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24781812 | :white_large_square: | :white_check_mark: |
 | Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/BO3). No patcher yet. | - | - |
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
 New backups use the original EXE name plus .bak. Keep any older backup beside the game. The patcher verifies it and copies it to the new name on your next change.
 
-World at War no longer edits the Steam EXE, which stopped the game from starting. If you used the older patcher, click **Install mod** in the new one to fix it. **Remove mod** undoes it. MW3 includes the HUD fix. For an existing aspect-only patch, select the active preset and click **Apply HUD fix**. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
+World at War no longer edits the Steam EXE, which stopped the game from starting. If you used the older patcher, click **Install mod** in the new one to fix it. **Remove mod** undoes it. Advanced Warfare also uses **Install mod**. Keep its aspect ratio on **Auto** and remove the mod before playing multiplayer. MW3 includes the HUD fix. For an existing aspect-only patch, select the active preset and click **Apply HUD fix**. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
 '@
     & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }

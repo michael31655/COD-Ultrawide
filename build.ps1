@@ -1,19 +1,21 @@
-# Build selected tools or all seven. Outputs stay under bin until explicitly promoted.
-param([ValidateSet('MW2','MW3','BO1','BO2','Ghosts','WaW','COD4')][string[]]$Game = @('MW2','MW3','BO1','BO2','Ghosts','WaW','COD4'))
+# Build selected tools or all eight. Outputs stay under bin until explicitly promoted.
+param([ValidateSet('MW2','MW3','BO1','BO2','Ghosts','WaW','COD4','AW')][string[]]$Game = @('MW2','MW3','BO1','BO2','Ghosts','WaW','COD4','AW'))
 $ErrorActionPreference = 'Stop'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (!(Test-Path -LiteralPath $compiler)) { throw 'Install .NET Framework 4.x on 64-bit Windows.' }
 foreach ($id in $Game) {
     $bin = [IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot "bin\$id")).FullName
     $output = Join-Path $bin "$id-Ultrawide-patcher.exe"
-    $files = @('shared\Menu.cs','shared\Backup.cs',"games\$id\$id-Ultrawide.cs")
+    $files = @('shared\Menu.cs',"games\$id\$id-Ultrawide.cs")
+    if ($id -ne 'AW') { $files += 'shared\Backup.cs' }
     if ($id -in 'COD4','WaW') { $files += 'shared\Scanner.cs' }
-    if ($id -eq 'WaW') { $files += 'shared\RatioFile.cs' }
-    if ($id -notin 'COD4','WaW','MW3') { $files += 'shared\SingleOffset.cs' }
+    if ($id -in 'WaW','AW') { $files += 'shared\RatioFile.cs' }
+    if ($id -notin 'COD4','WaW','MW3','AW') { $files += 'shared\SingleOffset.cs' }
     $sources = $files | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $symbol = $id.ToUpperInvariant()
     $extra = @()
     if ($id -eq 'WaW') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\WaW\ratio\faultrep.dll') + ',ratio.dll' }
+    if ($id -eq 'AW') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\AW\ratio\hid.dll') + ',ratio.dll' }
     & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ "/define:$symbol" "/out:$output" @extra @sources
     if ($LASTEXITCODE -ne 0) { throw "$id compilation failed." }
     Get-FileHash -LiteralPath $output

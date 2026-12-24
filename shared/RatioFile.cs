@@ -1,13 +1,18 @@
-// World at War on Steam does not start after its EXE is edited. Apply places a small
-// faultrep.dll beside the game instead, leaving d3d9.dll free for ReShade. Restore removes it. Source is in games/WaW/ratio.
+// World at War on Steam does not start after its EXE is edited, and Advanced Warfare's EXE is
+// encrypted on disk. Apply places a small mod file beside the game instead, under a name that
+// ReShade does not use. Restore removes it. Source is in games/<ID>/ratio.
 using System;
 using System.IO;
 using System.Text;
 
 internal static partial class Game
 {
-    const string RatioTag = "COD-ULTRAWIDE-WAW\0\0\0";
-    static string RatioPath { get { return Path.Combine(Folder, "faultrep.dll"); } }
+#if AW
+    const string RatioTag = "COD-ULTRAWIDE-AW\0\0\0\0", RatioName = "hid.dll";
+#else
+    const string RatioTag = "COD-ULTRAWIDE-WAW\0\0\0", RatioName = "faultrep.dll";
+#endif
+    static string RatioPath { get { return Path.Combine(Folder, RatioName); } }
     // The known Steam build uses the ratio file. OldPatch means its EXE still has the file edit.
     internal static bool SteamMode { get; private set; }
     internal static bool OldPatch { get; private set; }
@@ -37,7 +42,7 @@ internal static partial class Game
         int position = RatioPosition(library);
         int index = position < 0 ? -1 : Array.FindIndex(Choices, p => p.Ratio == BitConverter.ToSingle(library, position));
         if (index < 0)
-            throw new IOException("Another mod is using faultrep.dll in this folder. Move that file, then reopen the patcher.");
+            throw new IOException("Another mod is using " + RatioName + " in this folder. Move that file, then reopen the patcher.");
         return index;
     }
 

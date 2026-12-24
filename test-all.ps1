@@ -6,7 +6,7 @@ param(
     [switch]$AllowMissing
 )
 $ErrorActionPreference = 'Stop'
-$games = @('MW2','MW3','BO1','BO2','Ghosts','COD4','WaW')
+$games = @('MW2','MW3','BO1','BO2','Ghosts','COD4','WaW','AW')
 $paths = @{}
 foreach ($game in $games) {
     if (!$Originals[$game] -or !(Test-Path -LiteralPath $Originals[$game] -PathType Leaf)) {
@@ -47,8 +47,10 @@ foreach ($game in $games) {
         MW2 { $total += Invoke-PatcherSuite 'tests/test-single.ps1' $inputArgs }
         BO1 { $total += Invoke-PatcherSuite 'tests/test-single.ps1' ($inputArgs + '-BO1') }
         MW3 { $total += Invoke-PatcherSuite 'games/MW3/test-mw3.ps1' $inputArgs }
+        # AW installs a mod file and makes no backup, so it has its own complete suite.
+        AW { $total += Invoke-PatcherSuite 'tests/test-aw.ps1' ($inputArgs + @('-StandIn',(Join-Path $env:WINDIR 'System32\PING.EXE'))) }
         default { $total += Invoke-PatcherSuite 'tests/test-steam.ps1' $gameArgs }
     }
-    $total += Invoke-PatcherSuite 'tests/test-backup.ps1' $gameArgs
+    if ($game -ne 'AW') { $total += Invoke-PatcherSuite 'tests/test-backup.ps1' $gameArgs }
 }
 Write-Output "Passed $total checks. Steam files tested for $($paths.Count) of $($games.Count) games."

@@ -87,6 +87,8 @@ internal sealed class MenuWindow : Form
         Text = "Call of Duty 4 Ultrawide";
 #elif WAW
         Text = "World at War Ultrawide - Experimental";
+#elif AW
+        Text = "Advanced Warfare Ultrawide";
 #elif MW3
         Text = "MW3 Ultrawide";
 #else
@@ -110,6 +112,8 @@ internal sealed class MenuWindow : Form
         Caption("COD4   /   2007     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
 #elif WAW
         Caption("WORLD AT WAR   /   2008     \u2022     SINGLE PLAYER     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+#elif AW
+        Caption("ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
 #elif MW3
         Caption("MW3   /   2011     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
 #else
@@ -165,7 +169,7 @@ internal sealed class MenuWindow : Form
     void RefreshButtons()
     {
         list.Enabled = current >= -1;
-#if WAW || COD4
+#if WAW || COD4 || AW
         if (Game.RestoreOnly) list.Enabled = false;
 #endif
         apply.Enabled = list.Enabled && list.SelectedIndex >= 0 && list.SelectedIndex != current;
@@ -180,7 +184,7 @@ internal sealed class MenuWindow : Form
         }
 #endif
         restore.Enabled = current >= 0;
-#if WAW
+#if WAW || AW
         // Steam installs a mod file. Restore wording is only for an EXE edited by an older patcher.
         if (Game.SteamMode)
         {
@@ -205,6 +209,12 @@ internal sealed class MenuWindow : Form
             backupStatus.ForeColor = saved ? Lime : Color.White;
             backupStatus.Text = (saved ? "Backup verified" : "Auto backup on apply") + "    /    " + Game.BackupName;
             state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
+#if AW
+            backupStatus.ForeColor = current >= 0 ? Lime : Color.White;
+            backupStatus.Text = current >= 0
+                ? "Mod installed    /    hid.dll" : "Mod not installed    /    s1_sp64_ship.exe is never changed";
+            state.Text = current >= 0 ? "Mod ratio    /    " + Game.Choices[current] : "Game ratio    /    Not changed";
+#endif
 #if WAW
             if (Game.SteamMode && !Game.OldPatch)
             {
@@ -232,6 +242,12 @@ internal sealed class MenuWindow : Form
             message.Text = result ?? (current >= 0
                 ? "Experimental patch detected. Use Auto or Wide 16:9. Close Black Ops before switching presets or restoring your backup."
                 : "Steam build 87954. In-game results are unverified. Applying the patch backs up BlackOps.exe and invalidates its signature until restored.");
+#elif AW
+            message.Text = Game.RestoreOnly
+                ? "The game EXE has changed since this mod was made, so the mod does nothing. Click Remove mod."
+                : result ?? (current >= 0
+                    ? "Keep the in-game aspect ratio on Auto. Close the game before changing or removing the mod. Remove the mod before playing multiplayer."
+                    : "Install adds one file, hid.dll, to this folder. Keep the in-game aspect ratio on Auto. Remove the mod before playing multiplayer.");
 #elif WAW || COD4
             message.Text = Game.RestoreOnly
                 ? (current >= 0
@@ -268,10 +284,16 @@ internal sealed class MenuWindow : Form
             backupStatus.Text = "Expected backup    /    " + Game.BackupName;
 #if WAW
             if (Game.SteamMode && !Game.OldPatch) backupStatus.Text = "Mod file    /    faultrep.dll";
+#elif AW
+            state.Text = "Check the game file";
+            backupStatus.Text = "Mod file    /    hid.dll";
 #endif
             list.SelectedIndex = Game.Choices.Length - 1;
             message.ForeColor = Color.FromArgb(255, 199, 125);
             message.Text = ex.Message;
+#if AW
+            if (result != null && result.StartsWith("Mod removed.", StringComparison.Ordinal)) message.Text = "Mod removed. " + ex.Message;
+#endif
         }
         RefreshButtons();
     }
@@ -281,6 +303,11 @@ internal sealed class MenuWindow : Form
         try
         {
             Game.Change(current, selection);
+#if AW
+            LoadState(selection < 0
+                ? "Mod removed. The game is back to how it was. You can delete COD-Ultrawide-AW.log too."
+                : "Mod installed. Start the campaign from Steam and keep the aspect ratio on Auto. To undo, close the game and click Remove mod.");
+#else
 #if WAW
             if (Game.SteamMode)
             {
@@ -296,6 +323,7 @@ internal sealed class MenuWindow : Form
             LoadState(selection < 0
                 ? "Original restored and verified. Your backup stays in this folder for future use."
                 : "Patch verified. Use your native resolution on Auto or 16:9. To undo, close the game and click Restore original.");
+#endif
 #endif
         }
         catch (Exception ex)

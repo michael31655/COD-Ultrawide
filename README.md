@@ -17,7 +17,7 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 | Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Confirmed in game, file-tested on Steam build 24615914 | :white_large_square: | :white_check_mark: |
 | Black Ops II (2012), campaign | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 | :white_large_square: | :yellow_circle: |
 | Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |
-| Advanced Warfare (2014), campaign | [Screenshot comparison](games/AW) | `s1_sp64_ship.exe` | **Experimental**, diagnostics only. No patcher yet. | - | - |
+| Advanced Warfare (2014), campaign | [AW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | `s1_sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24781812 | :white_large_square: | :white_check_mark: |
 | Black Ops III (2015), campaign | [Screenshot comparison](games/BO3) | `BlackOps3.exe` (shared) | **Experimental**, diagnostics only. No patcher yet. | - | - |
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
@@ -26,11 +26,13 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 **World at War** on Steam will not start with an edited EXE, so its tool works differently. **Install mod** adds one file, `faultrep.dll`, and **Remove mod** deletes it. The game EXE is not changed. The name does not clash with ReShade's `d3d9.dll`, though the two have not been tested together. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one.
 
+**Advanced Warfare** also uses **Install mod** and **Remove mod**. The mod is one file, `hid.dll`, and the game EXE is not changed. Keep the in-game aspect ratio on **Auto**, because the menu has no 32:9 option. Multiplayer uses the same folder, so **remove the mod before playing multiplayer**.
+
 ## Installation
 
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
 2. Put the patcher beside the single-player EXE listed above.
-3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE. For World at War, click **Install mod** instead.
+3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE. For World at War and Advanced Warfare, click **Install mod** instead.
 4. Launch the campaign at your monitor's native resolution. Set the aspect ratio to **Auto**. If the picture looks stretched, try **16:9**.
 
 **MW3** includes the HUD fix. If you used an older patcher, select the active preset and click **Apply HUD fix**. If you see **Undo HUD fix**, it's already active.
@@ -51,7 +53,7 @@ Match your exact resolution, especially for the two 21:9 options. For **5120 x 1
 
 ## Switch or undo
 
-Close the game and reopen the patcher. Apply a different preset or click **Restore original**. Keep the `.bak` file beside the game EXE. For World at War, use **Change ratio** or **Remove mod**.
+Close the game and reopen the patcher. Apply a different preset or click **Restore original**. Keep the `.bak` file beside the game EXE. For World at War and Advanced Warfare, use **Change ratio** or **Remove mod**.
 
 | Game | Single-player EXE | Automatic backup in the same folder |
 | --- | --- | --- |
@@ -62,7 +64,7 @@ Close the game and reopen the patcher. Apply a different preset or click **Resto
 | Modern Warfare 3 (2011) | `iw5sp.exe` | `iw5sp.exe.bak` |
 | Black Ops II (2012) | `t6sp.exe` | `t6sp.exe.bak` |
 | Ghosts (2013) | `iw6sp64_ship.exe` | `iw6sp64_ship.exe.bak` |
-| Advanced Warfare (2014) | `s1_sp64_ship.exe` | None. The comparison tool reads screenshots only. |
+| Advanced Warfare (2014) | `s1_sp64_ship.exe` | None. Click **Remove mod** to undo. |
 | Black Ops III (2015) | `BlackOps3.exe` (shared) | None. The comparison tool reads screenshots only. |
 
 **Upgrading?** Leave older `.ultrawide.bak` or `.original-<build>.bak` files in place. The patcher can reuse them.

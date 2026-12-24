@@ -1,24 +1,40 @@
 # Advanced Warfare campaign at 32:9
 
-**Experimental.** The [screenshot comparison tool](../games/AW) measures relative scale. Native gameplay, field of view and HUD behavior still need confirmation at 32:9.
+**Confirmed in game on December 24, 2026.** With the mod installed, the player reported that the game recognizes 5120 x 1440 and that the picture and HUD look right in gameplay. The aspect ratio setting stays on **Auto**, because the menu has no 32:9 option.
 
-**Goal** — Retain the original vertical field of view and correct center proportions while showing additional world detail on both sides. Check aiming, weapon framing, menus, HUD and movies separately. Target the original Windows Steam campaign, app 209650, `s1_sp64_ship.exe`. The user has not yet tested the campaign. There is no AW release build.
+**Not yet confirmed:** whether menus are readable in borderless mode, prerecorded movies, other ratios and a full campaign playthrough. The player wants to play borderless, and the stock menus zoomed in too far to read in that mode.
 
-## Launcher design
+Target the original Windows Steam campaign, app 209650, build 24781812, `s1_sp64_ship.exe`. The file is 13,877,232 bytes, version 2.0.0.1, SHA-256 `A30A1100F040FF2A248657784ED9CA7173C446614AB4AE5EA24B31BC4CC1FF56`. Steam can allocate a full-size file of zeros while downloading. Never use that file as a baseline.
 
-The launcher may use a different interface from the seven aspect patchers. Decide which controls belong in it after comparing stock gameplay, the HUD, menus and movies at 32:9. If the game already expands the view correctly, skip the five-preset selector. Offer only corrections for the affected parts and explain what each option changes. Keep detection read-only and offer verified backup and restore for any file the tool changes.
+## How the mod works
 
-The [comparison script](../shared/compare_view.py) is a diagnostic aid. Run it from the project root. See the [maintainer guide](../HANDOFF.md) before adding a build.
+`AW-Ultrawide-patcher.exe` adds or removes one file, `hid.dll`, beside the EXE. It never edits the EXE, whose code and data are encrypted on disk. That is why searching the file finds no 16:9 value. Source is in [games/AW](../games/AW).
 
-## Local baseline
+- **Loading:** the game imports `hid.dll` itself, and ReShade does not use that name. The mod passes every call on to the Windows copy.
+- **Checks:** the mod stays idle in any other EXE. It also checks the campaign EXE's version before doing anything.
+- **Change:** it waits for the game to unpack its own data, then changes the 16:9 value only if exactly one exists in `.rdata`. Otherwise it changes nothing. It never changes code or the game's protection.
+- **Log:** `COD-Ultrawide-AW.log`, in the game folder, records the values found and the window size for the first 30 minutes. It still calls itself "test build 1", because the released mod file is the exact one the player tested.
+- **Multiplayer:** it shares this folder. Remove the mod before playing it.
+- **Manual removal:** close the game and delete `hid.dll`.
 
-Steam finished installing app 209650. A read-only check of the installed campaign EXE found build 24781812, file version 2.0.0.1, valid Authenticode status and a size of 13,877,232 bytes. Its SHA-256 is `A30A1100F040FF2A248657784ED9CA7173C446614AB4AE5EA24B31BC4CC1FF56`. Do not use the all-zero Steam download placeholder.
+## What the first run showed
 
-The installed file had no literal little-endian single-precision matches for 16:9, 16:7, 21:9, 32:9 or 4:3. No plain campaign FOV or aspect setting was identified. These observations do not establish what the game renders. Do not apply an earlier game's patch or change the global FOV based on the resolution alone.
+The log from the player's run on December 24, 2026 matches the report.
 
-The installation contains 211 Bink files, including 112 at 1920 x 1080 and 26 at 1280 x 720. The collection also contains square and other nonstandard dimensions, including in-world display assets. Avoid a global video conversion. Verify the specific movie and its on-screen presentation first.
+- The game data was already unpacked when the mod looked, 0.3 seconds after loading.
+- There was one 16:9 value, at `0x00633E48` from the image base. It was changed to 3.555556 and read back correctly. Four places in the code refer to it.
+- The window went from 2515 x 1415 to 5120 x 1351, then to 5120 x 1440. The game's own stored ratio followed each size and ended at 3.555556.
+- The config then held `r_fullscreen "1"`, `r_fullscreenWindow "1"` and `r_aspectRatio "auto"`. `vid_width` and `vid_height` still held the old window size.
 
-No player configuration or Steam screenshots were available at inspection. The first useful evidence is a paired gameplay capture and one example of any separately affected layer. The comparison script passed nine synthetic checks covering matching, stretching, zoom, black bars and rejection of unusable comparisons. Real gameplay measurements are pending.
+## Build and test
+
+Rebuild the mod file with `games/AW/ratio/build.ps1`, then the patcher with `build.ps1 -Game AW`. A new mod file needs a new test in the game. Run the installer checks with `tests/test-aw.ps1`. They never touch the game folder, and any warning box fails the test.
+
+The mod file was also run against a small stand-in program with the same data layout. This covered one, no and two matching values, a different EXE version, a different EXE name and data that never unpacks. The stand-in is not in the repository.
+
+## Movies
+
+The installation contains 211 Bink files, including 112 at 1920 x 1080 and 26 at 1280 x 720. Some have square or other unusual sizes, including in-world displays. Avoid a global video conversion. Check the specific movie on screen first.
 
 ## What the reports establish
 
@@ -29,9 +45,9 @@ No player configuration or Steam screenshots were available at inspection. The f
 | [Steam display report](https://steamcommunity.com/app/209650/discussions/0/521643320364865967/) | A player reported missing menu options at 5760 x 1080. That is a wider setup than 32:9. Do not delete settings to reproduce this. |
 | [PC port review](https://primagames.com/featured/call-of-duty-advanced-warfare-pc-port-impressions) and [campaign player report](https://steamcommunity.com/app/209650/discussions/0/1743355067114810696/) | The original PC release restricted the FOV slider to multiplayer. Check the installed campaign before assuming the same limitations today. |
 
-## First comparison
+## If something still looks wrong
 
-1. Confirm Steam finished installing. Check the installed campaign version, size, signature and SHA-256 before using a disposable copy. Steam can allocate a full-size file containing only zeros while downloading. Never use that file as a baseline.
+1. Read `COD-Ultrawide-AW.log` first. It shows whether the ratio was changed and which window size the game used.
 2. At a stationary campaign checkpoint, aim at a distinct distant landmark. Compare 2560 x 1440 and 5120 x 1440, keeping all other settings the same. Use automatic aspect selection when available. Confirm the 16:9 reference actually renders at 16:9. Use uncropped screenshots without photo mode, aiming down sights, sprinting or an active scripted camera.
 3. Match center detail and vertical framing first. The center 2560 columns of the wide capture should resemble the reference. Inspect the outer quarters for actual additional scenery. A stretched image, uniform magnification, black side bars and normal perspective near the edges require different decisions.
 4. Repeat while aiming at the same spot. Check reticle alignment, scope shape, weapon and hand clipping, HUD readability, subtitles, menu reachability, real-time scenes and prerecorded video. Record any differences with display mode and after a restart.
