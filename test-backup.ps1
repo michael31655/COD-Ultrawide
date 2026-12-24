@@ -1,6 +1,6 @@
 # Exercise the real menu and backup path on an isolated copy, never in the game folder.
 param(
-    [Parameter(Mandatory)][ValidateSet('MW2','MW3','WaW','COD4','BO1','BO2')][string]$Game,
+    [Parameter(Mandatory)][ValidateSet('MW2','MW3','WaW','COD4','BO1','BO2','Ghosts')][string]$Game,
     [Parameter(Mandatory)][string]$OriginalFile,
     [switch]$UseRelease,
     [switch]$Preview
@@ -9,6 +9,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::EnableVisualStyles()
 $processName,$suffix = switch ($Game) {
+    'Ghosts' { 'iw6sp64_ship', '.original-24723416.bak' }
     'MW2'  { 'iw4sp', '.original-25374375.bak' }
     'MW3'  { 'iw5sp', '.original-24615914.bak' }
     'BO1'  { 'BlackOps', '.original-87954.bak' }
@@ -34,6 +35,14 @@ function Assert-Backup($ok,$label) {
     if (!$ok) { throw "$Game failed $label" }
     "PASS $Game $label"
 }
+function New-BackupWindow {
+    $window = [Activator]::CreateInstance($asm.GetType('MenuWindow',$true),$true)
+    $window.Opacity = 0
+    $window.ShowInTaskbar = $false
+    $window.Show()
+    $window.Refresh()
+    return $window
+}
 function Get-BackupControl($field) {
     $form.GetType().GetField($field,[Reflection.BindingFlags]'Instance,NonPublic').GetValue($form)
 }
@@ -54,15 +63,26 @@ try {
     Copy-Item -LiteralPath $source -Destination $tool
     $asm = [Reflection.Assembly]::LoadFrom($tool)
     if ($asm.Location -ne $tool) { throw 'Use a fresh PowerShell process.' }
-    $form = [Activator]::CreateInstance($asm.GetType('MenuWindow',$true),$true)
-    $form.Opacity = 0
-    $form.ShowInTaskbar = $false
-    $form.Show()
-    $form.Refresh()
+    $form = New-BackupWindow
     $apply = Get-BackupControl 'apply'
     $restore = Get-BackupControl 'restore'
     $status = Get-BackupControl 'backupStatus'
     $list = Get-BackupControl 'list'
+    $previewPanel = Get-BackupControl 'preview'
+    $title = @{ MW2='MW2'; MW3='MW3'; WaW='World at War'; COD4='Call of Duty 4'; BO1='Black Ops'; BO2='Black Ops II'; Ghosts='Ghosts' }[$Game] + ' Ultrawide'
+    if ($Game -notin 'MW2','MW3') { $title += ' - Experimental' }
+    $expectedModes = @(
+        '21:9|2560x1080/5120x2160','21:9|3440x1440','24:10|3840x1600',
+        '32:10|3840x1200/5120x1600','32:9|3840x1080/5120x1440/7680x2160'
+    )
+    $modes = @($list.Items | ForEach-Object { $_.ToString() -replace '\s','' })
+    Assert-Backup ($form.Text -eq $title -and $list.SelectedIndex -eq 4 -and
+        ($modes -join ',') -eq ($expectedModes -join ',')) 'game title, all five menu options and default without config'
+    Assert-Backup ($list.AccessibleName -eq 'Aspect ratio and resolution' -and $previewPanel.Visible -and
+        $apply.Text -eq 'Apply patch' -and $restore.Text -eq 'Restore original' -and
+        $previewPanel.Bottom -le $list.Top -and $list.Bottom -le $status.Top -and
+        $status.Bottom -le $apply.Top -and $apply.Left -gt $restore.Right -and
+        $restore.Top -eq $apply.Top) 'preview, selector, backup and buttons share the same layout'
     $list.SelectedIndex = 4
     Assert-Backup ($apply.Enabled -and !$restore.Enabled -and !(Test-Path -LiteralPath $backup) -and
         $status.Text.Contains($name) -and $status.Text.Contains('on apply')) 'opening shows planned filename without writing'
@@ -91,12 +111,42 @@ try {
     $apply.PerformClick()
     Assert-Backup ($restore.Enabled -and [IO.File]::GetLastWriteTimeUtc($backup) -eq $stamp -and
         (Get-FileHash -LiteralPath $backup).Hash -eq $stock) 'switch preserves backup bytes and timestamp'
+    # Closing and reopening must rediscover the installed preset and original.
+    $form.Dispose()
+    $form = New-BackupWindow
+    $apply = Get-BackupControl 'apply'
+    $restore = Get-BackupControl 'restore'
+    $status = Get-BackupControl 'backupStatus'
+    $list = Get-BackupControl 'list'
+    Assert-Backup ($list.SelectedIndex -eq 1 -and !$apply.Enabled -and $apply.Text -eq 'Already applied' -and
+        $restore.Enabled -and $status.Text.Contains('Backup verified') -and $status.Text.Contains($name)) 'reopen detects the active preset and saved backup'
+    # Deny replacement while allowing verification reads. Invoke directly to avoid a modal warning.
+    $prior = (Get-FileHash -LiteralPath $target).Hash
+    $lock = [IO.File]::Open($target,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+    try {
+        $blocked = $false
+        try { $method.Invoke($null,[object[]]@(1,4)) }
+        catch {
+            $cause = $_.Exception.GetBaseException()
+            if ($cause -isnot [IO.IOException] -and $cause -isnot [UnauthorizedAccessException]) { throw }
+            $blocked = $true
+        }
+    } finally { $lock.Dispose() }
+    Assert-Backup ($blocked -and (Get-FileHash -LiteralPath $target).Hash -eq $prior -and
+        (Get-FileHash -LiteralPath $backup).Hash -eq $stock -and
+        !(Get-ChildItem -LiteralPath $folder -Filter '*.tmp')) 'locked game survives failed replacement with intact backup and no temporary files'
     $restore.PerformClick()
     Assert-Backup (!$restore.Enabled -and (Get-FileHash -LiteralPath $target).Hash -eq $stock -and
         (Get-FileHash -LiteralPath $backup).Hash -eq $stock -and $status.Text.Contains('Backup verified')) 'restore keeps the original backup'
     $list.SelectedIndex = 4
     $apply.PerformClick()
     Assert-Backup ($restore.Enabled -and [IO.File]::GetLastWriteTimeUtc($backup) -eq $stamp) 'reapply reuses existing backup'
+    $corrupt = [IO.File]::ReadAllBytes($backup)
+    $corrupt[128] = $corrupt[128] -bxor 1
+    [IO.File]::WriteAllBytes($backup,$corrupt)
+    Update-BackupWindow
+    Assert-Backup (!$apply.Enabled -and !$restore.Enabled -and !$list.Enabled -and
+        (Get-FileHash -LiteralPath $target).Hash -ne $stock) 'same-size corrupt backup disables the menu'
     [IO.File]::Delete($backup)
     Update-BackupWindow
     Assert-Backup (!$apply.Enabled -and !$restore.Enabled -and $status.Text.Contains($name) -and

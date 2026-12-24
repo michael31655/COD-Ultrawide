@@ -23,7 +23,7 @@ internal sealed class Preset
 internal static partial class Game
 {
 #if !WAW && !MW3 && !COD4
-#if !BO1 && !BO2
+#if !BO1 && !BO2 && !GHOSTS
     const string ProcessName = "iw4sp";
     const string GameTitle = "MW2";
     const string PatcherName = "MW2-Ultrawide.exe";
@@ -48,8 +48,8 @@ internal static partial class Game
 #if !WAW && !MW3 && !COD4
     internal static int Preferred()
     {
-#if BO2
-        // BO2 uses binary profiles. Leave them alone and let the player choose.
+#if BO2 || GHOSTS
+        // No profile parsing for these games. Leave the resolution choice to the player.
         return Choices.Length - 1;
 #else
         try
@@ -263,7 +263,11 @@ internal sealed class MenuWindow : Form
 
     internal MenuWindow()
     {
-#if BO2
+#if GHOSTS_TEST
+        Text = "Ghosts Ultrawide - Experimental (simulation only)";
+#elif GHOSTS
+        Text = "Ghosts Ultrawide - Experimental";
+#elif BO2
         Text = "Black Ops II Ultrawide - Experimental";
 #elif BO1
         Text = "Black Ops Ultrawide - Experimental";
@@ -284,7 +288,9 @@ internal sealed class MenuWindow : Form
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(540, 483);
-#if BO2
+#if GHOSTS
+        Caption("GHOSTS   /   2013     \u2022     CAMPAIGN     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+#elif BO2
         Caption("BLACK OPS II   /   2012     \u2022     CAMPAIGN     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
 #elif BO1
         Caption("BLACK OPS   /   2010     \u2022     SINGLE PLAYER     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
@@ -347,6 +353,9 @@ internal sealed class MenuWindow : Form
     void RefreshButtons()
     {
         list.Enabled = current >= -1;
+#if WAW || COD4
+        if (Game.RestoreOnly) list.Enabled = false;
+#endif
         apply.Enabled = list.Enabled && list.SelectedIndex >= 0 && list.SelectedIndex != current;
         apply.BackColor = apply.Enabled ? Lime : Slate;
         apply.Text = current >= 0 && list.SelectedIndex == current ? "Already applied" : "Apply patch";
@@ -364,7 +373,15 @@ internal sealed class MenuWindow : Form
             state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
             list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             message.ForeColor = Muted;
-#if BO2
+#if GHOSTS
+#if GHOSTS_TEST
+            message.Text = Game.GhostsNotice;
+#else
+            message.Text = result ?? (current >= 0
+                ? "Experimental campaign patch detected. Try your native resolution on Auto or Wide 16:9. Close Ghosts before switching or restoring."
+                : Game.GhostsNotice);
+#endif
+#elif BO2
             message.Text = result ?? (current >= 0
                 ? "Experimental campaign patch detected. Close Black Ops II before switching presets or restoring the original."
                 : "Steam build 26246181. In-game results are unverified. Applying the patch backs up t6sp.exe and invalidates its signature until restored.");
@@ -373,9 +390,13 @@ internal sealed class MenuWindow : Form
                 ? "Experimental patch detected. Use Auto or Wide 16:9. Close Black Ops before switching presets or restoring your backup."
                 : "Steam build 87954. In-game results are unverified. Applying the patch backs up BlackOps.exe and invalidates its signature until restored.");
 #elif WAW || COD4
-            message.Text = result ?? (current >= 0
-                ? "Experimental patch detected. Close the game before switching presets or restoring. Keep the backup in this folder."
-                : Game.ProfileMessage);
+            message.Text = Game.RestoreOnly
+                ? (current >= 0
+                    ? "Older patch detected on an unverified file. Only Restore original is available. Keep the backup in this folder."
+                    : "Original matches the saved backup. Patching is disabled for this unverified file.")
+                : result ?? (current >= 0
+                    ? "Experimental patch detected. Close the game before switching presets or restoring. Keep the backup in this folder."
+                    : Game.ProfileMessage);
 #elif MW3
             message.Text = result ?? (current >= 0
                 ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto or 16:9."
@@ -404,9 +425,13 @@ internal sealed class MenuWindow : Form
         try
         {
             Game.Change(current, selection);
+#if GHOSTS_TEST
+            LoadState(null);
+#else
             LoadState(selection < 0
                 ? "Original restored and verified. Your backup stays in this folder for future use."
                 : "Patch verified. Use your native resolution on Auto or 16:9. To undo, close the game and click Restore original.");
+#endif
         }
         catch (Exception ex)
         {

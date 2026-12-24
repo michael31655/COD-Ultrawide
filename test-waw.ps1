@@ -70,6 +70,27 @@ try {
     [IO.File]::WriteAllBytes($other,$stock)
     [IO.File]::WriteAllBytes($mw,$stock)
     Confirm-Refusal { Get-Detected } $(if ($COD4) { 'beside iw3sp.exe' } else { 'same folder' })
+    # A multiplayer filename and the game's display title alone are ambiguous.
+    $ambiguous = $stock.Clone()
+    [Array]::Clear($ambiguous,544,16)
+    [Text.Encoding]::ASCII.GetBytes($mpFile).CopyTo($ambiguous,544)
+    [IO.File]::WriteAllBytes($target,$ambiguous)
+    Confirm-Refusal { Get-Detected } 'Unrecognized'
+    $title = if ($COD4) { 'Call of Duty 4' } else { 'World at War' }
+    [Text.Encoding]::ASCII.GetBytes($title).CopyTo($ambiguous,640)
+    [IO.File]::WriteAllBytes($target,$ambiguous)
+    Confirm-Refusal { Get-Detected } 'Unrecognized'
+    [IO.File]::WriteAllBytes($backup,$ambiguous)
+    $oldPatch = $ambiguous.Clone()
+    [BitConverter]::GetBytes([single](32/9)).CopyTo($oldPatch,1060)
+    [IO.File]::WriteAllBytes($target,$oldPatch)
+    Assert-Waw ((Get-Detected) -eq 4) 'older patch recognized for recovery'
+    Confirm-Refusal { Set-WawPreset 4 0 } 'Only Restore original'
+    Set-WawPreset 4 -1
+    Assert-Waw ((Get-FileHash -LiteralPath $target).Hash -eq (Get-Digest $ambiguous)) 'older patch can still restore'
+    Assert-Waw ((Get-Detected) -eq -1) 'legacy original recognized after restore'
+    Confirm-Refusal { Set-WawPreset -1 4 } 'Only Restore original'
+    [IO.File]::Delete($backup)
     if ($COD4) {
         foreach ($wrong in @('iw3mp.exe','CoDWaW.exe','iw5sp.exe')) {
             $bad = $stock.Clone()

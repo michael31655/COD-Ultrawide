@@ -1,6 +1,6 @@
 # COD Ultrawide
 
-Portable aspect-ratio patchers for the original Call of Duty single-player games on Windows x64. Download the EXE for your game below or browse [all six downloads](https://github.com/michael31655/COD-Ultrawide/releases/latest). No installer or compilation required.
+Portable aspect-ratio patchers for the original Call of Duty single-player games on Windows x64. Choose the matching EXE below. All seven tools are available in the [latest public release](https://github.com/michael31655/COD-Ultrawide/releases/latest). No installer or compilation required.
 
 **Backups are automatic.** The first time you click **Apply patch**, the tool saves and verifies the original EXE in the same folder before changing the game. The menu shows the exact backup name. To undo a patch, close the game and click **Restore original**.
 
@@ -10,13 +10,17 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 | Modern Warfare 3 (2011) | [MW3-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide.exe) | `iw5sp.exe` | Steam build 24615914, file-tested |
 | Black Ops (2010) | [BO1-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-Experimental.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
 | Black Ops II (2012), campaign | [BO2-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-Experimental.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
+| Ghosts (2013), campaign | [Ghosts-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-Experimental.exe) | `iw6sp64_ship.exe` | **Experimental**, file-tested on Steam build 24723416 |
 | Call of Duty 4: Modern Warfare (2007) | [COD4-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-Experimental.exe) | `iw3sp.exe` | **Experimental**, file-tested on Steam build 2737681 |
 | World at War (2008) | [WaW-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-Experimental.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
 
 **What file-tested means**  
 All five presets, backup and restoration were checked on copies of the listed Steam executables. Launch and in-game visuals remain unverified. Use **Restore original** if the game fails to launch or looks wrong. Test the campaign only. The tools do not target remasters, multiplayer or separate Zombies executables.
 
-The updated COD4 and World at War builds check the full original hash for files of the tested size. Different sizes still use the experimental scanner and may select the wrong value. If you downloaded either tool when its menu said it had only been tested on simulated files, download the updated EXE above. Keep your existing backup.
+**COD4 and World at War** check the full original hash for the tested file sizes. The updated tools also reject files with an altered length that still match the tested layout. Other builds must pass additional single-player checks. The experimental scanner can still select the wrong value on unverified builds. If an older tool patched a file the new scanner rejects, keep the matching backup. The menu may offer **Restore original** as the only action.
+
+**Ghosts campaign**  
+Place `Ghosts-Ultrawide-Experimental.exe` beside `iw6sp64_ship.exe` in the Call of Duty Ghosts folder. Choose **32:9** for 5120 x 1440. The tool checks the full campaign file against Steam build 24723416. It leaves multiplayer and player settings alone. Try Auto or Wide 16:9 at your native resolution. Use **Restore original** if the game fails to launch or the image looks wrong.
 
 ## Installation
 
@@ -30,6 +34,8 @@ These tools change the aspect-ratio floating-point value(s) in the game file. Th
 ![MW2 Ultrawide showing an active 32:9 patch](MW2-Ultrawide.png)
 
 ## Presets
+
+All seven patchers share one menu, preview and set of five presets. The title, file names and help text depend on the game. The menu selects the active preset when you reopen it. For an unpatched game, MW2, MW3 and Black Ops can select a preset from your saved resolution. Otherwise the default is 32:9.
 
 | Display family | Resolutions |
 | --- | --- |
@@ -51,6 +57,7 @@ Close the game and reopen the patcher. Choose another preset and click **Apply p
 | Modern Warfare 3 | `iw5sp.exe` | `iw5sp.exe.original-24615914.bak` |
 | Black Ops | `BlackOps.exe` | `BlackOps.exe.original-87954.bak` |
 | Black Ops II | `t6sp.exe` | `t6sp.exe.original-26246181.bak` |
+| Ghosts | `iw6sp64_ship.exe` | `iw6sp64_ship.exe.original-24723416.bak` |
 | Call of Duty 4 | `iw3sp.exe` | `iw3sp.exe.ultrawide.bak` |
 | World at War | `CoDWaW.exe` | `CoDWaW.exe.ultrawide.bak` |
 
@@ -62,12 +69,14 @@ No game files are included in this project.
 
 ## Build and test
 
-Use PowerShell 7 on 64-bit Windows with the .NET Framework 4.x compiler. Run each test in a fresh process. The scanner tests use synthetic data. Tests with `-OriginalFile` read your own original EXE or backup and write only to temporary copies.
+Use PowerShell 7 on 64-bit Windows with the .NET Framework 4.x compiler. Run each test in a fresh process. The scanner tests and `test-ghosts.ps1` use synthetic data. Use `test-steam.ps1 -Game Ghosts` with your campaign EXE for the real file checks. Tests with `-OriginalFile` read your own original EXE or backup and write only to temporary copies.
 
 ```powershell
 .\build.ps1
 pwsh -NoProfile -File .\test-cod4.ps1
 pwsh -NoProfile -File .\test-waw.ps1
+pwsh -NoProfile -File .\test-ghosts.ps1
+pwsh -NoProfile -File .\test-steam.ps1 -Game Ghosts -OriginalFile 'C:\path\to\iw6sp64_ship.exe'
 pwsh -NoProfile -File .\test-steam.ps1 -Game WaW -OriginalFile 'C:\path\to\CoDWaW.exe'
 pwsh -NoProfile -File .\test-steam.ps1 -Game COD4 -OriginalFile 'C:\path\to\iw3sp.exe'
 pwsh -NoProfile -File .\test-steam.ps1 -Game BO2 -OriginalFile 'C:\path\to\t6sp.exe'
@@ -77,6 +86,22 @@ pwsh -NoProfile -File .\test-mw3.ps1 -OriginalFile 'C:\path\to\iw5sp.exe'
 pwsh -NoProfile -File .\test-backup.ps1 -Game MW2 -OriginalFile 'C:\path\to\iw4sp.exe.original-25374375.bak'
 ```
 
-Run `test-backup.ps1` once for each game using its original file and the matching `-Game` value (`MW2`, `MW3`, `BO1`, `BO2`, `COD4` or `WaW`). The build writes every standalone tool to `bin`. See [HANDOFF.md](HANDOFF.md) for implementation details, release steps and testing limits.
+To run all 17 suites, substitute your original file paths below. The runner starts a fresh process for each suite. Add `-UseRelease` to check the EXEs in the project root. The Ghosts simulation always builds a separate test tool.
 
-The WSGF reports for [Call of Duty 4](https://www.wsgf.org/dr/call-duty-4-modern-warfare) and [World at War](https://www.wsgf.org/dr/call-duty-world-war) informed the experimental searches for the 16:9 value.
+```powershell
+$originals = @{
+    MW2 = 'C:\path\to\iw4sp.exe'
+    MW3 = 'C:\path\to\iw5sp.exe'
+    BO1 = 'C:\path\to\BlackOps.exe'
+    BO2 = 'C:\path\to\t6sp.exe'
+    Ghosts = 'C:\path\to\iw6sp64_ship.exe'
+    COD4 = 'C:\path\to\iw3sp.exe'
+    WaW = 'C:\path\to\CoDWaW.exe'
+}
+.\test-all.ps1 -Originals $originals -Preview
+.\test-all.ps1 -Originals $originals -Preview -UseRelease
+```
+
+`-Preview` saves menu images under `bin` without launching any games. The build writes every standalone tool to `bin`. See [HANDOFF.md](HANDOFF.md) for implementation details, release steps and testing limits.
+
+The WSGF reports for [Ghosts](https://www.wsgf.org/dr/call-duty-ghosts), [Call of Duty 4](https://www.wsgf.org/dr/call-duty-4-modern-warfare) and [World at War](https://www.wsgf.org/dr/call-duty-world-war) describe the 16:9 value used by these experimental tools.

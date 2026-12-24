@@ -1,12 +1,19 @@
 # Test actual Steam files without opening a game or writing to the installation.
 param(
-    [Parameter(Mandatory)][ValidateSet('WaW','COD4','BO2')][string]$Game,
+    [Parameter(Mandatory)][ValidateSet('WaW','COD4','BO2','Ghosts')][string]$Game,
     [Parameter(Mandatory)][string]$OriginalFile,
     [switch]$UseRelease,
     [switch]$LegacyScanner
 )
 $ErrorActionPreference = 'Stop'
 switch ($Game) {
+    'Ghosts' {
+        $file = 'iw6sp64_ship.exe'
+        $decoys = @('iw6mp64_ship.exe','iw6sp.exe')
+        $offset = 0x6C27C0
+        $stock = 'E9F62F2B780D2DCE8180F4B5FD9F0022E10C9F2596CC8066128C21169B74F110'
+        $wide = 'FCA02545D2A117ECF61C7AFA475363299805A01DD0BB2F162F40E354A07E308B'
+    }
     'WaW' {
         $file = 'CoDWaW.exe'
         $decoys = @('CoDWaWmp.exe','iw3sp.exe')
@@ -60,7 +67,11 @@ if (!$UseRelease) {
 $dir = [IO.Directory]::CreateDirectory((Join-Path ([IO.Path]::GetTempPath()) ('cod-file-' + [guid]::NewGuid().ToString('N')))).FullName
 $tool = Join-Path $dir $name
 $target = Join-Path $dir $file
-$backup = if ($Game -eq 'BO2') { "$target.original-26246181.bak" } else { "$target.ultrawide.bak" }
+$backup = switch ($Game) {
+    'Ghosts' { "$target.original-24723416.bak" }
+    'BO2'    { "$target.original-26246181.bak" }
+    default  { "$target.ultrawide.bak" }
+}
 try {
     Copy-Item -LiteralPath $source -Destination $tool
     $asm = [Reflection.Assembly]::LoadFrom($tool)
@@ -70,11 +81,29 @@ try {
     $change = $type.GetMethod('Change',[Reflection.BindingFlags]'Static,NonPublic')
     foreach ($alt in $decoys) { [IO.File]::WriteAllBytes((Join-Path $dir $alt),$bytes) }
     Confirm-Blocked { Get-State } 'missing sibling'
+    if ($Game -eq 'Ghosts') {
+        $preferred = $type.GetMethod('Preferred',[Reflection.BindingFlags]'Static,NonPublic')
+        Assert-Check ($preferred.Invoke($null,$null) -eq 4) 'default to 32:9'
+        [IO.File]::WriteAllBytes($target,[byte[]](0x4D,0x5A))
+        Confirm-Blocked { Get-State } 'incomplete executable'
+        $changed = $bytes.Clone()
+        [BitConverter]::GetBytes([single]1.9).CopyTo($changed,$offset)
+        [IO.File]::WriteAllBytes($target,$changed)
+        Confirm-Blocked { Get-State } 'unrecognized ratio'
+        Assert-Check (!(Test-Path -LiteralPath $backup)) 'rejected inputs leave no backup'
+    }
     if (!$LegacyScanner) {
         $changed = $bytes.Clone()
         $changed[100] = $changed[100] -bxor 1
         [IO.File]::WriteAllBytes($target,$changed)
         Confirm-Blocked { Get-State } 'same-size modification'
+        if ($Game -in 'COD4','WaW') {
+            $padded = [byte[]]::new($changed.Length + 1)
+            $changed.CopyTo($padded,0)
+            [IO.File]::WriteAllBytes($target,$padded)
+            Confirm-Blocked { Get-State } 'modified Steam file with an extra byte'
+            Assert-Check (!(Test-Path -LiteralPath $backup)) 'rejected padded game creates no backup'
+        }
     }
     [IO.File]::WriteAllBytes($target,$bytes)
     Assert-Check (((Get-State) -eq -1) -and !(Test-Path -LiteralPath $backup) -and
