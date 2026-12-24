@@ -1,6 +1,6 @@
 # Black Ops campaign: on-screen prompts and horizontal centering
 
-Static analysis only; nothing was run in the game.
+Static analysis only; nothing was run in the game. The mod does not change these prompts. See the [Black Ops handoff](BO1.md).
 1 unit = 3 px at 5120x1440. Virtual width: 1706.67 units at 32:9 (center 853.33), 853.33 at 16:9 (center 426.67).
 Negative error = left of center, positive = right. Paths are inside the fastfiles.
 
@@ -14,7 +14,7 @@ Negative error = left of center, positive = right. Paths are inside the fastfile
 
 ## Script text width (0x779060, 0x7795A0)
 - The key name is expanded into the string first, and that string is measured. alignX center subtracts 0.5 x width; the result is rounded to a whole pixel.
-- Width is divided by a pixel-aspect number (0x2EE7534). In full screen with r_aspectRatio "auto" this is height x ratio / width, using the ratio at 0xB613CC, the same number the regular patch edits.
+- Width is divided by a pixel-aspect number (0x2EE7534). In full screen with r_aspectRatio "auto" this is height x ratio / width, using the ratio at 0xB613CC, the same number the mod sets.
 - Patched to 32:9 at 5120x1440 it is 1.0, so centering is right. Unpatched it would be 0.5.
 
 ## A. Live and off-center: Hue City only

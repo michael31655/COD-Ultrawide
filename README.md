@@ -25,11 +25,13 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 **File-tested** means the patcher passed checks on a copy of the EXE. **Confirmed** means a player tested it in game.
 
-**In testing:** Black Ops, Black Ops II, Black Ops III and Infinite Warfare have new test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](experiments) is available, not a download. The Black Ops one also moves the HUD in from the screen edges, because the current patcher can leave the compass and the cutscene skip prompt slightly cut off.
+**In testing:** Black Ops II, Black Ops III and Infinite Warfare have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](experiments) is available, not a download.
 
 **Ban risk:** Black Ops III and Infinite Warfare each use one EXE for the campaign, multiplayer and Zombies, so a mod file would also load online and could get you banned.
 
 **World at War** on Steam will not start with an edited EXE, so its tool works differently. **Install mod** adds one file, `faultrep.dll`, and **Remove mod** deletes it. The game EXE is not changed. The name does not clash with ReShade's `d3d9.dll`, though the two have not been tested together. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one.
+
+**Black Ops** uses **Install mod** and **Remove mod** too. The mod is one file, `XINPUT1_3.dll`, and `BlackOps.exe` stays original. It also moves the HUD in slightly from the screen edges, because the earlier patcher could leave the compass and the cutscene skip prompt cut off. If you used the earlier patcher, close the game and click **Install mod** in the new one. It puts your original EXE back first. Remove the mod before playing multiplayer.
 
 **Advanced Warfare** also uses **Install mod** and **Remove mod**. The mod is one file, `hid.dll`, and the game EXE is not changed. Keep the in-game aspect ratio on **Auto**, because the menu has no 32:9 option. Multiplayer uses the same folder, so **remove the mod before playing multiplayer**.
 
@@ -37,7 +39,7 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
 2. Put the patcher beside the single-player EXE listed above.
-3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE. For World at War and Advanced Warfare, click **Install mod** instead.
+3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE. For World at War, Black Ops and Advanced Warfare, click **Install mod** instead.
 4. Launch the campaign at your monitor's native resolution. Set the aspect ratio to **Auto**. If the picture looks stretched, try **16:9**.
 
 **MW3** includes the HUD fix. If you used an older patcher, select the active preset and click **Apply HUD fix**. If you see **Undo HUD fix**, it's already active.
@@ -58,14 +60,14 @@ Match your exact resolution, especially for the two 21:9 options. For **5120 x 1
 
 ## Switch or undo
 
-Close the game and reopen the patcher. Apply a different preset or click **Restore original**. Keep the `.bak` file beside the game EXE. For World at War and Advanced Warfare, use **Change ratio** or **Remove mod**.
+Close the game and reopen the patcher. Apply a different preset or click **Restore original**. Keep the `.bak` file beside the game EXE. For World at War, Black Ops and Advanced Warfare, use **Change ratio** or **Remove mod**.
 
 | Game | Single-player EXE | Automatic backup in the same folder |
 | --- | --- | --- |
 | Call of Duty 4 (2007) | `iw3sp.exe` | `iw3sp.exe.bak` |
 | World at War (2008) | `CoDWaW.exe` | None. Click **Remove mod** to undo. |
 | Modern Warfare 2 (2009) | `iw4sp.exe` | `iw4sp.exe.bak` |
-| Black Ops (2010) | `BlackOps.exe` | `BlackOps.exe.bak` |
+| Black Ops (2010) | `BlackOps.exe` | None. Click **Remove mod** to undo. |
 | Modern Warfare 3 (2011) | `iw5sp.exe` | `iw5sp.exe.bak` |
 | Black Ops II (2012) | `t6sp.exe` | `t6sp.exe.bak` |
 | Ghosts (2013) | `iw6sp64_ship.exe` | `iw6sp64_ship.exe.bak` |

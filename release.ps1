@@ -58,13 +58,13 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
-**In testing:** Black Ops, Black Ops II, Black Ops III and Infinite Warfare have new test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments) is available, not a download. The Black Ops one also moves the HUD in from the screen edges, because the current patcher can leave the compass and the cutscene skip prompt slightly cut off.
+**In testing:** Black Ops II, Black Ops III and Infinite Warfare have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments) is available, not a download.
 
 **Ban risk:** Black Ops III and Infinite Warfare each use one EXE for the campaign, multiplayer and Zombies, so a mod file would also load online and could get you banned.
 
 New backups use the original EXE name plus .bak. Keep any older backup beside the game. The patcher verifies it and copies it to the new name on your next change.
 
-World at War no longer edits the Steam EXE, which stopped the game from starting. If you used the older patcher, click **Install mod** in the new one to fix it. **Remove mod** undoes it. Advanced Warfare also uses **Install mod**. Keep its aspect ratio on **Auto** and remove the mod before playing multiplayer. MW3 includes the HUD fix. For an existing aspect-only patch, select the active preset and click **Apply HUD fix**. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
+World at War no longer edits the Steam EXE, which stopped the game from starting. If you used the older patcher, click **Install mod** in the new one to fix it. **Remove mod** undoes it. Black Ops and Advanced Warfare also use **Install mod**. Keep the aspect ratio on **Auto** and remove the mod before playing multiplayer. The Black Ops mod also moves the HUD in slightly from the screen edges. If you used its older patcher, click **Install mod** in the new one, which puts your original EXE back first. MW3 includes the HUD fix. For an existing aspect-only patch, select the active preset and click **Apply HUD fix**. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
 '@
     & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }

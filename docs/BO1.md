@@ -1,29 +1,51 @@
 # Black Ops (2010) campaign handoff
 
-**Confirmed working in game on Steam build 87954. The game runs with the edited EXE.**
+**Confirmed working in game on Steam build 87954. The patcher installs a mod file and leaves `BlackOps.exe` original.**
 
-A DLL build that leaves `BlackOps.exe` original and moves the HUD in from the screen edges is waiting for the player's test. See [experiments/BO1-DLL-test](../experiments/BO1-DLL-test/README.md) and the [test plan](../HANDOFF.md#resume-here-december-24-2026). The rest of this page describes the published EXE patcher.
+[Game profile](../games/BO1/BO1-Ultrawide.cs) / [Mod file source](../games/BO1/ratio) / [Off-center prompts](BO1-popups.md) / [Shared behavior and release steps](../HANDOFF.md)
 
-[Game profile](../games/BO1/BO1-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
+Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed before changes. **Install mod** adds `XINPUT1_3.dll` and **Remove mod** deletes it. No backup is made, because no existing file changes.
 
-Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed before changes. The automatic backup is `BlackOps.exe.bak`. Keep the older `BlackOps.exe.original-87954.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.
+**Switching from the older patcher:** the patcher released before this one edited one number in `BlackOps.exe`. The new patcher recognizes that edit. **Install mod** puts the original EXE back and checks its full hash before adding the mod. It does not need the `.bak` file and leaves it in place. The older patcher is in Git history at `fe193b0`.
 
-Use the [shared one-offset implementation](../shared/SingleOffset.cs). The current build still says Experimental in its title and menu. Remove that at the next rebuild, along with the title check in [test-backup.ps1](../tests/test-backup.ps1).
+## In-game results (December 24, 2026)
 
-## In-game result (December 24, 2026)
-
-The player reported that the patch works. They later reported three HUD faults: the compass and the cutscene skip prompt are slightly cut off at the screen edge, and some pop-up text sits a bit right of center. They gave no separate notes on aiming, menus or cutscenes.
-
-| Item | State |
+| Build | Result |
 | --- | --- |
-| Patcher tested | SHA-256 `FA25B45B9A12B029E7C79E52EC08DF8DE62DCB51EDC695E8B5E14C447C50BC26`, the same file as the v1.0.0 download |
-| Game EXE after that test | Matched the 32:9 SHA-256 below, with the verified original in `BlackOps.exe.bak`. The HUD test build was applied later. See the [maintainer handoff](../HANDOFF.md#resume-here-december-24-2026) for the current state. |
-| Saved settings | `r_mode "5120x1440"`, `r_aspectRatio "auto"`, `r_fullscreen "1"` in `players/config.cfg` |
+| Older EXE patch, ratio only | The player reported that it works, then that the compass and the cutscene skip prompt were slightly cut off and some pop-up text sat a bit right of center |
+| EXE edit with a HUD margin, never released | The HUD looked better, but the game closed itself when the player died. Steam logged exit code `0x8000DEAD`, which belongs to the game's copy protection |
+| Mod file, current | The player died in the same place and the game kept running. The run lasted 3.5 minutes and Steam logged exit code 0 |
 
-- **Steam protection:** there is no `.bind` wrapper and the code is readable on disk. The EXE is a Steam CEG build: its debug path contains `CoDSteam_CEG_bin` and Steam's app manifest lists it under `checkguid`. The ratio edit did not stop the game from working.
-- **HUD edit retired:** a separate test build moved the HUD by changing program code. The HUD looked better, but the game closed itself with exit code `0x8000DEAD` when the player died. A later read-only check found the likely cause: loading a save runs a check that covers the code this build changed. The regular patch passes that check. Do not publish the HUD build or repeat a code edit.
-- **Other players' copies (likely, unconfirmed):** CEG can produce a different EXE for each Steam account. If it does here, the full-file hash check would reject those copies as an unknown version. All testing so far used one player's copy. If someone reports that error, compare their EXE before changing the check.
-- **No borderless mode:** the confirmed test used fullscreen. The EXE has no `r_noborder` setting, its windowed style (`0x10C80000`) includes a title bar, and it has no DPI manifest, so Windows display scaling would also limit the window size. The player decided on December 24, 2026 not to add borderless. Do not start it unless they ask again.
+- **Current run:** the mod log shows that the ratio was set and the HUD edges were moved in by 36 pixels at 5120 x 1440, and moved again after each reset by the game. The settings file had `r_mode "5120x1440"`, `r_aspectRatio "auto"` and `r_fullscreen "0"`.
+- **Same mod file:** the DLL inside the released patcher is exactly the one tested, SHA-256 `31E16A32BCA28E7229E566C5B0F3374A45004C647A6E40C1DD1A59586810CCE8` before the ratio is written. Its log and version details still say "test build". Only the patcher's wording changed after the test.
+- **Not reported yet:** how the compass, ammo and skip prompt look with the mod.
+- **Next test:** after the player finishes their Modern Warfare 3 playthrough. They asked to save this game until then.
+- **Not checked:** longer play, exclusive fullscreen, a connected controller, the Steam overlay, ReShade and a full campaign.
+
+## How the mod works
+
+| Part | Detail |
+| --- | --- |
+| File | `XINPUT1_3.dll`, 32-bit. The game imports ordinals 2, 3 and 4 from it. It is not a Windows KnownDLL, so the game folder is searched first. Other tools that use this name, such as x360ce, cannot be installed at the same time. |
+| Controllers | All 11 XInput functions are passed to the copy in Windows, loaded by full path on first use. |
+| Ratio | The float at VA `0xB613CC` (16:9) is replaced while the DLL loads, before the game's first instruction. The page is made read-only again. |
+| HUD | The 16 edge floats of the placement record at `0xC78DA0` are moved in by 2.5% of the screen height, 36 pixels at 1440. |
+| Log | `COD-Ultrawide-BO1.log` in the game folder, overwritten at each start. `The game closed.` can be missing after a normal exit, so use Steam's exit code instead. |
+
+The compass, ammo, menus, off-screen waypoint arrows and script text such as "Hold SPACE to skip" use this record. Full-screen drawing uses the record at `0xC78E18`, which is never changed. Version text, console, FPS text and sign-in lines use other records and stay at the screen edge.
+
+**Trigger:** the game calls `XInputGetState` once a frame on its main thread while its window is in front, with or without a controller. A second check runs every 8 ms for loading screens and other times. After a level load one frame can show the old position.
+
+**Guard:** nothing is written unless the renderer is running, `0xC78E18` fits the current screen size and every field that is not an edge is identical in both records. The game swaps other records in for a moment while drawing, and this check skips them. Edges are corrected whatever they hold, so a write that crosses a resolution change is put right on the next call. If nothing has been moved 10 seconds after the renderer starts, the log lists both records.
+
+**Other programs:** the DLL checks the EXE's base address, time stamp and image size. In anything else, including multiplayer, it only passes calls on.
+
+## Limits
+
+- **No code edits.** The mod changes stored numbers only. If the game closes itself with `0x8000DEAD`, stop and do not work around the copy protection.
+- **Other players' copies (likely, unconfirmed):** the EXE is a Steam CEG build, and CEG can produce a different EXE for each Steam account. If it does here, the full-file hash check would reject those copies as an unknown version. All testing so far used one player's copy. If someone reports that error, compare their EXE before changing the check.
+- **Off-center prompts:** not fixed. The [list](BO1-popups.md) has five in Hue City that sit far to the left. Nothing in Cuba is offset to the right, so ask for a screenshot or the wording.
+- **No borderless mode:** the EXE has no `r_noborder` setting, its windowed style (`0x10C80000`) includes a title bar, and it has no DPI manifest. The player decided on December 24, 2026 not to add borderless. Do not start it unless they ask again.
 
 ## File details
 
@@ -31,25 +53,22 @@ The player reported that the patch works. They later reported three HUD faults: 
 | --- | --- |
 | Steam | App 42700, build 87954, 32-bit game, 8,101,944 bytes |
 | Signed original SHA-256 | `5F7E83FA34090B0162C70EF8689452EAEE7F2225E83DF62703E9202EE3209549` |
-| 32:9 SHA-256 | `1A3654C75A959D1E30881348CD68952ADEFCAE6DE258DEB1A96DD4B7E3169437` |
+| Older 32:9 patch SHA-256 | `1A3654C75A959D1E30881348CD68952ADEFCAE6DE258DEB1A96DD4B7E3169437` |
 | Renderer float | File offset `0x7603CC`, VA `0xB613CC`, stock `39 8E E3 3F`, 32:9 `39 8E 63 40` |
-| Backup | `BlackOps.exe.bak` |
 
 The `r_aspectRatio` selector has four entries. Auto selects the 16:9 branch for ultrawide modes when the derived height for a width of 16 is below 10. Wide 16:9 selects that branch directly. Both reach the same load at file offset `0x2B5D95`. Standard and Wide 16:10 load separate values. Verify all references again before accepting another build. Never scan and replace all matches.
 
-The file must match the full stock hash after normalizing a recognized preset in memory. The backup must match the stock hash as stored. The tool reads `players/config.cfg` for a supported `r_mode` if available. No config was present when the player first applied the patch, so the initial selection was 32:9.
-
-[test-single.ps1](../tests/test-single.ps1) with `-BO1` runs the shared suite with an independent Black Ops profile. The 27 checks include all five exact outputs, backup preservation, restoration, an MP decoy and rejection of modified or incompatible files. A separate menu test on a copy applied 3440 x 1440, switched to 5120 x 1440 and restored the signed original byte for byte.
-
-Still to record when the player mentions them: aiming, menus, cutscenes and a full campaign playthrough. The aspect patch does not add missing resolutions. Restore the backup if the game will not start.
-
 ## Reproduce the checks
 
-Run from the project root in PowerShell 7. Supply a clean original or its verified backup. Omit `-UseRelease` to test a fresh build. The tests work on disposable copies.
+Supply a clean original or its verified backup. The tests work on copies and show no window. Both run in Windows PowerShell 5.1 or PowerShell 7.
 
 ```powershell
 .\build.ps1 -Game BO1
 $stock = 'C:\path\to\BlackOps.exe'
-pwsh -NoProfile -File tests/test-single.ps1 -BO1 -OriginalFile $stock -UseRelease
-pwsh -NoProfile -File tests/test-backup.ps1 -Game BO1 -OriginalFile $stock -UseRelease -Preview
+powershell -NoProfile -File tests/test-bo1.ps1 -OriginalFile $stock -UseRelease
+powershell -NoProfile -File games/BO1/test/test-mod.ps1 -Stock $stock
 ```
+
+- [test-bo1.ps1](../tests/test-bo1.ps1) runs 51 checks of the patcher: all five presets, switching from older patches, removal, unknown EXEs, foreign or damaged mod files, locked files and every screen.
+- [test-mod.ps1](../games/BO1/test/test-mod.ps1) runs the DLL in a stand-in program with the game's memory layout and its real HUD function. No game startup, Steam or graphics code runs. It needs MSYS2 `mingw64` GCC and Python.
+- [ratio/build.ps1](../games/BO1/ratio/build.ps1) rebuilds the DLL with the same compiler. Repeat builds are identical. A changed DLL needs a new test in the game.

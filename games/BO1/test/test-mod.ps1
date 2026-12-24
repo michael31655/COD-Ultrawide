@@ -1,4 +1,4 @@
-# Builds and runs the stand-in in a hidden console. Usage: run.ps1 -Stock <original BlackOps.exe> [-Work <folder>]
+# Builds and runs the stand-in in a hidden console. Usage: test-mod.ps1 -Stock <original BlackOps.exe> [-Work <folder>]
 param([Parameter(Mandatory)][string]$Stock, [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'bo1-dll-standin'), [string]$Tools = 'C:\msys64\mingw64\bin')
 $ErrorActionPreference = 'Stop'
 $env:PATH = "$Tools;$env:PATH"
@@ -28,7 +28,7 @@ foreach ($v in '', 'stamp', 'ratio', 'wait') {
     $letter = switch ($v) { '' { 'n' } 'wait' { 'w' } default { 'x' } }
     Invoke-Tool python -I "$PSScriptRoot\make-standin.py" $Stock "$Work\code.bin" $symbol['_Start@0'] $symbol['_import_start'] $size "$dir\standin.exe" @extra
     # The installer writes the selected ratio after the tag. Do the same here.
-    $mod = [IO.File]::ReadAllBytes("$PSScriptRoot\..\mod\xinput1_3.dll")
+    $mod = [IO.File]::ReadAllBytes("$PSScriptRoot\..\ratio\xinput1_3.dll")
     $at = [Text.Encoding]::GetEncoding(28591).GetString($mod).IndexOf("COD-ULTRAWIDE-BO1") + 20
     [BitConverter]::GetBytes([float](5120 / 1440)).CopyTo($mod, $at)
     [IO.File]::WriteAllBytes("$dir\XINPUT1_3.dll", $mod)

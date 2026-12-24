@@ -1,21 +1,12 @@
 # Run in a new PowerShell 7 process on Windows. The supplied file is read-only input.
-param([Parameter(Mandatory=$true)][string]$OriginalFile, [switch]$UseRelease, [switch]$BO1)
+param([Parameter(Mandatory=$true)][string]$OriginalFile, [switch]$UseRelease)
 $ErrorActionPreference = 'Stop'
-if ($BO1) {
-    $stock = '5F7E83FA34090B0162C70EF8689452EAEE7F2225E83DF62703E9202EE3209549'
-    $wide = '1A3654C75A959D1E30881348CD68952ADEFCAE6DE258DEB1A96DD4B7E3169437'
-    $buildId = '87954'
-    $processName = 'BlackOps'
-    $toolName = 'BO1-Ultrawide-patcher.exe'
-    $offset = 0x7603CC
-} else {
-    $stock = '2F8C9CFDA1B8C0FB308FD9719577154E8222FC7654F5E8F1BF54579BCA69D805'
-    $wide = 'B541A95A469C727173C8F7BFAF3ED6AD630D6650D33EB5EF9429ADA14C0BA7E6'
-    $buildId = '25374375'
-    $processName = 'iw4sp'
-    $toolName = 'MW2-Ultrawide-patcher.exe'
-    $offset = 0x384088
-}
+$stock = '2F8C9CFDA1B8C0FB308FD9719577154E8222FC7654F5E8F1BF54579BCA69D805'
+$wide = 'B541A95A469C727173C8F7BFAF3ED6AD630D6650D33EB5EF9429ADA14C0BA7E6'
+$buildId = '25374375'
+$processName = 'iw4sp'
+$toolName = 'MW2-Ultrawide-patcher.exe'
+$offset = 0x384088
 $gameName = "$processName.exe"
 $inputFile = (Get-Item -LiteralPath $OriginalFile).FullName
 if ((Get-FileHash -LiteralPath $inputFile).Hash -ne $stock) {
@@ -23,14 +14,12 @@ if ((Get-FileHash -LiteralPath $inputFile).Hash -ne $stock) {
 }
 if (Get-Process -Name $processName -ErrorAction SilentlyContinue) { throw "Close $gameName first." }
 . (Join-Path $PSScriptRoot 'paths.ps1')
-$id = if ($BO1) { 'BO1' } else { 'MW2' }
-$toolSource = Get-PatcherPath $id -UseRelease:$UseRelease
+$toolSource = Get-PatcherPath MW2 -UseRelease:$UseRelease
 $work = Join-Path ([IO.Path]::GetTempPath()) ("$processName-test-" + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $target = Join-Path $work $gameName
 $backup = $target + '.bak'
 $tool = Join-Path $work $toolName
-$mp = $null
 $initial = [Environment]::CurrentDirectory
 function Assert-PatchTest($condition, $description) {
     if (-not $condition) { throw "Failed $description" }
@@ -62,28 +51,8 @@ try {
     $detect = $game.GetMethod('Detect', $flags)
     $change = $game.GetMethod('Change', $flags)
     $preferred = $game.GetMethod('Preferred', $flags)
-    if ($BO1) {
-        $mp = Join-Path $work 'BlackOpsMP.exe'
-        Copy-Item -LiteralPath $inputFile -Destination $mp
-        Assert-PatchTest ($assembly.GetName().Name -eq 'BO1-Ultrawide-patcher') 'BO1 assembly name'
-    }
     Confirm-Rejection -1 0 'same folder'
-    if ($BO1) {
-        [IO.File]::WriteAllBytes($target, [byte[]](0x4d,0x5a))
-        Confirm-Rejection -1 0 'unexpected file size'
-        $unknown = [IO.File]::ReadAllBytes($inputFile)
-        [BitConverter]::GetBytes([single]1.9).CopyTo($unknown, $offset)
-        [IO.File]::WriteAllBytes($target,$unknown)
-        Confirm-Rejection -1 0 'unknown version'
-        Assert-PatchTest (!(Test-Path -LiteralPath $backup)) 'no backup for unsupported files'
-    }
     Copy-Item -LiteralPath $inputFile -Destination $target
-    if ($BO1) {
-        Assert-PatchTest (($detect.Invoke($null, $null) -eq -1) -and
-            !(Test-Path -LiteralPath $backup) -and ((Get-FileHash -LiteralPath $target).Hash -eq $stock)) 'opening leaves stock file untouched'
-        Assert-PatchTest ($preferred.Invoke($null, $null) -eq 4) 'missing config defaults to 32:9'
-        Confirm-Rejection -1 5 'selection'
-    }
     $players = [IO.Directory]::CreateDirectory((Join-Path $work 'players')).FullName
     $config = Join-Path $players 'config.cfg'
     Set-Content -LiteralPath $config -Encoding Ascii -Value 'seta r_mode "3440x1440"'
@@ -106,9 +75,6 @@ try {
     [IO.File]::Delete($backup)
     Confirm-Rejection 4 -1 'backup is missing'
     Copy-Item -LiteralPath $inputFile -Destination $backup
-    if ($BO1) {
-        Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $wide) 'missing backup refusal preserves patch'
-    }
     Invoke-TestChange 4 -1
     Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $stock) 'byte-for-byte restoration'
     $expected[100] = $expected[100] -bxor 1
@@ -118,15 +84,10 @@ try {
     [IO.File]::WriteAllBytes($target, $expected)
     Confirm-Rejection 4 -1 'unknown version'
     Assert-PatchTest ((Get-FileHash -LiteralPath $other).Hash -eq $stock) 'working directory ignored'
-    if ($BO1) {
-        Assert-PatchTest ((Get-FileHash -LiteralPath $mp).Hash -eq $stock) 'multiplayer decoy ignored'
-        Assert-PatchTest ((Get-FileHash -LiteralPath $inputFile).Hash -eq $stock) 'supplied file unchanged'
-        Assert-PatchTest (!(Get-ChildItem -LiteralPath $work -Filter '*.tmp')) 'no temporary data left'
-    }
 } finally {
     [Environment]::CurrentDirectory = $initial
     if ($sha) { $sha.Dispose() }
-    foreach ($file in @($target, $backup, $other, $config, $mp)) {
+    foreach ($file in @($target, $backup, $other, $config)) {
         if ($file -and [IO.File]::Exists($file)) { [IO.File]::Delete($file) }
     }
     foreach ($folder in @($players, $decoy)) {

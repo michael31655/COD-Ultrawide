@@ -1,36 +1,47 @@
 # To do
 
-Work agreed with the player, last checked on December 24, 2026. Advanced Warfare is released and confirmed in game, with a few checks left. Black Ops and Black Ops II have DLL test builds waiting for the player's first test. Infinite Warfare and Black Ops III have them too. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+Work agreed with the player, last checked on December 24, 2026.
+
+**Next:** the player is starting a full Modern Warfare 3 playthrough. They want to save Black Ops, Black Ops II and Black Ops III for after it, so do not ask them to test those until they have finished. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
-| [Black Ops (2010)](#black-ops) | Released. DLL version in testing | Player tests the DLL build |
-| [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
+| [Modern Warfare 3 (2011)](#modern-warfare-3) | Released | **Now:** full playthrough |
+| [Black Ops (2010)](#black-ops) | Released with the mod file | After Modern Warfare 3: longer play |
+| [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | After Modern Warfare 3: player tests the DLL build |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus and movies |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
-| [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
+| [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | After Modern Warfare 3: player tests the game without the mod, then with it |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Later | Wait until every game is confirmed working |
 
+## Modern Warfare 3
+
+- [ ] Player finishes the campaign with the current patcher installed. If it goes well, mark **Full campaign** in the README and release tables.
+- [ ] Note any HUD, menu or cutscene problems they mention on the way.
+
 ## Longer play for the EXE patches
 
-An EXE patch is the better method for these four games. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll). The logged runs so far are short.
+An EXE patch is the better method for these games. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll). The logged runs so far are short. The Modern Warfare 3 playthrough covers that game.
 
-- [ ] Play about 30 minutes each of Call of Duty 4, Black Ops, Modern Warfare 3 and Ghosts, with a few deaths and a level change.
+- [ ] Play about 30 minutes each of Call of Duty 4 and Ghosts, with a few deaths and a level change.
 
 ## Black Ops
 
-The regular patcher is confirmed and published. The DLL build is a separate test that also moves the HUD in from the screen edges. Do not offer it as a download until the player has tested it and agrees.
+The mod file version replaced the EXE patch as the download on December 24, 2026, at the player's request. See the [Black Ops handoff](BO1.md).
 
 - [x] Test the HUD margin as an EXE edit. The HUD looked better, but the game closed itself when the player died. That build is retired.
-- [x] Build a DLL version that changes stored numbers only. See [experiments/BO1-DLL-test](../experiments/BO1-DLL-test/README.md).
-- [ ] Player tests `BO1-DLL-test-installer.exe`. The steps are in the [maintainer handoff](../HANDOFF.md#resume-here-december-24-2026).
-- [ ] Get a screenshot or the wording of the off-center pop-up text. The DLL build does not fix it.
+- [x] Build a version that changes stored numbers only.
+- [x] Player tests a death with it. The game kept running in the same place, and the log shows the ratio and HUD margin were applied.
+- [x] Publish it in place of the EXE patch.
+- [ ] After Modern Warfare 3: play about 30 minutes or more, with more deaths, a level change and a switch between fullscreen and windowed.
+- [ ] Ask how the compass, ammo and skip text look.
+- [ ] Get a screenshot or the wording of the off-center pop-up text. The mod does not fix it. See the [list of prompts](BO1-popups.md).
 
 ## Black Ops II
 
 - [x] Build a DLL version that leaves `t6sp.exe` original. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md).
-- [ ] Player tests `BO2-DLL-test-installer.exe`. Check that the game starts and stays open, then the picture, HUD, menus and a cutscene.
+- [ ] After Modern Warfare 3: player tests `BO2-DLL-test-installer.exe`. Check that the game starts and stays open, then the picture, HUD, menus and a cutscene.
 - [ ] If the HUD is wrong, use the log from that run to look for a fix that only changes stored numbers.
 
 ## Advanced Warfare

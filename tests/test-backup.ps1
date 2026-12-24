@@ -1,6 +1,6 @@
 # Exercise the real menu and backup path on an isolated copy, never in the game folder.
 param(
-    [Parameter(Mandatory)][ValidateSet('MW2','MW3','WaW','COD4','BO1','BO2','Ghosts')][string]$Game,
+    [Parameter(Mandatory)][ValidateSet('MW2','MW3','WaW','COD4','BO2','Ghosts')][string]$Game,
     [Parameter(Mandatory)][string]$OriginalFile,
     [switch]$UseRelease,
     [switch]$Preview
@@ -12,7 +12,6 @@ $processName,$suffix = switch ($Game) {
     'Ghosts' { 'iw6sp64_ship', '.original-24723416.bak' }
     'MW2'  { 'iw4sp', '.original-25374375.bak' }
     'MW3'  { 'iw5sp', '.original-24615914.bak' }
-    'BO1'  { 'BlackOps', '.original-87954.bak' }
     'BO2'  { 't6sp', '.original-26246181.bak' }
     'COD4' { 'iw3sp', '.ultrawide.bak' }
     'WaW'  { 'CoDWaW', '.ultrawide.bak' }
@@ -70,8 +69,8 @@ try {
     $status = Get-BackupControl 'backupStatus'
     $list = Get-BackupControl 'list'
     $previewPanel = Get-BackupControl 'preview'
-    $title = @{ MW2='MW2'; MW3='MW3'; WaW='World at War'; COD4='Call of Duty 4'; BO1='Black Ops'; BO2='Black Ops II'; Ghosts='Ghosts' }[$Game] + ' Ultrawide'
-    if ($Game -in 'WaW','BO1','BO2') { $title += ' - Experimental' }
+    $title = @{ MW2='MW2'; MW3='MW3'; WaW='World at War'; COD4='Call of Duty 4'; BO2='Black Ops II'; Ghosts='Ghosts' }[$Game] + ' Ultrawide'
+    if ($Game -in 'WaW','BO2') { $title += ' - Experimental' }
     $expectedModes = @(
         '21:9|2560x1080/5120x2160','21:9|3440x1440','24:10|3840x1600',
         '32:10|3840x1200/5120x1600','32:9|3840x1080/5120x1440/7680x2160'

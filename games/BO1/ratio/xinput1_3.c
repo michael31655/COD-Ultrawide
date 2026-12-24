@@ -1,5 +1,6 @@
-/* TEST BUILD, not released. Black Ops (2010) campaign ultrawide mod file.
-   Built as a 32-bit XINPUT1_3.dll and placed beside BlackOps.exe by the installer. The game
+/* Black Ops (2010) campaign ultrawide mod file. The log and version details still say "test
+   build" because the released DLL is exactly the file the player tested in game.
+   Built as a 32-bit XINPUT1_3.dll and placed beside BlackOps.exe by the patcher. The game
    loads this name itself. Every XInput call is passed on to Windows, so controllers keep
    working. d3d9.dll and dxgi.dll stay free for ReShade.
 

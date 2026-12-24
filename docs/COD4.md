@@ -2,6 +2,8 @@
 
 **Confirmed working in game. The player did not specify the resolution or exact build.**
 
+**Still open:** about 30 minutes of play with a few deaths and a level change. The logged run with the current patch was about 2 minutes and closed normally. The EXE patch stays the method for this game. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).
+
 [Game profile](../games/COD4/COD4-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
 Place `COD4-Ultrawide-patcher.exe` beside `iw3sp.exe`. The game must be closed before changes. The automatic backup is `iw3sp.exe.bak`. Keep the older `iw3sp.exe.ultrawide.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.

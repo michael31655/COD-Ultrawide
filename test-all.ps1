@@ -45,12 +45,12 @@ foreach ($game in $games) {
     $gameArgs = @('-Game',$game) + $inputArgs
     switch ($game) {
         MW2 { $total += Invoke-PatcherSuite 'tests/test-single.ps1' $inputArgs }
-        BO1 { $total += Invoke-PatcherSuite 'tests/test-single.ps1' ($inputArgs + '-BO1') }
+        # BO1 and AW install a mod file and make no backup, so each has its own complete suite.
+        BO1 { $total += Invoke-PatcherSuite 'tests/test-bo1.ps1' $inputArgs }
         MW3 { $total += Invoke-PatcherSuite 'games/MW3/test-mw3.ps1' $inputArgs }
-        # AW installs a mod file and makes no backup, so it has its own complete suite.
         AW { $total += Invoke-PatcherSuite 'tests/test-aw.ps1' ($inputArgs + @('-StandIn',(Join-Path $env:WINDIR 'System32\PING.EXE'))) }
         default { $total += Invoke-PatcherSuite 'tests/test-steam.ps1' $gameArgs }
     }
-    if ($game -ne 'AW') { $total += Invoke-PatcherSuite 'tests/test-backup.ps1' $gameArgs }
+    if ($game -notin 'AW','BO1') { $total += Invoke-PatcherSuite 'tests/test-backup.ps1' $gameArgs }
 }
 Write-Output "Passed $total checks. Steam files tested for $($paths.Count) of $($games.Count) games."

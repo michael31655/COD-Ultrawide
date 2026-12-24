@@ -8,6 +8,14 @@ Place `MW3-Ultrawide-patcher.exe` beside `iw5sp.exe`. The game must be closed be
 
 The menu reads `players2/config.cfg` and defaults to 32:9. The player-tested EXE matched the 32:9 HUD hash below. To verify another preset, compare the same view and crosshair before and after the HUD correction.
 
+## Full playthrough (started December 24, 2026)
+
+The player chose this game for their next full playthrough. A read-only check that day showed `iw5sp.exe` in their game folder already matches the 32:9 with HUD hash below, and `iw5sp.exe.original-24615914.bak` matches the original. Nothing needs to be applied first.
+
+- If they finish without issues, mark **Full campaign Tested** in the README, [release.ps1](../release.ps1) and the release notes.
+- If something looks wrong or the game closes, get the mission name and a screenshot, then the exit code from Steam's `logs/gameprocess_log.txt`.
+- The longest logged run with the current patch before this was 36 seconds.
+
 ## Verified MW3 Steam build
 
 | Property | Value |

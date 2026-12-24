@@ -7,15 +7,16 @@ foreach ($id in $Game) {
     $bin = [IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot "bin\$id")).FullName
     $output = Join-Path $bin "$id-Ultrawide-patcher.exe"
     $files = @('shared\Menu.cs',"games\$id\$id-Ultrawide.cs")
-    if ($id -ne 'AW') { $files += 'shared\Backup.cs' }
+    if ($id -notin 'AW','BO1') { $files += 'shared\Backup.cs' }
     if ($id -in 'COD4','WaW') { $files += 'shared\Scanner.cs' }
     if ($id -in 'WaW','AW') { $files += 'shared\RatioFile.cs' }
-    if ($id -notin 'COD4','WaW','MW3','AW') { $files += 'shared\SingleOffset.cs' }
+    if ($id -notin 'COD4','WaW','MW3','AW','BO1') { $files += 'shared\SingleOffset.cs' }
     $sources = $files | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $symbol = $id.ToUpperInvariant()
     $extra = @()
     if ($id -eq 'WaW') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\WaW\ratio\faultrep.dll') + ',ratio.dll' }
     if ($id -eq 'AW') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\AW\ratio\hid.dll') + ',ratio.dll' }
+    if ($id -eq 'BO1') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\BO1\ratio\xinput1_3.dll') + ',ratio.dll' }
     & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ "/define:$symbol" "/out:$output" @extra @sources
     if ($LASTEXITCODE -ne 0) { throw "$id compilation failed." }
     Get-FileHash -LiteralPath $output

@@ -28,7 +28,7 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 - PCGamingWiki's [Steam DRM notes](https://www.pcgamingwiki.com/wiki/User:Cyanic/Steam_DRM) list error 3 as a tampered Steam file or game executable. [Another project](https://github.com/arastella625/DAORework/pull/14) got the same code after editing a wrapped EXE, and removing its edit fixed it.
 - `CoDWaW.exe` starts in Steam's `.bind` wrapper and its code is encrypted on disk.
 - The wrapper alone does not block edits. `iw5sp.exe` (MW3) also starts in `.bind`, but its code is not encrypted and it runs with our edit.
-- `t6sp.exe` (Black Ops II) has the same layout as WaW: `.bind` with encrypted code. Expect the same failure until it is tested in game.
+- `t6sp.exe` (Black Ops II) has the same layout as WaW: `.bind` with encrypted code. Expect the same failure until it is tested in game. A [DLL test build](../experiments/BO2-DLL-test/README.md) that uses this game's method is ready for that test.
 - `iw6sp64_ship.exe` (Ghosts) and `BlackOps.exe` have no `.bind` section.
 
 Do not strip the wrapper or defeat its check.
