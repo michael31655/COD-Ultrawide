@@ -8,6 +8,7 @@ Planned work agreed with the player on December 24, 2026. Advanced Warfare is re
 | [Infinite Warfare (2016)](#infinite-warfare) | Investigate further | Get 32:9 screenshots |
 | [Black Ops III (2015)](#black-ops-iii) | On the list, campaign only | Find out what is wrong at 32:9 |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
+| [Cutscenes in every game](#cutscenes-in-every-game) | Later | Wait until every game is confirmed working |
 
 ## Advanced Warfare
 
@@ -47,6 +48,16 @@ Planned work agreed with the player on December 24, 2026. Advanced Warfare is re
 Left out for now. [Activision's policy](https://support.activision.com/modern-warfare/articles/call-of-duty-modern-warfare-security-and-enforcement-policy) prohibits software that modifies game data on disk or in memory, and it gives no campaign exemption. Bans can apply across Call of Duty titles.
 
 The reported edge distortion at 32:9 is probably normal wide field-of-view stretching. Lowering the FOV slider reduces it. This has not been checked in game.
+
+## Cutscenes in every game
+
+**Do not start this until every game is confirmed working.** The player asked for it on December 24, 2026.
+
+**Goal:** cutscenes keep their original shape instead of stretching, even if that leaves black bars at the sides. Gameplay keeps the correct aspect ratio and resolution. A 16:9 movie on a 5120 x 1440 screen would show at 2560 x 1440 with a 1280-pixel bar on each side.
+
+- [ ] Confirm the remaining games. Black Ops and Black Ops II are still experimental.
+- [ ] For each game, check which cutscenes stretch. Prerecorded movies and scenes the game renders live may need different handling.
+- [ ] Find how each game sizes its movies, then discuss the method with the player before writing code. Do not convert the movie files in bulk.
 
 ## Rules for all of these
 
