@@ -26,3 +26,13 @@ $output = Join-Path $bin 'COD4-Ultrawide-Experimental.exe'
 & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:COD4 "/out:$output" $source $waw $cod4
 if ($LASTEXITCODE -ne 0) { throw 'Call of Duty 4 compilation failed.' }
 Get-FileHash -LiteralPath $output -Algorithm SHA256
+$bo1 = Join-Path $PSScriptRoot 'BO1-Ultrawide.cs'
+$output = Join-Path $bin 'BO1-Ultrawide-Experimental.exe'
+& $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:BO1 "/out:$output" $source $bo1
+if ($LASTEXITCODE -ne 0) { throw 'Black Ops compilation failed.' }
+Get-FileHash -LiteralPath $output -Algorithm SHA256
+$bo2 = Join-Path $PSScriptRoot 'BO2-Ultrawide.cs'
+$output = Join-Path $bin 'BO2-Ultrawide-Experimental.exe'
+& $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:BO2 "/out:$output" $source $bo2
+if ($LASTEXITCODE -ne 0) { throw 'Black Ops II compilation failed.' }
+Get-FileHash -LiteralPath $output -Algorithm SHA256

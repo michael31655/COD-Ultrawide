@@ -1,5 +1,5 @@
 // Shared experimental scanner. Build with /define:WAW or /define:COD4.
-// This build uses a conservative data layout heuristic, not a verified game hash.
+// Check known Steam files by full hash and expected location. Retain the scanner for other sizes.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -9,7 +9,7 @@ using System.Text;
 #if WAW
 [assembly: System.Reflection.AssemblyTitle("World at War Ultrawide - Experimental")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - World at War (Experimental)")]
-[assembly: System.Reflection.AssemblyDescription("Experimental single-player patcher. Tested on simulated files only.")]
+[assembly: System.Reflection.AssemblyDescription("Experimental single-player patcher. Steam build 252004 file-tested. Gameplay unverified.")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 #endif
 
@@ -18,12 +18,16 @@ internal static partial class Game
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
 #if WAW
     static readonly string Target = Path.Combine(Folder, "CoDWaW.exe");
+    const string SteamBuild = "252004";
+    const int SteamSize = 5902336, SteamOffset = 0x4AFAC0;
+    const string SteamHash = "732900D158982C33E3121F0B86D22230BE79839BBCBFE3BDFC1238F408A7D64D";
 #elif COD4
     static readonly string Target = Path.Combine(Folder, GameFile);
 #endif
     static readonly string Backup = Target + ".ultrawide.bak";
     const float Stock = 16f / 9f;
     static string observed;
+    internal static string ProfileMessage { get; private set; }
 
     internal static int Preferred() { return Choices.Length - 1; }
 
@@ -143,9 +147,15 @@ internal static partial class Game
     {
         byte[] current = Read(Target);
         byte[] original = File.Exists(Backup) ? Read(Backup) : current;
-        int offset = Locate(original);
         if (current.Length != original.Length) throw new IOException("Backup size mismatch. Check the game version.");
         string currentHash = Hash(current), originalHash = Hash(original);
+        bool knownSize = original.Length == SteamSize;
+        if (knownSize && originalHash.Replace("-", "") != SteamHash)
+            throw new IOException("Unexpected game file or backup for Steam build " + SteamBuild +
+                ". Check the original backup and game version.");
+        int offset = Locate(original);
+        if (knownSize && offset != SteamOffset)
+            throw new IOException("Unexpected location for the aspect ratio. No files changed.");
         float value = BitConverter.ToSingle(current, offset);
         int index = Array.FindIndex(Choices, p => p.Ratio == value);
         if (value != Stock && index < 0) throw new IOException("Unrecognized aspect ratio. Check the game and backup.");
@@ -155,6 +165,9 @@ internal static partial class Game
             if (Hash(current) != originalHash)
                 throw new IOException("Game and backup differ outside the ratio. No files changed.");
         }
+        ProfileMessage = knownSize
+            ? "Steam build " + SteamBuild + " verified. In-game results are unverified. Keep the automatic backup and use Auto or Wide 16:9."
+            : "Unverified version. The scanner found a possible ratio. Keep a separate copy of the original before trying this experimental patch.";
         return new Snapshot { Original = original, Offset = offset, Index = index,
             CurrentHash = currentHash, OriginalHash = originalHash };
     }

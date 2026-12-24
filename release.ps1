@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'michael31655/COD-Ultrawide'
-$names = @('MW2-Ultrawide.exe','MW3-Ultrawide.exe','WaW-Ultrawide-Experimental.exe','COD4-Ultrawide-Experimental.exe')
+$names = @('MW2-Ultrawide.exe','MW3-Ultrawide.exe','WaW-Ultrawide-Experimental.exe','COD4-Ultrawide-Experimental.exe','BO1-Ultrawide-Experimental.exe','BO2-Ultrawide-Experimental.exe')
 $assets = @()
 & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
 foreach ($name in $names) {
@@ -26,7 +26,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or !$head) { throw 'Cannot read the local commit.' }
     $remote = gh api "repos/$repo/commits/main" --jq '.sha'
     if ($LASTEXITCODE -ne 0 -or $remote -ne $head) { throw 'Check out the current remote main commit before publishing.' }
-    $notes = 'Download one Windows x64 EXE for your game. MW2 and MW3 target Steam single-player builds 25374375 and 24615914 respectively. COD4 (2007) and World at War are experimental and have only been tested on simulated files. See the README for setup, backups and restoration.'
+    $notes = 'Download one Windows x64 EXE for your game. MW2 and MW3 target Steam single-player builds 25374375 and 24615914 respectively. Experimental builds were file-tested on Steam copies of COD4 (2737681), World at War (252004), Black Ops (87954) and Black Ops II campaign (26246181). In-game visuals remain unverified. See the README for setup, backups and restoration.'
     & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }
 } finally { Pop-Location }

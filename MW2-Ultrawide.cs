@@ -20,18 +20,22 @@ internal sealed class Preset
     public override string ToString() { return Family + "     |     " + Modes; }
 }
 
-#if WAW || MW3 || COD4
 internal static partial class Game
 {
-#else
-internal static class Game
-{
-    // Resolve from this assembly, never from a shortcut's working directory.
-    static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
-    static readonly string Target = Path.Combine(Folder, "iw4sp.exe");
-    static readonly string Backup = Target + ".original-25374375.bak";
+#if !WAW && !MW3 && !COD4
+#if !BO1 && !BO2
+    const string ProcessName = "iw4sp";
+    const string GameTitle = "MW2";
+    const string PatcherName = "MW2-Ultrawide.exe";
+    const string SteamBuild = "25374375";
     const string Original = "2F8C9CFDA1B8C0FB308FD9719577154E8222FC7654F5E8F1BF54579BCA69D805";
     const int Size = 4480056, Offset = 0x384088;
+#endif
+    const string GameFile = ProcessName + ".exe";
+    // Resolve from this assembly, never from a shortcut's working directory.
+    static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
+    static readonly string Target = Path.Combine(Folder, GameFile);
+    static readonly string Backup = Target + ".original-" + SteamBuild + ".bak";
 #endif
     internal static readonly Preset[] Choices = {
         new Preset("21:9", 2560, 1080, "    /    5120 x 2160"),
@@ -44,6 +48,10 @@ internal static class Game
 #if !WAW && !MW3 && !COD4
     internal static int Preferred()
     {
+#if BO2
+        // BO2 uses binary profiles. Leave them alone and let the player choose.
+        return Choices.Length - 1;
+#else
         try
         {
             string cfg = Path.Combine(Folder, "players", "config.cfg");
@@ -61,6 +69,7 @@ internal static class Game
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
         return Choices.Length - 1;
+#endif
     }
 
     static string Hash(byte[] bytes)
@@ -73,17 +82,17 @@ internal static class Game
     {
         FileInfo info = new FileInfo(file);
         if (!info.Exists)
-            throw new IOException("Place MW2-Ultrawide.exe in the same folder as iw4sp.exe, then reopen it.");
+            throw new IOException("Place " + PatcherName + " in the same folder as " + GameFile + ", then reopen it.");
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
         if (info.Length != Size)
-            throw new IOException("Unexpected file size for " + info.Name + ". Requires Steam build 25374375.");
+            throw new IOException("Unexpected file size for " + info.Name + ". Requires Steam build " + SteamBuild + ".");
         return File.ReadAllBytes(file);
     }
 
     static void SetRatio(byte[] bytes, float ratio)
     {
-        // Only the renderer constant. Leave the unrelated table at 0x3661D0 alone.
+        // Only the renderer constant. On MW2 the table at 0x3661D0 is unrelated.
         Buffer.BlockCopy(BitConverter.GetBytes(ratio), 0, bytes, Offset, 4);
     }
 
@@ -96,7 +105,7 @@ internal static class Game
         int index = Array.FindIndex(Choices, p => p.Ratio == value);
         SetRatio(bytes, 16f / 9f);
         if ((index < 0 && value != 16f / 9f) || Hash(bytes) != Original)
-            throw new IOException("Unknown version or modification. Only Steam build 25374375 is supported.");
+            throw new IOException("Unknown version or modification. Only Steam build " + SteamBuild + " is supported.");
         return index;
     }
 
@@ -104,8 +113,8 @@ internal static class Game
     {
         if (selection < -1 || selection >= Choices.Length)
             throw new ArgumentOutOfRangeException("selection");
-        if (Process.GetProcessesByName("iw4sp").Length > 0)
-            throw new IOException("Close MW2 before changing the game file.");
+        if (Process.GetProcessesByName(ProcessName).Length > 0)
+            throw new IOException("Close " + GameTitle + " before changing the game file.");
         if (Detect() != expected)
             throw new IOException("The game file changed. Reopen the patcher.");
         if (selection == expected) return;
@@ -113,7 +122,7 @@ internal static class Game
         if (!File.Exists(Backup))
         {
             if (expected != -1)
-                throw new IOException("The original backup is missing. Restore the backup beside iw4sp.exe or verify the game files in Steam.");
+                throw new IOException("The original backup is missing. Restore the backup beside " + GameFile + " or verify the game files in Steam.");
             File.Copy(Target, Backup, false);
         }
         byte[] output = Read(Backup);
@@ -187,7 +196,11 @@ internal sealed class MenuWindow : Form
 
     internal MenuWindow()
     {
-#if COD4
+#if BO2
+        Text = "Black Ops II Ultrawide - Experimental";
+#elif BO1
+        Text = "Black Ops Ultrawide - Experimental";
+#elif COD4
         Text = "Call of Duty 4 Ultrawide - Experimental";
 #elif WAW
         Text = "World at War Ultrawide - Experimental";
@@ -204,14 +217,18 @@ internal sealed class MenuWindow : Form
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(540, 438);
-#if COD4
-        Caption("COD4   /   2007     •     SINGLE PLAYER     •     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+#if BO2
+        Caption("BLACK OPS II   /   2012     \u2022     CAMPAIGN     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+#elif BO1
+        Caption("BLACK OPS   /   2010     \u2022     SINGLE PLAYER     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+#elif COD4
+        Caption("COD4   /   2007     \u2022     SINGLE PLAYER     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
 #elif WAW
-        Caption("WORLD AT WAR   /   2008     •     SINGLE PLAYER     •     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
+        Caption("WORLD AT WAR   /   2008     \u2022     SINGLE PLAYER     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
 #elif MW3
-        Caption("MW3   /   2011     •     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
+        Caption("MW3   /   2011     \u2022     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
 #else
-        Caption("MW2   /   2009     •     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
+        Caption("MW2   /   2009     \u2022     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
 #endif
         Caption("Ultrawide display", 22, 39, 490, 42, 29, Color.White, true);
         state = Caption("", 24, 83, 492, 24, 14, Muted);
@@ -273,14 +290,18 @@ internal sealed class MenuWindow : Form
             state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
             list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             message.ForeColor = Muted;
-#if COD4
+#if BO2
             message.Text = result ?? (current >= 0
-                ? "Experimental patch detected. Close COD4 before switching presets or restoring the original. Keep the backup beside iw3sp.exe."
-                : "Untested on the actual game. Only simulated files were tested. Back up iw3sp.exe separately before applying this experimental patch.");
-#elif WAW
+                ? "Experimental campaign patch detected. Close Black Ops II before switching presets or restoring the original."
+                : "Steam build 26246181. In-game results are unverified. Applying the patch backs up t6sp.exe and invalidates its signature until restored.");
+#elif BO1
             message.Text = result ?? (current >= 0
-                ? "Experimental patch detected. Untested on the actual game. Close World at War before switching presets or restoring your backup."
-                : "Untested on the actual game. Only simulated files were tested. Applying the patch backs up CoDWaW.exe and may invalidate its signature.");
+                ? "Experimental patch detected. Use Auto or Wide 16:9. Close Black Ops before switching presets or restoring your backup."
+                : "Steam build 87954. In-game results are unverified. Applying the patch backs up BlackOps.exe and invalidates its signature until restored.");
+#elif WAW || COD4
+            message.Text = result ?? (current >= 0
+                ? "Experimental patch detected. Close the game before switching presets or restoring. Keep the backup in this folder."
+                : Game.ProfileMessage);
 #elif MW3
             message.Text = result ?? (current >= 0
                 ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto or 16:9."
@@ -306,7 +327,15 @@ internal sealed class MenuWindow : Form
     {
         try
         {
-#if WAW || COD4
+#if BO2
+            Game.Change(current, selection);
+            LoadState(selection < 0 ? "Original Steam file restored and verified."
+                : "Campaign file verified. Select your native resolution and Auto or Wide 16:9. Restore the original if the game has issues.");
+#elif BO1
+            Game.Change(current, selection);
+            LoadState(selection < 0 ? "Original Steam file restored and verified."
+                : "File change verified. Select your native resolution and Auto or Wide 16:9 in Black Ops. Restore the original if the game has issues.");
+#elif WAW || COD4
             Game.Change(current, selection);
             LoadState(selection < 0 ? "Backup restored and verified."
                 : "File change verified. Try your native resolution on Auto. If the image is still stretched, select 16:9. Restore the backup if the game has issues.");

@@ -3,13 +3,16 @@ using System;
 
 [assembly: System.Reflection.AssemblyTitle("Call of Duty 4 Ultrawide - Experimental")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare (2007, Experimental)")]
-[assembly: System.Reflection.AssemblyDescription("Experimental single-player patcher. Tested on simulated files only.")]
+[assembly: System.Reflection.AssemblyDescription("Experimental single-player patcher. Steam build 2737681 file-tested. Gameplay unverified.")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 internal static partial class Game
 {
     // No folder search, multiplayer target, or alternate executable names.
     const string GameFile = "iw3sp.exe";
+    const string SteamBuild = "2737681";
+    const int SteamSize = 3035136, SteamOffset = 0x2C7E14;
+    const string SteamHash = "7AEC4E2E3FA9ED188809D09FC08149C9024F6208E2F296149FFD0FC90757A2ED";
 
     static bool IsCod4(string text)
     {
