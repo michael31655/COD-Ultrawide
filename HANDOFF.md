@@ -4,17 +4,17 @@ Start with [README.md](README.md) for downloads and setup. [build.ps1](build.ps1
 
 ## Current verification
 
-| Target | Additional source and compiler symbol | Test script | Passing checks |
+| Campaign and single-player EXE | Additional source and compiler symbol | Test script | Passing checks |
 | --- | --- | --- | --- |
-| MW2 (2009) | Default build | `test.ps1` | 16 on a Steam backup copy |
-| MW3 (2011) | `MW3-Ultrawide.cs` with `MW3` | `test-mw3.ps1` | 20 on a Steam backup copy |
-| Black Ops (2010) | `BO1-Ultrawide.cs` with `BO1` | `test-bo1.ps1` | 27 on a signed Steam file copy |
-| Black Ops II (2012) | `BO2-Ultrawide.cs` with `BO2` | `test-steam.ps1 -Game BO2` | 22 on a Steam copy |
-| COD4 (2007) | `WaW-Ultrawide.cs` and `COD4-Ultrawide.cs` with `COD4` | `test-cod4.ps1` and `test-steam.ps1 -Game COD4` | 37 simulated + 24 Steam |
-| World at War (2008) | `WaW-Ultrawide.cs` with `WAW` | `test-waw.ps1` and `test-steam.ps1 -Game WaW` | 31 simulated + 24 Steam |
-| Ghosts (2013) | `Ghosts-Ultrawide.cs` with `GHOSTS` | `test-steam.ps1 -Game Ghosts` and `test-ghosts.ps1` | 26 on a signed Steam copy + 18 simulated |
+| MW2 (2009) `iw4sp.exe` | Default build | `test.ps1` | 16 on a Steam backup copy |
+| MW3 (2011), Experimental `iw5sp.exe` | `MW3-Ultrawide.cs` with `MW3` | `test-mw3.ps1` | 20 on a Steam backup copy |
+| Black Ops (2010) `BlackOps.exe` | `BO1-Ultrawide.cs` with `BO1` | `test-bo1.ps1` | 27 on a signed Steam file copy |
+| Black Ops II (2012) `t6sp.exe` | `BO2-Ultrawide.cs` with `BO2` | `test-steam.ps1 -Game BO2` | 22 on a Steam copy |
+| COD4 (2007) `iw3sp.exe` | `WaW-Ultrawide.cs` and `COD4-Ultrawide.cs` with `COD4` | `test-cod4.ps1` and `test-steam.ps1 -Game COD4` | 37 simulated + 24 Steam |
+| World at War (2008) `CoDWaW.exe` | `WaW-Ultrawide.cs` with `WAW` | `test-waw.ps1` and `test-steam.ps1 -Game WaW` | 31 simulated + 24 Steam |
+| Ghosts (2013) `iw6sp64_ship.exe` | `Ghosts-Ultrawide.cs` with `GHOSTS` | `test-steam.ps1 -Game Ghosts` and `test-ghosts.ps1` | 26 on a signed Steam copy + 18 simulated |
 
-The table covers 245 checks. The menu and backup suite adds 15 checks per game. Both the source and release runs passed all 350 checks (264 on Steam copies and 86 synthetic). Use [test-all.ps1](test-all.ps1) with the [README example](README.md#build-and-test) to repeat the 17 suites. Run each test in a separate PowerShell 7 process. Add `-UseRelease` to test the root EXEs. The Ghosts simulation always builds a temporary fixture-only tool. Use disposable copies for manual tests. Opening the menu must never create a backup or patch a game. In-game visuals remain unverified.
+The table covers 245 checks. The menu and backup suite adds 15 checks per game. Both the source and release runs passed all 350 checks (264 on Steam copies and 86 synthetic). Use [test-all.ps1](test-all.ps1) with the [README example](README.md#build-and-test) to repeat the 17 suites. Run each test in a separate PowerShell 7 process. Add `-UseRelease` to test the root EXEs. The Ghosts simulation always builds a temporary fixture-only tool. Use disposable copies for manual tests. Opening the menu must never create a backup or patch a game. See the MW3 section for the known 32:9 HUD issue.
 
 ### Shared menu
 
@@ -71,10 +71,10 @@ Next, test launch and the same campaign viewpoint at 16:9 and 5120 x 1440. Check
 
 All three single-player tools remain experimental. File tests used disposable copies after Steam finished installation. Each file contains one exact 16:9 single-precision value (`39 8E E3 3F`) in `.rdata`. The 32:9 preset replaces it with `39 8E 63 40`. The offset is confirmed for the file layout only. Campaign rendering and launch behavior are still unverified.
 
-| Title | Steam app / build | Bytes | File offset | Sibling EXE and backup suffix |
+| Title | Steam app / build | Bytes | File offset | Single-player EXE and backup suffix |
 | --- | --- | --- | --- | --- |
-| World at War 1.7 | 10090 / 252004 | 5,902,336 | `0x4AFAC0` | `CoDWaW.exe` + `.ultrawide.bak` |
-| COD4 (2007) | 7940 / 2737681 | 3,035,136 | `0x2C7E14` | `iw3sp.exe` + `.ultrawide.bak` |
+| World at War 1.7 campaign | 10090 / 252004 | 5,902,336 | `0x4AFAC0` | `CoDWaW.exe` + `.ultrawide.bak` |
+| COD4 (2007) campaign | 7940 / 2737681 | 3,035,136 | `0x2C7E14` | `iw3sp.exe` + `.ultrawide.bak` |
 | Black Ops II campaign | 202970 / 26246181 | 11,127,288 | `0x724C60` | `t6sp.exe` + `.original-26246181.bak` |
 
 [WaW-Ultrawide.cs](WaW-Ultrawide.cs) and [COD4-Ultrawide.cs](COD4-Ultrawide.cs) check the hash of the original or saved backup for either game's tested size, then require the scanner to agree on the offset. It requires a 32-bit x86 PE, game and aspect-setting markers and one aligned 16:9 float in initialized non-executable data with 4:3 and 16:10 within 512 bytes. COD4 additionally rejects dense ratio tables. For other sizes require the single-player executable name marker. Reject a match at the Steam offset or with the last raw section ending at the Steam file size, since a length change could otherwise skip hash validation. The regression suites cover appended data, missing single-player markers and older patches. For an ambiguous older patch with a matching backup, allow restoration only. Disable further patching after restoration. Other scanner matches show an unverified-version warning. A scanner match alone cannot authenticate a build. Preserve the original backup names for compatibility.
@@ -89,9 +89,9 @@ Menu tests on copies applied 3440 x 1440, switched to 5120 x 1440 and restored e
 
 Use [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide). Keep one standalone EXE per game. Attach all seven current tools to each release and preserve asset names for the README links.
 
-The v1.0.0 release includes all seven tools, including Ghosts and the revised COD4 and WaW scanners. All five experimental tools have passed file checks on real Steam copies. Keep those labels until in-game checks pass. Use the GitHub connector and GitHub Actions for release work, without screen access.
+The v1.0.0 release includes all seven tools, including Ghosts and the revised COD4 and WaW scanners. All six experimental tools have passed file checks on real Steam copies. Keep those labels until in-game checks pass. Use the GitHub connector and GitHub Actions for release work, without screen access.
 
-1. For a new game, update the build, `release.ps1` asset list and notes, README, handoff, tests and ignore rules together. Never publish backups, game files, personal paths or the retired MW2 prototype.
+1. For a new game, update the build, `release.ps1` asset list and notes, README, handoff, tests and ignore rules together. Label each campaign download with its single-player EXE in the README and release notes. Exclude multiplayer and separate Zombies executables. Never publish backups, game files, personal paths or the retired MW2 prototype.
 2. Run `.\release.ps1` for local preparation. It builds seven outputs under `bin` and prints SHA-256 hashes. Test the builds and the menu. Copy changed EXEs into the repository root and rerun all tests with `-UseRelease`. A fresh compile may change the PE timestamp and module ID.
 3. When editing [v1.0.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v1.0.0), leave the original tag intact. Its automatic source archives contain the initial MW2 version. Link the exact source commit for the attached tools in the notes. Retain unchanged assets and verify all published names and digests against the tested root copies.
 4. Only for an authorized new release, use a clean checkout synced to remote main and authenticated GitHub CLI. Run `.\release.ps1 -Publish -Tag vX.Y.Z` with an unused numeric tag. This verifies the seven root binaries against the current commit and attaches those exact files without rebuilding. Compare published hashes to that run's output.
@@ -145,6 +145,8 @@ Two copies of the original float exist. Inspection of the aspect selector identi
 
 ## Modern Warfare 3
 
+**Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The v1.0.0 download keeps its original filename. Keep MW3 Experimental until the HUD, aiming, menus and cutscenes have been checked in game.
+
 Ultrawide for the original Modern Warfare 3 (2011) single player, same presets and portable workflow as MW2. Compile MW2-Ultrawide.cs and MW3-Ultrawide.cs together with /define:MW3. The profile uses fixed offsets and a known original hash. `Preferred()` reads `players2/config.cfg`. That file was absent on the reviewed installation. If the file or a supported resolution is missing, the menu defaults to 32:9. Check the selected preset before applying.
 
 ### Verified MW3 Steam build
@@ -170,4 +172,4 @@ Two further 16/9 copies exist in .rdata: 0x3F6CC8 (a cvar default table next to 
 - Reviewed the Qwen implementation against a signed original Steam backup. Both immediate values feed the same renderer field. The installed 32:9 file matched the predicted output byte for byte. Only four individual bytes changed across the two floats. No blocking file-level issue was found.
 - The 20 checks cover original hash validation, folder isolation, opening without writes, resolution preferences and fallback, all five two-offset outputs, switching, backup preservation, missing or corrupt backups, both partial-patch directions, unrelated modifications and full restoration.
 - A GUI test on a disposable copy verified startup without a backup, applying 3440 x 1440, switching to 5120 x 1440 and restoring the original bytes. The live game was never patched by these tests.
-- Next, compare the same viewpoint at 16:9 and ultrawide. Check HUD, aiming and cutscenes and account for any local ReShade configuration. Close the game after testing. If Steam updates the executable, validate both renderer offsets and the full new hash before supporting another build.
+- For any HUD candidate, compare the same viewpoint at 16:9 and ultrawide. Check HUD, aiming and cutscenes and account for any local ReShade configuration. Close the game after testing. If Steam updates the executable, validate both renderer offsets and the full new hash before supporting another build.

@@ -1,21 +1,25 @@
 # COD Ultrawide
 
-Portable aspect-ratio patchers for the original Call of Duty single-player games on Windows x64. Choose the matching EXE below. All seven tools are available in the [latest public release](https://github.com/michael31655/COD-Ultrawide/releases/latest). No installer or compilation required.
+Portable aspect-ratio patchers for the original Call of Duty single-player games on Windows x64. Choose the patcher for your game below. All seven tools are available in the [latest public release](https://github.com/michael31655/COD-Ultrawide/releases/latest). No installer or compilation required.
 
 **Backups are automatic.** The first time you click **Apply patch**, the tool saves and verifies the original EXE in the same folder before changing the game. The menu shows the exact backup name. To undo a patch, close the game and click **Restore original**.
 
-| Game | Download | Place beside | Status |
+**Campaign only.** Place the patcher beside the listed single-player EXE. Leave multiplayer and separate Zombies executables untouched.
+
+| Game | Download | Single-player EXE | Status |
 | --- | --- | --- | --- |
-| Modern Warfare 2 (2009) | [MW2-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
-| Modern Warfare 3 (2011) | [MW3-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide.exe) | `iw5sp.exe` | Steam build 24615914, file-tested |
-| Black Ops (2010) | [BO1-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-Experimental.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
+| Modern Warfare 2 (2009), campaign | [MW2-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
+| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide.exe) | `iw5sp.exe` | **Experimental**, file-tested on Steam build 24615914 |
+| Black Ops (2010), campaign | [BO1-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-Experimental.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
 | Black Ops II (2012), campaign | [BO2-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-Experimental.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
 | Ghosts (2013), campaign | [Ghosts-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-Experimental.exe) | `iw6sp64_ship.exe` | **Experimental**, file-tested on Steam build 24723416 |
-| Call of Duty 4: Modern Warfare (2007) | [COD4-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-Experimental.exe) | `iw3sp.exe` | **Experimental**, file-tested on Steam build 2737681 |
-| World at War (2008) | [WaW-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-Experimental.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+| Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-Experimental.exe) | `iw3sp.exe` | **Experimental**, file-tested on Steam build 2737681 |
+| World at War (2008), campaign | [WaW-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-Experimental.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+
+**Modern Warfare 3 (2011) is Experimental.** At 5120 x 1440, the campaign world renders at the correct aspect ratio, but the HUD and crosshair still stretch horizontally. The v1.0.0 download keeps its original filename.
 
 **What file-tested means**  
-All five presets, backup and restoration were checked on copies of the listed Steam executables. Launch and in-game visuals remain unverified. Use **Restore original** if the game fails to launch or looks wrong. Test the campaign only. The tools do not target remasters, multiplayer or separate Zombies executables.
+All five presets, backup and restoration were checked on copies of the listed Steam executables. These checks do not verify in-game visuals. Use **Restore original** if the game fails to launch or looks wrong. Remastered editions are unsupported.
 
 **COD4 and World at War** check the full original hash for the tested file sizes. The updated tools also reject files with an altered length that still match the tested layout. Other builds must pass additional single-player checks. The experimental scanner can still select the wrong value on unverified builds. If an older tool patched a file the new scanner rejects, keep the matching backup. The menu may offer **Restore original** as the only action.
 
@@ -27,7 +31,7 @@ Place `Ghosts-Ultrawide-Experimental.exe` beside `iw6sp64_ship.exe` in the Call 
 1. Close the game. In Steam, browse its local files.
 2. Copy the matching patcher into the same folder as the single-player executable listed above.
 3. Run the patcher and select your resolution. The default is 32:9 if detection is unavailable. Click **Apply patch**. Look for **Backup verified** and leave the `.bak` file beside the game EXE. **Already applied** means the selected preset is active.
-4. Launch the game, select your native resolution and leave the aspect ratio on **Auto**. If necessary, try the in-game 16:9 option, which uses the modified value.
+4. Launch the single-player campaign, select your native resolution and leave the aspect ratio on **Auto**. If necessary, try the in-game 16:9 option, which uses the modified value.
 
 These tools change the aspect-ratio floating-point value(s) in the game file. They do not set the resolution or adjust field of view separately. Multiplayer is outside their scope. All patchers are unsigned. Modifying a signed game file invalidates its signature until restored.
 
@@ -51,7 +55,7 @@ The two 21:9 entries have different pixel proportions. Use the listed resolution
 
 Close the game and reopen the patcher. Choose another preset and click **Apply patch**, or click **Restore original** to put the original EXE back. Switching presets, restoring and reapplying all reuse the same backup. The patcher never overwrites it.
 
-| Game | Game file | Automatic backup in the same folder |
+| Game | Single-player EXE | Automatic backup in the same folder |
 | --- | --- | --- |
 | Modern Warfare 2 | `iw4sp.exe` | `iw4sp.exe.original-25374375.bak` |
 | Modern Warfare 3 | `iw5sp.exe` | `iw5sp.exe.original-24615914.bak` |

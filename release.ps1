@@ -39,7 +39,21 @@ try {
         $local = git hash-object --no-filters -- $name
         if ($LASTEXITCODE -ne 0 -or $local -ne $committed) { throw "Asset differs from commit $name" }
     }
-    $notes = 'Download one Windows x64 EXE for your game. MW2 and MW3 target Steam single-player builds 25374375 and 24615914 respectively. Experimental builds were file-tested on Steam copies of COD4 (2737681), World at War (252004), Black Ops (87954), Black Ops II campaign (26246181) and Ghosts campaign (24723416). In-game visuals remain unverified. Apply patch saves and verifies the original beside the game EXE automatically. Close the game and choose Restore original to undo.'
+    $notes = @'
+Download one Windows x64 patcher for your game. **Campaign only.** Place it beside the listed single-player EXE. Leave multiplayer and separate Zombies executables untouched.
+
+| Game | Single-player EXE | Status |
+| --- | --- | --- |
+| Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Steam build 25374375, file-tested |
+| Modern Warfare 3 (2011), campaign | `iw5sp.exe` | **Experimental**, file-tested on Steam build 24615914 |
+| Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
+| Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
+| Ghosts (2013), campaign | `iw6sp64_ship.exe` | **Experimental**, file-tested on Steam build 24723416 |
+| Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | **Experimental**, file-tested on Steam build 2737681 |
+| World at War (2008), campaign | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+
+MW3 has a known HUD stretch at 32:9. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
+'@
     & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }
 } finally { Pop-Location }
