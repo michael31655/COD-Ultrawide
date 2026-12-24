@@ -1,0 +1,58 @@
+# Modern Warfare 3 (2011) campaign handoff
+
+**Confirmed in game at 5120 x 1440, including the HUD. Other presets have file checks only.**
+
+[Game profile](../games/MW3/MW3-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
+
+Place `MW3-Ultrawide-patcher.exe` beside `iw5sp.exe`. The game must be closed before changes. The automatic backup is `iw5sp.exe.bak`. Keep the older `iw5sp.exe.original-24615914.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.
+
+The menu reads `players2/config.cfg` and defaults to 32:9. The player-tested EXE matched the 32:9 HUD hash below. To verify another preset, compare the same view and crosshair before and after the HUD correction.
+
+## Verified MW3 Steam build
+
+| Property | Value |
+| --- | --- |
+| Game | Steam app 42680, build 24615914, Windows x64 single-player |
+| Executable size | 5,625,400 bytes |
+| Original SHA-256 | `A97D2BBC7E495E4CF1A3B7E9A021E25B2C7B461D63F2B88D3CFE8782E8DC1023` |
+| 32:9 with HUD SHA-256 | `384474C379A2D5CCAF16A8FCD77D153F37927B9439B67ED45A74FD85EA5EDFA1` |
+| HUD operand | File offset `0x8CF0F`, `B5 A3 36 00` to `59 23 5C 00` |
+| 32:9 aspect-only SHA-256 | `52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109` |
+| Renderer constants | File offsets `0x1BCEF3` and `0x1BCFDC`, four-byte little-endian floats |
+| Stock to 32:9 | `39 8E E3 3F` to `39 8E 63 40` at both offsets |
+| Original backup | `iw5sp.exe.bak` |
+
+## MW3 disassembly evidence
+
+The aspect selector is one x64 function at RVA 0x1BDA40-0x1BDD4C. It writes the chosen ratio into [rbx+0x18] of a mode struct. Two branches write 16/9 as an immediate (mov dword ptr [rbx+0x18], 0x3FE38E39): the explicit 16:9 setting (0x1BCEF3) and Auto detection (0x1BCFDC). Auto computes floor(16 * height / width + 0.5) and picks 16:9 below 10. Every preset lands below 10 (3440x1440 to 7, 3840x1080 to 5), so Auto and explicit 16:9 are both covered. The 4:3 and 16:10 branches stay untouched. A later ucomiss compares the ratio against 4/3 (constant at RVA 0x3EF92C), so patching 16/9 does not change which legacy back-buffer table runs. Widths of 1280 and above resolve identically in both tables anyway.
+
+Two further 16/9 copies exist in .rdata: 0x3F6CC8 (a cvar default table next to safeArea_adjusted_vertical) and 0x45C2D0 (a descending ratio table from 2.0 to about 1.52). Both are left untouched, like the MW2 numeric table at 0x3661D0. Detect() rejects any file whose two constants disagree or whose remaining bytes differ from the verified hash, so a manual single-offset hex edit fails closed.
+
+## Upgrading and restoring
+
+1. Close MW3. Place the current patcher beside `iw5sp.exe` and retain the original backup.
+2. On stock files, **Apply patch** updates the aspect ratio and HUD. With an older aspect-only patch, keep the active preset selected and click **Apply HUD fix**.
+3. **Undo HUD fix** means the correction is active. This includes files patched with the successful preview. No reapplication is needed. Undoing just the HUD change keeps the world aspect ratio. Changing presets applies both edits.
+4. **Restore original** removes both changes and retains the verified backup. Use the current patcher to restore, since older aspect-only tools reject the added HUD edit.
+
+## Implementation
+
+The correction updates a single operand in the campaign placement calculation. The original aspect edits remain at file offsets `0x1BCEF3` and `0x1BCFDC`. Earlier experiments that redirected renderer width reads caused horizontal bands. Do not reintroduce those changes.
+
+The earlier notes dismissed the screen placement initializer at RVA `0x8DA80` as menu-only. A caller trace on the original backup links it to the crosshair.
+
+- The initialization at `0x8DD00` sets up three layouts. The call at `0x8DE5C` passes `0x717330` with the wide flag set. The alternate layout at `0x7173A0` uses a different branch.
+- `0x8D8F0` selects between those layouts. Code using the crosshair settings (`cg_drawCrosshair` and `cg_crosshairDynamic`) calls the selector at `0x3E1AC` and `0x3E32C`. The first path passes equal source width and height and alignment 2 to `0x78540`, which reaches `0x8D020` via `0x8CEF0`. Centering uses half the true width. Size uses the placement scale at offsets 0 and 4.
+- The wide branch reads active aspect at `0x64FE6C`, checks for at least 1.6, then independently divides width by a fixed 16:9 value at `0x3F7EC8`. Its result feeds both the horizontal scale and inverse scale. At 5120 x 1440 the predicted scales are 6 horizontally and 3 vertically.
+- The patcher changes the displacement at file offset `0x8CF0F` from `B5 A3 36 00` to `59 23 5C 00`. The existing division at RVA `0x8DB0B` then reads the active aspect already checked by the branch. The predicted horizontal scale becomes 3. The other branches and shared constants are unchanged. See [HUD-STRETCH-METHOD.md](HUD-STRETCH-METHOD.md).
+
+## Reproduce the checks
+
+Run from the project root in PowerShell 7. Supply a clean original or its verified backup. Omit `-UseRelease` to test a fresh build. The tests work on disposable copies.
+
+```powershell
+.\build.ps1 -Game MW3
+$stock = 'C:\path\to\iw5sp.exe'
+pwsh -NoProfile -File games/MW3/test-mw3.ps1 -OriginalFile $stock -UseRelease
+pwsh -NoProfile -File tests/test-backup.ps1 -Game MW3 -OriginalFile $stock -UseRelease -Preview
+```

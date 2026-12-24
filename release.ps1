@@ -5,17 +5,18 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'michael31655/COD-Ultrawide'
-$names = @('MW2-Ultrawide.exe','MW3-Ultrawide.exe','WaW-Ultrawide-Experimental.exe','COD4-Ultrawide-Experimental.exe','BO1-Ultrawide-Experimental.exe','BO2-Ultrawide-Experimental.exe','Ghosts-Ultrawide-Experimental.exe')
+$games = @('MW2','MW3','WaW','COD4','BO1','BO2','Ghosts')
 $assets = @()
 # Preparation builds under bin. Publishing must use the exact tested, committed
-# copies in the repository root, since rebuilding changes their checksums.
-$assetRoot = $PSScriptRoot
+# copies under games, since rebuilding changes their checksums.
+$assetRoot = Join-Path $PSScriptRoot 'games'
 if (!$Publish) {
     & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
     $assetRoot = Join-Path $PSScriptRoot 'bin'
 }
-foreach ($name in $names) {
-    $asset = Join-Path $assetRoot $name
+foreach ($id in $games) {
+    $name = "$id-Ultrawide-patcher.exe"
+    $asset = Join-Path $assetRoot "$id\$name"
     if (!(Test-Path -LiteralPath $asset -PathType Leaf) -or (Get-Item -LiteralPath $asset).Length -eq 0) {
         throw "Missing release asset $name"
     }
@@ -33,7 +34,7 @@ try {
     $remote = gh api "repos/$repo/commits/main" --jq '.sha'
     if ($LASTEXITCODE -ne 0 -or $remote -ne $head) { throw 'Check out the current remote main commit before publishing.' }
     foreach ($asset in $assets) {
-        $name = Split-Path $asset -Leaf
+        $name = [IO.Path]::GetRelativePath($PSScriptRoot,$asset).Replace('\','/')
         $committed = git rev-parse "HEAD:$name"
         if ($LASTEXITCODE -ne 0 -or !$committed) { throw "Missing tracked asset $name" }
         $local = git hash-object --no-filters -- $name
@@ -48,9 +49,11 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
 | Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
 | Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
-| Ghosts (2013), campaign | `iw6sp64_ship.exe` | **Experimental**, file-tested on Steam build 24723416 |
-| Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | **Experimental**, file-tested on Steam build 2737681 |
+| Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
+| Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
 | World at War (2008), campaign | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+
+New backups use the original EXE name plus .bak. Keep any older backup beside the game. The patcher verifies it and copies it to the new name on your next change.
 
 A World at War campaign launch failure has been reported. MW3 includes the HUD fix. For an existing aspect-only patch, select the active preset and click **Apply HUD fix**. **Apply patch** saves and verifies the original beside the single-player EXE automatically. Close the game and choose **Restore original** to undo.
 '@

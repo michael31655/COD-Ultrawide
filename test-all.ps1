@@ -2,20 +2,22 @@
 param(
     [Parameter(Mandatory)][hashtable]$Originals,
     [switch]$UseRelease,
-    [switch]$Preview
+    [switch]$Preview,
+    [switch]$AllowMissing
 )
 $ErrorActionPreference = 'Stop'
 $games = @('MW2','MW3','BO1','BO2','Ghosts','COD4','WaW')
 $paths = @{}
 foreach ($game in $games) {
     if (!$Originals[$game] -or !(Test-Path -LiteralPath $Originals[$game] -PathType Leaf)) {
+        if ($AllowMissing) { Write-Warning "Skipping real-file checks for $game"; continue }
         throw "Supply the original single-player EXE or unmodified backup for $game."
     }
     $paths[$game] = (Get-Item -LiteralPath $Originals[$game]).FullName
 }
 function Invoke-PatcherSuite([string]$ScriptName, [string[]]$Options = @()) {
-    if ($UseRelease -and $ScriptName -ne 'test-ghosts.ps1') { $Options += '-UseRelease' }
-    if ($Preview -and $ScriptName -eq 'test-backup.ps1') { $Options += '-Preview' }
+    if ($UseRelease -and $ScriptName -notlike '*test-ghosts.ps1') { $Options += '-UseRelease' }
+    if ($Preview -and $ScriptName -like '*test-backup.ps1') { $Options += '-Preview' }
     $result = & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -File (Join-Path $PSScriptRoot $ScriptName) @Options
     $count = @($result | Where-Object { $_ -match '^PASS ' }).Count
     if ($LASTEXITCODE -ne 0 -or !$count) {
@@ -26,18 +28,27 @@ function Invoke-PatcherSuite([string]$ScriptName, [string[]]$Options = @()) {
     return $count
 }
 $total = 0
-foreach ($suite in 'test-waw.ps1','test-cod4.ps1','test-ghosts.ps1') {
-    $total += Invoke-PatcherSuite $suite
+foreach ($scanner in 'WaW','COD4') {
+    $options = @()
+    if ($scanner -eq 'COD4') { $options += '-COD4' }
+    if (!$paths.ContainsKey($scanner)) {
+        $options += '-Menu'
+        if ($Preview) { $options += '-Preview' }
+        Write-Host "Using simulated $scanner files for menu and backup checks."
+    }
+    $total += Invoke-PatcherSuite 'tests/test-scanner.ps1' $options
 }
-$special = @{ MW2='test.ps1'; MW3='test-mw3.ps1'; BO1='test-bo1.ps1' }
+$total += Invoke-PatcherSuite 'games/Ghosts/test-ghosts.ps1'
 foreach ($game in $games) {
+    if (!$paths.ContainsKey($game)) { continue }
     $inputArgs = @('-OriginalFile',$paths[$game])
     $gameArgs = @('-Game',$game) + $inputArgs
-    if ($special.ContainsKey($game)) {
-        $total += Invoke-PatcherSuite $special[$game] $inputArgs
-    } else {
-        $total += Invoke-PatcherSuite 'test-steam.ps1' $gameArgs
+    switch ($game) {
+        MW2 { $total += Invoke-PatcherSuite 'tests/test-single.ps1' $inputArgs }
+        BO1 { $total += Invoke-PatcherSuite 'tests/test-single.ps1' ($inputArgs + '-BO1') }
+        MW3 { $total += Invoke-PatcherSuite 'games/MW3/test-mw3.ps1' $inputArgs }
+        default { $total += Invoke-PatcherSuite 'tests/test-steam.ps1' $gameArgs }
     }
-    $total += Invoke-PatcherSuite 'test-backup.ps1' $gameArgs
+    $total += Invoke-PatcherSuite 'tests/test-backup.ps1' $gameArgs
 }
-Write-Output "Passed $total checks across $($games.Count) games."
+Write-Output "Passed $total checks. Steam files tested for $($paths.Count) of $($games.Count) games."
