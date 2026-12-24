@@ -1,0 +1,105 @@
+name: Update campaign table in v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/campaign-notes.yml']
+permissions:
+  contents: write
+jobs:
+  notes:
+    if: github.repository == 'michael31655/COD-Ultrawide' && github.event.before == 'a564e8569013baa2d639b7b9b0b1385da6d7397b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify release notes and retain existing downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: michael31655/COD-Ultrawide
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GH_REPO/releases/tags/v1.0.0"
+          gh api "$endpoint" > before.json
+          cat > old.md <<'PREVIOUS'
+          Download **one Windows x64 patcher** for your campaign. Close the game and place the tool beside the listed single-player EXE. Leave multiplayer and separate Zombies executables untouched.
+
+          | Game | Download | Single-player EXE | Status |
+          | --- | --- | --- | --- |
+          | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
+          | World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+          | Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
+          | Black Ops (2010), campaign | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
+          | Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
+          | Black Ops II (2012), campaign | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
+          | Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
+
+          **World at War (2008) is Experimental.** A player reported that the campaign would not launch after patching. If this happens, close the game and select **Restore original**. The cause is still unknown.
+
+          ### Installation and recovery
+
+          Select your resolution and click **Apply patch**. For 5120 x 1440, select **32:9**. Wait for **Backup verified** before launching the campaign at native resolution. Start with **Auto** or try **Wide 16:9**. Close the game and use **Restore original** to undo.
+
+          New backups use the original filename plus `.bak`, for example `iw4sp.exe.bak`. **Upgrading from an older patcher?** Leave your `.ultrawide.bak` or `.original-<build>.bak` beside the game. If the new `.exe.bak` is missing, the next change copies the verified older backup to the new name. The older file stays intact. If both exist, the patcher checks the new file and stops if it fails verification.
+
+          **MW3 HUD correction** is included in `MW3-Ultrawide-patcher.exe` and was confirmed in the campaign at 5120 x 1440. **Apply patch** sets both the aspect ratio and HUD scale. If you already have an aspect-only patch, keep your backup, select the active preset and click **Apply HUD fix**. If you see **Undo HUD fix**, the correction is already active. That button keeps the aspect ratio. **Restore original** removes both changes.
+
+          ### Experimental campaign research
+
+          [Advanced Warfare](https://github.com/michael31655/COD-Ultrawide/tree/227939ec21a3f07178b72e4838edbfc0559cb8d5/games/AW) and [Black Ops III](https://github.com/michael31655/COD-Ultrawide/tree/227939ec21a3f07178b72e4838edbfc0559cb8d5/games/BO3) have a read-only screenshot comparison tool. Neither has a patcher yet.
+
+          ### Verification
+
+          The release builds passed 364 checks using copies of six Steam originals and synthetic inputs. COD4 used simulated files for this run. Players confirmed COD4 and Ghosts in game. File checks alone cannot verify launch or visuals. The scanners for COD4 and World at War may select an incorrect value on unverified builds.
+
+          The tools are unsigned. Modifying a signed game file invalidates its signature until restored. Remastered editions are unsupported.
+
+          [Source for all seven tools](https://github.com/michael31655/COD-Ultrawide/tree/227939ec21a3f07178b72e4838edbfc0559cb8d5) · [Setup and recovery](https://github.com/michael31655/COD-Ultrawide#installation)
+
+          GitHub's automatic source archives for the original v1.0.0 tag contain only the initial MW2 version.
+          PREVIOUS
+          cat > current.md <<'CURRENT'
+          Download **one Windows x64 patcher** for your campaign. Close the game and place the tool beside the listed single-player EXE. Leave multiplayer and separate Zombies executables untouched.
+
+          | Game | Download or guide | Single-player EXE | Status |
+          | --- | --- | --- | --- |
+          | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
+          | World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+          | Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
+          | Black Ops (2010), campaign | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
+          | Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
+          | Black Ops II (2012), campaign | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
+          | Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
+          | Advanced Warfare (2014), campaign | [Screenshot comparison](https://github.com/michael31655/COD-Ultrawide/tree/a564e8569013baa2d639b7b9b0b1385da6d7397b/games/AW) | `s1_sp64_ship.exe` | **Experimental**, diagnostics only. No patcher yet. |
+          | Black Ops III (2015), campaign | [Screenshot comparison](https://github.com/michael31655/COD-Ultrawide/tree/a564e8569013baa2d639b7b9b0b1385da6d7397b/games/BO3) | `BlackOps3.exe` (shared) | **Experimental**, diagnostics only. No patcher yet. |
+
+          **World at War (2008) is Experimental.** A player reported that the campaign would not launch after patching. If this happens, close the game and select **Restore original**. The cause is still unknown.
+
+          ### Installation and recovery
+
+          Select your resolution and click **Apply patch**. For 5120 x 1440, select **32:9**. Wait for **Backup verified** before launching the campaign at native resolution. Start with **Auto** or try **Wide 16:9**. Close the game and use **Restore original** to undo.
+
+          New backups use the original filename plus `.bak`, for example `iw4sp.exe.bak`. **Upgrading from an older patcher?** Leave your `.ultrawide.bak` or `.original-<build>.bak` beside the game. If the new `.exe.bak` is missing, the next change copies the verified older backup to the new name. The older file stays intact. If both exist, the patcher checks the new file and stops if it fails verification.
+
+          **MW3 HUD correction** is included in `MW3-Ultrawide-patcher.exe` and was confirmed in the campaign at 5120 x 1440. **Apply patch** sets both the aspect ratio and HUD scale. If you already have an aspect-only patch, keep your backup, select the active preset and click **Apply HUD fix**. If you see **Undo HUD fix**, the correction is already active. That button keeps the aspect ratio. **Restore original** removes both changes.
+
+          ### Verification
+
+          The release builds passed 364 checks using copies of six Steam originals and synthetic inputs. COD4 used simulated files for this run. Players confirmed COD4 and Ghosts in game. File checks alone cannot verify launch or visuals. The scanners for COD4 and World at War may select an incorrect value on unverified builds.
+
+          The tools are unsigned. Modifying a signed game file invalidates its signature until restored. Remastered editions are unsupported.
+
+          [Source for all seven tools](https://github.com/michael31655/COD-Ultrawide/tree/227939ec21a3f07178b72e4838edbfc0559cb8d5) · [Setup and recovery](https://github.com/michael31655/COD-Ultrawide#installation)
+
+          GitHub's automatic source archives for the original v1.0.0 tag contain only the initial MW2 version.
+          CURRENT
+          jq -e --rawfile old old.md --rawfile new current.md '.tag_name == "v1.0.0" and .draft == false and .immutable != true and ((.body | gsub("\\r";"") | rtrimstr("\\n")) as $body | $body == ($old | rtrimstr("\\n")) or $body == ($new | rtrimstr("\\n")))' before.json
+          id=$(jq -r .id before.json)
+          gh api --method PATCH "repos/$GH_REPO/releases/$id" -F body=@current.md --silent
+          gh api "$endpoint" > after.json
+          jq -e --rawfile expected current.md '(.body | gsub("\r";"") | rtrimstr("\n")) == ($expected | rtrimstr("\n"))' after.json
+          for version in before after; do
+            jq -r '.assets[]|[.id,.name,.digest]|@tsv' "$version.json" | sort > "$version.assets"
+          done
+          diff before.assets after.assets
+          test "$(wc -l < after.assets)" -eq 7
+          echo "Verified nine games and seven unchanged downloads"
