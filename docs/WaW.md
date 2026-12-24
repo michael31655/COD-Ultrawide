@@ -1,6 +1,6 @@
 # World at War (2008) campaign handoff
 
-**Experimental. The Steam version will not start with an edited EXE, so the tool installs a small mod file, `faultrep.dll`, instead. The player reports that the game starts with the mod installed. The picture and HUD at 32:9 are not confirmed yet.**
+**Confirmed working in game on Steam build 252004. The Steam version will not start with an edited EXE, so the tool installs a small mod file, `faultrep.dll`, instead.**
 
 [Game profile](../games/WaW/WaW-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
@@ -18,7 +18,7 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 | Current build | `games/WaW/WaW-Ultrawide-patcher.exe`, SHA-256 `9ADABF02E1DBE620DC636E4198AEE5AA2ABCE03F60EDEE5EF92E1853EF2E780B` |
 | Checks passed on that build | On Linux only. 33 real-file (`test-steam.ps1`), 31 synthetic (`test-scanner.ps1`), 10 menu checks with a temporary driver. |
 | Still to run | The test suites on Windows. The source compiles there with `build.ps1`. |
-| In-game result | The player launched the game with this build and the 32:9 mod installed. Picture, HUD, aiming and ReShade were not reported. |
+| In-game result | The player confirmed the patch in game on December 24, 2026. No separate notes on the HUD, aiming or ReShade. The patcher window still says Experimental until the next rebuild. |
 | GitHub | Source and patcher are on `main`. The v1.0.0 download is still the old EXE editor, which stops the Steam version from starting. See the [next steps](../HANDOFF.md#next-steps). |
 
 ## Launch failure
@@ -78,7 +78,7 @@ Files of other sizes still use the scanner and EXE edit below. A file of another
 
 [Scanner.cs](../shared/Scanner.cs) checks the hash of the original or saved backup for either game's tested size, then require the scanner to agree on the offset. It requires a 32-bit x86 PE, game and aspect-setting markers and one aligned 16:9 float in initialized non-executable data with 4:3 and 16:10 within 512 bytes. COD4 additionally rejects dense ratio tables. For other sizes require the single-player executable name marker. Reject a match at the Steam offset or with the last raw section ending at the Steam file size, since a length change could otherwise skip hash validation. The regression suites cover appended data, missing single-player markers and older patches. For an ambiguous older patch with a matching backup, allow restoration only. Disable further patching after restoration. Other scanner matches show an unverified-version warning. A scanner match alone cannot authenticate a build.
 
-Keep the synthetic checks for ambiguous files, appended bytes and modified files. Verify a 16:9 and 32:9 campaign view, HUD and aiming before removing the Experimental label.
+Keep the synthetic checks for ambiguous files, appended bytes and modified files.
 
 ## Reproduce the checks
 

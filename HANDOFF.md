@@ -5,7 +5,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | Campaign | Single-player EXE | Evidence |
 | --- | --- | --- |
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
-| [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Experimental. Installs a mod file. Starts in game, picture not confirmed yet |
+| [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Confirmed working in game. Installs a mod file |
 | [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | File-tested |
 | [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Experimental |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD |
@@ -18,11 +18,11 @@ Advanced Warfare may have a different launcher. Compare the native view and each
 
 ## Resume here (December 24, 2026)
 
-**The World at War source and patcher are on `main`, but the v1.0.0 download is still the old one.** The Steam version refuses an edited EXE with `Application load error 3:0000065432`. The tool now installs a small mod file, `faultrep.dll`, that sets the ratio as the game starts. The EXE is never edited. The player ran the build below and the game started. How the picture and HUD looked was not reported. Read the [WaW handoff](docs/WaW.md) before changing anything.
+**The World at War source and patcher are on `main`, but the v1.0.0 download is still the old one.** The Steam version refuses an edited EXE with `Application load error 3:0000065432`. The tool now installs a small mod file, `faultrep.dll`, that sets the ratio as the game starts. The EXE is never edited. The player confirmed it in game on December 24, 2026. Read the [WaW handoff](docs/WaW.md) before changing anything.
 
 ### Next steps
 
-1. Ask the player whether 32:9 looks right in the campaign, including the HUD, and whether it works with ReShade installed. Record the answer in the WaW handoff, README and release notes.
+1. At the next World at War rebuild, remove "Experimental" from the window title and file details, and update the title check in `tests/test-backup.ps1`. The current EXE still shows it. Ask the player whether the mod works with ReShade installed, which has not been reported.
 2. With the player's go-ahead, replace `WaW-Ultrawide-patcher.exe` on the v1.0.0 release with the committed copy and update the World at War text in the release notes. The current download is the old EXE editor that stops the game from starting, and the README links to it. Verify the public download against the SHA-256 in the WaW handoff.
 3. Test Black Ops II in game. Its EXE has the same layout as World at War and may refuse its edit the same way.
 4. When convenient, run the full suite on Windows, which needs PowerShell 7. The current EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.

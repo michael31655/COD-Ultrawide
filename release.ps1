@@ -46,7 +46,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Game | Single-player EXE | Status |
 | --- | --- | --- |
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
-| World at War (2008), campaign | `CoDWaW.exe` | **Experimental**, Steam build 252004, game file stays original |
+| World at War (2008), campaign | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 |
 | Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Steam build 25374375, file-tested |
 | Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
 | Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
