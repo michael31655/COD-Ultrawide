@@ -1,0 +1,109 @@
+name: Publish and verify seven v1.0.0 builds
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/complete-v1.yml']
+permissions:
+  contents: write
+jobs:
+  verify-and-attach:
+    if: github.repository == 'michael31655/COD-Ultrawide' && github.event.before == '465ad2d022a7033dd3b52a7686264150af295b71'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish all seven builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: michael31655/COD-Ultrawide
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > checksums <<'HASHES'
+          889d9c7cd9f2e1cc884c21dce65d2ced30ebe6a4a642dcd0b2a7ca56f7f5fe42  BO1-Ultrawide-Experimental.exe
+          cfd7e6df76b03eabdd78169c3f2e965d689c0be9425ae1dbe8f127f52cccdc92  BO2-Ultrawide-Experimental.exe
+          0fc94492403570e60f36a0c560b763bb83798774ec62662144a067c3740d624c  COD4-Ultrawide-Experimental.exe
+          980997b736e933989548b6f29759c117ff1f3244dee05f2776ba712124b9b36b  Ghosts-Ultrawide-Experimental.exe
+          a168735efaf0bb5e371903d6d0972b6f7fbe98eb18671576c3a2eff164729620  MW2-Ultrawide.exe
+          2b1f0d2328ede2ce76e081b6c190c41813c11400b3e4aa387884041e1bf5146f  MW3-Ultrawide.exe
+          8d92a63a78e6057a4eeaa6f5158c22a62ed99d7a7eb36d6aa0f0ca073d3b42c1  WaW-Ultrawide-Experimental.exe
+          HASHES
+          cat > previous <<'OLD'
+          889d9c7cd9f2e1cc884c21dce65d2ced30ebe6a4a642dcd0b2a7ca56f7f5fe42  BO1-Ultrawide-Experimental.exe
+          cfd7e6df76b03eabdd78169c3f2e965d689c0be9425ae1dbe8f127f52cccdc92  BO2-Ultrawide-Experimental.exe
+          f6e4feb16fff5108b61f8144c0adbb28b7cc568639f02c992e4f1a2ffec49cc5  COD4-Ultrawide-Experimental.exe
+          a168735efaf0bb5e371903d6d0972b6f7fbe98eb18671576c3a2eff164729620  MW2-Ultrawide.exe
+          2b1f0d2328ede2ce76e081b6c190c41813c11400b3e4aa387884041e1bf5146f  MW3-Ultrawide.exe
+          93b1c8cc4c75f91824d6bf7648569d0f20a611ce2674c1eb10e9b556faf2ea7b  WaW-Ultrawide-Experimental.exe
+          OLD
+          cat > notes.md <<'NOTES'
+          Download **one Windows x64 EXE** for your original single-player game. No installer or compilation required.
+
+          **Backups are automatic.** The menu shows the backup filename before you apply a patch. All seven tools verify the original in the game folder before changing the EXE. Switching presets and restoring keep that backup intact. If you are upgrading, keep your existing `.bak` file.
+
+          | Game | Download | Place beside | Steam build tested |
+          | --- | --- | --- | --- |
+          | Modern Warfare 2 (2009) | [MW2-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/MW2-Ultrawide.exe) | `iw4sp.exe` | 25374375 |
+          | Modern Warfare 3 (2011) | [MW3-Ultrawide.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/MW3-Ultrawide.exe) | `iw5sp.exe` | 24615914 |
+          | Call of Duty 4 (2007) | [COD4-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/COD4-Ultrawide-Experimental.exe) | `iw3sp.exe` | 2737681 · **Experimental** |
+          | World at War (2008) | [WaW-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/WaW-Ultrawide-Experimental.exe) | `CoDWaW.exe` | 252004 · **Experimental** |
+          | Black Ops (2010) | [BO1-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/BO1-Ultrawide-Experimental.exe) | `BlackOps.exe` | 87954 · **Experimental** |
+          | Black Ops II (2012), campaign | [BO2-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/BO2-Ultrawide-Experimental.exe) | `t6sp.exe` | 26246181 · **Experimental** |
+          | Ghosts (2013), campaign | [Ghosts-Ultrawide-Experimental.exe](https://github.com/michael31655/COD-Ultrawide/releases/download/v1.0.0/Ghosts-Ultrawide-Experimental.exe) | `iw6sp64_ship.exe` | 24723416 · **Experimental** |
+
+          ### Changes in this update
+
+          - Added Ghosts campaign support with the shared menu and automatic backups.
+          - Updated COD4 and World at War to reject altered Steam files that previously passed the scanner after their size changed. An older patch on an ambiguous file can still be restored if the original backup matches.
+          - Verified the five presets, menu controls, backup protection and byte-for-byte restoration across all seven games.
+
+          ### Setup and restore
+
+          1. Close the game. Place the matching patcher beside the file listed above.
+          2. Choose your resolution and click **Apply patch**. Wait for **Backup verified**. For 5120 × 1440, select **32:9**. Other presets cover 21:9, 24:10 and 32:10.
+          3. Launch at native resolution with aspect ratio set to **Auto**. Try **16:9** or **Wide 16:9** if needed.
+          4. To undo, close the game and click **Restore original**. Leave the `.bak` file beside the EXE. See [recovery instructions](https://github.com/michael31655/COD-Ultrawide#switch-or-undo) if the patcher won't open.
+
+          ### Verification
+
+          All 350 automated checks passed, including 264 on copies of Steam files and 86 on simulated files. **Launch and in-game visuals remain unverified.** For unverified builds, the COD4 and World at War scanner may still select the wrong value.
+
+          The tools are unsigned. Modifying a signed game file invalidates its signature until restored. Multiplayer, separate Zombies executables and remasters are unsupported.
+
+          [Source for all seven tools](https://github.com/michael31655/COD-Ultrawide/tree/465ad2d022a7033dd3b52a7686264150af295b71) · [Setup and recovery](https://github.com/michael31655/COD-Ultrawide#installation)
+
+          GitHub's automatic source archives for the original v1.0.0 tag contain only the initial MW2 version.
+          NOTES
+          endpoint="repos/$GH_REPO/releases/tags/v1.0.0"
+          gh api "$endpoint" > before.json
+          jq -e '.tag_name == "v1.0.0" and .draft == false and .immutable != true' before.json
+          mkdir verified
+          while read -r hash file; do
+            gh api "repos/$GH_REPO/contents/$file?ref=465ad2d022a7033dd3b52a7686264150af295b71" --jq '.content' | base64 --decode > "$file"
+          done < checksums
+          sha256sum --check checksums
+          while read -r hash file; do
+            digest=$(jq -r --arg file "$file" '.assets[] | select(.name == $file) | .digest' before.json)
+            if [[ "$digest" == "sha256:$hash" ]]; then
+              echo "Retaining $file"
+            elif [[ -z "$digest" ]]; then
+              echo "Adding $file"
+              gh release upload v1.0.0 "$file"
+            else
+              grep -Fxq "${digest#sha256:}  $file" previous
+              echo "Updating $file"
+              gh release upload v1.0.0 "$file" --clobber
+            fi
+          done < checksums
+          while read -r hash file; do
+            echo "Checking public link for $file"
+            curl -fsSL --retry 3 "https://github.com/$GH_REPO/releases/download/v1.0.0/$file?verify=$GITHUB_RUN_ID" -o "verified/$file"
+          done < checksums
+          (cd verified && sha256sum --check ../checksums)
+          id=$(jq -r .id before.json)
+          gh api --method PATCH "repos/$GH_REPO/releases/$id" -F body=@notes.md --silent
+          gh api "$endpoint" > after.json
+          jq -e --rawfile notes notes.md '(.body | gsub("\\r";"") | rtrimstr("\n")) == ($notes | rtrimstr("\n"))' after.json
+          jq -r '.assets[] | [.name,.digest] | @tsv' after.json
+          jq -r '.assets[] | select(.name | endswith(".exe")) | (.digest | sub("^sha256:";"")) + "  " + .name' after.json | sort > published
+          sort checksums | diff - published
+          gh api "repos/$GH_REPO/releases/latest" --jq .id | grep -Fx "$id"
