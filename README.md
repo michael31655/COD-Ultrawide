@@ -19,6 +19,7 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 | Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |
 | Advanced Warfare (2014), campaign | [AW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | `s1_sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24781812 | :white_large_square: | :white_check_mark: |
 | Black Ops III (2015), campaign | [Screenshot comparison](games/BO3) | `BlackOps3.exe` (shared) | **Experimental**, diagnostics only. No patcher yet. | - | - |
+| Infinite Warfare (2016), campaign | [Planned work](docs/TODO.md#infinite-warfare) | `iw7_ship.exe` | **Planned**, still being investigated. No patcher yet. | - | - |
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
@@ -66,6 +67,7 @@ Close the game and reopen the patcher. Apply a different preset or click **Resto
 | Ghosts (2013) | `iw6sp64_ship.exe` | `iw6sp64_ship.exe.bak` |
 | Advanced Warfare (2014) | `s1_sp64_ship.exe` | None. Click **Remove mod** to undo. |
 | Black Ops III (2015) | `BlackOps3.exe` (shared) | None. The comparison tool reads screenshots only. |
+| Infinite Warfare (2016) | `iw7_ship.exe` | None. There is no patcher yet. |
 
 **Upgrading?** Leave older `.ultrawide.bak` or `.original-<build>.bak` files in place. The patcher can reuse them.
 

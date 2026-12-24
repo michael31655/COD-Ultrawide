@@ -54,6 +54,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |
 | Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24781812 | :white_large_square: | :white_check_mark: |
 | Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **Experimental**, [screenshot comparison only](https://github.com/michael31655/COD-Ultrawide/tree/main/games/BO3). No patcher yet. | - | - |
+| Infinite Warfare (2016), campaign | `iw7_ship.exe` | **Planned**, [still being investigated](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#infinite-warfare). No patcher yet. | - | - |
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 

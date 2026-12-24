@@ -13,6 +13,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
 | [Advanced Warfare (2014)](docs/AW.md) | `s1_sp64_ship.exe` | Confirmed in game at 5120 x 1440, including the HUD. Installs a mod file |
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | Experimental, screenshot comparison only |
+| [Infinite Warfare (2016)](docs/TODO.md#infinite-warfare) | `iw7_ship.exe` | Planned, EXE checked only |
 
 The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation. The [to-do list](docs/TODO.md) covers planned work on Advanced Warfare, Infinite Warfare and Black Ops III.
 
