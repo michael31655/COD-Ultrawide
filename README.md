@@ -8,13 +8,13 @@ Portable aspect-ratio patchers for the original Call of Duty single-player games
 
 | Game | Download | Single-player EXE | Status |
 | --- | --- | --- | --- |
-| Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
-| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
-| Black Ops (2010), campaign | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
-| Black Ops II (2012), campaign | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
-| Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
 | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
 | World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+| Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Steam build 25374375, file-tested |
+| Black Ops (2010), campaign | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
+| Modern Warfare 3 (2011), campaign | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
+| Black Ops II (2012), campaign | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
+| Ghosts (2013), campaign | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
 
 ### Experimental campaign research
 
@@ -63,13 +63,13 @@ Close the game and reopen the patcher. Choose another preset and click **Apply p
 
 | Game | Single-player EXE | Automatic backup in the same folder |
 | --- | --- | --- |
-| Modern Warfare 2 | `iw4sp.exe` | `iw4sp.exe.bak` |
-| Modern Warfare 3 | `iw5sp.exe` | `iw5sp.exe.bak` |
-| Black Ops | `BlackOps.exe` | `BlackOps.exe.bak` |
-| Black Ops II | `t6sp.exe` | `t6sp.exe.bak` |
-| Ghosts | `iw6sp64_ship.exe` | `iw6sp64_ship.exe.bak` |
-| Call of Duty 4 | `iw3sp.exe` | `iw3sp.exe.bak` |
-| World at War | `CoDWaW.exe` | `CoDWaW.exe.bak` |
+| Call of Duty 4 (2007) | `iw3sp.exe` | `iw3sp.exe.bak` |
+| World at War (2008) | `CoDWaW.exe` | `CoDWaW.exe.bak` |
+| Modern Warfare 2 (2009) | `iw4sp.exe` | `iw4sp.exe.bak` |
+| Black Ops (2010) | `BlackOps.exe` | `BlackOps.exe.bak` |
+| Modern Warfare 3 (2011) | `iw5sp.exe` | `iw5sp.exe.bak` |
+| Black Ops II (2012) | `t6sp.exe` | `t6sp.exe.bak` |
+| Ghosts (2013) | `iw6sp64_ship.exe` | `iw6sp64_ship.exe.bak` |
 
 **Upgrading from an older patcher?** Leave your `.ultrawide.bak` or `.original-<build>.bak` beside the game. If the new `.exe.bak` is missing, the next change copies the verified older backup to the new name. The older file stays intact. If both exist, the patcher checks the new file and stops if it fails verification.
 
@@ -87,13 +87,13 @@ Substitute paths to your original EXEs or verified backups. Each suite runs in a
 
 ```powershell
 $originals = @{
-    MW2 = 'C:\path\to\iw4sp.exe'
-    MW3 = 'C:\path\to\iw5sp.exe'
-    BO1 = 'C:\path\to\BlackOps.exe'
-    BO2 = 'C:\path\to\t6sp.exe'
-    Ghosts = 'C:\path\to\iw6sp64_ship.exe'
     COD4 = 'C:\path\to\iw3sp.exe'
     WaW = 'C:\path\to\CoDWaW.exe'
+    MW2 = 'C:\path\to\iw4sp.exe'
+    BO1 = 'C:\path\to\BlackOps.exe'
+    MW3 = 'C:\path\to\iw5sp.exe'
+    BO2 = 'C:\path\to\t6sp.exe'
+    Ghosts = 'C:\path\to\iw6sp64_ship.exe'
 }
 .\test-all.ps1 -Originals $originals -Preview
 .\test-all.ps1 -Originals $originals -Preview -UseRelease

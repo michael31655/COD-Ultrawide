@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'michael31655/COD-Ultrawide'
-$games = @('MW2','MW3','WaW','COD4','BO1','BO2','Ghosts')
+$games = @('COD4','WaW','MW2','BO1','MW3','BO2','Ghosts')
 $assets = @()
 # Preparation builds under bin. Publishing must use the exact tested, committed
 # copies under games, since rebuilding changes their checksums.
@@ -45,13 +45,13 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 | Game | Single-player EXE | Status |
 | --- | --- | --- |
-| Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Steam build 25374375, file-tested |
-| Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
-| Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
-| Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
-| Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 |
 | World at War (2008), campaign | `CoDWaW.exe` | **Experimental**, file-tested on Steam build 252004 |
+| Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Steam build 25374375, file-tested |
+| Black Ops (2010), campaign | `BlackOps.exe` | **Experimental**, file-tested on Steam build 87954 |
+| Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Steam build 24615914, confirmed in game at 5120 x 1440 |
+| Black Ops II (2012), campaign | `t6sp.exe` | **Experimental**, file-tested on Steam build 26246181 |
+| Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 |
 
 **Experimental research** covers [Advanced Warfare](https://github.com/michael31655/COD-Ultrawide/tree/main/games/AW) and [Black Ops III](https://github.com/michael31655/COD-Ultrawide/tree/main/games/BO3). Both have a screenshot comparison tool. Neither has a patcher yet.
 

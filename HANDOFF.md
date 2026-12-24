@@ -4,13 +4,13 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 
 | Campaign | Single-player EXE | Evidence |
 | --- | --- | --- |
-| [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | File-tested |
-| [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD |
-| [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Experimental |
-| [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Experimental |
-| [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
 | [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Experimental - launch failure reported |
+| [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | File-tested |
+| [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Experimental |
+| [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD |
+| [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Experimental |
+| [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
 | [Advanced Warfare (2014)](docs/AW.md) | `s1_sp64_ship.exe` | Experimental, screenshot comparison only |
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | Experimental, screenshot comparison only |
 
@@ -41,6 +41,8 @@ The latest release check passed 364 checks using six Steam originals and synthet
 The [backup suite](tests/test-backup.ps1) checks controls, presets, apply, reopen, switch, restore and reapply. It covers legacy backups, conflicting or corrupt files, missing backups, blocked paths and locked targets. A rejected operation must leave existing files intact and clear temporary files. Preserve the backup timestamp. Never create a new backup from patched bytes.
 
 ## Publishing
+
+Keep game tables in original release order, oldest first. Include the year in each row.
 
 1. For a new game update [build.ps1](build.ps1), [release.ps1](release.ps1), the test runner, tests, ignore rules, README and handoffs. Attach one current standalone EXE per supported game. No game files or local archives belong in the release.
 2. Use the GitHub connector for [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide) and GitHub Actions for publishing assets. Compare the current branch with the proposed commit and verify the seven committed EXEs against the tested copies.
