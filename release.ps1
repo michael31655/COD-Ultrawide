@@ -58,7 +58,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24781812 | :white_large_square: | :white_check_mark: |
 | Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **In testing**, DLL test build for Steam build 24784313. Not yet run in game, no download. [Test build source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments/BO3-DLL-test). | :white_large_square: | :yellow_circle: |
 | Infinite Warfare (2016), campaign | `iw7_ship.exe` (shared) | **In testing**, DLL test build for Steam build 2715288. Not yet run in game, no download. [Test build source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments/IW-DLL-test). | :white_large_square: | :yellow_circle: |
-| Call of Duty: Modern Warfare Remastered (2017), campaign | `h1_sp64_ship.exe` | **Planned**, [no work started](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#modern-warfare-remastered). No download yet. | :white_large_square: | - |
+| Call of Duty: Modern Warfare Remastered (2017), campaign | `h1_sp64_ship.exe` | **In progress**, [being researched](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#modern-warfare-remastered). No test build or download yet. | :white_large_square: | - |
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken, - no build yet. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 

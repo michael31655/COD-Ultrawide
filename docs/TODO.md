@@ -2,7 +2,7 @@
 
 Work agreed with the player, last checked on December 25, 2026.
 
-**Next:** the player is playing Black Ops now, with the released mod. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+**Next:** the player is playing Black Ops now, with the released mod. After that, they will [check whether Modern Warfare 2 Campaign Remastered supports 32:9](#modern-warfare-2-campaign-remastered). They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
@@ -15,8 +15,9 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
-| [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Planned | Check in the game whether 32:9 works without a mod |
+| [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Being researched | Confirm that 32:9 is missing, then make a test build |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
+| [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | Not added yet | After Black Ops, the player checks 32:9 in the game |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
 
 ## Version 1.0
@@ -115,22 +116,33 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 
 ## Modern Warfare Remastered
 
-The player asked on December 25, 2026 to add this remaster of Call of Duty 4 if it does not support 32:9. It came out in November 2016 alongside Infinite Warfare, and on its own in 2017. **Planned. No work has started and there is no download.** The game is not installed on the player's PC.
+The player asked on December 25, 2026 to add this remaster of Call of Duty 4 if it does not support 32:9. It came out in November 2016 alongside Infinite Warfare, and on its own in 2017. **Research has started. No method has been chosen and there is no test build or download yet.** Steam had started downloading the game to the player's PC when this was written.
 
 - **32:9 support:** probably missing. In a [November 2022 Steam discussion](https://steamcommunity.com/app/393080/discussions/0/5239403117933363918/) a player said 21:9 is the widest setting. That is one report, and nobody has checked it in the game for this project.
 - **21:9 support:** [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_Remastered) lists ultrawide as working, with side bars on prerecorded cutscenes.
 - **Files:** Steam app 393080. PCGamingWiki names `h1_sp64_ship.exe` as the single-player EXE.
 - **Policy risk:** [Activision's policy for this game](https://support.activision.com/call-of-duty--modern-warfare-remastered/articles/call-of-duty-modern-warfare-remastered-security-enforcement-policy) bars software that changes game data on disk or in memory. A first offense brings a permanent online suspension and a stats reset. It does not say whether the campaign is exempt. Similar wording is why Modern Warfare (2019) was left out.
 
-- [ ] Install the game, then check at 5120 x 1440 whether 32:9 works without a mod.
+- [ ] Once the game is installed, check at 5120 x 1440 whether 32:9 works without a mod.
 - [ ] Decide with the player whether the policy risk is acceptable.
-- [ ] If it goes ahead, research whether an EXE patch or a DLL is the better method.
+- [ ] Find out whether an EXE patch or a DLL is the better method.
+- [ ] Build a test version for the player, for the campaign only.
 
 ## Modern Warfare (2019)
 
 Left out for now. [Activision's policy](https://support.activision.com/modern-warfare/articles/call-of-duty-modern-warfare-security-and-enforcement-policy) prohibits software that modifies game data on disk or in memory, and it gives no campaign exemption. Bans can apply across Call of Duty titles.
 
 The reported edge distortion at 32:9 is probably normal wide field-of-view stretching. Lowering the FOV slider reduces it. This has not been checked in game.
+
+## Modern Warfare 2 Campaign Remastered
+
+**Not part of the project yet.** On December 25, 2026 the player asked for a check near the top of the list for after they finish Black Ops. It joins the project only if it does not support 32:9.
+
+- [ ] Player installs the game and checks whether it fills the screen at 5120 x 1440 without stretching. If it does not, add it to the project, including the README and release tables.
+
+- **32:9 support:** not known. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_2_Campaign_Remastered) marks ultrawide as working but names only 21:9. No player report at 5120 x 1440 was found.
+- **Always online:** the same page says the game needs Battle.net and an internet connection.
+- **Policy risk:** [Activision's policy](https://support.activision.com/codpolicy) covers Call of Duty games released after Modern Warfare (2019), so it covers this one. It bans unauthorized software that changes game data, and no campaign exemption was found.
 
 ## Cutscenes in every game
 
