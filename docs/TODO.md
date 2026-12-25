@@ -17,7 +17,7 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Test build ready, not yet run in game | Player tries the game without the mod |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
-| [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | In progress. No 32:9 support | Make a test build |
+| [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | Test build ready, not yet run in game | Player tries the high DPI override, then the test build |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
 
 ## Version 1.0
@@ -160,16 +160,21 @@ The reported edge distortion at 32:9 is probably normal wide field-of-view stret
 
 ## Modern Warfare 2 Campaign Remastered
 
-The player asked on December 25, 2026 to add this 2020 remaster after checking it in the game. **It does not support 32:9. A test build is being started, and there is no download.**
+The player asked on December 25, 2026 to add this 2020 remaster after checking it in the game. **It does not support 32:9. A DLL test build is ready. It has only been tested on a stand-in program and on copies, never in the real game, and there is no download.**
 
 - **What the player saw:** no 32:9 choice in the aspect ratio setting, 5120 x 1440 cannot be selected, and the game shows black bars.
-- **Files:** a Battle.net game. The campaign EXE is `MW2CR.exe`.
+- **Method:** the installer adds `hid.dll` beside `MW2CR.exe` (Battle.net version 1.1.3.1279292) and leaves the EXE original. It changes one stored 21:9 value that is probably the limit. That is inferred from the file, not proven.
+- **Another possible cause:** Windows display scaling. The player's display is at 125%, and this EXE does not declare that it handles scaling. Check this first, because it needs no mod.
+- **Not published:** the source and full notes are only on the player's PC.
 - **Always online:** [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_2_Campaign_Remastered) says the game needs Battle.net and an internet connection.
-- **Policy risk:** [Activision's policy](https://support.activision.com/codpolicy) covers Call of Duty games released after Modern Warfare (2019), so it covers this one. It bans unauthorized software that changes game data, and no campaign exemption was found.
+- **Policy risk:** [Activision's policy](https://support.activision.com/codpolicy) covers Call of Duty games released after Modern Warfare (2019), so it covers this one. It bans unauthorized software that changes game data, and no campaign exemption was found. A permanent ban can also apply to other Call of Duty games.
 
 - [x] Player checks the game without a mod. It does not support 32:9.
-- [ ] Build a test version for the player.
-- [ ] Decide with the player whether the policy risk is acceptable before they use it.
+- [x] Build a test version for the player.
+- [ ] Player sets the high DPI override for `MW2CR.exe` to **Application** and starts the game without the mod. If 5120 x 1440 can then be selected and the bars are gone, no mod is needed.
+- [ ] Decide with the player whether the policy risk is acceptable before they use the mod.
+- [ ] If the bars remain, player installs **Check only** and sends the log. Try 32:9 only if the log supports it.
+- [ ] Ask the player whether to publish the source.
 
 ## Cutscenes in every game
 

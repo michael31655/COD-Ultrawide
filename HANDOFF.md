@@ -18,7 +18,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | DLL build awaiting the player's test |
 | [Infinite Warfare (2016)](docs/TODO.md#infinite-warfare) | `iw7_ship.exe` (shared) | DLL build awaiting the player's test |
 | [Modern Warfare Remastered (2017)](docs/TODO.md#modern-warfare-remastered) | `h1_sp64_ship.exe` | DLL build awaiting the player's test |
-| [Modern Warfare 2 Campaign Remastered (2020)](docs/TODO.md#modern-warfare-2-campaign-remastered) | `MW2CR.exe` | No 32:9 support, confirmed by the player. Test build being started |
+| [Modern Warfare 2 Campaign Remastered (2020)](docs/TODO.md#modern-warfare-2-campaign-remastered) | `MW2CR.exe` | DLL build awaiting the player's test |
 
 The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation. The [to-do list](docs/TODO.md) covers the 1.0 target and the open work on each game.
 
@@ -73,10 +73,12 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 - **Test order:** without the mod, then the **Check only** entry over about five starts, then 32:9.
 - **After the test:** read `COD-Ultrawide-BO3.log` in the game folder and the exit code in Steam's `logs/gameprocess_log.txt`. If the game refuses to start or closes itself only with the mod, stop there and do not work around the protection.
 
+**Ready for the player's test: Modern Warfare 2 Campaign Remastered DLL build (not published).** The installer adds `hid.dll`, leaves `MW2CR.exe` original and is in the game folder, not run. It has only been tested on a stand-in program and on copies. Start without the mod: set the high DPI override for `MW2CR.exe` and see whether 5120 x 1440 can then be selected. The mod's **Check only** option comes next, and 32:9 only if its log supports it. State the ban risk in any steps. The source and full notes are only on the player's PC, in `MW2CR-DLL-test` under `experiments`. Ask the player before pushing them. See the [to-do list](docs/TODO.md#modern-warfare-2-campaign-remastered).
+
 ### Next steps
 
 1. The player finishes Black Ops with the released mod. If the game closes itself, read `COD-Ultrawide-BO1.log` and the exit code before the next start. When they finish without issues, mark **Full campaign Tested** in the README, [release.ps1](release.ps1) and the release notes.
-2. Build a test version for Modern Warfare 2 Campaign Remastered, then have the player test it. State the ban risk in the steps. See the [to-do list](docs/TODO.md#modern-warfare-2-campaign-remastered).
+2. Have the player test Modern Warfare 2 Campaign Remastered, first with only the high DPI override and then with the DLL build. State the ban risk in the steps. See the [to-do list](docs/TODO.md#modern-warfare-2-campaign-remastered).
 3. Have the player test the Black Ops II DLL build. Its EXE has the same layout as World at War, so the older EXE patcher is likely to be refused.
 4. Have the player test the Black Ops III DLL build with the plan above.
 5. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.
