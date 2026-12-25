@@ -23,7 +23,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **Modern Warfare 3 is finished.** On December 24, 2026 the player reported completing the campaign from start to finish without issues, with the current 32:9 patch and HUD fix installed. See the [MW3 handoff](docs/MW3.md#full-campaign-completed-december-24-2026).
 
-**The player is playing Black Ops now, with the released mod at 32:9.** On December 25, 2026 they reported that the whole HUD is working well so far, which was the last thing Black Ops needed for 1.0. The campaign is not finished yet, so **Full campaign Tested** stays unchecked. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
+**The player is playing Black Ops now, with the released mod at 32:9.** On December 25, 2026 they reported that the whole HUD is working well so far, which was the last thing Black Ops needed for 1.0. The pop-up text that sat off-center before is also fixed for them. The campaign is not finished yet, so **Full campaign Tested** stays unchecked. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
 
 **The notes and the source for three DLL test builds are on `main`.** The builds are for Black Ops II, Infinite Warfare and Black Ops III. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
 
@@ -62,7 +62,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 ### Next steps
 
-1. The player finishes Black Ops with the released mod. Get the mission and a screenshot for any off-center pop-up text. If the game closes itself, read `COD-Ultrawide-BO1.log` and the exit code before the next start. When they finish without issues, mark **Full campaign Tested** in the README, [release.ps1](release.ps1) and the release notes.
+1. The player finishes Black Ops with the released mod. If the game closes itself, read `COD-Ultrawide-BO1.log` and the exit code before the next start. When they finish without issues, mark **Full campaign Tested** in the README, [release.ps1](release.ps1) and the release notes.
 2. Have the player test the Black Ops II DLL build. Its EXE has the same layout as World at War, so the older EXE patcher is likely to be refused.
 3. Have the player test the Black Ops III DLL build with the plan above.
 4. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.

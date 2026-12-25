@@ -2,7 +2,7 @@
 
 **Confirmed working in game on Steam build 87954. The patcher installs a mod file and leaves `BlackOps.exe` original.**
 
-[Game profile](../games/BO1/BO1-Ultrawide.cs) / [Mod file source](../games/BO1/ratio) / [Off-center prompts](BO1-popups.md) / [Shared behavior and release steps](../HANDOFF.md)
+[Game profile](../games/BO1/BO1-Ultrawide.cs) / [Mod file source](../games/BO1/ratio) / [Prompt analysis](BO1-popups.md) / [Shared behavior and release steps](../HANDOFF.md)
 
 Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed before changes. **Install mod** adds `XINPUT1_3.dll` and **Remove mod** deletes it. No backup is made, because no existing file changes.
 
@@ -18,6 +18,7 @@ Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed
 
 - **First run:** the mod log shows that the ratio was set and the HUD edges were moved in by 36 pixels at 5120 x 1440, and moved again after each reset by the game. The settings file had `r_mode "5120x1440"`, `r_aspectRatio "auto"` and `r_fullscreen "0"`.
 - **Same mod file:** the DLL inside the released patcher is exactly the one tested, SHA-256 `31E16A32BCA28E7229E566C5B0F3374A45004C647A6E40C1DD1A59586810CCE8` before the ratio is written. Its log and version details still say "test build". Only the patcher's wording changed after the test.
+- **Pop-up text:** the player reported on December 25 that the text that sat off-center before is fixed with this mod.
 - **Longer play:** Steam logged a session of 4 hours 34 minutes on the night of December 24, which ended with exit code 0.
 - **Now:** the player is playing the campaign from start to finish with this mod at 32:9. Mark **Full campaign Tested** only when they report finishing it without issues.
 - **Not checked:** exclusive fullscreen, a connected controller, the Steam overlay, ReShade and a full campaign.
@@ -46,7 +47,7 @@ Cutscene fixes are [not part of 1.0](TODO.md#cutscenes-in-every-game). The playe
 
 - **Already right:** some cutscenes play at their native shape without stretching.
 - **White bars:** in a couple of those so far, not all, the empty areas beside the picture are extremely bright white instead of black. The player called them blinding.
-- **Not known yet:** which missions or movies show the white bars, and what draws them. Whether they also appear without the mod has not been checked.
+- **Not known yet:** which missions or movies show the white bars, and what draws them. The player does not remember which missions they were. Whether they also appear without the mod has not been checked.
 
 A fix should make those bars black and leave the cutscenes that already look right alone.
 
@@ -54,7 +55,7 @@ A fix should make those bars black and leave the cutscenes that already look rig
 
 - **No code edits.** The mod changes stored numbers only. If the game closes itself with `0x8000DEAD`, stop and do not work around the copy protection.
 - **Other players' copies (likely, unconfirmed):** the EXE is a Steam CEG build, and CEG can produce a different EXE for each Steam account. If it does here, the full-file hash check would reject those copies as an unknown version. All testing so far used one player's copy. If someone reports that error, compare their EXE before changing the check.
-- **Off-center prompts:** not fixed. The [list](BO1-popups.md) has five in Hue City that sit far to the left. Nothing in Cuba is offset to the right, so ask for a screenshot or the wording.
+- **Off-center prompts:** the player reported on December 25, 2026 that the pop-up text they saw off-center before is fixed with the mod. The [earlier file analysis](BO1-popups.md) also lists a few Hue City prompts that may sit far to the left. Whether those look wrong in the game has not been reported.
 - **No borderless mode:** the EXE has no `r_noborder` setting, its windowed style (`0x10C80000`) includes a title bar, and it has no DPI manifest. The player decided on December 24, 2026 not to add borderless. Do not start it unless they ask again.
 
 ## File details

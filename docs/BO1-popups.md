@@ -1,6 +1,9 @@
 # Black Ops campaign: on-screen prompts and horizontal centering
 
-Static analysis only; nothing was run in the game. The mod does not change these prompts. See the [Black Ops handoff](BO1.md).
+**In the game:** the player reported on December 25, 2026 that the pop-up text they saw off-center before is fixed with the released mod.
+
+The rest of this page is the analysis from before that report. It reads game files only, and nothing in it was checked in the game. It expected the mod to leave these prompts unchanged, so treat its list as places to look, not as known faults. See the [Black Ops handoff](BO1.md).
+
 1 unit = 3 px at 5120x1440. Virtual width: 1706.67 units at 32:9 (center 853.33), 853.33 at 16:9 (center 426.67).
 Negative error = left of center, positive = right. Paths are inside the fastfiles.
 

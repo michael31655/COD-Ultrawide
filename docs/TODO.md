@@ -51,7 +51,7 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 - [ ] Player finishes the campaign with the mod installed, then mark **Full campaign Tested** in the README and release tables. The playthrough is in progress.
 - [ ] Along the way, note deaths, level changes and a switch between fullscreen and windowed.
 - [x] Ask how the HUD looks. The player said on December 25, 2026 that the whole HUD works well so far.
-- [ ] Get a screenshot or the wording of the off-center pop-up text. The mod does not fix it. See the [list of prompts](BO1-popups.md).
+- [x] Off-center pop-up text. The player reported on December 25, 2026 that it is fixed with the released mod.
 
 ## Black Ops II
 
@@ -110,7 +110,7 @@ The reported edge distortion at 32:9 is probably normal wide field-of-view stret
 - [ ] Finish 1.0 first.
 - [ ] For each game, check which cutscenes stretch. Prerecorded movies and scenes the game renders live may need different handling.
 - [x] Research how each game sizes its movies. Done on December 24, 2026 from game files and public sources. Nothing has been built or tested in a game.
-- [ ] Black Ops: turn the white bars black. Some of its cutscenes already play at their native shape with the mod, but a couple so far have extremely bright white bars instead of black ones. The player reported this on December 25, 2026. Get the mission names first. See the [Black Ops notes](BO1.md#cutscenes-notes-for-a-future-release).
+- [ ] Black Ops: turn the white bars black. Some of its cutscenes already play at their native shape with the mod, but a couple so far have extremely bright white bars instead of black ones. The player reported this on December 25, 2026. The player does not remember which missions, so find those first. See the [Black Ops notes](BO1.md#cutscenes-notes-for-a-future-release).
 - [ ] Discuss the method with the player before writing code. Do not convert the movie files in bulk.
 
 ## Rules for all of these
