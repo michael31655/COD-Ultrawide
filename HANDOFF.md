@@ -18,6 +18,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | DLL build awaiting the player's test |
 | [Infinite Warfare (2016)](docs/TODO.md#infinite-warfare) | `iw7_ship.exe` (shared) | DLL build awaiting the player's test |
 | [Modern Warfare Remastered (2017)](docs/TODO.md#modern-warfare-remastered) | `h1_sp64_ship.exe` | Being researched. No method chosen, no test build yet |
+| [Call of Duty: WWII (2017)](docs/TODO.md#call-of-duty-wwii) | Not checked yet | Being researched. It has some ultrawide support, so it may not need a fix |
 
 The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation. The [to-do list](docs/TODO.md) covers the 1.0 target and the open work on each game.
 
@@ -29,7 +30,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **The player is playing Black Ops now, with the released mod at 32:9.** On December 25, 2026 they reported that the whole HUD is working well so far, which was the last thing Black Ops needed for 1.0. The pop-up text that sat off-center before is also fixed for them. The campaign is not finished yet, so **Full campaign Tested** stays unchecked. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
 
-**Three older games were added on December 25, 2026:** Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). The player asked for research into whether an EXE patch or a DLL suits each one, and then for test builds. No method has been chosen yet. See the [to-do list](docs/TODO.md#first-three-games). [Modern Warfare Remastered](docs/TODO.md#modern-warfare-remastered) was added the same day, because it does not appear to support 32:9, and is being researched in the same way.
+**Three older games were added on December 25, 2026:** Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). The player asked for research into whether an EXE patch or a DLL suits each one, and then for test builds. No method has been chosen yet. See the [to-do list](docs/TODO.md#first-three-games). [Modern Warfare Remastered](docs/TODO.md#modern-warfare-remastered) was added the same day, because it does not appear to support 32:9, and is being researched in the same way. [Call of Duty: WWII](docs/TODO.md#call-of-duty-wwii) is also being researched, to find out whether it needs a fix at all. Keep it out of the README and release tables until that is known.
 
 **The notes and the source for three DLL test builds are on `main`.** The builds are for Black Ops II, Infinite Warfare and Black Ops III. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
 

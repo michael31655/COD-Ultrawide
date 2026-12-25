@@ -16,6 +16,7 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Being researched | Confirm that 32:9 is missing, then make a test build |
+| [Call of Duty: WWII (2017)](#call-of-duty-wwii) | Being researched | Find out whether it needs a fix at 32:9 |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | Not added yet | After Black Ops, the player checks 32:9 in the game |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
@@ -127,6 +128,19 @@ The player asked on December 25, 2026 to add this remaster of Call of Duty 4 if 
 - [ ] Decide with the player whether the policy risk is acceptable.
 - [ ] Find out whether an EXE patch or a DLL is the better method.
 - [ ] Build a test version for the player, for the campaign only.
+
+## Call of Duty: WWII
+
+The player asked on December 25, 2026 to research this 2017 game. It is not World at War. **Research has started.** It already has some ultrawide support, so it stays out of the README and release tables until the research shows that it needs a fix. The player plans to download it.
+
+- **Field of view:** the [official PC specs](https://uk.gamesplanet.com/community/call-of-duty-wwii-steam-key--3313-1/news_updates/103093-call-of-duty-wwii-final-pc-system-specs-and-pc-options) cap it at 70 on anything wider than 21:9, compared with 95 at 16:9.
+- **HUD and menus:** around launch, players [reported on Steam](https://steamcommunity.com/app/476600/discussions/0/1479857071256870690/) an off-center HUD and black bars in the menus. Nobody has checked for this project whether that is still true.
+- **32:9 support:** not known. No player report at 32:9 was found.
+- **Files:** Steam app 476600.
+
+- [ ] Find out how the campaign looks at 5120 x 1440 without a mod.
+- [ ] Check what Activision's policy says about changing this game's files.
+- [ ] If it needs a fix, add it to the README and release tables, then find out whether an EXE patch or a DLL is the better method.
 
 ## Modern Warfare (2019)
 
