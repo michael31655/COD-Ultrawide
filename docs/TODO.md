@@ -2,13 +2,13 @@
 
 Work agreed with the player, last checked on December 25, 2026.
 
-**Next:** the player is playing Black Ops now, with the released mod. After that, they will [check whether Modern Warfare 2 Campaign Remastered supports 32:9](#modern-warfare-2-campaign-remastered). They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+**Next:** the player is playing Black Ops now, with the released mod. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
-| [Call of Duty (2003)](#first-three-games) | Test build ready, not yet run in game | Player tests the build |
-| [Call of Duty: United Offensive (2004)](#first-three-games) | Test build ready, not yet run in game | Player tests the build |
-| [Call of Duty 2 (2005)](#first-three-games) | Test build ready, not yet run in game | Player tests the build |
+| [Call of Duty (2003)](#first-three-games) | First test found problems | Research the right method, then make a new test build |
+| [Call of Duty: United Offensive (2004)](#first-three-games) | First test found problems | Research the right method, then make a new test build |
+| [Call of Duty 2 (2005)](#first-three-games) | First test found problems | Research the right method, then make a new test build |
 | [Black Ops (2010)](#black-ops) | Released with the mod file | **Now:** full playthrough |
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
 | [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
@@ -16,9 +16,8 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Test build ready, not yet run in game | Player tries the game without the mod |
-| [Call of Duty: WWII (2017)](#call-of-duty-wwii) | Being checked, may not need a fix | Confirm from screenshots whether 32:9 is right |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
-| [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | Not added yet | After Black Ops, the player checks 32:9 in the game |
+| [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | In progress. No 32:9 support | Make a test build |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
 
 ## Version 1.0
@@ -33,7 +32,7 @@ Work agreed with the player, last checked on December 25, 2026.
 
 ## First three games
 
-The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **Each has a test build in its game folder. None has been run in a game, so nothing is confirmed, and there is no download.**
+The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **Each has a first test build, but the first tests found problems, so these games need more work. There is no download.**
 
 | Game | Single-player EXE | Steam app / build | Files the test build edits | Installer |
 | --- | --- | --- | --- | --- |
@@ -41,15 +40,29 @@ The player asked on December 25, 2026 to add Call of Duty (2003), United Offensi
 | United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll` | `UO-test-installer.exe`, `70AF20A8...` |
 | Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll` | `COD2-test-installer.exe`, `A56ACC69...` |
 
+**First test, December 25, 2026.** The causes are not known yet.
+
+| Game | What the player reported |
+| --- | --- |
+| Call of Duty (2003) | They could not select their native resolution, 5120 x 1440 |
+| United Offensive | The same problems as Call of Duty (2003) |
+| Call of Duty 2 | The game crashes when they apply 5120 x 1440 |
+
+**Files checked the same day:** The edited files were in place for Call of Duty (2003). The United Offensive and Call of Duty 2 files were still the originals, with no backup beside them, so those two test builds were probably not installed. The problems in those two may come from the unmodified games.
+
+**About the current test builds:**
+
 - **Method:** each installer edits the game's own unpacked DLL files and saves a `.bak` first. It adds no DLL and does not change the EXE. The three EXEs are packed and contain a Steam ownership check, so the project leaves them alone.
 - **Call of Duty (2003) and United Offensive:** the edit corrects the view, HUD and menus. Game messages and possibly subtitles stay stretched, because the EXE draws them. The two installers passed a joint test in one folder in every order.
 - **Launch options for those two:** `+set r_mode -1 +set r_customwidth 5120 +set r_customheight 1440`. Leave `cg_fov` at 80, and clear the options before multiplayer.
 - **Call of Duty 2:** the edit changes two stored numbers, the 16:9 ratio and the model detail distance. That it also corrects the HUD is inferred, not proven. In the game, choose 5120x1440 and aspect ratio **Auto**.
 - **Source and full notes:** [Call of Duty (2003)](../experiments/COD1-test/README.md), [United Offensive](../experiments/UO-test/README.md) and [Call of Duty 2](../experiments/COD2-test/README.md).
 
-- [x] For each game, find out whether an EXE patch or a DLL mod is the better method. The answer for all three is an edit of the game's own DLL files.
-- [x] Build a test version of each for the player.
-- [ ] Player tests each build. Start with Call of Duty (2003). If a game refuses to start, undo the change and note the exact error. Do not work around the game's protection.
+- [x] Build a first test version of each for the player. All three edit the game's own DLL files.
+- [x] Player tries each game. All three had problems with 5120 x 1440.
+- [ ] Find out why 5120 x 1440 cannot be selected in the first two games, and why Call of Duty 2 crashes.
+- [ ] Research whether editing the game DLLs is the right approach, or whether these games need a different mod or patch. The player asked for this on December 25, 2026. Do not work around the games' protection.
+- [ ] Make new test builds for the player.
 - [x] Publish the source. The player asked for it on December 25, 2026. The installers are not downloads.
 - [ ] Decide with the player whether these games are part of 1.0.
 
@@ -139,21 +152,6 @@ The player asked on December 25, 2026 to add this remaster of Call of Duty 4 if 
 - [ ] Decide with the player whether the policy risk is acceptable before installing the mod.
 - [ ] If it looks wrong, player installs **Check only** and sends the log. Try 32:9 only if the log supports it.
 
-## Call of Duty: WWII
-
-The player asked on December 25, 2026 to research this 2017 game. It is not World at War. **Being checked. It may not need a fix.** On December 25, 2026 the player checked it at 5120 x 1440 without a mod. The settings have no 32:9 option, but there were no black bars in the game and the picture did not look stretched. It may adapt automatically. It stays out of the README and release tables until that is settled. See the [WWII notes](WWII.md).
-
-- **Field of view:** the [official PC specs](https://uk.gamesplanet.com/community/call-of-duty-wwii-steam-key--3313-1/news_updates/103093-call-of-duty-wwii-final-pc-system-specs-and-pc-options) cap it at 70 on anything wider than 21:9, compared with 95 at 16:9.
-- **HUD and menus:** around launch, players [reported on Steam](https://steamcommunity.com/app/476600/discussions/0/1479857071256870690/) an off-center HUD and black bars in the menus. Nobody has checked for this project whether that is still true.
-- **32:9 support:** no option for it in the settings, but it may adapt automatically. Being checked.
-- **Policy risk:** Activision's policy for this game also bars software that changes game data and does not mention the campaign.
-- **If it needs a fix:** a DLL is the likely method, because the EXE is encrypted on disk.
-
-- [x] Check what Activision's policy says about changing this game's files.
-- [x] Player looks at the game without a mod. No black bars and no visible stretching, but no 32:9 option.
-- [ ] Confirm from screenshots of the HUD, the main menu and a cutscene that the picture really is 32:9 and not stretched or cropped. Note the highest field of view the game allows.
-- [ ] If it needs a fix, add it to the README and release tables, then discuss the policy risk with the player before they use the test build. A DLL test build is ready on the player's PC. It has not been run in the game or published.
-
 ## Modern Warfare (2019)
 
 Left out for now. [Activision's policy](https://support.activision.com/modern-warfare/articles/call-of-duty-modern-warfare-security-and-enforcement-policy) prohibits software that modifies game data on disk or in memory, and it gives no campaign exemption. Bans can apply across Call of Duty titles.
@@ -162,13 +160,16 @@ The reported edge distortion at 32:9 is probably normal wide field-of-view stret
 
 ## Modern Warfare 2 Campaign Remastered
 
-**Not part of the project yet.** On December 25, 2026 the player asked for a check near the top of the list for after they finish Black Ops. It joins the project only if it does not support 32:9.
+The player asked on December 25, 2026 to add this 2020 remaster after checking it in the game. **It does not support 32:9. A test build is being started, and there is no download.**
 
-- [ ] Player installs the game and checks whether it fills the screen at 5120 x 1440 without stretching. If it does not, add it to the project, including the README and release tables.
-
-- **32:9 support:** not known. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_2_Campaign_Remastered) marks ultrawide as working but names only 21:9. No player report at 5120 x 1440 was found.
-- **Always online:** the same page says the game needs Battle.net and an internet connection.
+- **What the player saw:** no 32:9 choice in the aspect ratio setting, 5120 x 1440 cannot be selected, and the game shows black bars.
+- **Files:** a Battle.net game. The campaign EXE is `MW2CR.exe`.
+- **Always online:** [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_2_Campaign_Remastered) says the game needs Battle.net and an internet connection.
 - **Policy risk:** [Activision's policy](https://support.activision.com/codpolicy) covers Call of Duty games released after Modern Warfare (2019), so it covers this one. It bans unauthorized software that changes game data, and no campaign exemption was found.
+
+- [x] Player checks the game without a mod. It does not support 32:9.
+- [ ] Build a test version for the player.
+- [ ] Decide with the player whether the policy risk is acceptable before they use it.
 
 ## Cutscenes in every game
 

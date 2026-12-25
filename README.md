@@ -2,7 +2,7 @@
 
 Play classic Call of Duty games on ultrawide monitors from 21:9 to 32:9.
 
-**64-bit Windows, campaign only.** No support for multiplayer or Zombies. Modern Warfare Remastered has a test build, but no remaster is supported yet.
+**64-bit Windows, campaign only.** No support for multiplayer or Zombies. Modern Warfare Remastered has a test build and Modern Warfare 2 Campaign Remastered is in progress, but no remaster is supported yet.
 
 ## Choose your game
 
@@ -10,9 +10,9 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 | Game | Download or guide | Single-player EXE | Status | Full campaign Tested | Works |
 | --- | --- | --- | --- | :---: | :---: |
-| Call of Duty (2003), campaign | [Test build source](experiments/COD1-test) | `CoDSP.exe` | **In testing**, test build for Steam build 60145 that edits two of the game's own DLL files. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
-| Call of Duty: United Offensive (2004), campaign | [Test build source](experiments/UO-test) | `CoDUOSP.exe` | **In testing**, test build for Steam build 1024 that edits two of the game's own DLL files. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
-| Call of Duty 2 (2005), campaign | [Test build source](experiments/COD2-test) | `CoD2SP_s.exe` | **In testing**, test build for Steam build 76657 that edits one of the game's own DLL files. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
+| Call of Duty (2003), campaign | [Test build source](experiments/COD1-test) | `CoDSP.exe` | **In testing**, needs more work. In the first test, 5120 x 1440 could not be selected. No download. | :white_large_square: | :yellow_circle: |
+| Call of Duty: United Offensive (2004), campaign | [Test build source](experiments/UO-test) | `CoDUOSP.exe` | **In testing**, needs more work. In the first test, 5120 x 1440 could not be selected. No download. | :white_large_square: | :yellow_circle: |
+| Call of Duty 2 (2005), campaign | [Test build source](experiments/COD2-test) | `CoD2SP_s.exe` | **In testing**, needs more work. In the first test, the game crashed when 5120 x 1440 was applied. No download. | :white_large_square: | :yellow_circle: |
 | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 | :white_large_square: | :white_check_mark: |
 | World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 | :white_large_square: | :white_check_mark: |
 | Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Confirmed in game, file-tested on Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
@@ -24,12 +24,13 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 | Black Ops III (2015), campaign | [Test build source](experiments/BO3-DLL-test) | `BlackOps3.exe` (shared) | **In testing**, DLL test build for Steam build 24784313. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
 | Infinite Warfare (2016), campaign | [Test build source](experiments/IW-DLL-test) | `iw7_ship.exe` (shared) | **In testing**, DLL test build for Steam build 2715288. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
 | Call of Duty: Modern Warfare Remastered (2017), campaign | [Test build source](experiments/MWR-DLL-test) | `h1_sp64_ship.exe` | **In testing**, DLL test build for Steam build 4038607. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
+| Call of Duty: Modern Warfare 2 Campaign Remastered (2020), campaign | [Research](docs/TODO.md#modern-warfare-2-campaign-remastered) | `MW2CR.exe` | **In progress**, no 32:9 support in the game. No test build or download yet. | :white_large_square: | - |
 
-**Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
+**Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken, - no build yet. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
 **File-tested** means the patcher passed checks on a copy of the EXE. **Confirmed** means a player tested it in game.
 
-**In testing:** Black Ops II, Black Ops III, Infinite Warfare and Modern Warfare Remastered have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](experiments) is available, not a download. Call of Duty (2003), United Offensive and Call of Duty 2 have test builds that edit the game's own DLL files after backing them up. They also leave the EXE original and have not been run in game. Only their source is available too.
+**In testing:** Black Ops II, Black Ops III, Infinite Warfare and Modern Warfare Remastered have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](experiments) is available, not a download. Call of Duty (2003), United Offensive and Call of Duty 2 have test builds that edit the game's own DLL files after backing them up. They also leave the EXE original. The first in-game tests found problems with selecting 5120 x 1440, so these three need more work. Only their source is available too.
 
 **Ban risk:** Black Ops III and Infinite Warfare each use one EXE for the campaign, multiplayer and Zombies, so a mod file would also load online and could get you banned. Modern Warfare Remastered has a separate multiplayer EXE, but it uses the same folder and would load the mod file too. Activision's policy for that game does not exempt the campaign.
 
@@ -100,6 +101,7 @@ Close the game and reopen the patcher. Apply a different preset or click **Resto
 | Black Ops III (2015) | `BlackOps3.exe` (shared) | None. No download yet. The test build never edits the EXE. |
 | Infinite Warfare (2016) | `iw7_ship.exe` (shared) | None. No download yet. The test build never edits the EXE. |
 | Call of Duty: Modern Warfare Remastered (2017) | `h1_sp64_ship.exe` | None. No download yet. The test build never edits the EXE. |
+| Call of Duty: Modern Warfare 2 Campaign Remastered (2020) | `MW2CR.exe` | None. No download yet. |
 
 **Upgrading?** Leave older `.ultrawide.bak` or `.original-<build>.bak` files in place. The patcher can reuse them.
 
