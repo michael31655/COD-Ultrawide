@@ -16,7 +16,7 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Test build ready, not yet run in game | Player tries the game without the mod |
-| [Call of Duty: WWII (2017)](#call-of-duty-wwii) | Needs a fix. Test build in progress | Finish the test build |
+| [Call of Duty: WWII (2017)](#call-of-duty-wwii) | Being checked, may not need a fix | Confirm from screenshots whether 32:9 is right |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | Not added yet | After Black Ops, the player checks 32:9 in the game |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
@@ -141,20 +141,18 @@ The player asked on December 25, 2026 to add this remaster of Call of Duty 4 if 
 
 ## Call of Duty: WWII
 
-The player asked on December 25, 2026 to research this 2017 game. It is not World at War. **The player checked it in the game on December 25, 2026 and confirmed that it does not support 32:9, so it needs a fix.** A test build is in progress. There is no download. See the [WWII notes](WWII.md).
+The player asked on December 25, 2026 to research this 2017 game. It is not World at War. **Being checked. It may not need a fix.** On December 25, 2026 the player checked it at 5120 x 1440 without a mod. The settings have no 32:9 option, but there were no black bars in the game and the picture did not look stretched. It may adapt automatically. It stays out of the README and release tables until that is settled. See the [WWII notes](WWII.md).
 
 - **Field of view:** the [official PC specs](https://uk.gamesplanet.com/community/call-of-duty-wwii-steam-key--3313-1/news_updates/103093-call-of-duty-wwii-final-pc-system-specs-and-pc-options) cap it at 70 on anything wider than 21:9, compared with 95 at 16:9.
 - **HUD and menus:** around launch, players [reported on Steam](https://steamcommunity.com/app/476600/discussions/0/1479857071256870690/) an off-center HUD and black bars in the menus. Nobody has checked for this project whether that is still true.
-- **32:9 support:** none, confirmed by the player in the game. What the picture and HUD look like in detail is not recorded yet.
+- **32:9 support:** no option for it in the settings, but it may adapt automatically. Being checked.
 - **Policy risk:** Activision's policy for this game also bars software that changes game data and does not mention the campaign.
-- **Method:** a DLL is the likely one, because the EXE is encrypted on disk.
+- **If it needs a fix:** a DLL is the likely method, because the EXE is encrypted on disk.
 
 - [x] Check what Activision's policy says about changing this game's files.
-- [x] Player checks the game without a mod. They confirmed on December 25, 2026 that it does not support 32:9.
-- [x] Add it to the README and release tables.
-- [ ] Get screenshots of the main menu, the HUD and a cutscene, and the highest field of view the game allows.
-- [ ] Build a test version for the campaign only.
-- [ ] Decide with the player whether the policy risk is acceptable before installing it.
+- [x] Player looks at the game without a mod. No black bars and no visible stretching, but no 32:9 option.
+- [ ] Confirm from screenshots of the HUD, the main menu and a cutscene that the picture really is 32:9 and not stretched or cropped. Note the highest field of view the game allows.
+- [ ] If it needs a fix, add it to the README and release tables, then discuss the policy risk with the player before they use the test build. A DLL test build is ready on the player's PC. It has not been run in the game or published.
 
 ## Modern Warfare (2019)
 

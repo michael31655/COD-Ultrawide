@@ -24,9 +24,8 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 | Black Ops III (2015), campaign | [Test build source](experiments/BO3-DLL-test) | `BlackOps3.exe` (shared) | **In testing**, DLL test build for Steam build 24784313. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
 | Infinite Warfare (2016), campaign | [Test build source](experiments/IW-DLL-test) | `iw7_ship.exe` (shared) | **In testing**, DLL test build for Steam build 2715288. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
 | Call of Duty: Modern Warfare Remastered (2017), campaign | [Test build source](experiments/MWR-DLL-test) | `h1_sp64_ship.exe` | **In testing**, DLL test build for Steam build 4038607. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
-| Call of Duty: WWII (2017), campaign | [Research](docs/WWII.md) | `s2_sp64_ship.exe` | **In progress**, no 32:9 support without a fix. No test build or download yet. | :white_large_square: | - |
 
-**Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken, - no build yet. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
+**Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
 **File-tested** means the patcher passed checks on a copy of the EXE. **Confirmed** means a player tested it in game.
 
@@ -101,7 +100,6 @@ Close the game and reopen the patcher. Apply a different preset or click **Resto
 | Black Ops III (2015) | `BlackOps3.exe` (shared) | None. No download yet. The test build never edits the EXE. |
 | Infinite Warfare (2016) | `iw7_ship.exe` (shared) | None. No download yet. The test build never edits the EXE. |
 | Call of Duty: Modern Warfare Remastered (2017) | `h1_sp64_ship.exe` | None. No download yet. The test build never edits the EXE. |
-| Call of Duty: WWII (2017) | `s2_sp64_ship.exe` | None. No download yet. |
 
 **Upgrading?** Leave older `.ultrawide.bak` or `.original-<build>.bak` files in place. The patcher can reuse them.
 

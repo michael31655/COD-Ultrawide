@@ -1,6 +1,6 @@
 # Call of Duty: WWII (2017) campaign at 32:9
 
-**The game does not support 32:9.** The player checked it in the game and confirmed this on December 25, 2026, so it needs a fix. The findings below are from before that check. They come from files and public reports, and the player's result replaces them where they differ.
+**Being checked. It may not need a fix.** On December 25, 2026 the player checked it at 5120 x 1440 without a mod. The settings have no 32:9 option, but there were no black bars in the game and the picture did not look stretched. It may adapt automatically. The findings below are from before that check. They come from files and public reports.
 
 ## Findings
 
