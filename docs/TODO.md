@@ -164,7 +164,8 @@ The player asked on December 25, 2026 to add this 2020 remaster after checking i
 - **What the player saw:** no 32:9 choice in the aspect ratio setting, 5120 x 1440 cannot be selected, and the game shows black bars.
 - **Method:** the installer adds `hid.dll` beside `MW2CR.exe` (Battle.net version 1.1.3.1279292) and leaves the EXE original. It changes one stored 21:9 value that is probably the limit. That is inferred from the file, not proven.
 - **Another possible cause:** Windows display scaling. The player's display is at 125%, and this EXE does not declare that it handles scaling. Check this first, because it needs no mod.
-- **Not published:** the source and full notes are only on the player's PC.
+- **Screen sizes:** the player asked for the 32:9 resolutions people commonly have, not only their own. The mod stores a ratio, so its 32:9 setting is meant for 3840 x 1080, 5120 x 1440 and 7680 x 2160. All three passed on a stand-in program only. The player can check only 5120 x 1440 in the game.
+- **Source and full notes:** [MW2CR-DLL-test](../experiments/MW2CR-DLL-test/README.md). There is no download.
 - **Always online:** [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_2_Campaign_Remastered) says the game needs Battle.net and an internet connection.
 - **Policy risk:** [Activision's policy](https://support.activision.com/codpolicy) covers Call of Duty games released after Modern Warfare (2019), so it covers this one. It bans unauthorized software that changes game data, and no campaign exemption was found. A permanent ban can also apply to other Call of Duty games.
 
@@ -173,7 +174,8 @@ The player asked on December 25, 2026 to add this 2020 remaster after checking i
 - [ ] Player sets the high DPI override for `MW2CR.exe` to **Application** and starts the game without the mod. If 5120 x 1440 can then be selected and the bars are gone, no mod is needed.
 - [ ] Decide with the player whether the policy risk is acceptable before they use the mod.
 - [ ] If the bars remain, player installs **Check only** and sends the log. Try 32:9 only if the log supports it.
-- [ ] Ask the player whether to publish the source.
+- [x] Ask the player whether to publish the source. Yes, without a download.
+- [ ] Before calling 3840 x 1080 or 7680 x 2160 confirmed, get a report from someone with that screen.
 
 ## Cutscenes in every game
 
