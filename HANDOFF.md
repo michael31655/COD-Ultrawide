@@ -24,7 +24,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 ## Resume here (December 24, 2026)
 
-**Version 1.0 target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. Version 1.0 is still in progress, one game at a time, even though a v1.0.0 release page already exists. **Cutscene fixes are not part of 1.0.** They are saved for a future release. See [what is left for 1.0](docs/TODO.md#version-10).
+**Version 1.0 target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. Version 1.0 is still in progress, one game at a time, even though a v1.0.0 release page already exists. The first three games, Call of Duty (2003), United Offensive and Call of Duty 2, are part of 1.0. The player decided that on December 25, 2026. **Cutscene fixes are not part of 1.0.** They are saved for a future release. See [what is left for 1.0](docs/TODO.md#version-10).
 
 **Modern Warfare 3 is finished.** On December 24, 2026 the player reported completing the campaign from start to finish without issues, with the current 32:9 patch and HUD fix installed. See the [MW3 handoff](docs/MW3.md#full-campaign-completed-december-24-2026).
 

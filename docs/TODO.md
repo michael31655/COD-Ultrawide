@@ -24,6 +24,8 @@ Work agreed with the player, last checked on December 25, 2026.
 
 **Target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. The work goes one game at a time, and 1.0 is still in progress even though a v1.0.0 release page already exists.
 
+**The first three games are in 1.0:** the player decided on December 25, 2026 that Call of Duty (2003), United Offensive and Call of Duty 2 are part of it. They still need their [in-game tests](#first-three-games), so nothing about their status or downloads has changed.
+
 **Not in 1.0:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0. Note it for the later release and move on.
 
 - [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops II, Black Ops III and Infinite Warfare. Call of Duty (2003), United Offensive and Call of Duty 2 also need it if they become part of 1.0.
@@ -32,7 +34,7 @@ Work agreed with the player, last checked on December 25, 2026.
 
 ## First three games
 
-The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **The first tests found problems, and each game now has test build 2 in its folder. Build 2 has not been run in a game, and there is no download.**
+The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **The first tests found problems, and each game now has test build 2 in its folder. Build 2 has not been run in a game, and there is no download.** All three are part of [version 1.0](#version-10).
 
 | Game | Single-player EXE | Steam app / build | DLL files the test build edits | Installer |
 | --- | --- | --- | --- | --- |
