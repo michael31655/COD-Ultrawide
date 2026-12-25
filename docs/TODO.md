@@ -9,11 +9,21 @@ Work agreed with the player, last checked on December 24, 2026.
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
 | [Black Ops (2010)](#black-ops) | Released with the mod file | Longer play |
 | [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
-| [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus and movies |
+| [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
-| [Cutscenes in every game](#cutscenes-in-every-game) | Later | Wait until every game is confirmed working |
+| [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
+
+## Version 1.0
+
+**Target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. The work goes one game at a time, and 1.0 is still in progress even though a v1.0.0 release page already exists.
+
+**Not in 1.0:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0. Note it for the later release and move on.
+
+- [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops II, Black Ops III and Infinite Warfare.
+- [ ] Confirm how the Black Ops HUD looks with the mod file.
+- [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any HUD issues in them and will check during full playthroughs at some point.
 
 ## Modern Warfare 3
 
@@ -52,7 +62,7 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 - [x] Build a mod file and an installer like World at War's. See [how the mod works](AW.md#how-the-mod-works).
 - [x] Test it in the game. The player confirmed on December 24, 2026 that 5120 x 1440 is recognized and that the picture and HUD look right, with the aspect ratio on Auto. The [log](AW.md#what-the-first-run-showed) agrees.
 - [ ] Ask whether the menus are readable in borderless mode. Without the mod they zoomed in too far to read.
-- [ ] Check whether prerecorded movies stretch. Get a screenshot if they do.
+- [ ] For the future cutscene release, not 1.0: check whether prerecorded movies stretch. Get a screenshot if they do.
 - [ ] Finish the campaign with the mod installed, then mark **Full campaign** in the README and release tables.
 - [ ] At the next mod file rebuild, remove "test build 1" from its log text. The build script now also keeps the local folder path out of the file. A new mod file needs a new test in the game.
 
@@ -88,13 +98,14 @@ The reported edge distortion at 32:9 is probably normal wide field-of-view stret
 
 ## Cutscenes in every game
 
-**Do not start this until every game is confirmed working.** The player asked for it on December 24, 2026.
+**Saved for a future release. Do not start this until 1.0 is finished.** The player asked for it on December 24, 2026 and later that day moved it out of 1.0. See the [1.0 target](#version-10).
 
 **Goal:** cutscenes keep their original shape instead of stretching, even if that leaves black bars at the sides. Gameplay keeps the correct aspect ratio and resolution. A 16:9 movie on a 5120 x 1440 screen would show at 2560 x 1440 with a 1280-pixel bar on each side.
 
-- [ ] Confirm the remaining games: Black Ops II, Infinite Warfare and Black Ops III.
+- [ ] Finish 1.0 first.
 - [ ] For each game, check which cutscenes stretch. Prerecorded movies and scenes the game renders live may need different handling.
-- [ ] Find how each game sizes its movies, then discuss the method with the player before writing code. Do not convert the movie files in bulk.
+- [x] Research how each game sizes its movies. Done on December 24, 2026 from game files and public sources. Nothing has been built or tested in a game.
+- [ ] Discuss the method with the player before writing code. Do not convert the movie files in bulk.
 
 ## Rules for all of these
 

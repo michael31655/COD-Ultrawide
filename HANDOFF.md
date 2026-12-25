@@ -19,6 +19,8 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 ## Resume here (December 24, 2026)
 
+**Version 1.0 target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. Version 1.0 is still in progress, one game at a time, even though a v1.0.0 release page already exists. **Cutscene fixes are not part of 1.0.** They are saved for a future release. See [what is left for 1.0](docs/TODO.md#version-10).
+
 **Modern Warfare 3 is finished.** On December 24, 2026 the player reported completing the campaign from start to finish without issues, with the current 32:9 patch and HUD fix installed. See the [MW3 handoff](docs/MW3.md#full-campaign-completed-december-24-2026). They had saved Black Ops, Black Ops II and Black Ops III until after it, so those tests are no longer on hold. They have not said which game they will play next.
 
 **The notes and the source for three DLL test builds are on `main`.** The builds are for Black Ops II, Infinite Warfare and Black Ops III. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
@@ -64,8 +66,8 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 4. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.
 5. Have the player play about 30 minutes each of Call of Duty 4 and Ghosts, with a few deaths and a level change.
 6. At the next World at War rebuild, remove "Experimental" from its window title and file details, and update the title check in `tests/test-backup.ps1`. Ask the player whether the mod works with ReShade installed, which has not been reported.
-7. Ask the player whether Advanced Warfare's menus are readable in borderless mode and whether its movies stretch. See the [to-do list](docs/TODO.md#advanced-warfare).
-8. After every game is confirmed working, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
+7. Ask the player whether Advanced Warfare's menus are readable in borderless mode. See the [to-do list](docs/TODO.md#advanced-warfare).
+8. In a future release, after 1.0, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
 9. When convenient, run the full suite on Windows, which needs PowerShell 7. The released World at War EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
 
 The local project folder is not a Git checkout. To push, clone the repository separately, check that `main` has not moved and copy the changed files in. Git on the player's PC is signed in to GitHub. GitHub CLI and PowerShell 7 are not installed there. To change the release without them, push a one-time GitHub Actions workflow on a temporary branch, check the result and delete the branch.
