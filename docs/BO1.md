@@ -40,6 +40,16 @@ The compass, ammo, menus, off-screen waypoint arrows and script text such as "Ho
 
 **Other programs:** the DLL checks the EXE's base address, time stamp and image size. In anything else, including multiplayer, it only passes calls on.
 
+## Cutscenes (notes for a future release)
+
+Cutscene fixes are [not part of 1.0](TODO.md#cutscenes-in-every-game). The player reported this on December 25, 2026, during the full playthrough with the mod at 32:9:
+
+- **Already right:** some cutscenes play at their native shape without stretching.
+- **White bars:** in a couple of those so far, not all, the empty areas beside the picture are extremely bright white instead of black. The player called them blinding.
+- **Not known yet:** which missions or movies show the white bars, and what draws them. Whether they also appear without the mod has not been checked.
+
+A fix should make those bars black and leave the cutscenes that already look right alone.
+
 ## Limits
 
 - **No code edits.** The mod changes stored numbers only. If the game closes itself with `0x8000DEAD`, stop and do not work around the copy protection.

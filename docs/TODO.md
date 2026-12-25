@@ -110,6 +110,7 @@ The reported edge distortion at 32:9 is probably normal wide field-of-view stret
 - [ ] Finish 1.0 first.
 - [ ] For each game, check which cutscenes stretch. Prerecorded movies and scenes the game renders live may need different handling.
 - [x] Research how each game sizes its movies. Done on December 24, 2026 from game files and public sources. Nothing has been built or tested in a game.
+- [ ] Black Ops: turn the white bars black. Some of its cutscenes already play at their native shape with the mod, but a couple so far have extremely bright white bars instead of black ones. The player reported this on December 25, 2026. Get the mission names first. See the [Black Ops notes](BO1.md#cutscenes-notes-for-a-future-release).
 - [ ] Discuss the method with the player before writing code. Do not convert the movie files in bulk.
 
 ## Rules for all of these
