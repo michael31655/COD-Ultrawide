@@ -19,6 +19,7 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | Test build ready, not yet run in game | Player tries the high DPI override, then the test build |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
+| [Black Ops III Workshop mod](#black-ops-iii-workshop-mod) | Idea to revisit after 1.0 | Wait until 1.0 is finished |
 
 ## Version 1.0
 
@@ -28,7 +29,7 @@ Work agreed with the player, last checked on December 25, 2026.
 
 **Not in 1.0:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0. Note it for the later release and move on.
 
-- [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops II, Black Ops III and Infinite Warfare. Call of Duty (2003), United Offensive and Call of Duty 2 also need it if they become part of 1.0.
+- [ ] Confirm the ratio and HUD in the games not yet confirmed: Call of Duty (2003), United Offensive, Call of Duty 2, Black Ops II, Black Ops III and Infinite Warfare.
 - [x] Confirm how the Black Ops HUD looks with the mod file. The player reported on December 25, 2026 that the whole HUD works well so far. The playthrough is still in progress.
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any HUD issues in them and will check during full playthroughs at some point.
 
@@ -190,6 +191,17 @@ The player asked on December 25, 2026 to add this 2020 remaster after checking i
 - [x] Research how each game sizes its movies. Done on December 24, 2026 from game files and public sources. Nothing has been built or tested in a game.
 - [ ] Black Ops: turn the white bars black. Some of its cutscenes already play at their native shape with the mod, but a couple so far have extremely bright white bars instead of black ones. The player reported this on December 25, 2026. The player does not remember which missions, so find those first. See the [Black Ops notes](BO1.md#cutscenes-notes-for-a-future-release).
 - [ ] Discuss the method with the player before writing code. Do not convert the movie files in bulk.
+
+## Black Ops III Workshop mod
+
+**An idea to revisit after 1.0. Do not start it before then.** The player asked about a Steam Workshop version on December 25, 2026 and chose to note it for later.
+
+- **Uploading the current DLL would not avoid the ban risk.** [Activision's Black Ops III policy](https://support.activision.com/call-of-duty--black-ops-iii/articles/call-of-duty-black-ops-iii-security-enforcement-policy) covers software that changes game data on disk or in memory. No exception for the Workshop was found.
+- **A mod made with the official Mod Tools** should be much safer, but it would be a new mod from scratch. Whether such mods load in the campaign is not confirmed. Nothing found shows that they can change the aspect ratio, so a HUD fix looks more likely than a picture fix.
+
+- [ ] Finish 1.0 first.
+- [ ] See how the campaign looks without any mod.
+- [ ] Check whether a Workshop HUD mod works in the campaign.
 
 ## Rules for all of these
 
