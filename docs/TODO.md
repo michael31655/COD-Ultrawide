@@ -35,7 +35,7 @@ Work agreed with the player, last checked on December 24, 2026.
 The player plans to play these from start to finish at some point. The logged runs so far are short, 7 minutes at most. Mark **Full campaign Tested** for each one they finish without issues.
 
 - [ ] Call of Duty 4. It is not installed on the player's PC, so it has to be reinstalled first.
-- [ ] World at War.
+- [ ] World at War. It was not installed on December 25, 2026, so reinstall it and click **Install mod** again.
 - [ ] Ghosts.
 
 Call of Duty 4 and Ghosts keep the EXE patch. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).

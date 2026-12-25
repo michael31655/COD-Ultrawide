@@ -49,7 +49,7 @@ You don't need to download or copy a DLL yourself. The patcher contains it and p
 
 | Game | File added | Good to know |
 | --- | --- | --- |
-| World at War (Steam) | `faultrep.dll` | Steam will not start this game with an edited EXE. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one. The name does not clash with ReShade's `d3d9.dll`, though the two have not been tested together. |
+| World at War (Steam) | `faultrep.dll` | Steam will not start this game with an edited EXE. If an older version of this patcher stopped the game from starting, click **Install mod** in the new one. It works alongside ReShade, which uses `d3d9.dll`. |
 | Black Ops | `XINPUT1_3.dll` | Also moves the HUD in slightly from the screen edges, because the earlier patcher could leave the compass and the cutscene skip prompt cut off. If you used the earlier patcher, close the game and click **Install mod** in the new one. It puts your original EXE back first. |
 | Advanced Warfare | `hid.dll` | Keep the in-game aspect ratio on **Auto**, because the menu has no 32:9 option. |
 
