@@ -6,9 +6,9 @@ Work agreed with the player, last checked on December 25, 2026.
 
 | Game | Decision | Next step |
 | --- | --- | --- |
-| [Call of Duty (2003)](#first-three-games) | Being researched | Choose EXE patch or DLL, then make a test build |
-| [Call of Duty: United Offensive (2004)](#first-three-games) | Being researched | Choose EXE patch or DLL, then make a test build |
-| [Call of Duty 2 (2005)](#first-three-games) | Being researched | Choose EXE patch or DLL, then make a test build |
+| [Call of Duty (2003)](#first-three-games) | Test build ready, not yet run in game | Player tests the build |
+| [Call of Duty: United Offensive (2004)](#first-three-games) | Test build ready, not yet run in game | Player tests the build |
+| [Call of Duty 2 (2005)](#first-three-games) | Test build ready, not yet run in game | Player tests the build |
 | [Black Ops (2010)](#black-ops) | Released with the mod file | **Now:** full playthrough |
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
 | [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
@@ -27,22 +27,30 @@ Work agreed with the player, last checked on December 25, 2026.
 
 **Not in 1.0:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0. Note it for the later release and move on.
 
-- [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops II, Black Ops III and Infinite Warfare.
+- [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops II, Black Ops III and Infinite Warfare. Call of Duty (2003), United Offensive and Call of Duty 2 also need it if they become part of 1.0.
 - [x] Confirm how the Black Ops HUD looks with the mod file. The player reported on December 25, 2026 that the whole HUD works well so far. The playthrough is still in progress.
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any HUD issues in them and will check during full playthroughs at some point.
 
 ## First three games
 
-The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. Research has started. **No method has been chosen and there is no test build or download yet.**
+The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **Each has a test build in its game folder. None has been run in a game, so nothing is confirmed, and there is no download.**
 
-| Game | Single-player EXE | Steam app / build |
-| --- | --- | --- |
-| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 |
-| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 |
-| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 |
+| Game | Single-player EXE | Steam app / build | Files the test build edits | Installer |
+| --- | --- | --- | --- | --- |
+| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll` | `COD1-test-installer.exe`, `3973AD4B...` |
+| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll` | `UO-test-installer.exe`, `70AF20A8...` |
+| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll` | `COD2-test-installer.exe`, `A56ACC69...` |
 
-- [ ] For each game, find out whether an EXE patch or a DLL mod is the better method.
-- [ ] Build a test version of each for the player.
+- **Method:** each installer edits the game's own unpacked DLL files and saves a `.bak` first. It adds no DLL and does not change the EXE. The three EXEs are packed and contain a Steam ownership check, so the project leaves them alone.
+- **Call of Duty (2003) and United Offensive:** the edit corrects the view, HUD and menus. Game messages and possibly subtitles stay stretched, because the EXE draws them. The two installers passed a joint test in one folder in every order.
+- **Launch options for those two:** `+set r_mode -1 +set r_customwidth 5120 +set r_customheight 1440`. Leave `cg_fov` at 80, and clear the options before multiplayer.
+- **Call of Duty 2:** the edit changes two stored numbers, the 16:9 ratio and the model detail distance. That it also corrects the HUD is inferred, not proven. In the game, choose 5120x1440 and aspect ratio **Auto**.
+- **Not published:** the source and full notes are only on the player's PC.
+
+- [x] For each game, find out whether an EXE patch or a DLL mod is the better method. The answer for all three is an edit of the game's own DLL files.
+- [x] Build a test version of each for the player.
+- [ ] Player tests each build. Start with Call of Duty (2003). If a game refuses to start, undo the change and note the exact error. Do not work around the game's protection.
+- [ ] Ask the player whether to publish the source.
 - [ ] Decide with the player whether these games are part of 1.0.
 
 ## Modern Warfare 3

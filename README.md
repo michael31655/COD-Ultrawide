@@ -10,9 +10,9 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 | Game | Download or guide | Single-player EXE | Status | Full campaign Tested | Works |
 | --- | --- | --- | --- | :---: | :---: |
-| Call of Duty (2003), campaign | [Research](docs/TODO.md#first-three-games) | `CoDSP.exe` | **In progress**, being researched. No test build or download yet. | :white_large_square: | - |
-| Call of Duty: United Offensive (2004), campaign | [Research](docs/TODO.md#first-three-games) | `CoDUOSP.exe` | **In progress**, being researched. No test build or download yet. | :white_large_square: | - |
-| Call of Duty 2 (2005), campaign | [Research](docs/TODO.md#first-three-games) | `CoD2SP_s.exe` | **In progress**, being researched. No test build or download yet. | :white_large_square: | - |
+| Call of Duty (2003), campaign | [Test notes](docs/TODO.md#first-three-games) | `CoDSP.exe` | **In testing**, test build for Steam build 60145 that edits two of the game's own DLL files. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
+| Call of Duty: United Offensive (2004), campaign | [Test notes](docs/TODO.md#first-three-games) | `CoDUOSP.exe` | **In testing**, test build for Steam build 1024 that edits two of the game's own DLL files. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
+| Call of Duty 2 (2005), campaign | [Test notes](docs/TODO.md#first-three-games) | `CoD2SP_s.exe` | **In testing**, test build for Steam build 76657 that edits one of the game's own DLL files. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
 | Call of Duty 4: Modern Warfare (2007), campaign | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 | :white_large_square: | :white_check_mark: |
 | World at War (2008), campaign | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 | :white_large_square: | :white_check_mark: |
 | Modern Warfare 2 (2009), campaign | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Confirmed in game, file-tested on Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
@@ -29,7 +29,7 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 **File-tested** means the patcher passed checks on a copy of the EXE. **Confirmed** means a player tested it in game.
 
-**In testing:** Black Ops II, Black Ops III and Infinite Warfare have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](experiments) is available, not a download.
+**In testing:** Black Ops II, Black Ops III and Infinite Warfare have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](experiments) is available, not a download. Call of Duty (2003), United Offensive and Call of Duty 2 have test builds that edit the game's own DLL files after backing them up. They also leave the EXE original, have not been run in game and are not available yet.
 
 **Ban risk:** Black Ops III and Infinite Warfare each use one EXE for the campaign, multiplayer and Zombies, so a mod file would also load online and could get you banned.
 
@@ -86,9 +86,9 @@ Close the game and reopen the patcher. Apply a different preset or click **Resto
 
 | Game | Single-player EXE | Automatic backup in the same folder |
 | --- | --- | --- |
-| Call of Duty (2003) | `CoDSP.exe` | None. No download yet. |
-| Call of Duty: United Offensive (2004) | `CoDUOSP.exe` | None. No download yet. |
-| Call of Duty 2 (2005) | `CoD2SP_s.exe` | None. No download yet. |
+| Call of Duty (2003) | `CoDSP.exe` | None. No download yet. The test build never edits the EXE. |
+| Call of Duty: United Offensive (2004) | `CoDUOSP.exe` | None. No download yet. The test build never edits the EXE. |
+| Call of Duty 2 (2005) | `CoD2SP_s.exe` | None. No download yet. The test build never edits the EXE. |
 | Call of Duty 4 (2007) | `iw3sp.exe` | `iw3sp.exe.bak` |
 | World at War (2008) | `CoDWaW.exe` | None. Click **Remove mod** to undo. |
 | Modern Warfare 2 (2009) | `iw4sp.exe` | `iw4sp.exe.bak` |

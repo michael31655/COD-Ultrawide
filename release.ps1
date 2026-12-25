@@ -45,9 +45,9 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 | Game | Single-player EXE | Status | Full campaign Tested | Works |
 | --- | --- | --- | :---: | :---: |
-| Call of Duty (2003), campaign | `CoDSP.exe` | **In progress**, [being researched](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). No test build or download yet. | :white_large_square: | - |
-| Call of Duty: United Offensive (2004), campaign | `CoDUOSP.exe` | **In progress**, [being researched](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). No test build or download yet. | :white_large_square: | - |
-| Call of Duty 2 (2005), campaign | `CoD2SP_s.exe` | **In progress**, [being researched](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). No test build or download yet. | :white_large_square: | - |
+| Call of Duty (2003), campaign | `CoDSP.exe` | **In testing**, test build for Steam build 60145 that edits two of the game's own DLL files. Not yet run in game, no download. [Test notes](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). | :white_large_square: | :yellow_circle: |
+| Call of Duty: United Offensive (2004), campaign | `CoDUOSP.exe` | **In testing**, test build for Steam build 1024 that edits two of the game's own DLL files. Not yet run in game, no download. [Test notes](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). | :white_large_square: | :yellow_circle: |
+| Call of Duty 2 (2005), campaign | `CoD2SP_s.exe` | **In testing**, test build for Steam build 76657 that edits one of the game's own DLL files. Not yet run in game, no download. [Test notes](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). | :white_large_square: | :yellow_circle: |
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 | :white_large_square: | :white_check_mark: |
 | World at War (2008), campaign | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 | :white_large_square: | :white_check_mark: |
 | Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Confirmed in game, file-tested on Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
@@ -62,7 +62,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken, - no build yet. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
-**In testing:** Black Ops II, Black Ops III and Infinite Warfare have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments) is available, not a download.
+**In testing:** Black Ops II, Black Ops III and Infinite Warfare have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments) is available, not a download. Call of Duty (2003), United Offensive and Call of Duty 2 have test builds that edit the game's own DLL files after backing them up. They also leave the EXE original, have not been run in game and are not available yet.
 
 **Ban risk:** Black Ops III and Infinite Warfare each use one EXE for the campaign, multiplayer and Zombies, so a mod file would also load online and could get you banned.
 
