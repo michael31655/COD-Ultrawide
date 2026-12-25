@@ -2,7 +2,7 @@
 
 Work agreed with the player, last checked on December 24, 2026.
 
-**Next:** the player is playing Black Ops next, with the released mod. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+**Next:** the player is playing Black Ops now, with the released mod. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Work agreed with the player, last checked on December 24, 2026.
 **Not in 1.0:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0. Note it for the later release and move on.
 
 - [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops II, Black Ops III and Infinite Warfare.
-- [ ] Confirm how the Black Ops HUD looks with the mod file.
+- [x] Confirm how the Black Ops HUD looks with the mod file. The player reported on December 25, 2026 that the whole HUD works well so far. The playthrough is still in progress.
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any HUD issues in them and will check during full playthroughs at some point.
 
 ## Modern Warfare 3
@@ -48,9 +48,9 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 - [x] Build a version that changes stored numbers only.
 - [x] Player tests a death with it. The game kept running in the same place, and the log shows the ratio and HUD margin were applied.
 - [x] Publish it in place of the EXE patch.
-- [ ] Player finishes the campaign with the mod installed, then mark **Full campaign Tested** in the README and release tables. They are playing it next.
+- [ ] Player finishes the campaign with the mod installed, then mark **Full campaign Tested** in the README and release tables. The playthrough is in progress.
 - [ ] Along the way, note deaths, level changes and a switch between fullscreen and windowed.
-- [ ] Ask how the compass, ammo and skip text look.
+- [x] Ask how the HUD looks. The player said on December 25, 2026 that the whole HUD works well so far.
 - [ ] Get a screenshot or the wording of the off-center pop-up text. The mod does not fix it. See the [list of prompts](BO1-popups.md).
 
 ## Black Ops II

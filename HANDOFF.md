@@ -7,7 +7,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
 | [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Confirmed working in game. Installs a mod file |
 | [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | Confirmed working in game. Full campaign completed without issues |
-| [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Confirmed working in game. Installs a mod file. Full playthrough is next |
+| [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Confirmed working in game. Installs a mod file. Full playthrough in progress |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD. Full campaign completed without issues |
 | [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Experimental. DLL build awaiting the player's test |
 | [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
@@ -23,7 +23,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **Modern Warfare 3 is finished.** On December 24, 2026 the player reported completing the campaign from start to finish without issues, with the current 32:9 patch and HUD fix installed. See the [MW3 handoff](docs/MW3.md#full-campaign-completed-december-24-2026).
 
-**The player is playing Black Ops next.** They said so on December 24, 2026. Their game folder is ready: a read-only check that evening showed the original `BlackOps.exe` and the released mod file set to 32:9. Ask how the compass, ammo and skip prompt look, which is the last thing Black Ops needs for 1.0. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
+**The player is playing Black Ops now, with the released mod at 32:9.** On December 25, 2026 they reported that the whole HUD is working well so far, which was the last thing Black Ops needed for 1.0. The campaign is not finished yet, so **Full campaign Tested** stays unchecked. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
 
 **The notes and the source for three DLL test builds are on `main`.** The builds are for Black Ops II, Infinite Warfare and Black Ops III. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
 
@@ -31,7 +31,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **Advanced Warfare is released.** The player confirmed the picture and HUD in game at 5120 x 1440 on December 24, 2026. Its patcher adds one mod file, `hid.dll`. Read the [AW handoff](docs/AW.md) before changing anything.
 
-**Black Ops is released as a mod file.** On December 24, 2026 the player asked for the DLL build to replace the EXE patch as the download. They had died in the place that closed an earlier HUD test, and the game kept running. The patcher adds `XINPUT1_3.dll`, which sets the ratio and moves the HUD in from the screen edges. It also puts the original `BlackOps.exe` back if an older patch is present. The mod file in the download is exactly the one tested. The player has not said how the HUD looks. Read the [Black Ops handoff](docs/BO1.md) before changing anything.
+**Black Ops is released as a mod file.** On December 24, 2026 the player asked for the DLL build to replace the EXE patch as the download. They had died in the place that closed an earlier HUD test, and the game kept running. The patcher adds `XINPUT1_3.dll`, which sets the ratio and moves the HUD in from the screen edges. It also puts the original `BlackOps.exe` back if an older patch is present. The mod file in the download is exactly the one tested. The player reported on December 25, 2026 that the whole HUD works well so far. Read the [Black Ops handoff](docs/BO1.md) before changing anything.
 
 **Never edit game code in `BlackOps.exe`.** A HUD test that did so closed itself with exit code `0x8000DEAD` when the player died. That code belongs to the game's copy protection. A later read-only check found that loading a save, as the game does after a death, runs a check that covers the changed code. Do not try to get around it. That test build is retired and only on the player's PC.
 
@@ -62,7 +62,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 ### Next steps
 
-1. The player plays Black Ops with the released mod. Ask how the compass, ammo and skip prompt look, and get the mission and a screenshot for any off-center pop-up text. If the game closes itself, read `COD-Ultrawide-BO1.log` and the exit code before the next start. When they finish without issues, mark **Full campaign Tested** in the README, [release.ps1](release.ps1) and the release notes.
+1. The player finishes Black Ops with the released mod. Get the mission and a screenshot for any off-center pop-up text. If the game closes itself, read `COD-Ultrawide-BO1.log` and the exit code before the next start. When they finish without issues, mark **Full campaign Tested** in the README, [release.ps1](release.ps1) and the release notes.
 2. Have the player test the Black Ops II DLL build. Its EXE has the same layout as World at War, so the older EXE patcher is likely to be refused.
 3. Have the player test the Black Ops III DLL build with the plan above.
 4. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.
@@ -89,7 +89,7 @@ The player asked on December 24, 2026 which method is most stable for the releas
 
 **Modern Warfare 3 since then:** the player finished the full campaign with the EXE patch on December 24, 2026 without issues.
 
-**Still open:** the other logged runs with the current patches are short: about 2 minutes for Call of Duty 4, 1 for World at War, 3.5 for Black Ops, 7 for Ghosts and 6 for Advanced Warfare. All closed normally. Only the Black Ops run has a reported death.
+**Still open:** the other logged runs with the current patches are short: about 2 minutes for Call of Duty 4, 1 for World at War, 7 for Ghosts and 6 for Advanced Warfare. All closed normally. None has a reported death. Black Ops has a longer run now, 4 hours 34 minutes, which also closed normally.
 
 ## Working with the player
 

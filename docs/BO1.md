@@ -8,19 +8,19 @@ Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed
 
 **Switching from the older patcher:** the patcher released before this one edited one number in `BlackOps.exe`. The new patcher recognizes that edit. **Install mod** puts the original EXE back and checks its full hash before adding the mod. It does not need the `.bak` file and leaves it in place. The older patcher is in Git history at `fe193b0`.
 
-## In-game results (December 24, 2026)
+## In-game results (December 24 and 25, 2026)
 
 | Build | Result |
 | --- | --- |
 | Older EXE patch, ratio only | The player reported that it works, then that the compass and the cutscene skip prompt were slightly cut off and some pop-up text sat a bit right of center |
 | EXE edit with a HUD margin, never released | The HUD looked better, but the game closed itself when the player died. Steam logged exit code `0x8000DEAD`, which belongs to the game's copy protection |
-| Mod file, current | The player died in the same place and the game kept running. The run lasted 3.5 minutes and Steam logged exit code 0 |
+| Mod file, current | The player died in the same place and the game kept running. The run lasted 3.5 minutes and Steam logged exit code 0. During the full playthrough, on December 25, the player reported that the whole HUD works well so far |
 
-- **Current run:** the mod log shows that the ratio was set and the HUD edges were moved in by 36 pixels at 5120 x 1440, and moved again after each reset by the game. The settings file had `r_mode "5120x1440"`, `r_aspectRatio "auto"` and `r_fullscreen "0"`.
+- **First run:** the mod log shows that the ratio was set and the HUD edges were moved in by 36 pixels at 5120 x 1440, and moved again after each reset by the game. The settings file had `r_mode "5120x1440"`, `r_aspectRatio "auto"` and `r_fullscreen "0"`.
 - **Same mod file:** the DLL inside the released patcher is exactly the one tested, SHA-256 `31E16A32BCA28E7229E566C5B0F3374A45004C647A6E40C1DD1A59586810CCE8` before the ratio is written. Its log and version details still say "test build". Only the patcher's wording changed after the test.
-- **Not reported yet:** how the compass, ammo and skip prompt look with the mod.
-- **Next:** the player is playing this game next, from start to finish. A read-only check on the evening of December 24, 2026 showed the original `BlackOps.exe` and this mod file, set to 32:9, in their game folder. Nothing needs to be installed first.
-- **Not checked:** longer play, exclusive fullscreen, a connected controller, the Steam overlay, ReShade and a full campaign.
+- **Longer play:** Steam logged a session of 4 hours 34 minutes on the night of December 24, which ended with exit code 0.
+- **Now:** the player is playing the campaign from start to finish with this mod at 32:9. Mark **Full campaign Tested** only when they report finishing it without issues.
+- **Not checked:** exclusive fullscreen, a connected controller, the Steam overlay, ReShade and a full campaign.
 
 ## How the mod works
 
