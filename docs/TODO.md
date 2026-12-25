@@ -1,17 +1,20 @@
 # To do
 
-Work agreed with the player, last checked on December 24, 2026.
+Work agreed with the player, last checked on December 25, 2026.
 
 **Next:** the player is playing Black Ops now, with the released mod. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
-| [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
+| [Call of Duty (2003)](#first-three-games) | Being researched | Choose EXE patch or DLL, then make a test build |
+| [Call of Duty: United Offensive (2004)](#first-three-games) | Being researched | Choose EXE patch or DLL, then make a test build |
+| [Call of Duty 2 (2005)](#first-three-games) | Being researched | Choose EXE patch or DLL, then make a test build |
 | [Black Ops (2010)](#black-ops) | Released with the mod file | **Now:** full playthrough |
+| [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
 | [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
-| [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
+| [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
 
@@ -24,6 +27,20 @@ Work agreed with the player, last checked on December 24, 2026.
 - [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops II, Black Ops III and Infinite Warfare.
 - [x] Confirm how the Black Ops HUD looks with the mod file. The player reported on December 25, 2026 that the whole HUD works well so far. The playthrough is still in progress.
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any HUD issues in them and will check during full playthroughs at some point.
+
+## First three games
+
+The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. Research has started. **No method has been chosen and there is no test build or download yet.**
+
+| Game | Single-player EXE | Steam app / build |
+| --- | --- | --- |
+| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 |
+| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 |
+| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 |
+
+- [ ] For each game, find out whether an EXE patch or a DLL mod is the better method.
+- [ ] Build a test version of each for the player.
+- [ ] Decide with the player whether these games are part of 1.0.
 
 ## Modern Warfare 3
 

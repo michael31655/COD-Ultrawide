@@ -4,6 +4,9 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 
 | Campaign | Single-player EXE | Evidence |
 | --- | --- | --- |
+| [Call of Duty (2003)](docs/TODO.md#first-three-games) | `CoDSP.exe` | Being researched. No method chosen, no test build yet |
+| [Call of Duty: United Offensive (2004)](docs/TODO.md#first-three-games) | `CoDUOSP.exe` | Being researched. No method chosen, no test build yet |
+| [Call of Duty 2 (2005)](docs/TODO.md#first-three-games) | `CoD2SP_s.exe` | Being researched. No method chosen, no test build yet |
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
 | [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Confirmed working in game. Installs a mod file |
 | [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | Confirmed working in game. Full campaign completed without issues |
@@ -24,6 +27,8 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 **Modern Warfare 3 is finished.** On December 24, 2026 the player reported completing the campaign from start to finish without issues, with the current 32:9 patch and HUD fix installed. See the [MW3 handoff](docs/MW3.md#full-campaign-completed-december-24-2026).
 
 **The player is playing Black Ops now, with the released mod at 32:9.** On December 25, 2026 they reported that the whole HUD is working well so far, which was the last thing Black Ops needed for 1.0. The pop-up text that sat off-center before is also fixed for them. The campaign is not finished yet, so **Full campaign Tested** stays unchecked. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
+
+**Three older games were added on December 25, 2026:** Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). The player asked for research into whether an EXE patch or a DLL suits each one, and then for test builds. No method has been chosen yet. See the [to-do list](docs/TODO.md#first-three-games).
 
 **The notes and the source for three DLL test builds are on `main`.** The builds are for Black Ops II, Infinite Warfare and Black Ops III. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
 

@@ -45,6 +45,9 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 | Game | Single-player EXE | Status | Full campaign Tested | Works |
 | --- | --- | --- | :---: | :---: |
+| Call of Duty (2003), campaign | `CoDSP.exe` | **In progress**, [being researched](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). No test build or download yet. | :white_large_square: | - |
+| Call of Duty: United Offensive (2004), campaign | `CoDUOSP.exe` | **In progress**, [being researched](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). No test build or download yet. | :white_large_square: | - |
+| Call of Duty 2 (2005), campaign | `CoD2SP_s.exe` | **In progress**, [being researched](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/TODO.md#first-three-games). No test build or download yet. | :white_large_square: | - |
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 | :white_large_square: | :white_check_mark: |
 | World at War (2008), campaign | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 | :white_large_square: | :white_check_mark: |
 | Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Confirmed in game, file-tested on Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
@@ -56,7 +59,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **In testing**, DLL test build for Steam build 24784313. Not yet run in game, no download. [Test build source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments/BO3-DLL-test). | :white_large_square: | :yellow_circle: |
 | Infinite Warfare (2016), campaign | `iw7_ship.exe` (shared) | **In testing**, DLL test build for Steam build 2715288. Not yet run in game, no download. [Test build source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments/IW-DLL-test). | :white_large_square: | :yellow_circle: |
 
-**Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
+**Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken, - no build yet. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
 **In testing:** Black Ops II, Black Ops III and Infinite Warfare have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments) is available, not a download.
 
