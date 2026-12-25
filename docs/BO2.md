@@ -2,11 +2,11 @@
 
 **The DLL build is confirmed in a short in-game test at 5120 x 1440.** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The full campaign has not been played.
 
-The DLL build leaves `t6sp.exe` original and is the download to use: `BO2-DLL-test-installer.exe`. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The rest of this page describes the older EXE patcher. It is still on the release page but was never tested in game. Steam is likely to refuse its edited EXE, because `t6sp.exe` has the same protected layout as [World at War](WaW.md#launch-failure).
+The DLL build leaves `t6sp.exe` original and is the download, `BO2-Ultrawide-patcher.exe`. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The rest of this page describes the retired EXE patcher, which had the same file name (SHA-256 `CAEEA585...`). It was never tested in game and left the release page on December 25, 2026. Steam is likely to refuse its edited EXE, because `t6sp.exe` has the same protected layout as [World at War](WaW.md#launch-failure).
 
 [Game profile](../games/BO2/BO2-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
-Place `BO2-Ultrawide-patcher.exe` beside `t6sp.exe`. The game must be closed before changes. The automatic backup is `t6sp.exe.bak`. Keep the older `t6sp.exe.original-26246181.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.
+Retired patcher: place it beside `t6sp.exe`. The game must be closed before changes. The automatic backup is `t6sp.exe.bak`. Keep the older `t6sp.exe.original-26246181.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.
 
 ## Steam reference
 
@@ -25,11 +25,11 @@ Test the DLL build first. If the EXE patcher is ever tested, check the campaign 
 
 ## Reproduce the checks
 
-Run from the project root in PowerShell 7. Supply a clean original or its verified backup. Omit `-UseRelease` to test a fresh build. The tests work on disposable copies.
+Run from the project root in PowerShell 7. Supply a clean original or its verified backup. These check a fresh build of the retired patcher. Do not add `-UseRelease`, because the released file is now the DLL build. The tests work on disposable copies.
 
 ```powershell
 .\build.ps1 -Game BO2
 $stock = 'C:\path\to\t6sp.exe'
-pwsh -NoProfile -File tests/test-steam.ps1 -Game BO2 -OriginalFile $stock -UseRelease
-pwsh -NoProfile -File tests/test-backup.ps1 -Game BO2 -OriginalFile $stock -UseRelease -Preview
+pwsh -NoProfile -File tests/test-steam.ps1 -Game BO2 -OriginalFile $stock
+pwsh -NoProfile -File tests/test-backup.ps1 -Game BO2 -OriginalFile $stock -Preview
 ```

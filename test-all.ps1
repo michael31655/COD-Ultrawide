@@ -6,7 +6,8 @@ param(
     [switch]$AllowMissing
 )
 $ErrorActionPreference = 'Stop'
-$games = @('MW2','MW3','BO1','BO2','Ghosts','COD4','WaW','AW')
+# BO2 is not listed: its download is built and tested in experiments/BO2-DLL-test.
+$games = @('MW2','MW3','BO1','Ghosts','COD4','WaW','AW')
 $paths = @{}
 foreach ($game in $games) {
     if (!$Originals[$game] -or !(Test-Path -LiteralPath $Originals[$game] -PathType Leaf)) {

@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'michael31655/COD-Ultrawide'
-$games = @('COD4','WaW','MW2','BO1','MW3','BO2','Ghosts','AW')
+$games = @('COD4','WaW','MW2','BO1','MW3','Ghosts','AW')
 $assets = @()
 # Preparation builds under bin. Publishing must use the exact tested, committed
 # copies under games, since rebuilding changes their checksums.
@@ -23,8 +23,8 @@ foreach ($id in $games) {
     $assets += $asset
     Get-FileHash -LiteralPath $asset
 }
-# Test installers confirmed in game. build.ps1 does not build them, so both modes use the committed copies.
-foreach ($name in 'COD1\COD1-test-installer.exe','UO\UO-test-installer.exe','COD2\COD2-test-installer.exe','BO2\BO2-DLL-test-installer.exe') {
+# Built in experiments/ and confirmed in game. build.ps1 does not build these, so both modes use the committed copies.
+foreach ($name in 'COD1\COD1-Ultrawide-patcher.exe','UO\UO-Ultrawide-patcher.exe','COD2\COD2-Ultrawide-patcher.exe','BO2\BO2-Ultrawide-patcher.exe') {
     $asset = Join-Path $PSScriptRoot "games\$name"
     if (!(Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing release asset $name" }
     $assets += $asset
@@ -52,15 +52,15 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 | Game | Single-player EXE | Status | Full campaign Tested | Works |
 | --- | --- | --- | :---: | :---: |
-| Call of Duty (2003), campaign | `CoDSP.exe` | Confirmed in game in short tests at 5120 x 1440 only, test build 5 for Steam build 60145. Edits two of the game's own DLL files and its settings. Download `COD1-test-installer.exe`. | :white_large_square: | :white_check_mark: |
-| Call of Duty: United Offensive (2004), campaign | `CoDUOSP.exe` | Confirmed in game in short tests at 5120 x 1440 only, test build 5 for Steam build 1024. Edits two of the game's own DLL files and its settings. Download `UO-test-installer.exe`. | :white_large_square: | :white_check_mark: |
-| Call of Duty 2 (2005), campaign | `CoD2SP_s.exe` | Confirmed in game in short tests at 5120 x 1440 only, test build 3 for Steam build 76657. Edits one of the game's own DLL files and its settings. Download `COD2-test-installer.exe`. | :white_large_square: | :white_check_mark: |
+| Call of Duty (2003), campaign | `CoDSP.exe` | Confirmed in game in short tests at 5120 x 1440 only, test build 5 for Steam build 60145. Edits two of the game's own DLL files and its settings. Download `COD1-Ultrawide-patcher.exe`. | :white_large_square: | :white_check_mark: |
+| Call of Duty: United Offensive (2004), campaign | `CoDUOSP.exe` | Confirmed in game in short tests at 5120 x 1440 only, test build 5 for Steam build 1024. Edits two of the game's own DLL files and its settings. Download `UO-Ultrawide-patcher.exe`. | :white_large_square: | :white_check_mark: |
+| Call of Duty 2 (2005), campaign | `CoD2SP_s.exe` | Confirmed in game in short tests at 5120 x 1440 only, test build 3 for Steam build 76657. Edits one of the game's own DLL files and its settings. Download `COD2-Ultrawide-patcher.exe`. | :white_large_square: | :white_check_mark: |
 | Call of Duty 4: Modern Warfare (2007), campaign | `iw3sp.exe` | Confirmed in game, file-tested on Steam build 2737681 | :white_large_square: | :white_check_mark: |
 | World at War (2008), campaign | `CoDWaW.exe` | Confirmed in game, file-tested on Steam build 252004 | :white_large_square: | :white_check_mark: |
 | Modern Warfare 2 (2009), campaign | `iw4sp.exe` | Confirmed in game, file-tested on Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
 | Black Ops (2010), campaign | `BlackOps.exe` | Confirmed in game, file-tested on Steam build 87954 | :ballot_box_with_check: | :white_check_mark: |
 | Modern Warfare 3 (2011), campaign | `iw5sp.exe` | Confirmed in game, file-tested on Steam build 24615914 | :ballot_box_with_check: | :white_check_mark: |
-| Black Ops II (2012), campaign | `t6sp.exe` | Confirmed in game in a short test at 5120 x 1440 only, DLL test build 2 for Steam build 26246181. Adds one mod file. Download `BO2-DLL-test-installer.exe`. | :white_large_square: | :white_check_mark: |
+| Black Ops II (2012), campaign | `t6sp.exe` | Confirmed in game in a short test at 5120 x 1440 only, DLL test build 2 for Steam build 26246181. Adds one mod file. Download `BO2-Ultrawide-patcher.exe`. | :white_large_square: | :white_check_mark: |
 | Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |
 | Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24781812 | :white_large_square: | :white_check_mark: |
 | Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **In testing**, DLL test build for Steam build 24784313. Not yet run in game, no download. [Test build source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments/BO3-DLL-test). | :white_large_square: | :yellow_circle: |
@@ -72,9 +72,9 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 **In testing:** Black Ops III, Infinite Warfare, Modern Warfare Remastered and Modern Warfare 2 Campaign Remastered have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments) is available, not a download. The one for Modern Warfare 2 Campaign Remastered has a single 32:9 setting meant for 3840 x 1080, 5120 x 1440 and 7680 x 2160.
 
-**Black Ops II** now has a mod installer, `BO2-DLL-test-installer.exe`. It adds one file, `faultrep.dll`, and leaves the game EXE original. A player confirmed it in a short campaign test at **5120 x 1440 only**, including the HUD, the menus, loading a save and dying, on December 25, 2026. Use it instead of the older `BO2-Ultrawide-patcher.exe`, which edits the EXE and was never tested in game. If you used that one, **Install mod** puts the original EXE back first. **Remove the mod before playing multiplayer or Zombies.**
+**Black Ops II** now installs a mod file. `BO2-Ultrawide-patcher.exe` adds one file, `faultrep.dll`, and leaves the game EXE original. A player confirmed it in a short campaign test at **5120 x 1440 only**, including the HUD, the menus, loading a save and dying, on December 25, 2026. It replaces the earlier download of the same name, which edited the EXE and was never tested in game. If you used that one, **Install mod** puts the original EXE back first. **Remove the mod before playing multiplayer or Zombies.**
 
-**First three games:** Call of Duty (2003), United Offensive and Call of Duty 2 have test installers that back up and then edit the game's own DLL files and settings. The EXE and the multiplayer files stay original. A player confirmed all three in short tests at **5120 x 1440 only**, on December 25, 2026. The other sizes were checked only outside the games, and no full campaign has been played yet. In Call of Duty 2 at 32:9, **Restore original** puts everything back except the subtitles, which stay centered. The [fix by hand](https://github.com/michael31655/COD-Ultrawide/blob/main/experiments/COD2-test/README.md) is one line in a settings file.
+**First three games:** Call of Duty (2003), United Offensive and Call of Duty 2 have patchers that back up and then edit the game's own DLL files and settings. Their windows, and the Black Ops II one, still say "test build". The EXE and the multiplayer files stay original. A player confirmed all three in short tests at **5120 x 1440 only**, on December 25, 2026. The other sizes were checked only outside the games, and no full campaign has been played yet. In Call of Duty 2 at 32:9, **Restore original** puts everything back except the subtitles, which stay centered. The [fix by hand](https://github.com/michael31655/COD-Ultrawide/blob/main/experiments/COD2-test/README.md) is one line in a settings file.
 
 **Ban risk:** Black Ops III and Infinite Warfare each use one EXE for the campaign, multiplayer and Zombies, so a mod file would also load online and could get you banned. Modern Warfare Remastered has a separate multiplayer EXE, but it uses the same folder and would load the mod file too. Activision's policy for that game does not exempt the campaign. Neither does the policy that covers Modern Warfare 2 Campaign Remastered, where a ban can also apply to other Call of Duty games.
 

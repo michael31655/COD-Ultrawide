@@ -1,6 +1,6 @@
 # Black Ops II (2012) campaign DLL test build
 
-**Test build 2 is confirmed in a short in-game test at 5120 x 1440.** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The installer is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). It is not built by the project's `build.ps1`.
+**Test build 2 is confirmed in a short in-game test at 5120 x 1440.** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The installer is `BO2-Ultrawide-patcher.exe` on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). It is not built by the project's `build.ps1`.
 
 ## Why a DLL
 

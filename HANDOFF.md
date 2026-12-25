@@ -4,15 +4,15 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 
 | Campaign | Single-player EXE | Evidence |
 | --- | --- | --- |
-| [Call of Duty (2003)](docs/TODO.md#first-three-games) | `CoDSP.exe` | Test build 5 confirmed in short in-game tests at 5120 x 1440. Test installer released, full campaign not played |
-| [Call of Duty: United Offensive (2004)](docs/TODO.md#first-three-games) | `CoDUOSP.exe` | Test build 5 confirmed in short in-game tests at 5120 x 1440. Test installer released, full campaign not played |
-| [Call of Duty 2 (2005)](docs/TODO.md#first-three-games) | `CoD2SP_s.exe` | Test build 3 confirmed in short in-game tests at 5120 x 1440. Test installer released, full campaign not played |
+| [Call of Duty (2003)](docs/TODO.md#first-three-games) | `CoDSP.exe` | Test build 5 confirmed in short in-game tests at 5120 x 1440. Released, full campaign not played |
+| [Call of Duty: United Offensive (2004)](docs/TODO.md#first-three-games) | `CoDUOSP.exe` | Test build 5 confirmed in short in-game tests at 5120 x 1440. Released, full campaign not played |
+| [Call of Duty 2 (2005)](docs/TODO.md#first-three-games) | `CoD2SP_s.exe` | Test build 3 confirmed in short in-game tests at 5120 x 1440. Released, full campaign not played |
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
 | [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Confirmed working in game. Installs a mod file |
 | [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | Confirmed working in game. Full campaign completed without issues |
 | [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Confirmed working in game. Installs a mod file. Full campaign completed by the player |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD. Full campaign completed without issues |
-| [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Confirmed in a short in-game test at 5120 x 1440. Installs a mod file. Test installer released, full campaign not played |
+| [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Confirmed in a short in-game test at 5120 x 1440. Installs a mod file. Released, full campaign not played |
 | [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
 | [Advanced Warfare (2014)](docs/AW.md) | `s1_sp64_ship.exe` | Confirmed in game at 5120 x 1440, including the HUD. Installs a mod file |
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | DLL build awaiting the player's test |
@@ -36,11 +36,11 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **The notes and the source for eight test builds are on `main`.** Five add a DLL: Black Ops II, Infinite Warfare, Black Ops III, Modern Warfare Remastered and Modern Warfare 2 Campaign Remastered. Three edit the game's own DLL files: Call of Duty (2003), United Offensive and Call of Duty 2. Of the five DLL builds, only Black Ops II has been run in the game, and it works. The player tried the other three games on December 25, 2026. Call of Duty (2003) and United Offensive work with test build 5, and Call of Duty 2 works with test build 3. These three installers and the Black Ops II one are release downloads since December 25, 2026, at the player's request: "we can throw installers in the release for every confirmed in game fix too." The other four DLL builds are only on the player's PC and are not downloads. Ask before adding a download or marking a game confirmed.
 
-**Confirmed in short tests: Call of Duty (2003) and United Offensive, test build 5 (released as test installers).** On December 25, 2026 the player ran both at 5120 x 1440. With build 3 they said the HUD, text and crosshair look great in Call of Duty (2003) and that United Offensive looks correct. With build 5 they confirmed that saving by hand works in both. Each game's log names test build 5, 5120 x 1440 and the 256 MB memory pool, and both runs closed normally. The runs were short, so longer sessions and both full campaigns are still to come.
+**Confirmed in short tests: Call of Duty (2003) and United Offensive, test build 5 (released).** On December 25, 2026 the player ran both at 5120 x 1440. With build 3 they said the HUD, text and crosshair look great in Call of Duty (2003) and that United Offensive looks correct. With build 5 they confirmed that saving by hand works in both. Each game's log names test build 5, 5120 x 1440 and the 256 MB memory pool, and both runs closed normally. The runs were short, so longer sessions and both full campaigns are still to come.
 
 **Saving at high resolutions:** after a save by hand the game takes a picture of the screen, which did not fit in its 128 MB memory pool at 5120 x 1440. That stopped United Offensive with build 3. The mod now sets the pool to 256 MB with `com_hunkmegs`. **Do not use build 4:** a wrong call in the mod crashed both games after every save by hand. Build 5 corrects it.
 
-**Confirmed in short tests: Call of Duty 2, test build 3 (released as a test installer).** On December 25, 2026 the player said that build 2 works, and then that build 3 centers the subtitles and no longer crashes when they change graphics options. That change crashed the unmodified game. With build 2 the game log shows 5120 x 1440, the compass is round in their screenshot, and four checkpoints saved without errors. The player found no way to save by hand in this game, so do not ask for it. **Subtitles:** the original game starts each line at a fixed distance from the left edge of the screen, which is the far left at 32:9. At the player's request, build 3 changes that setting so they sit near the middle, where 4:3 has them. **Known fault in build 3:** at 32:9, **Restore original** leaves the subtitles in the middle. The next build is meant to fix that.
+**Confirmed in short tests: Call of Duty 2, test build 3 (released).** On December 25, 2026 the player said that build 2 works, and then that build 3 centers the subtitles and no longer crashes when they change graphics options. That change crashed the unmodified game. With build 2 the game log shows 5120 x 1440, the compass is round in their screenshot, and four checkpoints saved without errors. The player found no way to save by hand in this game, so do not ask for it. **Subtitles:** the original game starts each line at a fixed distance from the left edge of the screen, which is the far left at 32:9. At the player's request, build 3 changes that setting so they sit near the middle, where 4:3 has them. **Known fault in build 3:** at 32:9, **Restore original** leaves the subtitles in the middle. The next build is meant to fix that.
 
 **How the three builds work:** all three edit the game's own unpacked DLL files and a few lines of its settings, with backups and a one-click undo. They set the resolution themselves, so no Steam launch options are needed. They add no DLL and do not change the EXE. The three EXEs are packed and contain a Steam ownership check, so leave them alone and do not unpack them. The installers are in the game folders. On December 25, 2026 work started on making them better for other screen sizes. Only the builds named above are confirmed in game, so any newer one needs its own test. Source and full notes are in [COD1-test](experiments/COD1-test/README.md), [UO-test](experiments/UO-test/README.md) and [COD2-test](experiments/COD2-test/README.md). See the [to-do list](docs/TODO.md#first-three-games).
 
@@ -56,7 +56,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **Never edit game code in `BlackOps.exe`.** A HUD test that did so closed itself with exit code `0x8000DEAD` when the player died. That code belongs to the game's copy protection. A later read-only check found that loading a save, as the game does after a death, runs a check that covers the changed code. Do not try to get around it. That test build is retired and only on the player's PC.
 
-**Confirmed in a short test: Black Ops II DLL build, test build 2 (released as a test installer).** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The player asked for it on December 24, 2026. Source, design, log guide and tests are in [experiments/BO2-DLL-test](experiments/BO2-DLL-test/README.md). The installer adds `faultrep.dll`, the method confirmed for World at War. It changes only the stored 16:9 value after Steam's startup is done. `t6sp.exe` stays original.
+**Confirmed in a short test: Black Ops II DLL build, test build 2 (released).** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The player asked for it on December 24, 2026. Source, design, log guide and tests are in [experiments/BO2-DLL-test](experiments/BO2-DLL-test/README.md). The installer adds `faultrep.dll`, the method confirmed for World at War. It changes only the stored 16:9 value after Steam's startup is done. `t6sp.exe` stays original.
 
 - **Checked:** the DLL in a stand-in 32-bit program with the game's memory layout, 49 installer checks on copies, and separate reviews of the DLL and the installer. The problems they found were fixed.
 - **Still to check:** a full playthrough and the cutscenes.
@@ -86,9 +86,9 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 ### Next steps
 
-1. The player plays the Black Ops II campaign with the released test installer. Ask how the cutscenes look. Once they finish without issues, mark **Full campaign Tested**.
+1. The player plays the Black Ops II campaign with the released patcher. Ask how the cutscenes look. Once they finish without issues, mark **Full campaign Tested**.
 2. Have the player test Modern Warfare 2 Campaign Remastered, first with only the high DPI override and then with the DLL build. State the ban risk in the steps. See the [to-do list](docs/TODO.md#modern-warfare-2-campaign-remastered).
-3. Finish the installers for the first three games, so they suit other screen sizes. Replace the released test installers only after the player has confirmed the new ones in game.
+3. Finish the installers for the first three games, so they suit other screen sizes. Replace the released files only after the player has confirmed the new ones in game.
 4. Have the player test the Black Ops III DLL build with the plan above.
 5. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.
 6. The player tries Modern Warfare Remastered without a mod at 5120 x 1440 on Auto and sends screenshots of the HUD, the pause menu and a cutscene. The result decides whether its test build is needed.
@@ -139,10 +139,10 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 ## Project layout
 
 - `games/<ID>/` holds the profile, standalone `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. AW and BO3 have diagnostic guides. Both use [compare_view.py](shared/compare_view.py). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
-- [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all eight released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
+- [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all eleven released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
 - [SingleOffset.cs](shared/SingleOffset.cs) handles MW2, BO2 and Ghosts. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [RatioFile.cs](shared/RatioFile.cs) adds and removes the `faultrep.dll` used by the Steam version of WaW and the `hid.dll` used by AW. [BO1](games/BO1/BO1-Ultrawide.cs) does the same for its `XINPUT1_3.dll` and also undoes older EXE patches. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
 - [Backup.cs](shared/Backup.cs) handles recovery. Change only the sibling campaign file. Leave multiplayer, separate Zombies executables and settings alone.
-- `experiments/` holds source for test builds, with their own build scripts, tests and notes. They are not part of `build.ps1`. Compiled files stay out of Git, except test installers confirmed in game. Those are kept as `games/<ID>/<ID>-test-installer.exe`, and `release.ps1` publishes them: COD1 `24CAB44E...`, UO `07B468F0...`, COD2 `73EE2095...` and, as `BO2-DLL-test-installer.exe`, BO2 `E4FB3927...`. The older `BO2-Ultrawide-patcher.exe` stays on the release page but the notes point to the installer.
+- `experiments/` holds source for test builds, with their own build scripts, tests and notes. They are not part of `build.ps1`. Compiled files stay out of Git. Builds confirmed in game are kept under `games/<ID>/` with the normal download name, and `release.ps1` publishes them: COD1 `24CAB44E...`, UO `07B468F0...`, COD2 `73EE2095...` and BO2 `E4FB3927...`. They are the exact files the player tested, only renamed, so their windows and one error message still say "test". The next build of each should drop that.
 - `tests/` contains shared suites and paths. `bin/<ID>/` contains local builds and previews. Keep older builds, retired prototypes, game files, backups and private paths out of Git.
 
 An active patch selects its own preset. For an unpatched game, MW2 and BO1 read `players/config.cfg` and MW3 reads `players2/config.cfg`. The fallback for all games is 32:9.
@@ -163,7 +163,7 @@ For World at War on Steam, close the game and delete `faultrep.dll` from the gam
 
 ## Verification
 
-Use PowerShell 7 on Windows x64 with the .NET Framework 4.x compiler. Build one profile with `.\build.ps1 -Game MW3` or run [release.ps1](release.ps1) without switches to build all eight under `bin` and print hashes. Use the commands below to test disposable copies. Copy the exact tested EXEs to their matching game folders and rerun with `-UseRelease`. A rebuild can change the PE timestamp and module ID.
+Use PowerShell 7 on Windows x64 with the .NET Framework 4.x compiler. Build one profile with `.\build.ps1 -Game MW3` or run [release.ps1](release.ps1) without switches to build the seven patchers made by `build.ps1` under `bin` and print hashes. Use the commands below to test disposable copies. Copy the exact tested EXEs to their matching game folders and rerun with `-UseRelease`. A rebuild can change the PE timestamp and module ID.
 
 Substitute paths to your original EXEs or verified backups. Each suite runs in a separate process and works on temporary copies. Use `-UseRelease` to test the game-folder downloads. The Ghosts simulation always builds a separate test tool.
 
@@ -174,7 +174,6 @@ $originals = @{
     MW2 = 'C:\path\to\iw4sp.exe'
     BO1 = 'C:\path\to\BlackOps.exe'
     MW3 = 'C:\path\to\iw5sp.exe'
-    BO2 = 'C:\path\to\t6sp.exe'
     Ghosts = 'C:\path\to\iw6sp64_ship.exe'
     AW = 'C:\path\to\s1_sp64_ship.exe'
 }
@@ -196,7 +195,9 @@ The game tables in the README, [release.ps1](release.ps1) and the GitHub release
 
 Keep game tables in original release order, oldest first. Include the year in each row.
 
+**One download per game.** The player set this on December 25, 2026: "we should only have 1 mod release for each game with the working up to date version there." Name each file `<ID>-Ultrawide-patcher.exe`, without "test". When a newer version is confirmed in game, replace the old file and keep a copy of it on the player's PC under `bin/archive`. Games not confirmed in game get no download.
+
 1. For a new game update [build.ps1](build.ps1), [release.ps1](release.ps1), the test runner, tests, ignore rules, README and handoffs. Attach one current standalone EXE per supported game. No game files or local archives belong in the release.
-2. Push to [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide) from a clone, as described under [Next steps](#next-steps), and use GitHub Actions for publishing assets. Compare the current branch with the proposed commit and verify the eight committed patchers and four test installers against the tested copies.
+2. Push to [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide) from a clone, as described under [Next steps](#next-steps), and use GitHub Actions for publishing assets. Compare the current branch with the proposed commit and verify the eleven committed patchers against the tested copies.
 3. For [v1.0.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v1.0.0), preserve the original tag. The automatic archives reflect the initial MW2 source. Link the exact source commit in the release notes. Check every public download against its SHA-256 before retiring superseded assets.
 4. Only for a new authorized tag, `.\release.ps1 -Publish -Tag vX.Y.Z` uses an authenticated GitHub CLI and a clean checkout synced to main. It publishes the committed game-folder builds without recompiling.

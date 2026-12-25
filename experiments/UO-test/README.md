@@ -4,7 +4,7 @@
 
 ## Test
 
-1. `UO-test-installer.exe` is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). Close the game and put it in the `Call of Duty` folder, beside `uo_cgamex86.dll`. Open it, check that it says **5120 x 1440**, click **Install mod**.
+1. `UO-Ultrawide-patcher.exe` is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). Close the game and put it in the `Call of Duty` folder, beside `uo_cgamex86.dll`. Open it, check that it says **5120 x 1440**, click **Install mod**.
 2. Start the **single player** game from Steam as usual. There is nothing to set in Steam or in the game.
 3. Look: is the main menu sharp, unstretched and complete at the right and bottom edges? Start a mission: compass at the left edge, ammo and health at the right edge, everything round and unstretched? Subtitles, messages and crosshair in their normal shape, none shown twice?
 

@@ -8,10 +8,9 @@
 !/games/BO2/BO2-Ultrawide-patcher.exe
 !/games/Ghosts/Ghosts-Ultrawide-patcher.exe
 !/games/AW/AW-Ultrawide-patcher.exe
-!/games/COD1/COD1-test-installer.exe
-!/games/UO/UO-test-installer.exe
-!/games/COD2/COD2-test-installer.exe
-!/games/BO2/BO2-DLL-test-installer.exe
+!/games/COD1/COD1-Ultrawide-patcher.exe
+!/games/UO/UO-Ultrawide-patcher.exe
+!/games/COD2/COD2-Ultrawide-patcher.exe
 *.dll
 !/games/WaW/ratio/faultrep.dll
 !/games/AW/ratio/hid.dll

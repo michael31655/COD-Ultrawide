@@ -6,12 +6,12 @@ Work agreed with the player, last checked on December 25, 2026.
 
 | Game | Decision | Next step |
 | --- | --- | --- |
-| [Call of Duty (2003)](#first-three-games) | Test build 5 confirmed in short tests, test installer released | Full playthrough at some point |
-| [Call of Duty: United Offensive (2004)](#first-three-games) | Test build 5 confirmed in short tests, test installer released | Full playthrough at some point |
-| [Call of Duty 2 (2005)](#first-three-games) | Test build 3 confirmed in short tests, test installer released | Full playthrough at some point |
+| [Call of Duty (2003)](#first-three-games) | Test build 5 confirmed in short tests, released | Full playthrough at some point |
+| [Call of Duty: United Offensive (2004)](#first-three-games) | Test build 5 confirmed in short tests, released | Full playthrough at some point |
+| [Call of Duty 2 (2005)](#first-three-games) | Test build 3 confirmed in short tests, released | Full playthrough at some point |
 | [Black Ops (2010)](#black-ops) | Released with the mod file. Full campaign completed | None |
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
-| [Black Ops II (2012)](#black-ops-ii) | DLL version confirmed in a short test, test installer released | Full playthrough |
+| [Black Ops II (2012)](#black-ops-ii) | DLL version confirmed in a short test, released | Full playthrough |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
@@ -25,7 +25,7 @@ Work agreed with the player, last checked on December 25, 2026.
 
 **Target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. The work goes one game at a time, and 1.0 is still in progress even though a v1.0.0 release page already exists.
 
-**The first three games are in 1.0:** the player decided on December 25, 2026 that Call of Duty (2003), United Offensive and Call of Duty 2 are part of it. All three have passed short [in-game tests](#first-three-games) at 5120 x 1440 and have test installers on the release page.
+**The first three games are in 1.0:** the player decided on December 25, 2026 that Call of Duty (2003), United Offensive and Call of Duty 2 are part of it. All three have passed short [in-game tests](#first-three-games) at 5120 x 1440 and are on the release page.
 
 **Not in 1.0:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0. Note it for the later release and move on.
 
@@ -37,11 +37,11 @@ Work agreed with the player, last checked on December 25, 2026.
 
 The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **Call of Duty (2003) and United Offensive work with test build 5 in short in-game tests, and Call of Duty 2 works with test build 3. The installers the player tested are on the release page.** All three are part of [version 1.0](#version-10).
 
-| Game | Single-player EXE | Steam app / build | DLL files the test build edits | Installer |
+| Game | Single-player EXE | Steam app / build | DLL files the test build edits | Download |
 | --- | --- | --- | --- | --- |
-| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll` | `COD1-test-installer.exe`, `24CAB44E...` |
-| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll` | `UO-test-installer.exe`, `07B468F0...` |
-| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll` | `COD2-test-installer.exe`, `73EE2095...` |
+| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll` | `COD1-Ultrawide-patcher.exe`, `24CAB44E...` |
+| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll` | `UO-Ultrawide-patcher.exe`, `07B468F0...` |
+| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll` | `COD2-Ultrawide-patcher.exe`, `73EE2095...` |
 
 **First test, December 25, 2026:**
 

@@ -8,7 +8,7 @@ Test build. The installer is on the project's [releases page](https://github.com
 
 ## Player test
 
-1. Close the game. Put `COD2-test-installer.exe` in the Call of Duty 2 folder, open it, keep **32:9** and click **Apply patch**. The window says which resolution it set.
+1. Close the game. Put `COD2-Ultrawide-patcher.exe` in the Call of Duty 2 folder, open it, keep **32:9** and click **Apply patch**. The window says which resolution it set.
 2. Start the campaign from Steam and load a mission. If the game offers **Safe Mode** or **optimal settings**, choose **No**.
 3. Look:
 

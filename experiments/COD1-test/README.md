@@ -4,7 +4,7 @@
 
 ## Test
 
-1. `COD1-test-installer.exe` is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). Close the game and put it in the `Call of Duty` folder, over an older one if there is one. Open it, check that it says **5120 x 1440**, click **Update mod** (or **Install mod**).
+1. `COD1-Ultrawide-patcher.exe` is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). Close the game and put it in the `Call of Duty` folder, over an older one if there is one. Open it, check that it says **5120 x 1440**, click **Update mod** (or **Install mod**).
 2. Clear any launch options in Steam from build 1. Start the **single player** game as usual.
 3. Play the training mission. Look at the subtitles, the messages at the left edge and in the middle, and the crosshair: normal shape, readable, gone after a few seconds, none shown twice? Try a scope and a mounted gun too.
 
