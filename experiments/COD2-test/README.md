@@ -1,12 +1,14 @@
-# Call of Duty 2 (2005) campaign: test build 2
+# Call of Duty 2 (2005) campaign: test build 3
 
-Test build, not released. It is not part of the project's `build.ps1` or `release.ps1`.
+Test build. The installer is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). It is not built by the project's `build.ps1` or `release.ps1`.
 
-**Status, December 25, 2026:** build 1 was copied into the game folder but never applied. The first test was of the **unmodified** game: it crashed when the player applied 5120x1440 in the graphics options. **Build 2 has not been run in the game yet.** It avoids that crash and is meant to remove its cause.
+**Status, December 25, 2026:** build 1 was copied into the game folder but never applied. The first test was of the **unmodified** game: it crashed when the player applied 5120x1440 in the graphics options. **Build 3 is confirmed in game at 5120x1440:** the subtitles are centred and changing the graphics options no longer crashes. The game's log shows it loading the renderer twice in that run. Already with build 2, Moscow loaded from the config's resolution, the compass was round (270 x 270 pixels in a screenshot), text had its normal shape, and four checkpoints saved without errors. Not reported on separately: scopes, movies, a full playthrough.
+
+**Known fault in build 3:** at 32:9, **Restore original** leaves the subtitles in the middle, because the game changes the installed number from 653 to 640, its limit, and the installer then takes 640 for the player's own choice. To put them back by hand, set `cg_subtitlePosX` to `120` in `main\players\<profile>\config.cfg`. The next build corrects this.
 
 ## Player test
 
-1. Close the game. Open `COD2-test-installer.exe` in the Call of Duty 2 folder, keep **32:9** and click **Apply patch**. The window says which resolution it set.
+1. Close the game. Put `COD2-test-installer.exe` in the Call of Duty 2 folder, open it, keep **32:9** and click **Apply patch**. The window says which resolution it set.
 2. Start the campaign from Steam and load a mission. If the game offers **Safe Mode** or **optimal settings**, choose **No**.
 3. Look:
 
@@ -14,9 +16,10 @@ Test build, not released. It is not part of the project's `build.ps1` or `releas
 | --- | --- | --- |
 | Compass, bottom left | Round | Oval |
 | World | Same height as before, more at the sides | Top and bottom cut off, or stretched |
+| Subtitles | Near the middle | Far left, or missing |
 | Scope, damage, fades | Cover the whole screen | The game is visible beside them |
 
-4. **Last, after saving:** in the graphics options, change a setting and apply it. This is what crashed before.
+4. **Last, after a checkpoint** (the player found no way to save by hand): in the graphics options, change a setting and apply it. This is what crashed before.
 
 To undo, close the game, open the installer and click **Restore original**.
 
@@ -61,6 +64,7 @@ Players have reported this crash since 2013, at ordinary resolutions too.
 | `r_mode` | Desktop resolution, if it has the chosen ratio |
 | `r_displayRefresh` | Highest rate Windows lists for it |
 | `r_fullscreen`, `r_aspectRatio` | `1`, `auto` |
+| `cg_subtitlePosX` | The place 4:3 has: 369 or 373 at 21:9, 376 at 24:10, 568 at 32:10, 653 at 32:9 (the game makes it 640) |
 | `logfile` | `2`, so the game writes its own log |
 
 - Every campaign profile is set. Nothing else in the file changes.
@@ -75,9 +79,15 @@ Players have reported this crash since 2013, at ordinary resolutions too.
 
 ## HUD
 
-The HUD is laid out by the EXE, so this is **inference**. The DLL hands the EXE the size, ratio and pixel shape (`0x10013300`), and the game's `ui/menudefinition.h` describes positions as edges of a 4:3 screen, a "viewable" area and full screen. The WSGF entry for the game says its edit of the same ratio number corrects menus, movies and HUD. cod2wide was tested at 5120x1440 and also moves the HUD to a centred 16:9 area, which suggests that without it HUD items sit at the far edges.
+In game the compass is round and sits at the left edge at 5120x1440. The HUD is laid out by the EXE, so the rest is **inference**. The DLL hands the EXE the size, ratio and pixel shape (`0x10013300`), and the game's `ui/menudefinition.h` describes positions as edges of a 4:3 screen, a "viewable" area and full screen. The WSGF entry for the game says its edit of the same ratio number corrects menus, movies and HUD. cod2wide was tested at 5120x1440 and also moves the HUD to a centred 16:9 area, which suggests that without it HUD items sit at the far edges.
 
 **If the HUD is wrong,** the DLL could still correct it. HUD pictures and text reach it as finished pixel positions, so added code could scale or move them. It cannot tell a compass from a full-screen effect except by picture name, so that would be a list of names and a larger mod.
+
+## Subtitles
+
+They sit at the far left at 32:9. That is the original layout, not the patch: `cg_subtitlePosX "120"` and `cg_subtitlePosY "400"` are the game's own values, in units of 1/480 of the screen height, counted from the left edge of the screen. In a 5120x1440 screenshot the text starts at pixel 360, which is 120 x 3. The block is about 365 units wide, so it is nearly centred at 4:3, left of the middle at 16:9 and far left at 32:9.
+
+To put it where 4:3 has it, `cg_subtitlePosX` is 120 + (screen width in units - 640) / 2, or 653 at 32:9. Build 3 sets this from the resolution it picks. The game limits it to 640, so at 32:9 the text sits 13 units left of that place, 39 pixels at 1440 lines. The player sees it as centred. A number changed later by the player or the game is left alone. If the player picks a narrower screen shape in the game, the number no longer fits: choose the matching preset, or **Restore original**.
 
 ## Borderless
 
@@ -85,16 +95,15 @@ Not included. Fullscreen has to work first. The window style is one number in th
 
 ## Checked
 
-- **Installer:** 67 checks on copies, 0 failed. All presets, update from build 1, undo, several profiles, no profile, read-only and locked files, foreign files and every screen's text. No window was shown. It also refused to run beside a harmless process named `CoD2SP_s`.
+- **Installer:** 82 checks on copies, 0 failed. All presets, subtitle position at seven resolutions, updates from builds 1 and 2, undo, several profiles, no profile, read-only and locked files, foreign files and every screen's text. No window was shown. It also refused to run beside a harmless process named `CoD2SP_s`.
 - **Reload:** 5 checks for each of 5 presets, 25 in total, 0 failed. With `0x10000000` occupied, the original landed at 5 different addresses in 5 loads and the patched file at `0x40000000` every time. The result equals Windows' own relocation of the original.
 - **Renderer code:** 20 checks for each of 5 presets, 100 in total, 0 failed. The ratio and detail functions ran in an emulator at the new address.
 
 ## Only the game can show
 
-- That it starts with the edited DLL. Whether the EXE checks the file is unknown.
-- That 5120x1440 comes up from the config, and that `logfile` works.
-- That the graphics options no longer crash. The address is proven to stay the same, but not the game's behaviour afterwards.
-- Picture, HUD, scope, menus and movies.
+Seen so far: it starts with the edited DLL, 5120x1440 comes up from the config, `logfile` works, the graphics options no longer crash, and the compass and subtitles are right.
+
+Still open: scopes, movies and a full playthrough.
 
 ## Sources
 
@@ -112,6 +121,6 @@ Read for research. No code was copied and nothing was downloaded.
 ## Files
 
 - `COD2-test.cs`, `Settings.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`, and `shared/Backup.cs` as it is.
-- `test/installer.ps1 -Stock <original DLL> -Work <empty folder> [-Build1 <old installer>]`: leaves `patched-0.bin` to `patched-4.bin` for the next two.
+- `test/installer.ps1 -Stock <original DLL> -Work <empty folder> [-Build1 <installer>] [-Build2 <installer>]`: leaves `patched-0.bin` to `patched-4.bin` for the next two.
 - `test/reload.cs`: compile with `csc /platform:x86`. Run with the original DLL and a patched copy.
 - `test/renderer.py <original DLL> <patched copy> <width> <height>`: needs `pip install unicorn pefile`.

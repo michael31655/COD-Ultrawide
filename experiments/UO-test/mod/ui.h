@@ -3,7 +3,7 @@
 #ifndef UI_H
 #define UI_H
 #define LOG_NAME "COD-Ultrawide-UO.log"
-#define LOG_TITLE "United Offensive ultrawide, test build 2"
+#define LOG_TITLE "United Offensive ultrawide, test build 5"
 
 typedef int (*Sys)(int, ...);
 extern Sys g_sys; /* the engine */

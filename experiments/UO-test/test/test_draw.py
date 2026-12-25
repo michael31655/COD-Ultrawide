@@ -261,8 +261,22 @@ def cgame(w, h, base):
         compare('turned picture', 0x30013C30, 60.0, 395.0, 40.0, 40.0, angle, 9)
         compare('turned about a point', 0x30013DC0, 320.0, 240.0, 0x3005C864, angle, 9, edx=lambda g: g.alloc(struct.pack('<8f', -20, -50, 20, -50, 20, -20, -20, -20)))
     # Whole HUD functions, with the state of a running mission.
+    # Crosshair pictures look as they did at 1024x768; near a whole number, exactly that. Scopes keep their sizes.
+    factor = h / 768
+    if abs(factor - round(factor)) < .2: factor = round(factor)
+    def larger(g, weapon, *sizes): g.w32(weapon + 0x110, *(sizes if g.patched or not wide else [int(v * max(factor, 1) + .5) for v in sizes]))
     for spread in (0.0, 120.0, 255.0):
-        compare('crosshair', 0x300117D0, wrapper='w_crosshair', need=5, setup=lambda g: (g.sys('scene', g.a(VIEW)), g.wf(g.a(0x3026DFFC), spread)))
+        compare('crosshair', 0x300117D0, wrapper='w_crosshair', need=5, setup=lambda g: (larger(g, g.weapon, 24, 16), g.sys('scene', g.a(VIEW)), g.wf(g.a(0x3026DFFC), spread)))
+        check('weapon data put back', p.r32(p.weapon + 0x110, 3) == (24, 16, 6), tag)
+    def mounted(own):
+        def f(g):
+            g.gun = g.alloc(bytes(g.mu.mem_read(g.weapon, 0x800))) if own else g.weapon
+            larger(g, g.gun, *((20, 10) if own else (24, 16)))
+            g.w32(g.a(0x3013D478), g.alloc(struct.pack('<3I', 0, g.weapon, g.gun))); g.w32(g.a(0x3026DA58), 0x2000); g.w32(g.a(0x3026DF88), 70); g.w32(g.a(0x3027B740) + 70 * 0x188, 0x02000000)
+        return f
+    for own in (True, False):
+        compare('mounted gun', 0x300117D0, wrapper='w_crosshair', setup=mounted(own))
+        check('mounted gun data put back', p.r32(p.gun + 0x110, 2) == ((20, 10) if own else (24, 16)), tag)
     def scope(kind):
         def f(g):
             g.wf(g.a(0x3026DAB4), 1.0); g.sys('scene', g.a(VIEW))

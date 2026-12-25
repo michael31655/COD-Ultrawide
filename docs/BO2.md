@@ -1,8 +1,8 @@
 # Black Ops II (2012) campaign handoff
 
-**Experimental. File-tested only.**
+**The DLL build is confirmed in a short in-game test at 5120 x 1440.** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The full campaign has not been played.
 
-A DLL build that leaves `t6sp.exe` original is ready for the player's first test. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The rest of this page describes the older EXE patcher, which is still the public download. Steam is likely to refuse its edited EXE, because `t6sp.exe` has the same protected layout as [World at War](WaW.md#launch-failure). That has not been tested in game.
+The DLL build leaves `t6sp.exe` original and is the download to use: `BO2-DLL-test-installer.exe`. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The rest of this page describes the older EXE patcher. It is still on the release page but was never tested in game. Steam is likely to refuse its edited EXE, because `t6sp.exe` has the same protected layout as [World at War](WaW.md#launch-failure).
 
 [Game profile](../games/BO2/BO2-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 

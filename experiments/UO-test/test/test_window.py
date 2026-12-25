@@ -59,5 +59,11 @@ for base in (None, 0x42000000):
     r = Run(good, preset=(5120, 1440, 1), base=base); check('real fullscreen is left alone', not r.moved)
     r = Run(dict(bl, r_customwidth='3440'), preset=(3440, 1440, 1), screen=(3440, 1440), base=base); check('smaller than the screen: normal window', not r.moved)
     r = Run(default, preset=(5120, 1440, 1), base=base); check('borderless from the defaults', r.starts == 2 and r.video() == '-1 5120 1440 0' and r.moved, r.video())
+    # the memory pool: raised for the next start, this run's own value remembered, also over a video restart
+    r = Run(dict(good, com_hunkmegs='128'), base=base); check('pool raised, run value kept', (r.cv['com_hunkmegs'], r.cv['uw_pool'], r.starts) == ('256', '128', 1), r.cv); check('pool logged', 'Memory pool = 128' in r.log.decode() and 'from the next start = 256' in r.log.decode())
+    r = Run(dict(default, com_hunkmegs='128'), base=base); check('the same with a restart', (r.cv['com_hunkmegs'], r.cv['uw_pool'], r.starts) == ('256', '128', 2), r.cv)
+    for v in ('256', '512'): r = Run(dict(good, com_hunkmegs=v), base=base); check('pool of ' + v + ' stays', (r.cv['com_hunkmegs'], r.cv['uw_pool']) == (v, v), r.cv)
+    r = Run(dict(good, com_hunkmegs='128'), preset=(0, 0, 0), base=base); check('no preset: pool only noted', (r.cv['com_hunkmegs'], r.cv['uw_pool']) == ('128', '128'), r.cv)
+    r = Run(good, base=base); check('no such setting: none is made', 'com_hunkmegs' not in r.cv and r.cv['uw_pool'] == '128', r.cv)
 print(n, 'checks,', bad, 'failed')
 sys.exit(bad > 0)

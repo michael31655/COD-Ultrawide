@@ -14,14 +14,16 @@ Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed
 | --- | --- |
 | Older EXE patch, ratio only | The player reported that it works, then that the compass and the cutscene skip prompt were slightly cut off and some pop-up text sat a bit right of center |
 | EXE edit with a HUD margin, never released | The HUD looked better, but the game closed itself when the player died. Steam logged exit code `0x8000DEAD`, which belongs to the game's copy protection |
-| Mod file, current | The player died in the same place and the game kept running. The run lasted 3.5 minutes and Steam logged exit code 0. During the full playthrough, on December 25, the player reported that the whole HUD works well so far |
+| Mod file, current | The player died in the same place and the game kept running. The run lasted 3.5 minutes and Steam logged exit code 0. During the full playthrough, on December 25, the player reported that the whole HUD works well so far. They then finished the campaign with no mod problems |
 
 - **First run:** the mod log shows that the ratio was set and the HUD edges were moved in by 36 pixels at 5120 x 1440, and moved again after each reset by the game. The settings file had `r_mode "5120x1440"`, `r_aspectRatio "auto"` and `r_fullscreen "0"`.
 - **Same mod file:** the DLL inside the released patcher is exactly the one tested, SHA-256 `31E16A32BCA28E7229E566C5B0F3374A45004C647A6E40C1DD1A59586810CCE8` before the ratio is written. Its log and version details still say "test build". Only the patcher's wording changed after the test.
 - **Pop-up text:** the player reported on December 25 that the text that sat off-center before is fixed with this mod.
 - **Longer play:** Steam logged a session of 4 hours 34 minutes on the night of December 24, which ended with exit code 0.
-- **Now:** the player is playing the campaign from start to finish with this mod at 32:9. Mark **Full campaign Tested** only when they report finishing it without issues.
-- **Not checked:** exclusive fullscreen, a connected controller, the Steam overlay, ReShade and a full campaign.
+- **Full campaign finished:** the player reported on December 25 that they finished the whole game. Steam logged three long sessions from the evening of December 24, 4 hours 34 minutes, 4 hours 6 minutes and 2 hours 8 minutes. All ended with exit code 0. The mod log from the last one shows the 32:9 ratio and the HUD margin in use until the game closed.
+- **No mod problems:** asked whether anything else looked wrong, the player named only the black characters below. The white cutscene bars they reported earlier stay noted under [Cutscenes](#cutscenes-notes-for-a-future-release).
+- **Not a mod problem:** characters turned black in the "Victor Charlie" tunnels. This matches an old bug in the game that Steam players reported in 2013, without this mod. Turning off the ReShade effects did not change it. The player does not want it worked on.
+- **Not checked:** exclusive fullscreen, a connected controller and the Steam overlay.
 
 ## How the mod works
 

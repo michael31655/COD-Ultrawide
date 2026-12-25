@@ -4,12 +4,12 @@
 import hashlib, os, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); GCC = r'C:\msys64\mingw64\bin'
 FILES = {
- 'cgamex86.dll': dict(sha='6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b', header='cg.h',
-  extern=dict(cg_xscale=0x300fe9a0, cg_white=0x301016d0, cg_crosshair=0x3000ff00, cg_ownerdraw=0x3001e030),
+ 'cgamex86.dll': dict(sha='6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b', header='cg.h', more=('msg.c', 'cross.c', 'shot.c'),
+  extern=dict(cg_xscale=0x300fe9a0, cg_white=0x301016d0, cg_crosshair=0x3000ff00, cg_ownerdraw=0x3001e030, cg_weapon=0x30125668, cg_weapons=0x300ceb8c, cg_entities=0x3012adc0, cg_mounted=0x3011e414, game_scope=0x3000f770),
   # kind, address of the 4 bytes, value there now, our symbol
   edits=[('abs', 0x30022545, 0x300657e8, 'g_sys'),       # dllEntry stores the engine pointer here instead
          ('data', 0x300657e8, 0xffffffff, 'hook_sys'),   # and every request goes through hook_sys
-         ('rel', 0x300119f4, 0x3000ff00, 'crosshair'), ('rel', 0x300128b5, 0x30022dd0, 'tile_pic'),
+         ('rel', 0x300119f4, 0x3000ff00, 'crosshair'), ('rel', 0x3001001f, 0x3000f770, 'cross_scope'), ('rel', 0x300128b5, 0x30022dd0, 'tile_pic'),
          ('abs', 0x3001ac5d, 0x3001e030, 'owner_draw')]),
  'uix86.dll': dict(sha='dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e', header='ui.h', more=('uilog.c', 'window.c'),
   extern=dict(h_GetModuleHandleA=0x4002a040, h_GetProcAddress=0x4002a03c, h_float_list=0x40016790),

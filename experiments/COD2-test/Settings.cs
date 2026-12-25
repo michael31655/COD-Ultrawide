@@ -89,7 +89,13 @@ internal static partial class Game
         return Choices.Length - 1;
     }
 
-    static Dictionary<string, string> Wanted(Mode mode)
+    // The game starts every subtitle line 120 units from the left edge of the screen, at any screen shape. A unit is
+    // 1/480 of the screen height, so a 4:3 screen is 640 wide and the text sits near its middle. This is the same
+    // place on a wider screen: 120 units into a 4:3 area in the middle.
+    const string Subtitles = "cg_subtitlePosX";
+    static string SubtitleX(double ratio) { return ((int)Math.Round(120 + (480 * ratio - 640) / 2)).ToString(); }
+
+    static Dictionary<string, string> Wanted(Mode mode, int preset)
     {
         Dictionary<string, string> want = new Dictionary<string, string>();
         if (mode != null)
@@ -99,6 +105,7 @@ internal static partial class Game
             want["r_fullscreen"] = "1";
         }
         want["r_aspectRatio"] = "auto";
+        want[Subtitles] = SubtitleX(mode != null ? (double)mode.Width / mode.Height : Choices[preset].Ratio);
         want["logfile"] = "2"; // the game then writes its own start-up messages to main\console.log
         return want;
     }
@@ -144,6 +151,7 @@ internal static partial class Game
 
     // ---- The record of former values: profile, setting, former value or nothing, value set ----
 
+    static readonly string[] Recorded = { "r_mode", "r_displayRefresh", "r_fullscreen", "r_aspectRatio", "logfile", Subtitles };
     sealed class Entry { public string Profile, Name, Was, Now; }
     static List<Entry> ReadRecord()
     {
@@ -155,7 +163,7 @@ internal static partial class Game
         foreach (string line in lines.Skip(1))
         {
             string[] p = line.Split('\t');
-            if (p.Length == 5 && Wanted(new Mode()).ContainsKey(p[1]))
+            if (p.Length == 5 && Recorded.Contains(p[1]))
                 list.Add(new Entry { Profile = p[0], Name = p[1], Was = p[2] == "had" ? p[3] : null, Now = p[4] });
         }
         return list;
@@ -194,7 +202,7 @@ internal static partial class Game
     static void ApplySettings(int preset)
     {
         Mode mode = Pick(preset);
-        Dictionary<string, string> want = Wanted(mode);
+        Dictionary<string, string> want = Wanted(mode, preset);
         List<string> configs = Configs();
         List<Entry> record = ReadRecord();
         foreach (string path in configs)
@@ -261,9 +269,15 @@ internal static partial class Game
     {
         List<string> configs = Configs();
         if (configs.Count == 0) return "";
-        foreach (KeyValuePair<string, string> w in Wanted(Pick(preset)).Where(x => x.Key != "logfile"))
+        Dictionary<string, string> want = Wanted(Pick(preset), preset);
+        foreach (KeyValuePair<string, string> w in want.Where(x => x.Key != "logfile" && x.Key != Subtitles))
             foreach (string config in configs)
                 if (Value(Bytes.GetString(File.ReadAllBytes(config)), w.Key) != w.Value) return "Set resolution";
+        // Test build 2 did not set the subtitles. Once set, a different number is the player's choice, or the game's.
+        List<Entry> record = ReadRecord();
+        foreach (string config in configs)
+            if (Value(Bytes.GetString(File.ReadAllBytes(config)), Subtitles) != want[Subtitles] &&
+                !record.Exists(e => e.Profile == Profile(config) && e.Name == Subtitles && e.Now == want[Subtitles])) return "Update patch";
         return "";
     }
 }

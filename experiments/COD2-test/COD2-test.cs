@@ -1,4 +1,4 @@
-// TEST BUILD 2, not released. Changes gfx_d3d_x86_s.dll, the campaign renderer of Call of Duty 2 (2005),
+// TEST BUILD 3, confirmed in game in short tests at 5120 x 1440. Changes gfx_d3d_x86_s.dll, the campaign renderer of Call of Duty 2 (2005),
 // and a few lines in the campaign's own config.cfg. CoD2SP_s.exe and multiplayer are never written.
 // Compile with build.ps1 in this folder, together with shared/Backup.cs. Config handling is in Settings.cs.
 using System;
@@ -6,10 +6,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 
-[assembly: System.Reflection.AssemblyTitle("Call of Duty 2 Ultrawide - test build 2")]
+[assembly: System.Reflection.AssemblyTitle("Call of Duty 2 Ultrawide - test build 3")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Call of Duty 2 (2005, test build)")]
-[assembly: System.Reflection.AssemblyDescription("Test build 2 for Steam build 76657, campaign only. Not yet run in the game.")]
-[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyDescription("Test build 3 for Steam build 76657, campaign only.")]
+[assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
 
 internal static partial class Game
 {

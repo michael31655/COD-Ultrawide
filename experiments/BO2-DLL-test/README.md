@@ -1,6 +1,6 @@
 # Black Ops II (2012) campaign DLL test build
 
-Test build, source only. Not released, not part of the project's `build.ps1` or `release.ps1`, and not yet run in the game. Do not offer it as a download until the player has tested it.
+**Test build 2 is confirmed in a short in-game test at 5120 x 1440.** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The installer is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). It is not built by the project's `build.ps1`.
 
 ## Why a DLL
 
@@ -19,20 +19,20 @@ If the game rejects the DLL or closes itself, stop there. Do not look for ways a
 | Check | Base address, time stamp and image size of Steam build 26246181. Any other EXE, including multiplayer and Zombies, is left alone. |
 | Log | `COD-Ultrawide-BO2.log` in the game folder, overwritten at each start. If that file is still held by an earlier process, the name gets the process number. |
 
-In Black Ops the matching value is read when the renderer starts and on a video restart, and Auto uses it for every ratio wider than 16:10. That Black Ops II does the same is an inference, because its code cannot be read on disk.
+In Black Ops the matching value is read when the renderer starts and on a video restart, and Auto uses it for every ratio wider than 16:10. Black Ops II works the same way as far as its log shows: the game takes over the ratio and holds no 16:9 value afterwards.
 
 ## Copy protection risk (reviewed December 25, 2026)
 
 - **What crashed Black Ops:** a HUD fix that changed program code. Loading a save after a death ran a check that covers that code.
 - **What this build does:** it writes to the game's memory in one place, once: the 4 bytes of the ratio. The compiled DLL has a single instruction that writes there, and the stand-in confirms that code and all other data stay the same.
 - **Closest evidence:** the released Black Ops mod changes the same kind of number in read-only data, in the same way. It has been through a death, many mission loads and a session of 4 hours 34 minutes.
-- **Still open:** whether Black Ops II checks the area that holds its ratio cannot be seen on disk. Test it early: load a saved game and die in the first few minutes.
+- **In game, December 25, 2026:** loading a save and dying both went fine. Whether Black Ops II ever checks the area that holds its ratio cannot be seen on disk.
 
 ## Not known yet
 
-- Whether the game starts and stays open with the DLL.
-- Whether the HUD, menus and movies are right. The HUD is drawn by Lua scripts that ask for the safe area and the aspect ratio. Old reports say a ratio-only fix left the HUD wrong. The in-game safe area setting only goes from 0.85 to 1.01.
-- Whether the game sees 5120 x 1440 in **Windowed (Fullscreen)**. It has no DPI manifest and the player's display is at 125%. If it is not DPI aware, it would see 4096 x 1152. The log shows which.
+- Whether the whole campaign runs without problems.
+- Whether the movies are right. The player said the HUD and menus look good.
+- Whether **Windowed (Fullscreen)** needs its own check. In the logged session the game saw the full 5120 x 1440.
 
 ## Reading the log
 

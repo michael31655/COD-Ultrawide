@@ -1,4 +1,4 @@
-// TEST BUILD 2, not released. Changes two campaign files of Call of Duty (2003): cgamex86.dll (HUD and
+// TEST BUILD 5, confirmed in game in short tests at 5120 x 1440. Changes two campaign files of Call of Duty (2003): cgamex86.dll (HUD and
 // field of view) and uix86.dll (menus, video mode, log). Both are first copied to .bak. Settings.cs sets
 // the resolution in Main\config.cfg and turns off Windows scaling for CoDSP.exe. CoDSP.exe, multiplayer and
 // United Offensive files are never opened for writing. Compile with build.ps1 in this folder.

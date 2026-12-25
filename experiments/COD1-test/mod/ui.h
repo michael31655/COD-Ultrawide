@@ -12,7 +12,7 @@
 #define N_TEXTCUR 0x3a
 
 #define LOG_NAME "COD-Ultrawide-COD1.log"
-#define LOG_TITLE "Call of Duty (2003) ultrawide, test build 2"
+#define LOG_TITLE "Call of Duty (2003) ultrawide, test build 5"
 
 typedef int (*Sys)(int, ...);
 extern Sys g_sys; /* the engine */

@@ -16,7 +16,13 @@ internal sealed class Settings
     const string LayersKey = @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers", Flag = "HIGHDPIAWARE";
     static readonly Encoding Bytes = Encoding.GetEncoding(28591); // one byte per character, so nothing else in the file can change
     // What the game itself starts with. Used on undo when there was no settings file before the install.
-    static readonly string[,] GameDefaults = { { "r_mode", "3" }, { "r_customwidth", "1600" }, { "r_customheight", "1024" }, { "r_fullscreen", "1" }, { "r_ignorehwgamma", "0" } };
+    static readonly string[,] GameDefaults = { { "r_mode", "3" }, { "r_customwidth", "1600" }, { "r_customheight", "1024" }, { "r_fullscreen", "1" }, { "r_ignorehwgamma", "0" }, { Pool, "128" } };
+    // The game's memory pool in MB. The original 128 is too small for the picture it takes for a saved game at a
+    // high resolution, and the game stops with an error. A larger value of the player's own is kept.
+    const string Pool = "com_hunkmegs";
+    const int PoolSize = 256, OldRecord = 5; // records of test builds 2 and 3 have five settings
+
+    static bool Enough(string pool) { int n; return int.TryParse(pool, out n) && n >= PoolSize; }
 
     // Tests replace these three, so that no test reads or writes the registry or depends on the screen.
     internal static Func<string, string> ReadLayer = delegate(string exe)
@@ -78,7 +84,7 @@ internal sealed class Settings
     static List<Item> Wanted(int width, int height, bool borderless)
     {
         List<Item> list = new List<Item>();
-        string[] values = { "-1", width.ToString(), height.ToString(), borderless ? "0" : "1", "1" };
+        string[] values = { "-1", width.ToString(), height.ToString(), borderless ? "0" : "1", "1", PoolSize.ToString() };
         for (int i = 0; i < values.Length; i++) list.Add(new Item { Name = GameDefaults[i, 0], Old = GameDefaults[i, 1], Ours = values[i] });
         return list;
     }
@@ -92,7 +98,7 @@ internal sealed class Settings
         if (!ConfigExists) return true; // the game has not run yet; the mod sets the size at the first start
         string text = Bytes.GetString(File.ReadAllBytes(config));
         foreach (Item i in Wanted(width, height, borderless))
-            if (i.Name != "r_ignorehwgamma" && Get(text, i.Name) != i.Ours) return false;
+            if (i.Name == Pool ? !Enough(Get(text, i.Name)) : i.Name != "r_ignorehwgamma" && Get(text, i.Name) != i.Ours) return false;
         return true;
     }
 
@@ -128,6 +134,7 @@ internal sealed class Settings
             if (known != null && (text == null || now == known.Ours)) i.Old = known.Old;
             else if (text != null) i.Old = now;
         }
+        if (text != null) items.RemoveAll(delegate(Item i) { return i.Name == Pool && i.Old == Get(text, Pool) && Enough(i.Old); });
         Item dpi = before.Find(delegate(Item k) { return k.Name == "layer"; });
         if (dpi != null && layer != dpi.Ours) dpi = null; // changed by someone else since
         if (dpi == null && ScalingInUse() && !HasFlag(layer))
@@ -196,7 +203,7 @@ internal sealed class Settings
             if (p.Length != 3 || p[1].Length == 0 || (p[1][0] != '=' && p[1] != "none")) { list.Clear(); break; }
             list.Add(new Item { Name = p[0], Old = p[1] == "none" ? null : p[1].Substring(1), Ours = p[2] });
         }
-        if (list.Count < GameDefaults.GetLength(0))
+        if (list.Count < OldRecord)
             throw new IOException(Path.GetFileName(record) + " is damaged, so the old settings are unknown. The settings from before are in " + Path.GetFileName(BackupPath) + ". Move the damaged file away, then try again.");
         return list;
     }

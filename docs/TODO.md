@@ -2,16 +2,16 @@
 
 Work agreed with the player, last checked on December 25, 2026.
 
-**Next:** the player is playing Black Ops now, with the released mod. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+**Next:** the player finished the Black Ops campaign with the released mod on December 25, 2026. Call of Duty (2003), United Offensive and Call of Duty 2 passed short in-game tests the same day. The player has started [Black Ops II](#black-ops-ii) with the DLL test build, and it works in game. The player also asked to look at [Modern Warfare 2 Campaign Remastered](#modern-warfare-2-campaign-remastered) after Black Ops. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops III test is no longer on hold and can go ahead when the player wants to play it. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
-| [Call of Duty (2003)](#first-three-games) | Test build 2 ready, not yet run in game | Player tests build 2 |
-| [Call of Duty: United Offensive (2004)](#first-three-games) | Test build 2 ready, not yet run in game | Player tests build 2 |
-| [Call of Duty 2 (2005)](#first-three-games) | Test build 2 ready, not yet run in game | Player tests build 2 |
-| [Black Ops (2010)](#black-ops) | Released with the mod file | **Now:** full playthrough |
+| [Call of Duty (2003)](#first-three-games) | Test build 5 confirmed in short tests, test installer released | Full playthrough at some point |
+| [Call of Duty: United Offensive (2004)](#first-three-games) | Test build 5 confirmed in short tests, test installer released | Full playthrough at some point |
+| [Call of Duty 2 (2005)](#first-three-games) | Test build 3 confirmed in short tests, test installer released | Full playthrough at some point |
+| [Black Ops (2010)](#black-ops) | Released with the mod file. Full campaign completed | None |
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
-| [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
+| [Black Ops II (2012)](#black-ops-ii) | DLL version confirmed in a short test, test installer released | Full playthrough |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
@@ -25,23 +25,23 @@ Work agreed with the player, last checked on December 25, 2026.
 
 **Target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. The work goes one game at a time, and 1.0 is still in progress even though a v1.0.0 release page already exists.
 
-**The first three games are in 1.0:** the player decided on December 25, 2026 that Call of Duty (2003), United Offensive and Call of Duty 2 are part of it. They still need their [in-game tests](#first-three-games), so nothing about their status or downloads has changed.
+**The first three games are in 1.0:** the player decided on December 25, 2026 that Call of Duty (2003), United Offensive and Call of Duty 2 are part of it. All three have passed short [in-game tests](#first-three-games) at 5120 x 1440 and have test installers on the release page.
 
 **Not in 1.0:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0. Note it for the later release and move on.
 
-- [ ] Confirm the ratio and HUD in the games not yet confirmed: Call of Duty (2003), United Offensive, Call of Duty 2, Black Ops II, Black Ops III and Infinite Warfare.
-- [x] Confirm how the Black Ops HUD looks with the mod file. The player reported on December 25, 2026 that the whole HUD works well so far. The playthrough is still in progress.
+- [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops III and Infinite Warfare. Black Ops II was confirmed on December 25, 2026.
+- [x] Confirm how the Black Ops HUD looks with the mod file. The player reported on December 25, 2026 that the whole HUD works well so far. They finished the campaign later that day with no mod problems.
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any HUD issues in them and will check during full playthroughs at some point.
 
 ## First three games
 
-The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **The first tests found problems, and each game now has test build 2 in its folder. Build 2 has not been run in a game, and there is no download.** All three are part of [version 1.0](#version-10).
+The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **Call of Duty (2003) and United Offensive work with test build 5 in short in-game tests, and Call of Duty 2 works with test build 3. The installers the player tested are on the release page.** All three are part of [version 1.0](#version-10).
 
 | Game | Single-player EXE | Steam app / build | DLL files the test build edits | Installer |
 | --- | --- | --- | --- | --- |
-| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll` | `COD1-test-installer.exe`, `5780DC82...` |
-| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll` | `UO-test-installer.exe`, `792499CD...` |
-| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll` | `COD2-test-installer.exe`, `3D5FA1E1...` |
+| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll` | `COD1-test-installer.exe`, `24CAB44E...` |
+| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll` | `UO-test-installer.exe`, `07B468F0...` |
+| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll` | `COD2-test-installer.exe`, `73EE2095...` |
 
 **First test, December 25, 2026:**
 
@@ -49,24 +49,43 @@ The player asked on December 25, 2026 to add Call of Duty (2003), United Offensi
 | --- | --- | --- |
 | Call of Duty (2003) | They could not select their native resolution, 5120 x 1440 | Build 1 was installed and the game started normally, but without the Steam launch options it needed. The menu lists only 4:3 sizes |
 | United Offensive | The same problems as Call of Duty (2003) | Build 1 was never installed. The unmodified game does not list 5120 x 1440 |
-| Call of Duty 2 | The game crashes when they apply 5120 x 1440 | Build 1 was never installed. The unmodified game crashes when it changes resolution |
+| Call of Duty 2 | The game crashes when they apply 5120 x 1440 | The player remembers applying build 1, but the files show it was not active. Why is not known. The unmodified game crashes when it changes resolution |
 
-**About test build 2:**
+**Later tests of Call of Duty (2003) and United Offensive, December 25, 2026:**
+
+| Build | Result at 5120 x 1440 |
+| --- | --- |
+| Test build 2, Call of Duty (2003) only | The 3D picture, compass, health and ammo were right. Messages and subtitles were stretched, and the crosshair was very thin |
+| Test build 3 | Call of Duty (2003): the player said the HUD, text and crosshair look great. United Offensive: the player said it looks correct, but a save by hand stopped the game with a memory error |
+| Test build 4 | **Do not use.** Both games crashed after every save by hand, because of a wrong call in the mod |
+| Test build 5 | The player said the crash on saving is fixed in both games. Both logs show build 5 at 5120 x 1440, and both runs closed normally after less than a minute. The United Offensive save was in Bastogne, where build 3 had failed. The Call of Duty (2003) save was in the training mission, which is small enough to fit the old memory limit |
+
+**Later tests of Call of Duty 2, December 25, 2026:** the player said that test build 2 works. They then confirmed that test build 3 centers the subtitles and that changing graphics options no longer crashes the game. With build 2 the game log shows 5120 x 1440, the compass is round in the player's screenshot, four checkpoints saved without errors, and all runs of both builds closed normally. The player found no way to save by hand in this game, so do not ask for it.
+
+**About the current test builds:**
 
 - **Method:** each installer edits the game's own unpacked DLL files and a few lines of its settings, and saves backups first. It adds no DLL and does not change the EXE. The three EXEs are packed and contain a Steam ownership check, so the project leaves them alone.
 - **Resolution:** the builds set 5120 x 1440 themselves. No Steam launch options are needed. Clear any left from build 1.
-- **Call of Duty (2003) and United Offensive:** the edit corrects the view, HUD and menus, and adds the installed size to the Video Mode list. If Windows display scaling is above 100%, the installer also turns it off for that EXE. Subtitles and game messages may stay stretched, because the EXE draws them. Intro movies may stay black.
-- **Call of Duty 2:** the edit changes the 16:9 ratio and the model detail distance. It also moves the address where the DLL loads, which should stop the crash. That the edit corrects the HUD is inferred, not proven.
+- **Call of Duty (2003) and United Offensive:** the edit corrects the view, HUD and menus, and adds the installed size to the Video Mode list. If Windows display scaling is above 100%, the installer also turns it off for that EXE. Since build 3 it also draws messages and subtitles in their normal shape and makes the crosshair as large as it was at 1024 x 768. A few rare messages, menu backgrounds and loading screens may stay stretched. Intro movies may stay black.
+- **Saving at high resolutions, first two games:** after a save by hand or a quicksave the game takes a picture of the screen. At 5120 x 1440 that picture does not fit beside some missions in the original 128 MB memory pool. Build 5 raises the pool to 256 MB, which by the mission sizes should be enough for every mission, even at 7680 x 2160.
+- **Call of Duty 2:** the edit changes the 16:9 ratio and the model detail distance. It also moves the address where the DLL loads, which stops the crash when the graphics options change. **Subtitles:** the original game starts each line at a fixed distance from the left edge of the screen, which is the far left at 32:9. At the player's request, build 3 changes that setting so they sit near the middle, where 4:3 has them. **Known fault in build 3:** at 32:9, **Restore original** leaves the subtitles in the middle. The next build is meant to fix that.
 - **Source and full notes:** [Call of Duty (2003)](../experiments/COD1-test/README.md), [United Offensive](../experiments/UO-test/README.md) and [Call of Duty 2](../experiments/COD2-test/README.md).
 
 - [x] Build a first test version of each for the player. All three edit the game's own DLL files.
 - [x] Player tries each game. All three had problems with 5120 x 1440.
 - [x] Find out why 5120 x 1440 cannot be selected in the first two games, and why Call of Duty 2 crashes.
-- [x] Research whether editing the game DLLs is the right approach. Yes for now, together with the settings. A separate mod is the fallback, for example if the player wants subtitles and movies fixed too. Do not work around the games' protection.
+- [x] Research whether editing the game DLLs is the right approach. Yes for now, together with the settings. A separate mod is the fallback, for example if the player wants movies fixed too. Do not work around the games' protection.
 - [x] Make new test builds for the player.
-- [ ] Player tests build 2 of each game: the menu fits the screen, the compass is round and nothing looks stretched. In Call of Duty 2, change a video setting last, after saving.
-- [x] Publish the source. The player asked for it on December 25, 2026. The installers are not downloads.
-- [ ] Decide with the player whether these games are part of 1.0.
+- [x] Player tests Call of Duty (2003) and United Offensive. Build 5 of each passed short tests on December 25, 2026, including saving by hand.
+- [x] Player tests Call of Duty 2. Build 2 passed a short test on December 25, 2026, and build 3 passed later that day.
+- [x] Player decides where the Call of Duty 2 subtitles go. They sit near the middle since build 3, confirmed by the player.
+- [x] In Call of Duty 2, change a graphics option and apply it. This crashed the unmodified game. The player reported no crash with build 3.
+- [ ] Player plays Call of Duty (2003), United Offensive and Call of Duty 2 from start to finish at some point, then mark **Full campaign Tested** for each.
+- [ ] Make **Restore original** put the Call of Duty 2 subtitles back. Build 3 leaves them in the middle at 32:9.
+- [ ] Improve the three installers for other screen sizes. Started on December 25, 2026. A new build needs its own in-game test before it replaces the released one.
+- [x] Ask the player whether these three games should get downloads. On December 25, 2026 they asked for installers in the release for every fix confirmed in game.
+- [x] Publish the source. The player asked for it on December 25, 2026.
+- [x] Decide with the player whether these games are part of 1.0. All three are.
 
 ## Modern Warfare 3
 
@@ -91,16 +110,19 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 - [x] Build a version that changes stored numbers only.
 - [x] Player tests a death with it. The game kept running in the same place, and the log shows the ratio and HUD margin were applied.
 - [x] Publish it in place of the EXE patch.
-- [ ] Player finishes the campaign with the mod installed, then mark **Full campaign Tested** in the README and release tables. The playthrough is in progress.
-- [ ] Along the way, note deaths, level changes and a switch between fullscreen and windowed.
+- [x] Player finishes the campaign with the mod installed. They reported it finished on December 25, 2026.
+- [x] Player says whether anything else looked wrong. They said the black characters below were all, so **Full campaign Tested** is ticked in the README and release tables.
+- [x] Black characters in the "Victor Charlie" tunnels. This matches an old bug in the game itself that players reported without this mod, so there is nothing to fix here.
+- [ ] Optional: check a switch between fullscreen and windowed. The player has not reported on it.
 - [x] Ask how the HUD looks. The player said on December 25, 2026 that the whole HUD works well so far.
 - [x] Off-center pop-up text. The player reported on December 25, 2026 that it is fixed with the released mod.
 
 ## Black Ops II
 
 - [x] Build a DLL version that leaves `t6sp.exe` original. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md).
-- [ ] Player tests `BO2-DLL-test-installer.exe`. Check that the game starts and stays open, then the picture, HUD, menus and a cutscene.
-- [ ] If the HUD is wrong, use the log from that run to look for a fix that only changes stored numbers.
+- [x] Player tests `BO2-DLL-test-installer.exe`. On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good.
+- [x] Release the installer, at the player's request.
+- [ ] Player finishes the campaign, then mark **Full campaign Tested**. Look at a cutscene on the way.
 
 ## Advanced Warfare
 

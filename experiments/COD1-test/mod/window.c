@@ -20,6 +20,7 @@ static struct {
     int (__stdcall *EnumDisplaySettingsA)(const char *, unsigned, void *);
 } u;
 static int ready;
+enum { POOL = 256 }; /* MB, as in Settings.cs. Enough for the largest mission and 7680x2160. */
 
 static int value(const char *name)
 {
@@ -117,6 +118,19 @@ static void borderless(int width, int height)
     log_text("Frame removed");
 }
 
+/* The engine's memory pool in MB. The original 128 is too small for the picture it takes when the player
+   saves at a high resolution. It is made once, at the start, so a new value counts from the next start.
+   uw_pool keeps what this run really has; shot.c goes by that. */
+static void pool(void)
+{
+    int now = value("com_hunkmegs");
+    if (!value("uw_pool")) set("uw_pool", now > 0 ? now : 128);
+    log_int("Memory pool", value("uw_pool"));
+    if (uw_preset.w <= 0 || now <= 0 || now >= POOL) return;
+    set("com_hunkmegs", POOL);
+    log_int("Memory pool from the next start", POOL);
+}
+
 /* Called once, right after the menu DLL asks for the screen size. */
 void window_start(int width, int height)
 {
@@ -126,6 +140,7 @@ void window_start(int width, int height)
     log_int("Wanted width", uw_preset.w); log_int("Wanted height", uw_preset.h); log_int("Borderless wanted", uw_preset.borderless);
     log_int("r_mode", value("r_mode")); log_int("r_fullscreen", value("r_fullscreen"));
     log_int("r_customwidth", value("r_customwidth")); log_int("r_customheight", value("r_customheight")); log_int("cg_fov", value("cg_fov"));
+    pool();
     ready = functions();
     if (ready) {
         aware = dpi();

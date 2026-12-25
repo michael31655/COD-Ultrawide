@@ -40,8 +40,8 @@ $edits = @(
   @('            Game.Change(current, selection);', '            Game.Change(current, selection, borderless.Checked);'),
   @('            list.SelectedIndex = current >= 0 ? current : Game.Preferred();', '            list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             borderless.Checked = Game.Borderless;'),
-  @('Text = "Advanced Warfare Ultrawide";', 'Text = "Call of Duty Ultrawide - TEST BUILD 2";'),
-  @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"CALL OF DUTY   /   2003     \u2022     CAMPAIGN     \u2022     TEST BUILD 2"'),
+  @('Text = "Advanced Warfare Ultrawide";', 'Text = "Call of Duty Ultrawide - TEST BUILD 5";'),
+  @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"CALL OF DUTY   /   2003     \u2022     CAMPAIGN     \u2022     TEST BUILD 5"'),
   @('            backupStatus.ForeColor = current >= 0 ? Lime : Color.White;
             backupStatus.Text = current >= 0
                 ? "Mod installed    /    hid.dll" : "Mod not installed    /    s1_sp64_ship.exe is never changed";

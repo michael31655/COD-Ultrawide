@@ -89,8 +89,8 @@ OldBuild; $d = Call Detect; $r = Call Change @([int]$d, [int]-1, $false); Check 
 
 # The settings file
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null
-$want = $cfg; foreach ($p in @(@('r_mode','-1'), @('r_customwidth','5120'), @('r_customheight','1440'), @('r_fullscreen','1'), @('r_ignorehwgamma','1'))) { $want = $want -replace "(?m)^seta $($p[0]) ""[^""]*""", "seta $($p[0]) ""$($p[1])""" }
-Check 'only the five lines change' ((Cfg) -ceq $want -and $want -cne $cfg); Check 'the former file is kept as a copy' ([IO.File]::ReadAllText("$cfgFile.before-ultrawide", $latin) -ceq $cfg)
+$want = $cfg; foreach ($p in @(@('r_mode','-1'), @('r_customwidth','5120'), @('r_customheight','1440'), @('r_fullscreen','1'), @('r_ignorehwgamma','1'), @('com_hunkmegs','256'))) { $want = $want -replace "(?m)^seta $($p[0]) ""[^""]*""", "seta $($p[0]) ""$($p[1])""" }
+Check 'only the six lines change' ((Cfg) -ceq $want -and $want -cne $cfg); Check 'the former file is kept as a copy' ([IO.File]::ReadAllText("$cfgFile.before-ultrawide", $latin) -ceq $cfg)
 PutCfg (((Cfg) + "bind K ""+melee""`n") -replace 'seta r_mode "-1"', 'seta r_mode "8"')
 Check 'another mode picked in the game is noticed' ((Call Detect) -eq $last -and (Prop SettingsChanged) -and !(Prop Outdated))
 Call Change @([int]$last, [int]-1, $false) | Out-Null
@@ -107,6 +107,12 @@ foreach ($form in @(@('Windows line ends', $cfg.Replace("`n", "`r`n")), @('odd c
   @('a line twice', ($cfg + "seta r_mode ""6""`n")), @('no quotes, tabs', $cfg.Replace('seta r_mode "10"', "seta`tr_mode`t10")))) {
   Reset; PutCfg $form[1]; $r = Call Change @([int]-1, [int]$last, $false); $ok = $null -eq $r -and (Call Detect) -eq $last -and !(Prop SettingsChanged); Call Change @([int]$last, [int]-1, $false) | Out-Null
   Check "settings file, $($form[0]): round trip $r" ($ok -and (Cfg).TrimEnd("`n") -ceq $form[1].TrimEnd("`n")) }
+# The game's memory pool
+Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; Check 'pool is 256' ((Val 'com_hunkmegs') -eq '256'); PutCfg ((Cfg) -replace 'com_hunkmegs "256"', 'com_hunkmegs "128"'); Check 'a smaller pool is noticed' ((Call Detect) -eq $last -and (Prop SettingsChanged))
+Call Change @([int]$last, [int]$last, $false) | Out-Null; Check 'and set again' ((Val 'com_hunkmegs') -eq '256' -and (Call Detect) -eq $last -and !(Prop SettingsChanged)); Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'undo gives 128' ((Cfg) -ceq $cfg)
+Reset; $big = $cfg -replace 'com_hunkmegs "128"', 'com_hunkmegs "512"'; PutCfg $big; Call Change @([int]-1, [int]$last, $false) | Out-Null; Check 'a larger pool of the player''s own stays' ((Val 'com_hunkmegs') -eq '512' -and (Call Detect) -eq $last -and !(Prop SettingsChanged)); Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'also after undo' ((Cfg) -ceq $big)
+Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; $six = [IO.File]::ReadAllText("$Work\$record"); [IO.File]::WriteAllText("$Work\$record", ($six -replace "com_hunkmegs[^\n]*\n", '')); PutCfg ((Cfg) -replace 'com_hunkmegs "256"', 'com_hunkmegs "128"')
+Check 'settings of build 3 are recognised' ($six -match 'com_hunkmegs' -and (Call Detect) -eq $last -and (Prop SettingsChanged)); $r = Call Change @([int]$last, [int]$last, $false); Check "and completed $r" ($null -eq $r -and (Val 'com_hunkmegs') -eq '256' -and [IO.File]::ReadAllText("$Work\$record") -ceq $six); Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'undo after that' ((Cfg) -ceq $cfg)
 Reset; (Get-Item $cfgFile).IsReadOnly = $true; $r = "$(Call Change @([int]-1, [int]$last, $false))"; Check "read-only settings file: $r" ($r -like 'ERR config.cfg is read-only*' -and (Original) -and (Cfg) -ceq $cfg -and (Hash $record) -eq 'none')
 Reset; $lock = [IO.File]::Open($cfgFile, 'Open', 'Read', 'Read'); $r = "$(Call Change @([int]-1, [int]$last, $false))"; $lock.Close(); Check 'settings file in use' ($r -like 'ERR Windows would not open config.cfg*' -and (Original))
 Reset; $script:layerFails = $true; $r = "$(Call Change @([int]-1, [int]$last, $false))"; Check "a late failure puts everything back: $r" ($r -like 'ERR *registry refused*' -and (Original) -and (Cfg) -ceq $cfg -and (Hash $record) -eq 'none')

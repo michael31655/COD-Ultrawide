@@ -6,11 +6,11 @@ import hashlib, os, struct, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = {
     'uo_cgamex86.dll': dict(
-        define='CG', sources=('hook', 'text'), size=520192, sha='38F65A0DFB63B69B2029524C8A7445256BF6281BD338213C4CEDFF17B30E4E9B',
+        define='CG', sources=('hook', 'text', 'msg', 'cross', 'shot'), size=520192, sha='38F65A0DFB63B69B2029524C8A7445256BF6281BD338213C4CEDFF17B30E4E9B',
         entry=0x30029EE0, sysptr=0x3006E980,
-        symbols=dict(h_scale_x=0x3024B740, h_white=0x3024E4B0, h_view=0x30275EB0, h_crosshair=0x300117D0,
+        symbols=dict(h_scale_x=0x3024B740, h_white=0x3024E4B0, h_weapon=0x30275DF0, h_weapons=0x3013D478, h_entities=0x3027B740, h_mounted=0x3026DF88, game_scope=0x300110B0, h_view=0x30275EB0, h_crosshair=0x300117D0,
                      h_weapon_select=0x300339A0, h_objectives=0x30026FF0, h_owner_draw=0x30025690),
-        calls={0x30013363: ('h_crosshair', 'w_crosshair'), 0x3001338C: ('h_weapon_select', 'w_weapon_select'),
+        calls={0x30011942: ('game_scope', 'cross_scope'), 0x30013363: ('h_crosshair', 'w_crosshair'), 0x3001338C: ('h_weapon_select', 'w_weapon_select'),
                0x300133A5: ('h_objectives', 'w_objectives')},
         # A stored absolute address: same place, new target. Its relocation still applies.
         pointers={0x30022152: ('h_owner_draw', 'w_owner_draw')}),

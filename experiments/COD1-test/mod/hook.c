@@ -17,6 +17,11 @@ int g_ret = 0;
 int text_draw(float x, float y, int font, float scale, const float *color, const char *s, float adjust, int limit, int style);
 int text_draw_cursor(float x, float y, int font, float scale, const float *color, const char *s, int cursor, int ch, int limit, int style, int blink);
 void text_font(const char *name, int size, void *info);
+int msg_add(int kind, const char *s, int time, int width);
+void msg_draw(int kind, int x, int y, float alpha);
+void cross_begin(char *hand, char **weapons, const unsigned char *entities, int stride, int number, int center);
+void cross_end(void);
+int shot_skip(const char *command);
 void text_nums(int n_width, int n_pic, int n_color, int n_shader);
 
 static float f(int v) { union { int i; float f; } u; u.i = v; return u.f; }
@@ -92,6 +97,9 @@ __attribute__((used)) int route(int *a)
 #ifdef UI_H
     if (a[0] == N_PIC) window_later();
 #endif
+#ifdef CGAME
+    if (a[0] == N_COMMAND && shot_skip((const char *)a[2])) { g_ret = 0; return 1; }
+#endif
     if (g_k <= 1) return 0;
     x = a[1]; w = a[3];
     switch (a[0]) {
@@ -121,6 +129,21 @@ __attribute__((used)) int route(int *a)
         scene((int *)a[1]);
         return 1;
 #endif
+#ifdef CGAME
+    /* Messages, bold messages, subtitles. The lists are still drawn by the engine too: they hold what was left to it. */
+    case 2: case 3:
+        g_ret = 0;
+        return msg_add(a[0] - 2, (const char *)a[1], 0, a[2]);
+    case 4:
+        g_ret = 0;
+        return msg_add(2, (const char *)a[1], a[2], a[3]);
+    case 0x1c: case 0x1d:
+        msg_draw(a[0] - 0x1c, a[1], a[2], f(a[3]));
+        return 0;
+    case 0x1f:
+        msg_draw(2, a[1], a[2], f(a[3]));
+        return 0;
+#endif
     case N_TEXT:
         g_ret = 0;
         return text_draw(f(a[1]), f(a[2]), a[3], f(a[4]), (float *)a[5], (const char *)a[6], f(a[7]), a[8], a[9]);
@@ -148,10 +171,12 @@ __asm__(
 void crosshair(void)
 {
     float old = XSCALE;
+    cross_begin(WEAPON, WEAPONS, ENTITIES, 0x178, MOUNTED, 0xf0);
     XSCALE = old / g_k;
     g_raw = 1;
     CROSSHAIR();
     g_raw = 0;
+    cross_end();
     XSCALE = old;
 }
 

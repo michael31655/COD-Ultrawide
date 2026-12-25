@@ -66,7 +66,10 @@ def state(d, spread, scope, kind, fovx):
     d.w32(A(0x3011e0b0), 0); d.w32(A(0x3011e124), 0); d.w32(A(0x3011e0c0), 0); d.w32(A(0x3011e42c), 0); d.w32(A(0x301029ac), 1); d.w32(A(0x301e832c), 0); d.w32(A(0x3011e158), 0)
     d.wf(A(0x30104c88), 1.0); d.w32(A(0x3010510c), 0); d.wf(A(0x3011e15c), 1.0 if scope else 0.0); d.w32(A(0x30125610), 0); d.wf(A(0x30108828), .1)
     d.w32(A(0x3010b8a8), d.alloc(bytes(64))); d.w32(A(0x3010a20c), 1)
-for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080)):
+def larger(h, *sizes):         # crosshair pictures look as they did at 1024x768; near a whole number, exactly that
+    s = h / 768; s = round(s) if abs(s - round(s)) < .2 else s
+    return [int(v * max(s, 1) + .5) for v in sizes]
+for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080), (1720, 720)):
   for base in (None, 0x20000000):
     tag = '%dx%d%s' % (w, h, ' moved' if base else ''); w43 = h * 4 // 3; pad = (w - w43) / 2; k = w / w43
     P = Game(PC, SC, w, h, base=base); O = Game(OC, None, w43, h)
@@ -76,10 +79,26 @@ for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080
         for d in (P, O):
             state(d, spread, False, 0, 80.0)
             if bars: d.w32(d.a(0x3011e124), 0x20000)
+            W = d.r32(d.a(0x30125668))[0]
+            if d is O: d.w32(W + 0xf0, *larger(h, 32, 12))
             ev.append(d.go(d.sym['crosshair'] if d is P else 0x3000ff00))
         p, o = ev; check(tag + ' %s drawn' % label, len(o) >= (2 if bars else 4) and len(p) == len(o), (p, o))
+        check(tag + ' weapon data put back', P.r32(P.r32(P.a(0x30125668))[0] + 0xf0, 3) == (32, 12, 4))
         for a, b in zip(p, o): check(tag + ' ' + label, a[0] == b[0] and near(a[1][:4], [b[1][0] + pad] + list(b[1][1:4])), (a, b))
         check(tag + ' scale put back', near(P.rf(P.a(0x300fe9a0)), [w / 640]))
+    # a mounted gun, with its own weapon data and with the same as the gun in hand
+    for own in (True, False):
+        ev = []
+        for d in (P, O):
+            state(d, 2.0, False, 0, 80.0); W = d.r32(d.a(0x30125668))[0]
+            T = d.alloc(bytes(d.mu.mem_read(W, 0x400))) if own else W
+            if own: d.w32(T + 0xf0, 20, 10)
+            if d is O: d.w32(T + 0xf0, *larger(h, *((20, 10) if own else (32, 12))))
+            d.w32(d.a(0x300ceb8c), d.alloc(struct.pack('<3I', 0, W, T))); d.w32(d.a(0x3011e124), 0x4000); d.w32(d.a(0x3011e414), 70); d.w32(d.a(0x3012adc0) + 70 * 0x178, 0x02000000)
+            ev.append((d.go(d.sym['crosshair'] if d is P else 0x3000ff00), d.r32(T + 0xf0, 2)))
+            d.w32(d.a(0x3011e124), 0); d.w32(d.a(0x3011e414), 0x7ff)
+        (p, kept), (o, _) = ev; check(tag + ' mounted gun drawn', len(o) == len(p) >= 1 and kept == ((20, 10) if own else (32, 12)), (p, o, kept))
+        for a, b in zip(p, o): check(tag + ' mounted gun', near(a[1][:4], [b[1][0] + pad] + list(b[1][1:4])), (a, b))
     # scope: circle as in 4:3, sides filled to the real screen edges, lines the same
     for kind in range(5):
         ev = []

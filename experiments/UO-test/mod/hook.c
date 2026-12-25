@@ -14,6 +14,11 @@ int g_ret;
 static float side; /* width of the area beside the 4:3 picture, in pixels */
 
 extern Sys h_sysptr;
+int msg_add(int kind, const char *s, int time, int width);
+void msg_draw(int kind, int x, int y, float alpha);
+void cross_begin(char *hand, char **weapons, const unsigned char *entities, int stride, int number, int center);
+void cross_end(void);
+int shot_skip(const char *command);
 void text_nums(int width, int pic, int color, int shader);
 void text_font(const char *name, int size, void *info);
 int text_draw(float x, float y, int font, float scale, const float *color, const char *s, float adjust, int limit, int style);
@@ -21,7 +26,8 @@ int text_draw_cursor(float x, float y, int font, float scale, const float *color
 
 #ifdef CG
 enum { CONFIG = 0x50, COLOR = 0x4a, PIC = 0x4b, GRADIENT = 0x4c, TURNED = 0x4d, QUAD = 0x4e, TEXT = 0x37, CURSOR = 0x38,
-       WIDTH = 0x35, FONT = 0x34, SHADER = 0x31, SCENE = 0x47 };
+       WIDTH = 0x35, FONT = 0x34, SHADER = 0x31, SCENE = 0x47,
+       COMMAND = 0xfb }; /* console command: 0, text */
 #else
 enum { CONFIG = 0x33, COLOR = 0x22, PIC = 0x23, TEXT = 0x39, CURSOR = 0x3a, WIDTH = 0x37, FONT = 0x36, SHADER = 0x1a };
 #endif
@@ -40,6 +46,9 @@ static void config(const char *c) /* the engine just filled in its screen descri
 
 #ifdef CG
 extern float h_scale_x;             /* pixels per 640-unit, horizontally */
+extern char *h_weapon, **h_weapons; /* the weapon in hand, all weapons */
+extern unsigned char h_entities[];  /* the byte at 3 of each entry is its weapon */
+extern int h_mounted;               /* the entry of the mounted gun in use */
 extern int h_white;                 /* the solid color image */
 extern char h_view[];               /* the player's view, also used for the sky */
 extern void h_crosshair(void), h_weapon_select(void);
@@ -71,14 +80,17 @@ static int scene(Scene *live)
     return g_sys(SCENE, &s);
 }
 
+
 void w_crosshair(void)
 {
     float old = h_scale_x;
+    cross_begin(h_weapon, h_weapons, h_entities, 0x188, h_mounted, 0x110);
     h_scale_x = old / g_k;
     raw = 1;
     h_crosshair();
     raw = 0;
     h_scale_x = old;
+    cross_end();
 }
 
 void w_weapon_select(void)
@@ -138,8 +150,26 @@ int hook_c(Arg *a)
 #ifdef UI
     if (a[0].i == PIC) window_later();
 #endif
+#ifdef CG
+    if (a[0].i == COMMAND && shot_skip(a[2].p)) { g_ret = 0; return 1; }
+#endif
     if (g_k <= 1.001f) return 0;
     switch (a[0].i) {
+#ifdef CG
+    /* Messages, bold messages, subtitles. The lists are still drawn by the engine too: they hold what was left to it. */
+    case 2: case 3:
+        g_ret = 0;
+        return msg_add(a[0].i - 2, a[1].p, 0, a[2].i);
+    case 4:
+        g_ret = 0;
+        return msg_add(2, a[1].p, a[2].i, a[3].i);
+    case 0x1c: case 0x1d:
+        msg_draw(a[0].i - 0x1c, a[1].i, a[2].i, a[3].f);
+        return 0;
+    case 0x1f:
+        msg_draw(2, a[1].i, a[2].i, a[3].f);
+        return 0;
+#endif
     case TEXT:
         g_ret = 0;
         return text_draw(a[1].f, a[2].f, a[3].i, a[4].f, a[5].p, a[6].p, a[7].f, a[8].i, a[9].i);

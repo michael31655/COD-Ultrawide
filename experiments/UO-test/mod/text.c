@@ -75,6 +75,13 @@ static int pick(int font, float s)
     return s >= .55f ? F_EXTRA : s >= .4f ? F_BIG : F_NORMAL;
 }
 
+/* In 640x480 units, with the font the engine would take. */
+float text_width(int font, float scale, const char *s)
+{
+    const Font *f = fonts[pick(font, scale * g_h / 480)];
+    return f ? width(f, s, scale, 0) : 0;
+}
+
 static int find(int font, float scale, const char *s, int limit)
 {
     float real = (float)g_sys(n_width, s, font, bits(scale), limit), best = 0, d, tol = real * .03f;
