@@ -35,17 +35,18 @@ $runs = foreach ($v in $cases) {
     Remove-Item "$dir\COD-Ultrawide-BO2.log" -ErrorAction SilentlyContinue
     $p = New-Object Diagnostics.ProcessStartInfo "$dir\standin.exe", $letter
     $p.UseShellExecute = $false; $p.CreateNoWindow = $true; $p.RedirectStandardOutput = $true; $p.WorkingDirectory = $dir
-    $run = [Diagnostics.Process]::Start($p)
+    $run = [Diagnostics.Process]::Start($p); $run.PriorityClass = 'BelowNormal'
     [pscustomobject]@{ Case = $v; Dir = $dir; Run = $run; Text = $run.StandardOutput.ReadToEndAsync() }
 }
 foreach ($r in $runs) {
-    if (!$r.Run.WaitForExit($(if ($r.Case -eq 'timeout') { 140000 } else { 40000 }))) { $r.Run.Kill(); throw "Case '$($r.Case)' timed out" }
+    if (!$r.Run.WaitForExit($(if ($r.Case -eq 'timeout') { 140000 } else { 80000 }))) { $r.Run.Kill(); throw "Case '$($r.Case)' timed out" }
     "=== case '$($r.Case)' exit $($r.Run.ExitCode)"; $r.Text.Result
     $log = "$($r.Dir)\COD-Ultrawide-BO2.log"
-    if (Test-Path $log) { '--- log'; Get-Content $log } else { '--- no log' }
+    if (Test-Path $log) { '--- log'; Get-Content $log | ForEach-Object { if ($_.Length -gt 150) { $_.Substring(0, 150) + '...' } else { $_ } } } else { '--- no log' }
     $expect = switch ($r.Case) {
         '' { 'Ratio set.', '16:9 already copied into game data: 0', 'code references to the ratio: 1 0x004F0001', 'Game window 5120 x 1440,', 'size pairs in game data: 1',
-             'from 0x00FFFFB0:', 'size pairs stored as decimals: 1', 'from 0x040DDC0C:', 'window ratio in game data: 1', 'The game closed.' }
+             'from 0x00FFFFB0:', 'size pairs stored as decimals: 1', 'from 0x040DDC0C:', 'window ratio in game data: 1', 'size pairs stored as decimals: 25',
+             'from 0x010FFFB0:', 'from 0x011004D8:', 'safeArea_horizontal: 1', 'The game closed.' }
         'ratio' { 'Nothing was changed.' }
         'timeout' { 'within two minutes. Nothing was changed.' }
     }

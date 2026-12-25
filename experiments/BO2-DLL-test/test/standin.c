@@ -37,7 +37,12 @@ static void show(int w, int h) /* far outside every screen, so nobody sees it */
     ShowWindow(window, SW_SHOWNOACTIVATE);
     L(0x1000000)[0] = w; L(0x1000000)[1] = h; F(0x1000000)[2] = (float)w / h;
     F(0x40DDC5C)[0] = w; F(0x40DDC5C)[1] = h; /* the very end of the game's data */
+    L(0x1200000)[0] = 0xA1E0A4; F(0x1200000)[6] = 0.85f; /* a made-up setting */
     pump(3500);
+    for (i = 0; i < 12; i++) { F(0x1100000 + i * 120)[0] = w; F(0x1100000 + i * 120)[1] = h; F(0x1100000 + i * 120)[4] = w; F(0x1100000 + i * 120)[5] = h; }
+    pump(46000); /* a mission has loaded: twelve HUD records that were not there before */
+    for (i = 0; i < 12; i++) L(0x1100000 + i * 120)[0] = L(0x1100000 + i * 120)[1] = L(0x1100000 + i * 120)[4] = L(0x1100000 + i * 120)[5] = 0;
+    L(0x1200000)[0] = L(0x1200000)[6] = 0;
     DestroyWindow(window);
 }
 

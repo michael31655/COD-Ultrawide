@@ -17,8 +17,8 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Advanced Warfare (2014)](docs/AW.md) | `s1_sp64_ship.exe` | Confirmed in game at 5120 x 1440, including the HUD. Installs a mod file |
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | DLL build awaiting the player's test |
 | [Infinite Warfare (2016)](docs/TODO.md#infinite-warfare) | `iw7_ship.exe` (shared) | DLL build awaiting the player's test |
-| [Modern Warfare Remastered (2017)](docs/TODO.md#modern-warfare-remastered) | `h1_sp64_ship.exe` | Being researched. No method chosen, no test build yet |
-| [Call of Duty: WWII (2017)](docs/TODO.md#call-of-duty-wwii) | Not checked yet | Being researched. It has some ultrawide support, so it may not need a fix |
+| [Modern Warfare Remastered (2017)](docs/TODO.md#modern-warfare-remastered) | `h1_sp64_ship.exe` | DLL build awaiting the player's test |
+| [Call of Duty: WWII (2017)](docs/WWII.md) | `s2_sp64_ship.exe` | Researched. The player tries it without a mod first, because it may not need a fix |
 
 The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation. The [to-do list](docs/TODO.md) covers the 1.0 target and the open work on each game.
 
@@ -30,11 +30,13 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **The player is playing Black Ops now, with the released mod at 32:9.** On December 25, 2026 they reported that the whole HUD is working well so far, which was the last thing Black Ops needed for 1.0. The pop-up text that sat off-center before is also fixed for them. The campaign is not finished yet, so **Full campaign Tested** stays unchecked. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
 
-**Three older games were added on December 25, 2026:** Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). The player asked for research into whether an EXE patch or a DLL suits each one, and then for test builds. Each one now has a test build. See the note below. [Modern Warfare Remastered](docs/TODO.md#modern-warfare-remastered) was added the same day, because it does not appear to support 32:9, and is being researched in the same way. [Call of Duty: WWII](docs/TODO.md#call-of-duty-wwii) is also being researched, to find out whether it needs a fix at all. Keep it out of the README and release tables until that is known.
+**Three older games were added on December 25, 2026:** Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). The player asked for research into whether an EXE patch or a DLL suits each one, and then for test builds. Each one now has a test build. See the note below. [Modern Warfare Remastered](docs/TODO.md#modern-warfare-remastered) was added the same day, because it does not appear to support 32:9, and now has a DLL test build. [Call of Duty: WWII](docs/WWII.md) was researched too. Its files cannot show whether it needs a fix, so the player tries it without a mod first. Keep it out of the README and release tables until that is known.
 
-**The notes and the source for three DLL test builds are on `main`.** The builds are for Black Ops II, Infinite Warfare and Black Ops III. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
+**The notes and the source for seven test builds are on `main`.** Four add a DLL: Black Ops II, Infinite Warfare, Black Ops III and Modern Warfare Remastered. Three edit the game's own DLL files: Call of Duty (2003), United Offensive and Call of Duty 2. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
 
-**Ready for the player's test: Call of Duty (2003), United Offensive and Call of Duty 2 (not published).** All three edit the game's own unpacked DLL files, with a `.bak` backup and a one-click undo. They add no DLL and do not change the EXE. The three EXEs are packed and contain a Steam ownership check, so leave them alone and do not unpack them. The installers are in the game folders and have not been run in a game, so whether the games accept the edited files is unknown. The source and full notes are only on the player's PC, in `COD1-test`, `UO-test` and `COD2-test` under `experiments`. Ask the player before pushing them. See the [to-do list](docs/TODO.md#first-three-games).
+**Ready for the player's test: Call of Duty (2003), United Offensive and Call of Duty 2 (source only, no download).** All three edit the game's own unpacked DLL files, with a `.bak` backup and a one-click undo. They add no DLL and do not change the EXE. The three EXEs are packed and contain a Steam ownership check, so leave them alone and do not unpack them. The installers are in the game folders and have not been run in a game, so whether the games accept the edited files is unknown. Source and full notes are in [COD1-test](experiments/COD1-test/README.md), [UO-test](experiments/UO-test/README.md) and [COD2-test](experiments/COD2-test/README.md). See the [to-do list](docs/TODO.md#first-three-games).
+
+**Ready for the player's test: Modern Warfare Remastered DLL build (source only, no download).** The installer adds `hid.dll` and has only been tested on a stand-in program and on copies. It has never run in the real game. The player's first step is the campaign without the mod at 5120 x 1440 on Auto. If that looks wrong, the next step is **Check only**, which writes a log and changes nothing. Choose 32:9 only if that log supports it. State the ban risk in any steps. Design, test plan and log guide are in [experiments/MWR-DLL-test](experiments/MWR-DLL-test/README.md).
 
 **The World at War source and patcher are on `main`, and the v1.0.0 download was replaced with the same build on December 24, 2026.** The Steam version refuses an edited EXE with `Application load error 3:0000065432`. The tool now installs a small mod file, `faultrep.dll`, that sets the ratio as the game starts. The EXE is never edited. The player confirmed it in game on December 24, 2026. Read the [WaW handoff](docs/WaW.md) before changing anything.
 
@@ -48,7 +50,9 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 - **Checked:** the DLL in a stand-in 32-bit program with the game's memory layout, 49 installer checks on copies, and separate reviews of the DLL and the installer. The problems they found were fixed.
 - **Not checked:** the real game. The HUD, menus and movies may still be wrong, because the HUD is drawn by Lua scripts.
-- **Installer:** `BO2-DLL-test-installer.exe`, SHA-256 `AD72376F...`, copied to the game folder but not run.
+- **Reviewed again on December 25, 2026:** no code changes and one 4-byte write to stored data, the same kind of change that survives in the Black Ops mod. Installing, updating and undoing left a scratch copy of the game files identical.
+- **Installer:** the current one is test build 2, `experiments/BO2-DLL-test/bin/BO2-DLL-test-installer.exe`, SHA-256 `E4FB3927...`. It changes only the log. The game folder still has test build 1, `AD72376F...`, not run. Replace it before the player's test, after asking and with the games closed.
+- **Test early:** load a saved game and die in the first few minutes, because that is where the Black Ops HUD edit failed.
 - **After the test:** read `COD-Ultrawide-BO2.log` in the game folder and the exit code in Steam's `logs/gameprocess_log.txt`. If the game refuses to start or closes itself, stop there and do not work around the protection.
 
 **Ready for the player's test: Infinite Warfare DLL build (source only, no download).** The player asked for another game's test build on December 24, 2026. Source, design, log guide and tests are in [experiments/IW-DLL-test](experiments/IW-DLL-test/README.md). The installer adds `dsound.dll`, which uses the Advanced Warfare method. `iw7_ship.exe` stays original.
@@ -77,11 +81,12 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 4. Have the player test the Black Ops III DLL build with the plan above.
 5. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.
 6. Have the player test the Call of Duty (2003), United Offensive and Call of Duty 2 builds. Start with Call of Duty (2003), because United Offensive uses the same method. The player has not said when.
-7. The player plans to play Call of Duty 4, World at War and Ghosts from start to finish at some point and will check the HUD again then. Call of Duty 4 and World at War were not installed on December 25, 2026, so reinstall them first.
-8. At the next World at War rebuild, remove "Experimental" from its window title and file details, and update the title check in `tests/test-backup.ps1`.
-9. Ask the player whether Advanced Warfare's menus are readable in borderless mode. See the [to-do list](docs/TODO.md#advanced-warfare).
-10. In a future release, after 1.0, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
-11. When convenient, run the full suite on Windows, which needs PowerShell 7. The released World at War EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
+7. The player tries Modern Warfare Remastered and Call of Duty: WWII without a mod at 5120 x 1440 on Auto. They send screenshots of the HUD, the menus and a cutscene, and for WWII the highest field of view it allows. The results decide whether the Remastered test build is needed and whether WWII needs a fix.
+8. The player plans to play Call of Duty 4, World at War and Ghosts from start to finish at some point and will check the HUD again then. Call of Duty 4 and World at War were not installed on December 25, 2026, so reinstall them first.
+9. At the next World at War rebuild, remove "Experimental" from its window title and file details, and update the title check in `tests/test-backup.ps1`.
+10. Ask the player whether Advanced Warfare's menus are readable in borderless mode. See the [to-do list](docs/TODO.md#advanced-warfare).
+11. In a future release, after 1.0, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
+12. When convenient, run the full suite on Windows, which needs PowerShell 7. The released World at War EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
 
 The local project folder is not a Git checkout. To push, clone the repository separately, check that `main` has not moved and copy the changed files in. Git on the player's PC is signed in to GitHub. GitHub CLI and PowerShell 7 are not installed there. To change the release without them, push a one-time GitHub Actions workflow on a temporary branch, check the result and delete the branch.
 

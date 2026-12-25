@@ -15,8 +15,8 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
 | [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
-| [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Being researched | Confirm that 32:9 is missing, then make a test build |
-| [Call of Duty: WWII (2017)](#call-of-duty-wwii) | Being researched | Find out whether it needs a fix at 32:9 |
+| [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Test build ready, not yet run in game | Player tries the game without the mod |
+| [Call of Duty: WWII (2017)](#call-of-duty-wwii) | Researched, may not need a fix | Player tries the game without a mod |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | Not added yet | After Black Ops, the player checks 32:9 in the game |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
@@ -45,12 +45,12 @@ The player asked on December 25, 2026 to add Call of Duty (2003), United Offensi
 - **Call of Duty (2003) and United Offensive:** the edit corrects the view, HUD and menus. Game messages and possibly subtitles stay stretched, because the EXE draws them. The two installers passed a joint test in one folder in every order.
 - **Launch options for those two:** `+set r_mode -1 +set r_customwidth 5120 +set r_customheight 1440`. Leave `cg_fov` at 80, and clear the options before multiplayer.
 - **Call of Duty 2:** the edit changes two stored numbers, the 16:9 ratio and the model detail distance. That it also corrects the HUD is inferred, not proven. In the game, choose 5120x1440 and aspect ratio **Auto**.
-- **Not published:** the source and full notes are only on the player's PC.
+- **Source and full notes:** [Call of Duty (2003)](../experiments/COD1-test/README.md), [United Offensive](../experiments/UO-test/README.md) and [Call of Duty 2](../experiments/COD2-test/README.md).
 
 - [x] For each game, find out whether an EXE patch or a DLL mod is the better method. The answer for all three is an edit of the game's own DLL files.
 - [x] Build a test version of each for the player.
 - [ ] Player tests each build. Start with Call of Duty (2003). If a game refuses to start, undo the change and note the exact error. Do not work around the game's protection.
-- [ ] Ask the player whether to publish the source.
+- [x] Publish the source. The player asked for it on December 25, 2026. The installers are not downloads.
 - [ ] Decide with the player whether these games are part of 1.0.
 
 ## Modern Warfare 3
@@ -125,30 +125,33 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 
 ## Modern Warfare Remastered
 
-The player asked on December 25, 2026 to add this remaster of Call of Duty 4 if it does not support 32:9. It came out in November 2016 alongside Infinite Warfare, and on its own in 2017. **Research has started. No method has been chosen and there is no test build or download yet.** Steam had started downloading the game to the player's PC when this was written.
+The player asked on December 25, 2026 to add this remaster of Call of Duty 4 if it does not support 32:9. It came out in November 2016 alongside Infinite Warfare, and on its own in 2017. **A DLL test build is ready. It has only been tested on a stand-in program and on copies, never in the real game, and there is no download.** See the [test build notes](../experiments/MWR-DLL-test/README.md).
 
 - **32:9 support:** probably missing. In a [November 2022 Steam discussion](https://steamcommunity.com/app/393080/discussions/0/5239403117933363918/) a player said 21:9 is the widest setting. That is one report, and nobody has checked it in the game for this project.
 - **21:9 support:** [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_Remastered) lists ultrawide as working, with side bars on prerecorded cutscenes.
-- **Files:** Steam app 393080. PCGamingWiki names `h1_sp64_ship.exe` as the single-player EXE.
+- **Method:** the installer adds `hid.dll` beside `h1_sp64_ship.exe` (Steam app 393080, build 4038607) and leaves the EXE original. It changes one stored 21:9 value that is probably the limit. That is inferred from the file, not proven.
+- **Multiplayer:** a separate EXE in the same folder, so it would load the mod file too. Remove the mod before playing it.
 - **Policy risk:** [Activision's policy for this game](https://support.activision.com/call-of-duty--modern-warfare-remastered/articles/call-of-duty-modern-warfare-remastered-security-enforcement-policy) bars software that changes game data on disk or in memory. A first offense brings a permanent online suspension and a stats reset. It does not say whether the campaign is exempt. Similar wording is why Modern Warfare (2019) was left out.
 
-- [ ] Once the game is installed, check at 5120 x 1440 whether 32:9 works without a mod.
-- [ ] Decide with the player whether the policy risk is acceptable.
-- [ ] Find out whether an EXE patch or a DLL is the better method.
-- [ ] Build a test version for the player, for the campaign only.
+- [x] Find out whether an EXE patch or a DLL is the better method. A DLL for now, because only the running game can show whether the value is the right one.
+- [x] Build a test version for the player, for the campaign only.
+- [ ] Player starts the campaign **without the mod** at 5120 x 1440 on Auto, and takes screenshots of the HUD, the pause menu and a cutscene. If it already looks right, no mod is needed.
+- [ ] Decide with the player whether the policy risk is acceptable before installing the mod.
+- [ ] If it looks wrong, player installs **Check only** and sends the log. Try 32:9 only if the log supports it.
 
 ## Call of Duty: WWII
 
-The player asked on December 25, 2026 to research this 2017 game. It is not World at War. **Research has started.** It already has some ultrawide support, so it stays out of the README and release tables until the research shows that it needs a fix. The player plans to download it.
+The player asked on December 25, 2026 to research this 2017 game. It is not World at War. **The research is done as far as the files allow. The next step is a run without a mod.** It already has some ultrawide support, so it stays out of the README and release tables until a run shows that it needs a fix. See the [WWII notes](WWII.md).
 
 - **Field of view:** the [official PC specs](https://uk.gamesplanet.com/community/call-of-duty-wwii-steam-key--3313-1/news_updates/103093-call-of-duty-wwii-final-pc-system-specs-and-pc-options) cap it at 70 on anything wider than 21:9, compared with 95 at 16:9.
 - **HUD and menus:** around launch, players [reported on Steam](https://steamcommunity.com/app/476600/discussions/0/1479857071256870690/) an off-center HUD and black bars in the menus. Nobody has checked for this project whether that is still true.
-- **32:9 support:** not known. No player report at 32:9 was found.
-- **Files:** Steam app 476600.
+- **32:9 support:** probably right for the picture, judging by small stills from one 32:9 video. Not confirmed.
+- **Policy risk:** Activision's policy for this game also bars software that changes game data and does not mention the campaign.
+- **If it needs a fix:** a DLL is the likely method, because the EXE is encrypted on disk.
 
-- [ ] Find out how the campaign looks at 5120 x 1440 without a mod.
-- [ ] Check what Activision's policy says about changing this game's files.
-- [ ] If it needs a fix, add it to the README and release tables, then find out whether an EXE patch or a DLL is the better method.
+- [x] Check what Activision's policy says about changing this game's files.
+- [ ] Player starts the campaign without a mod at 5120 x 1440 on Auto. Note the highest field of view it allows and take screenshots of the main menu, the HUD and a cutscene.
+- [ ] If it needs a fix, add it to the README and release tables, then discuss a DLL test build and the policy risk with the player.
 
 ## Modern Warfare (2019)
 

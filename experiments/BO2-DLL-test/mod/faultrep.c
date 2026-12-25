@@ -105,17 +105,31 @@ static void neighbours(DWORD at, int before, int count)
 /* Lists places in the game's data where value a is directly followed by b, or by anything. */
 static void find(const char *label, DWORD a, DWORD b, BOOL any)
 {
-    DWORD at[8], found = 0, skipped = 0, p, n, i;
+    DWORD at[40], found = 0, skipped = 0, shown = 0, p, n, i;
     for (p = DATA; p < DATA + DATA_SIZE; p += CHUNK)
     {
         n = DATA + DATA_SIZE - p; if (n > CHUNK) n = CHUNK;
         n &= ~3u;
         if (!read(p, buffer, n + 4) && !read(p, buffer, n)) { skipped++; continue; }
         for (i = 0; i < n / 4; i++)
-            if (buffer[i] == a && (any || buffer[i + 1] == b)) { if (found < 8) at[found] = p + i * 4; found++; }
+            if (buffer[i] == a && (any || buffer[i + 1] == b)) { if (found < 40) at[found] = p + i * 4; found++; }
     }
     begin(); add("  %s: %lu", label, found); if (skipped) add(", unreadable blocks %lu", skipped); end();
-    for (i = 0; i < found && i < 8; i++) neighbours(at[i], 20, 40);
+    for (i = 0; i < found && i < 40; i++)
+        if (at[i] + 8 > shown) { neighbours(at[i], 20, 40); shown = at[i] + 80; } /* not already on the last line */
+}
+
+/* The game's own settings. Each one starts with the address of its name. */
+static void settings(void)
+{
+    static const struct { const char *name; DWORD at; } list[] = {
+        { "r_aspectRatio", 0xB1E5C4 }, { "r_aspectRatioWindow", 0xB1E5EC }, { "r_fullscreen", 0xB1A9E8 },
+        { "r_mode", 0xB200C8 }, { "wideScreen", 0xA4FA38 }, { "cg_fov", 0xA77574 }, { "ui_safearea", 0xA1E02C },
+        { "safeArea_horizontal", 0xA1E0A4 }, { "safeArea_vertical", 0xA1E058 },
+        { "safeAreaTweakable_horizontal", 0xA41A24 }, { "safeAreaTweakable_vertical", 0xA41A08 },
+    };
+    int i;
+    for (i = 0; i < (int)(sizeof list / sizeof list[0]); i++) find(list[i].name, list[i].at, 0, TRUE);
 }
 
 /* How many instructions name the ratio's address. Shows whether the game uses it. */
@@ -157,8 +171,11 @@ static void watch(DWORD wanted)
 {
     View logged = { 0, 0, 0 }, pending = { 0, 0, 0 }, now;
     int second, changes = 0;
-    BOOL warned = FALSE;
+    BOOL warned = FALSE, again;
     float w, h, ratio;
+    /* The game places its HUD again when a mission loads, so one look at the menu is not enough. */
+    static const short later[] = { 45, 180, 480, 900, 1500 };
+    int next = 0;
     for (second = 0; second < 1800; second++)
     {
         Sleep(1000);
@@ -166,8 +183,12 @@ static void watch(DWORD wanted)
         now.w = now.h = now.style = 0;
         EnumWindows(each_window, (LPARAM)&now);
         if (!same(&now, &pending)) { pending = now; continue; } /* wait until it has settled */
-        if (same(&now, &logged) || now.w < 640 || now.h < 400 || changes >= 12) continue;
-        logged = now; changes++;
+        if (now.w < 640 || now.h < 400) continue;
+        again = next < 5 && second >= later[next];
+        if (again) next++;
+        else if (same(&now, &logged) || changes >= 12) continue;
+        else changes++;
+        logged = now;
         w = (float)now.w; h = (float)now.h; ratio = w / h;
         begin(); add("Game window %ld x %ld, style 0x%08lX, ratio", now.w, now.h, now.style); add_value(*(DWORD *)&ratio);
         add(", screen as the game sees it %d x %d", GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)); end();
@@ -175,6 +196,7 @@ static void watch(DWORD wanted)
         find("size pairs stored as decimals", *(DWORD *)&w, *(DWORD *)&h, FALSE);
         find("window ratio in game data", *(DWORD *)&ratio, 0, TRUE);
         find("16:9 in game data", STOCK, 0, TRUE);
+        settings();
         say("  done");
     }
     say("Finished watching.");
@@ -217,7 +239,7 @@ static DWORD WINAPI work(void *own)
     DWORD wanted = *(volatile DWORD *)&CodUltrawide.ratio;
     BOOL ready;
     (void)own;
-    begin(); add("Black Ops II ultrawide, DLL test build 1. Selected ratio"); add_value(wanted); end();
+    begin(); add("Black Ops II ultrawide, DLL test build 2. Selected ratio"); add_value(wanted); end();
     timeBeginPeriod(1); /* so that Sleep(1) is one millisecond, not sixteen */
     while (!(ready = unpacked()) && GetTickCount() - started <= 120000) Sleep(1);
     if (!ready) { timeEndPeriod(1); say("The game did not finish starting within two minutes. Nothing was changed."); return 0; }
@@ -278,9 +300,9 @@ BOOL WINAPI DllEntry(HINSTANCE self, DWORD reason, void *process_exit)
     }
     else if (reason == DLL_PROCESS_DETACH && process_exit && supported())
     {
-        static const char closed[] = "The game closed.\r\n"; /* the worker's line buffer may be half full */
-        DWORD done;
-        if (logfile != INVALID_HANDLE_VALUE) WriteFile(logfile, closed, sizeof closed - 1, &done, 0);
+        char text[80]; /* the worker's line buffer may be half full */
+        DWORD done, n = wsprintfA(text, "%lu ms  The game closed. Steam's log has the exit code.\r\n", GetTickCount() - started);
+        if (logfile != INVALID_HANDLE_VALUE) WriteFile(logfile, text, n, &done, 0);
     }
     return TRUE;
 }

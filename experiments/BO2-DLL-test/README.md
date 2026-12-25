@@ -21,6 +21,13 @@ If the game rejects the DLL or closes itself, stop there. Do not look for ways a
 
 In Black Ops the matching value is read when the renderer starts and on a video restart, and Auto uses it for every ratio wider than 16:10. That Black Ops II does the same is an inference, because its code cannot be read on disk.
 
+## Copy protection risk (reviewed December 25, 2026)
+
+- **What crashed Black Ops:** a HUD fix that changed program code. Loading a save after a death ran a check that covers that code.
+- **What this build does:** it writes to the game's memory in one place, once: the 4 bytes of the ratio. The compiled DLL has a single instruction that writes there, and the stand-in confirms that code and all other data stay the same.
+- **Closest evidence:** the released Black Ops mod changes the same kind of number in read-only data, in the same way. It has been through a death, many mission loads and a session of 4 hours 34 minutes.
+- **Still open:** whether Black Ops II checks the area that holds its ratio cannot be seen on disk. Test it early: load a saved game and die in the first few minutes.
+
 ## Not known yet
 
 - Whether the game starts and stays open with the DLL.
@@ -31,8 +38,10 @@ In Black Ops the matching value is read when the renderer starts and on a video 
 
 1. `Ratio set.` and `16:9 already copied into game data: 0` mean the write came early enough, as far as can be seen.
 2. `code references to the ratio` should be at least 1.
-3. Each settled window size lists the size, the style, and where the game keeps its size and ratio. These places are the starting point for a HUD fix that only changes stored numbers.
-4. The last line is `The game closed.` unless Windows ended the process. Compare with the exit code in Steam's `logs/gameprocess_log.txt`.
+3. Each settled window size lists the size, the style, where the game keeps its size and ratio, and its display and safe area settings. The same list is written again after about 45 seconds and 3, 8, 15 and 25 minutes, because the game places its HUD again when a mission loads. These places are the starting point for a HUD fix that only changes stored numbers.
+4. The last line is `The game closed.` with the time, unless Windows ended the process. That line also appears when the copy protection closes the game, so always compare with the exit code in Steam's `logs/gameprocess_log.txt`. `0x8000DEAD` was the copy protection in Black Ops.
+
+Test build 1 listed only eight places, once, shortly after the window opened. That could have missed the HUD in a mission. Test build 2 changes the log only.
 
 ## Online modes
 
