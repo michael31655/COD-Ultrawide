@@ -10,7 +10,7 @@ The menu reads `players2/config.cfg` and defaults to 32:9. The player-tested EXE
 
 ## Full campaign (completed December 24, 2026)
 
-The player reported finishing the campaign from start to finish without issues. Read-only checks before and after showed `iw5sp.exe` in their game folder matching the 32:9 with HUD hash below, so the playthrough used the current patch. **Full campaign Tested** is marked in the README, [release.ps1](../release.ps1) and the release notes.
+The player reported finishing the campaign from start to finish without issues. Read-only checks before and after showed `iw5sp.exe` in their game folder matching the 32:9 with HUD hash below, so the playthrough used the current patch. Steam logged one session of 5 hours 13 minutes that day, which ended with exit code 0. **Full campaign Tested** is marked in the README, [release.ps1](../release.ps1) and the release notes.
 
 This covers 32:9 at 5120 x 1440 only. If a later problem is reported, get the mission name and a screenshot, then the exit code from Steam's `logs/gameprocess_log.txt`.
 

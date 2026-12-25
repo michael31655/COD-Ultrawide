@@ -18,7 +18,7 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 | Current build | `games/WaW/WaW-Ultrawide-patcher.exe`, SHA-256 `9ADABF02E1DBE620DC636E4198AEE5AA2ABCE03F60EDEE5EF92E1853EF2E780B` |
 | Checks passed on that build | On Linux only. 33 real-file (`test-steam.ps1`), 31 synthetic (`test-scanner.ps1`), 10 menu checks with a temporary driver. |
 | Still to run | The test suites on Windows. The source compiles there with `build.ps1`. |
-| In-game result | The player confirmed the patch in game on December 24, 2026. No separate notes on the HUD, aiming or ReShade. The patcher window still says Experimental until the next rebuild. |
+| In-game result | The player confirmed the patch in game on December 24, 2026. The logged run was about 1 minute and closed normally. They do not recall any HUD issues and will check again during a full playthrough at some point. No separate notes on aiming or ReShade. The patcher window still says Experimental until the next rebuild. |
 | GitHub | Source and patcher are on `main`. The v1.0.0 download is this build, verified by SHA-256 on December 24, 2026. |
 
 ## Launch failure

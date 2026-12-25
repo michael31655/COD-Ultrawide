@@ -2,12 +2,12 @@
 
 Work agreed with the player, last checked on December 24, 2026.
 
-**Next:** the player finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops, Black Ops II and Black Ops III tests were waiting for that and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+**Next:** the player is playing Black Ops next, with the released mod. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops II and Black Ops III tests are no longer on hold and can go ahead when the player wants to play them. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
-| [Black Ops (2010)](#black-ops) | Released with the mod file | Longer play |
+| [Black Ops (2010)](#black-ops) | Released with the mod file | **Now:** full playthrough |
 | [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
@@ -30,11 +30,15 @@ Work agreed with the player, last checked on December 24, 2026.
 - [x] Player finishes the campaign with the current patcher installed. They reported on December 24, 2026 that it went from start to finish without issues.
 - [x] Mark **Full campaign Tested** in the README and release tables.
 
-## Longer play for the EXE patches
+## Full playthroughs still to come
 
-An EXE patch is the better method for these games. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll). Modern Warfare 3 is covered by the finished campaign. The logged runs of the other two are short.
+The player plans to play these from start to finish at some point. The logged runs so far are short, 7 minutes at most. Mark **Full campaign Tested** for each one they finish without issues.
 
-- [ ] Play about 30 minutes each of Call of Duty 4 and Ghosts, with a few deaths and a level change.
+- [ ] Call of Duty 4. It is not installed on the player's PC, so it has to be reinstalled first.
+- [ ] World at War.
+- [ ] Ghosts.
+
+Call of Duty 4 and Ghosts keep the EXE patch. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).
 
 ## Black Ops
 
@@ -44,7 +48,8 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 - [x] Build a version that changes stored numbers only.
 - [x] Player tests a death with it. The game kept running in the same place, and the log shows the ratio and HUD margin were applied.
 - [x] Publish it in place of the EXE patch.
-- [ ] Play about 30 minutes or more, with more deaths, a level change and a switch between fullscreen and windowed.
+- [ ] Player finishes the campaign with the mod installed, then mark **Full campaign Tested** in the README and release tables. They are playing it next.
+- [ ] Along the way, note deaths, level changes and a switch between fullscreen and windowed.
 - [ ] Ask how the compass, ammo and skip text look.
 - [ ] Get a screenshot or the wording of the off-center pop-up text. The mod does not fix it. See the [list of prompts](BO1-popups.md).
 

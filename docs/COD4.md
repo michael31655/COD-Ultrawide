@@ -2,7 +2,7 @@
 
 **Confirmed working in game. The player did not specify the resolution or exact build.**
 
-**Still open:** about 30 minutes of play with a few deaths and a level change. The logged run with the current patch was about 2 minutes and closed normally. The EXE patch stays the method for this game. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).
+**Still open:** a full playthrough, which the player plans to do at some point. They do not recall any HUD issues and will check again then. The game is not installed on their PC now. The logged run with the current patch was about 2 minutes and closed normally. The EXE patch stays the method for this game. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).
 
 [Game profile](../games/COD4/COD4-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 

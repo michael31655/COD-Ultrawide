@@ -2,7 +2,7 @@
 
 **Confirmed in game on December 24, 2026.** With the mod installed, the player reported that the game recognizes 5120 x 1440 and that the picture and HUD look right in gameplay. The aspect ratio setting stays on **Auto**, because the menu has no 32:9 option.
 
-**Not yet confirmed:** whether menus are readable in borderless mode, prerecorded movies, other ratios and a full campaign playthrough. The player wants to play borderless, and the stock menus zoomed in too far to read in that mode.
+**Not yet confirmed:** whether menus are readable in borderless mode, prerecorded movies, other ratios and a full campaign playthrough. Movie fixes are saved for a [release after 1.0](TODO.md#version-10). The player wants to play borderless, and the stock menus zoomed in too far to read in that mode.
 
 Target the original Windows Steam campaign, app 209650, build 24781812, `s1_sp64_ship.exe`. The file is 13,877,232 bytes, version 2.0.0.1, SHA-256 `A30A1100F040FF2A248657784ED9CA7173C446614AB4AE5EA24B31BC4CC1FF56`. Steam can allocate a full-size file of zeros while downloading. Never use that file as a baseline.
 

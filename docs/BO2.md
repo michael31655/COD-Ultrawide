@@ -2,7 +2,7 @@
 
 **Experimental. File-tested only.**
 
-A DLL build that leaves `t6sp.exe` original is ready for the player's first test. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The rest of this page describes the older EXE patcher.
+A DLL build that leaves `t6sp.exe` original is ready for the player's first test. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The rest of this page describes the older EXE patcher, which is still the public download. Steam is likely to refuse its edited EXE, because `t6sp.exe` has the same protected layout as [World at War](WaW.md#launch-failure). That has not been tested in game.
 
 [Game profile](../games/BO2/BO2-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
@@ -21,7 +21,7 @@ Place `BO2-Ultrawide-patcher.exe` beside `t6sp.exe`. The game must be closed bef
 
 [SingleOffset.cs](../shared/SingleOffset.cs) uses the signed campaign file. The constants immediately following 16:9 are 16:10 and 4:3. The menu defaults to 32:9. Leave binary profiles, `t6mp.exe` and `t6zm.exe` alone. Reject any unknown file after normalizing the selected ratio.
 
-Next, check the campaign at 16:9 and 32:9 with Auto and Wide 16:9. Compare aiming, field of view, HUD, menus and movies, then confirm launch after restoration.
+Test the DLL build first. If the EXE patcher is ever tested, check the campaign at 16:9 and 32:9 with Auto and Wide 16:9. Compare aiming, field of view, HUD, menus and movies, then confirm launch after restoration.
 
 ## Reproduce the checks
 

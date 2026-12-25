@@ -7,7 +7,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Call of Duty 4 Modern Warfare (2007)](docs/COD4.md) | `iw3sp.exe` | Confirmed working in game |
 | [World at War (2008)](docs/WaW.md) | `CoDWaW.exe` | Confirmed working in game. Installs a mod file |
 | [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | Confirmed working in game. Full campaign completed without issues |
-| [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Confirmed working in game. Installs a mod file |
+| [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Confirmed working in game. Installs a mod file. Full playthrough is next |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD. Full campaign completed without issues |
 | [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Experimental. DLL build awaiting the player's test |
 | [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
@@ -15,13 +15,15 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | DLL build awaiting the player's test |
 | [Infinite Warfare (2016)](docs/TODO.md#infinite-warfare) | `iw7_ship.exe` (shared) | DLL build awaiting the player's test |
 
-The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation. The [to-do list](docs/TODO.md) covers open work on Black Ops, Black Ops II, Advanced Warfare, Infinite Warfare and Black Ops III.
+The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation. The [to-do list](docs/TODO.md) covers the 1.0 target and the open work on each game.
 
 ## Resume here (December 24, 2026)
 
 **Version 1.0 target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. Version 1.0 is still in progress, one game at a time, even though a v1.0.0 release page already exists. **Cutscene fixes are not part of 1.0.** They are saved for a future release. See [what is left for 1.0](docs/TODO.md#version-10).
 
-**Modern Warfare 3 is finished.** On December 24, 2026 the player reported completing the campaign from start to finish without issues, with the current 32:9 patch and HUD fix installed. See the [MW3 handoff](docs/MW3.md#full-campaign-completed-december-24-2026). They had saved Black Ops, Black Ops II and Black Ops III until after it, so those tests are no longer on hold. They have not said which game they will play next.
+**Modern Warfare 3 is finished.** On December 24, 2026 the player reported completing the campaign from start to finish without issues, with the current 32:9 patch and HUD fix installed. See the [MW3 handoff](docs/MW3.md#full-campaign-completed-december-24-2026).
+
+**The player is playing Black Ops next.** They said so on December 24, 2026. Their game folder is ready: a read-only check that evening showed the original `BlackOps.exe` and the released mod file set to 32:9. Ask how the compass, ammo and skip prompt look, which is the last thing Black Ops needs for 1.0. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
 
 **The notes and the source for three DLL test builds are on `main`.** The builds are for Black Ops II, Infinite Warfare and Black Ops III. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
 
@@ -60,11 +62,11 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 ### Next steps
 
-1. Have the player test the Black Ops mod for 30 minutes or more. Include more deaths, a level change, fullscreen and windowed, and a controller if they have one. Ask how the compass, ammo and skip prompt look.
+1. The player plays Black Ops with the released mod. Ask how the compass, ammo and skip prompt look, and get the mission and a screenshot for any off-center pop-up text. If the game closes itself, read `COD-Ultrawide-BO1.log` and the exit code before the next start. When they finish without issues, mark **Full campaign Tested** in the README, [release.ps1](release.ps1) and the release notes.
 2. Have the player test the Black Ops II DLL build. Its EXE has the same layout as World at War, so the older EXE patcher is likely to be refused.
 3. Have the player test the Black Ops III DLL build with the plan above.
 4. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.
-5. Have the player play about 30 minutes each of Call of Duty 4 and Ghosts, with a few deaths and a level change.
+5. The player plans to play Call of Duty 4, World at War and Ghosts from start to finish at some point and will check the HUD again then. Call of Duty 4 has to be reinstalled first.
 6. At the next World at War rebuild, remove "Experimental" from its window title and file details, and update the title check in `tests/test-backup.ps1`. Ask the player whether the mod works with ReShade installed, which has not been reported.
 7. Ask the player whether Advanced Warfare's menus are readable in borderless mode. See the [to-do list](docs/TODO.md#advanced-warfare).
 8. In a future release, after 1.0, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
@@ -87,7 +89,7 @@ The player asked on December 24, 2026 which method is most stable for the releas
 
 **Modern Warfare 3 since then:** the player finished the full campaign with the EXE patch on December 24, 2026 without issues.
 
-**Still open:** the other logged runs with the current patches are short, about 2 minutes for Call of Duty 4, 3.5 for Black Ops and 7 for Ghosts. All closed normally. Only the Black Ops run has a reported death.
+**Still open:** the other logged runs with the current patches are short: about 2 minutes for Call of Duty 4, 1 for World at War, 3.5 for Black Ops, 7 for Ghosts and 6 for Advanced Warfare. All closed normally. Only the Black Ops run has a reported death.
 
 ## Working with the player
 
@@ -163,6 +165,6 @@ The game tables in the README, [release.ps1](release.ps1) and the GitHub release
 Keep game tables in original release order, oldest first. Include the year in each row.
 
 1. For a new game update [build.ps1](build.ps1), [release.ps1](release.ps1), the test runner, tests, ignore rules, README and handoffs. Attach one current standalone EXE per supported game. No game files or local archives belong in the release.
-2. Use the GitHub connector for [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide) and GitHub Actions for publishing assets. Compare the current branch with the proposed commit and verify the eight committed EXEs against the tested copies.
+2. Push to [michael31655/COD-Ultrawide](https://github.com/michael31655/COD-Ultrawide) from a clone, as described under [Next steps](#next-steps), and use GitHub Actions for publishing assets. Compare the current branch with the proposed commit and verify the eight committed EXEs against the tested copies.
 3. For [v1.0.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v1.0.0), preserve the original tag. The automatic archives reflect the initial MW2 source. Link the exact source commit in the release notes. Check every public download against its SHA-256 before retiring superseded assets.
 4. Only for a new authorized tag, `.\release.ps1 -Publish -Tag vX.Y.Z` uses an authenticated GitHub CLI and a clean checkout synced to main. It publishes the committed game-folder builds without recompiling.
