@@ -18,7 +18,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | DLL build awaiting the player's test |
 | [Infinite Warfare (2016)](docs/TODO.md#infinite-warfare) | `iw7_ship.exe` (shared) | DLL build awaiting the player's test |
 | [Modern Warfare Remastered (2017)](docs/TODO.md#modern-warfare-remastered) | `h1_sp64_ship.exe` | DLL build awaiting the player's test |
-| [Call of Duty: WWII (2017)](docs/WWII.md) | `s2_sp64_ship.exe` | Researched. The player tries it without a mod first, because it may not need a fix |
+| [Call of Duty: WWII (2017)](docs/WWII.md) | `s2_sp64_ship.exe` | Needs a fix, confirmed by the player. Test build in progress |
 
 The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigation. The [to-do list](docs/TODO.md) covers the 1.0 target and the open work on each game.
 
@@ -30,7 +30,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 **The player is playing Black Ops now, with the released mod at 32:9.** On December 25, 2026 they reported that the whole HUD is working well so far, which was the last thing Black Ops needed for 1.0. The pop-up text that sat off-center before is also fixed for them. The campaign is not finished yet, so **Full campaign Tested** stays unchecked. Black Ops II and Black Ops III are no longer on hold either, but let the player choose when to test them.
 
-**Three older games were added on December 25, 2026:** Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). The player asked for research into whether an EXE patch or a DLL suits each one, and then for test builds. Each one now has a test build. See the note below. [Modern Warfare Remastered](docs/TODO.md#modern-warfare-remastered) was added the same day, because it does not appear to support 32:9, and now has a DLL test build. [Call of Duty: WWII](docs/WWII.md) was researched too. Its files cannot show whether it needs a fix, so the player tries it without a mod first. Keep it out of the README and release tables until that is known.
+**Three older games were added on December 25, 2026:** Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). The player asked for research into whether an EXE patch or a DLL suits each one, and then for test builds. Each one now has a test build. See the note below. [Modern Warfare Remastered](docs/TODO.md#modern-warfare-remastered) was added the same day, because it does not appear to support 32:9, and now has a DLL test build. [Call of Duty: WWII](docs/WWII.md) was added too. On December 25, 2026 the player checked it in the game and confirmed that it does not support 32:9, so a test build is in progress.
 
 **The notes and the source for seven test builds are on `main`.** Four add a DLL: Black Ops II, Infinite Warfare, Black Ops III and Modern Warfare Remastered. Three edit the game's own DLL files: Call of Duty (2003), United Offensive and Call of Duty 2. None has been run in the game. Their compiled installers and mod files are only on the player's PC and are not release downloads. Ask before adding a download or marking a game confirmed.
 
@@ -51,7 +51,7 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 - **Checked:** the DLL in a stand-in 32-bit program with the game's memory layout, 49 installer checks on copies, and separate reviews of the DLL and the installer. The problems they found were fixed.
 - **Not checked:** the real game. The HUD, menus and movies may still be wrong, because the HUD is drawn by Lua scripts.
 - **Reviewed again on December 25, 2026:** no code changes and one 4-byte write to stored data, the same kind of change that survives in the Black Ops mod. Installing, updating and undoing left a scratch copy of the game files identical.
-- **Installer:** the current one is test build 2, `experiments/BO2-DLL-test/bin/BO2-DLL-test-installer.exe`, SHA-256 `E4FB3927...`. It changes only the log. The game folder still has test build 1, `AD72376F...`, not run. Replace it before the player's test, after asking and with the games closed.
+- **Installer:** the current one is test build 2, `experiments/BO2-DLL-test/bin/BO2-DLL-test-installer.exe`, SHA-256 `E4FB3927...`. It changes only the log. It replaced test build 1 in the game folder on December 25, 2026, with the player's approval. It has not been run and the mod is not installed.
 - **Test early:** load a saved game and die in the first few minutes, because that is where the Black Ops HUD edit failed.
 - **After the test:** read `COD-Ultrawide-BO2.log` in the game folder and the exit code in Steam's `logs/gameprocess_log.txt`. If the game refuses to start or closes itself, stop there and do not work around the protection.
 
@@ -81,12 +81,13 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 4. Have the player test the Black Ops III DLL build with the plan above.
 5. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.
 6. Have the player test the Call of Duty (2003), United Offensive and Call of Duty 2 builds. Start with Call of Duty (2003), because United Offensive uses the same method. The player has not said when.
-7. The player tries Modern Warfare Remastered and Call of Duty: WWII without a mod at 5120 x 1440 on Auto. They send screenshots of the HUD, the menus and a cutscene, and for WWII the highest field of view it allows. The results decide whether the Remastered test build is needed and whether WWII needs a fix.
-8. The player plans to play Call of Duty 4, World at War and Ghosts from start to finish at some point and will check the HUD again then. Call of Duty 4 and World at War were not installed on December 25, 2026, so reinstall them first.
-9. At the next World at War rebuild, remove "Experimental" from its window title and file details, and update the title check in `tests/test-backup.ps1`.
-10. Ask the player whether Advanced Warfare's menus are readable in borderless mode. See the [to-do list](docs/TODO.md#advanced-warfare).
-11. In a future release, after 1.0, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
-12. When convenient, run the full suite on Windows, which needs PowerShell 7. The released World at War EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
+7. The player tries Modern Warfare Remastered without a mod at 5120 x 1440 on Auto and sends screenshots of the HUD, the pause menu and a cutscene. The result decides whether its test build is needed.
+8. Finish the Call of Duty: WWII test build, then have the player test it. State the ban risk in the steps.
+9. The player plans to play Call of Duty 4, World at War and Ghosts from start to finish at some point and will check the HUD again then. Call of Duty 4 and World at War were not installed on December 25, 2026, so reinstall them first.
+10. At the next World at War rebuild, remove "Experimental" from its window title and file details, and update the title check in `tests/test-backup.ps1`.
+11. Ask the player whether Advanced Warfare's menus are readable in borderless mode. See the [to-do list](docs/TODO.md#advanced-warfare).
+12. In a future release, after 1.0, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
+13. When convenient, run the full suite on Windows, which needs PowerShell 7. The released World at War EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
 
 The local project folder is not a Git checkout. To push, clone the repository separately, check that `main` has not moved and copy the changed files in. Git on the player's PC is signed in to GitHub. GitHub CLI and PowerShell 7 are not installed there. To change the release without them, push a one-time GitHub Actions workflow on a temporary branch, check the result and delete the branch.
 

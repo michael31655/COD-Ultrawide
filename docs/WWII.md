@@ -1,6 +1,6 @@
 # Call of Duty: WWII (2017) campaign at 32:9
 
-**Research only, December 25, 2026.** Nobody has checked the game on the player's PC yet, no mod has been built and none has been approved. The first step is a run without any mod.
+**The game does not support 32:9.** The player checked it in the game and confirmed this on December 25, 2026, so it needs a fix. The findings below are from before that check. They come from files and public reports, and the player's result replaces them where they differ.
 
 ## Findings
 
