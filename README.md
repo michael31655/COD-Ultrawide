@@ -2,7 +2,7 @@
 
 Play classic Call of Duty games on ultrawide monitors from 21:9 to 32:9.
 
-**64-bit Windows, campaign only.** No support for multiplayer, Zombies or remasters.
+**64-bit Windows, campaign only.** No support for multiplayer or Zombies. Modern Warfare Remastered is planned, but no remaster is supported yet.
 
 ## Choose your game
 
@@ -23,6 +23,7 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 | Advanced Warfare (2014), campaign | [AW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | `s1_sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24781812 | :white_large_square: | :white_check_mark: |
 | Black Ops III (2015), campaign | [Test build source](experiments/BO3-DLL-test) | `BlackOps3.exe` (shared) | **In testing**, DLL test build for Steam build 24784313. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
 | Infinite Warfare (2016), campaign | [Test build source](experiments/IW-DLL-test) | `iw7_ship.exe` (shared) | **In testing**, DLL test build for Steam build 2715288. Not yet run in game, no download. | :white_large_square: | :yellow_circle: |
+| Call of Duty: Modern Warfare Remastered (2017), campaign | [Planned work](docs/TODO.md#modern-warfare-remastered) | `h1_sp64_ship.exe` | **Planned**, no work started. No download yet. | :white_large_square: | - |
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken, - no build yet. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
@@ -98,6 +99,7 @@ Close the game and reopen the patcher. Apply a different preset or click **Resto
 | Advanced Warfare (2014) | `s1_sp64_ship.exe` | None. Click **Remove mod** to undo. |
 | Black Ops III (2015) | `BlackOps3.exe` (shared) | None. No download yet. The test build never edits the EXE. |
 | Infinite Warfare (2016) | `iw7_ship.exe` (shared) | None. No download yet. The test build never edits the EXE. |
+| Call of Duty: Modern Warfare Remastered (2017) | `h1_sp64_ship.exe` | None. No download yet. |
 
 **Upgrading?** Leave older `.ultrawide.bak` or `.original-<build>.bak` files in place. The patcher can reuse them.
 
