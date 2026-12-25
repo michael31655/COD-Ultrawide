@@ -3,7 +3,11 @@
    replaces it. K is how much wider than 4:3 the screen is. At 4:3 or narrower nothing changes.
    Built twice by build.py: -DCG for uo_cgamex86.dll, -DUI for uo_uix86.dll. The h_ symbols are
    addresses inside the game DLL, supplied by build.py. No imports and no CRT. */
+#ifdef UI
+#include "ui.h"
+#else
 typedef int (*Sys)(int, ...);
+#endif
 Sys g_sys;
 float g_w, g_h, g_k = 1, g_shift;
 int g_ret;
@@ -121,12 +125,19 @@ int hook_c(Arg *a)
     case CONFIG:
         g_ret = g_sys(CONFIG, a[1].p);
         config(a[1].p);
+#ifdef UI
+        /* The menu DLL asks once, when it starts and before it reads the menu files. */
+        window_start((int)g_w, (int)g_h);
+#endif
         return 1;
     case FONT:
         g_ret = g_sys(FONT, a[1].p, a[2].i, a[3].p, a[4].i);
         text_font(a[1].p, a[2].i, a[3].p);
         return 1;
     }
+#ifdef UI
+    if (a[0].i == PIC) window_later();
+#endif
     if (g_k <= 1.001f) return 0;
     switch (a[0].i) {
     case TEXT:

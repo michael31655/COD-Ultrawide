@@ -78,6 +78,9 @@ __attribute__((used)) int route(int *a)
     if (a[0] == N_GLCONFIG) {
         g_ret = g_sys(a[0], a[1]);
         setup(((int *)a[1])[0x84 / 4], ((int *)a[1])[0x88 / 4]);
+#ifdef UI_H
+        window_start(((int *)a[1])[0x84 / 4], ((int *)a[1])[0x88 / 4]);
+#endif
         return 1;
     }
     if (a[0] == N_FONT) {
@@ -86,6 +89,9 @@ __attribute__((used)) int route(int *a)
         text_font((const char *)a[1], a[2], (void *)a[3]);
         return 1;
     }
+#ifdef UI_H
+    if (a[0] == N_PIC) window_later();
+#endif
     if (g_k <= 1) return 0;
     x = a[1]; w = a[3];
     switch (a[0]) {

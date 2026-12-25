@@ -28,6 +28,7 @@ class Game(DLL):
         super().__init__(path, sym, base); s.w, s.h, s.ui = w, h, ui; s.ev = []; s.names = {}
         s.N = dict(pic=0x23, gl=0x33, font=0x36, width=0x37, text=0x39, cur=0x3a, shader=0x1a) if ui else dict(pic=0x4b, gl=0x50, font=0x34, width=0x35, text=0x37, cur=0x38, shader=0x31)
         s.handler = s.engine; s.call(s.exp['dllEntry'], STUB)
+        if ui: s.windows(0x4002a040, 0x4002a03c)
         s.gl = s.a(0x401de6cc if ui else 0x300fe900); s.sys = s.r32(s.a(0x40034030 if ui else 0x300657e8))[0]
         s.call(s.sys, s.N['gl'], s.gl)
         s.fi = {k: s.alloc(bytes(20552)) for k in DAT}

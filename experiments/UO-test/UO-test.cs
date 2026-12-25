@@ -1,5 +1,6 @@
-// TEST BUILD, not released. Changes two campaign files of Call of Duty: United Offensive (2004):
-// uo_cgamex86.dll (HUD and field of view) and uo_uix86.dll (menus). Both are first copied to .bak.
+// TEST BUILD 2, not released. Changes two campaign files of Call of Duty: United Offensive (2004):
+// uo_cgamex86.dll (HUD and field of view) and uo_uix86.dll (menus, video mode, log). Both are first copied
+// to .bak. Settings.cs sets the resolution in uo\uoconfig.cfg and turns off Windows scaling for CoDUOSP.exe.
 // CoDUOSP.exe, multiplayer and the files of the original game are never opened for writing.
 // Compile with build.ps1 in this folder. Based on experiments/COD1-test.
 using System;
@@ -10,8 +11,8 @@ using System.Security.Cryptography;
 
 [assembly: System.Reflection.AssemblyTitle("United Offensive Ultrawide - test")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Call of Duty: United Offensive (2004, test build)")]
-[assembly: System.Reflection.AssemblyDescription("Test build for the Steam version, campaign only. Not yet checked in game.")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
+[assembly: System.Reflection.AssemblyDescription("Test build for the Steam version, campaign only.")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
 
 internal static partial class Game
 {
@@ -22,16 +23,22 @@ internal static partial class Game
     internal static bool SteamMode { get { return true; } }
     internal static bool OldPatch { get { return false; } }
     internal static bool RestoreOnly { get; private set; }
+    // The files are fine, but the game's size or window mode is not the installed one any more.
+    internal static bool SettingsChanged { get; private set; }
+    internal static bool Borderless { get; private set; }
+    static readonly Settings Setup = new Settings(Path.Combine(Folder, "uo\\uoconfig.cfg"), Path.Combine(Folder, "CoDUOSP.exe"), Path.Combine(Folder, "COD-Ultrawide-UO.settings"));
     // Our change is there, but incomplete, damaged or from another test build.
     internal static bool Outdated { get; private set; }
     internal static string BackupName { get { return "uo_cgamex86.dll.bak, uo_uix86.dll.bak"; } }
-    internal static int Preferred() { return Choices.Length - 1; }
-
-    internal static string LaunchOptions(int selection)
+    // The size of the main screen if it is in the list, otherwise 5120 x 1440.
+    internal static int Preferred()
     {
-        Preset p = Choices[selection];
-        return "+set r_mode -1 +set r_customwidth " + p.Width + " +set r_customheight " + p.Height;
+        int w, h, seen; Settings.Desktop(out w, out h, out seen);
+        int i = Array.FindIndex(Choices, delegate(Preset p) { return p.Width == w && p.Height == h; });
+        return i < 0 ? Choices.Length - 1 : i;
     }
+
+    internal static string Size(int i) { return Choices[i].Width + " x " + Choices[i].Height; }
 
     static string Hash(byte[] bytes)
     {
@@ -45,9 +52,11 @@ internal static partial class Game
         public readonly string Name, Target, Backup;
         readonly string stock, patched;
         readonly byte[] data;
-        readonly int stockSize, tailSize, changes;
+        readonly int stockSize, tailSize, changes, place; // place: where the size goes, 0 = not in this file
         public State Now;
         public int Preset;
+        public bool Borderless;
+        public bool HoldsPreset { get { return place > 0; } }
         public byte[] Bytes;
 
         public GameFile(string name)
@@ -57,16 +66,16 @@ internal static partial class Game
             using (MemoryStream copy = new MemoryStream()) { s.CopyTo(copy); data = copy.ToArray(); }
             stock = BitConverter.ToString(data, 0, 32).Replace("-", "");
             patched = BitConverter.ToString(data, 32, 32).Replace("-", "");
-            stockSize = BitConverter.ToInt32(data, 64); changes = BitConverter.ToInt32(data, 68); tailSize = BitConverter.ToInt32(data, 72);
+            stockSize = BitConverter.ToInt32(data, 64); changes = BitConverter.ToInt32(data, 68); tailSize = BitConverter.ToInt32(data, 72); place = BitConverter.ToInt32(data, 76);
         }
 
-        // The stock file with our changes. The last 4 bytes, which our code never uses, hold the preset.
-        public byte[] Patch(byte[] original, int selection)
+        // The stock file with our changes. The menu DLL also holds the chosen size and window mode.
+        public byte[] Patch(byte[] original, int selection, bool borderless)
         {
             byte[] result = new byte[stockSize + tailSize];
             original.CopyTo(result, 0);
             Array.Copy(data, data.Length - tailSize, result, stockSize, tailSize);
-            int at = 76;
+            int at = 80;
             for (int i = 0; i < changes; i++)
             {
                 int offset = BitConverter.ToInt32(data, at), length = BitConverter.ToInt32(data, at + 4);
@@ -74,7 +83,12 @@ internal static partial class Game
                 at += 8 + length;
             }
             if (Hash(result) != patched) throw new IOException(Name + " did not come out as expected. No changes made.");
-            BitConverter.GetBytes(selection + 1).CopyTo(result, result.Length - 4);
+            if (place > 0)
+            {
+                BitConverter.GetBytes(Choices[selection].Width).CopyTo(result, place);
+                BitConverter.GetBytes(Choices[selection].Height).CopyTo(result, place + 4);
+                BitConverter.GetBytes(borderless ? 1 : 0).CopyTo(result, place + 8);
+            }
             return result;
         }
 
@@ -91,10 +105,15 @@ internal static partial class Game
             if (Hash(Bytes) == stock) { Now = State.Stock; return; }
             if (Bytes.Length == stockSize + tailSize)
             {
-                int value = BitConverter.ToInt32(Bytes, Bytes.Length - 4) - 1;
-                byte[] plain = (byte[])Bytes.Clone();
-                Array.Clear(plain, plain.Length - 4, 4);
-                if (value >= 0 && value < Choices.Length && Hash(plain) == patched) { Now = State.Ours; Preset = value; return; }
+                if (place == 0 && Hash(Bytes) == patched) { Now = State.Ours; return; }
+                if (place > 0)
+                {
+                    int w = BitConverter.ToInt32(Bytes, place), h = BitConverter.ToInt32(Bytes, place + 4), b = BitConverter.ToInt32(Bytes, place + 8);
+                    int value = Array.FindIndex(Choices, delegate(Preset p) { return p.Width == w && p.Height == h; });
+                    byte[] plain = (byte[])Bytes.Clone();
+                    Array.Clear(plain, place, 12);
+                    if (value >= 0 && (b == 0 || b == 1) && Hash(plain) == patched) { Now = State.Ours; Preset = value; Borderless = b == 1; return; }
+                }
             }
             // Our section name in the file header: another test build, or a damaged one.
             string head = System.Text.Encoding.GetEncoding(28591).GetString(Bytes, 0, Math.Min(4096, Bytes.Length));
@@ -131,7 +150,7 @@ internal static partial class Game
 
     internal static int Detect()
     {
-        RestoreOnly = Outdated = false;
+        RestoreOnly = Outdated = SettingsChanged = Borderless = false;
         int ours = 0, stock = 0, preset = -1; bool same = true; string odd = null;
         foreach (GameFile f in Files)
         {
@@ -141,8 +160,7 @@ internal static partial class Game
             {
                 ours++;
                 if (f.Now == State.Damaged) same = false;
-                else if (preset >= 0 && preset != f.Preset) same = false;
-                else preset = f.Preset;
+                else if (f.HoldsPreset) { preset = f.Preset; Borderless = f.Borderless; }
             }
             else if (odd == null) odd = f.Name;
         }
@@ -152,10 +170,17 @@ internal static partial class Game
                 if (f.Now == State.Missing) throw new IOException("Place UO-test-installer.exe in the Call of Duty folder, beside uo_cgamex86.dll and uo_uix86.dll, then reopen it.");
             throw new IOException("Unknown version or modification of " + odd + ". Only the current Steam version is supported. Nothing was changed.");
         }
-        if (stock == Files.Length) return -1;
+        if (stock == Files.Length)
+        {
+            if (!Setup.Recorded) return -1;
+            Outdated = true; // Steam put the game files back, but our settings are still there
+            return Preferred();
+        }
         RestoreOnly = odd != null;
         Outdated = !same || ours != Files.Length;
-        return preset < 0 ? Choices.Length - 1 : preset;
+        if (preset < 0) return Preferred();
+        SettingsChanged = !Outdated && !RestoreOnly && !Setup.InPlace(Choices[preset].Width, Choices[preset].Height, Borderless);
+        return preset;
     }
 
     // Read-only. Never makes a backup just by opening the window.
@@ -169,13 +194,16 @@ internal static partial class Game
         return all;
     }
 
-    internal static void Change(int expected, int selection)
+    internal static bool ConfigExists { get { return Setup.ConfigExists; } }
+
+    internal static void Change(int expected, int selection, bool borderless)
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
         if (Process.GetProcessesByName("CoDUOSP").Length != 0) throw new IOException("Close United Offensive before making changes.");
         if (Detect() != expected) throw new IOException("The game folder changed. Reopen the installer.");
         if (RestoreOnly && selection >= 0) throw new IOException("Only Remove mod is available for this version of the game.");
 
+        Setup.Check();
         // Everything is read, checked and backed up before the first game file changes.
         List<GameFile> todo = new List<GameFile>();
         List<byte[]> wanted = new List<byte[]>(), before = new List<byte[]>();
@@ -185,13 +213,17 @@ internal static partial class Game
             if (selection < 0 && !ours) continue;
             f.Save();
             byte[] original = f.Original();
-            todo.Add(f); before.Add(f.Bytes); wanted.Add(selection < 0 ? original : f.Patch(original, selection));
+            todo.Add(f); before.Add(f.Bytes); wanted.Add(selection < 0 ? original : f.Patch(original, selection, borderless));
         }
         int done = 0;
-        try { for (; done < todo.Count; done++) todo[done].Write(wanted[done]); }
+        try
+        {
+            for (; done < todo.Count; done++) todo[done].Write(wanted[done]);
+            if (selection < 0) Setup.Undo(); else Setup.Apply(Choices[selection].Width, Choices[selection].Height, borderless);
+        }
         catch (Exception ex)
         {
-            // Keep the two files a pair: put the first one back if the second would not change.
+            // All or nothing: put back what was already changed if a later step fails.
             for (int i = done - 1; i >= 0; i--)
                 try { todo[i].Write(before[i]); }
                 catch (Exception) { throw new IOException(ex.Message + " " + todo[i].Name + " was already changed. Reopen the installer and click Update mod or Remove mod."); }
@@ -199,7 +231,7 @@ internal static partial class Game
         }
         int now = -1;
         try { now = Detect(); } catch (IOException) { if (selection >= 0) throw; return; } // an unknown file is left alone
-        if (now != selection || Outdated) throw new IOException("The change did not verify. Reopen the installer.");
+        if (now != selection || Outdated || SettingsChanged) throw new IOException("The change did not verify. Reopen the installer.");
     }
 
     // Writes a complete, verified file beside the target, then swaps it in.

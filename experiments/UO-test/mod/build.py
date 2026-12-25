@@ -1,4 +1,4 @@
-"""Builds the two patches from hook.c and text.c. Usage: build.py <folder with the stock DLLs> <gcc bin folder> <work folder>
+"""Builds the two patches from the C files here. Usage: build.py <folder with the stock DLLs> <gcc bin folder> <work folder>
 Writes uo_cgamex86.patch and uo_uix86.patch here. A patch holds only this project's own code and the
 changed bytes, never a copy of the game file."""
 import hashlib, os, struct, subprocess, sys
@@ -6,17 +6,19 @@ import hashlib, os, struct, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = {
     'uo_cgamex86.dll': dict(
-        define='CG', size=520192, sha='38F65A0DFB63B69B2029524C8A7445256BF6281BD338213C4CEDFF17B30E4E9B',
+        define='CG', sources=('hook', 'text'), size=520192, sha='38F65A0DFB63B69B2029524C8A7445256BF6281BD338213C4CEDFF17B30E4E9B',
         entry=0x30029EE0, sysptr=0x3006E980,
         symbols=dict(h_scale_x=0x3024B740, h_white=0x3024E4B0, h_view=0x30275EB0, h_crosshair=0x300117D0,
                      h_weapon_select=0x300339A0, h_objectives=0x30026FF0, h_owner_draw=0x30025690),
         calls={0x30013363: ('h_crosshair', 'w_crosshair'), 0x3001338C: ('h_weapon_select', 'w_weapon_select'),
                0x300133A5: ('h_objectives', 'w_objectives')},
-        # An absolute address inside an instruction: same place, new target. Its relocation still applies.
+        # A stored absolute address: same place, new target. Its relocation still applies.
         pointers={0x30022152: ('h_owner_draw', 'w_owner_draw')}),
     'uo_uix86.dll': dict(
-        define='UI', size=258048, sha='DD1C36329C30A89BAEA4C119A8F19F0D58D52FDC81BC45DF2B429D5530959513',
-        entry=0x40018560, sysptr=0x4003AA58, symbols={}, calls={}, pointers={}),
+        define='UI', sources=('hook', 'text', 'uilog', 'window'), size=258048, sha='DD1C36329C30A89BAEA4C119A8F19F0D58D52FDC81BC45DF2B429D5530959513',
+        entry=0x40018560, sysptr=0x4003AA58, calls={},
+        symbols=dict(h_float_list=0x40016DE0, h_GetModuleHandleA=0x4002B058, h_GetProcAddress=0x4002B054),
+        pointers={0x4003A828: ('h_float_list', 'float_list')}),  # the menu keyword table
 }
 u16 = lambda b, a: struct.unpack_from('<H', b, a)[0]
 u32 = lambda b, a: struct.unpack_from('<I', b, a)[0]
@@ -30,7 +32,7 @@ def link(gcc, work, name, info, code, moved):
         if r.returncode: sys.exit(r.stderr)
         return r.stdout
     objs = []
-    for source in 'hook', 'text':
+    for source in info['sources']:
         obj = f'{work}/{name}-{source}.o'
         run('gcc', '-m32', '-march=i686', '-mfpmath=387', '-Os', '-ffreestanding', '-fno-ident', '-fno-asynchronous-unwind-tables', '-fno-common',
             '-fno-stack-protector', '-fno-strict-aliasing', '-mpreferred-stack-boundary=2', '-fno-tree-loop-distribute-patterns', '-Wall', '-Wextra', '-Werror',
@@ -133,7 +135,13 @@ def patch(folder, gcc, work, file, info):
         while j < len(old) and old[j] != new[j]: j += 1
         if j > i: edits.append((i, bytes(new[i:j])))
         i = j + 1
-    out = bytes.fromhex(info['sha']) + hashlib.sha256(result).digest() + struct.pack('<3I', len(old), len(edits), len(a))
+    # Where the installer puts the chosen size: right behind this mark, 12 bytes that are zero here.
+    mark, spot = b'COD-ULTRAWIDE-S\0', 0
+    if 'uw_preset' in symbols:
+        spot = result.index(mark) + len(mark)
+        assert result.count(mark) == 1 and not any(result[spot:spot + 12])
+        assert spot - len(mark) - at == symbols['uw_preset'] - base - image  # .uwcode and .uwdata lie as in memory
+    out = bytes.fromhex(info['sha']) + hashlib.sha256(result).digest() + struct.pack('<4I', len(old), len(edits), len(a), spot)
     for i, b in edits: out += struct.pack('<2I', i, len(b)) + b
     open(os.path.join(HERE, file[:-4] + '.patch'), 'wb').write(out + a)
     open(os.path.join(work, file), 'wb').write(result)

@@ -61,6 +61,8 @@ class Game(DLL):
         s.events, s.shaders = [], {}
         s.handler = s.engine
         s.sysptr = s.a(0x3006E980 if s.cg else 0x4003AA58)
+        # Our menu code asks Windows for functions. The answer here is "not found", so it writes no log.
+        if not s.cg: s.w32(s.a(0x4002B054), s.alloc(b'\x31\xC0\xC2\x08\x00'), s.alloc(b'\x31\xC0\xC2\x04\x00'))
         s.call(s.exp['dllEntry'], STUB)
         config = s.a(CONFIG if s.cg else 0x40204FEC)
         s.sys('config', config)

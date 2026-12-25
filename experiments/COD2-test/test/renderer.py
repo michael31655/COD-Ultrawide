@@ -16,14 +16,15 @@ def near(a, b, e=2e-6): return abs(a - b) <= e * max(1, abs(b))
 
 class Renderer:
     def __init__(self, path):
-        image = pefile.PE(path).get_memory_mapped_image()
+        pe = pefile.PE(path); image = pe.get_memory_mapped_image()
+        self.base = B = pe.OPTIONAL_HEADER.ImageBase; self.move = B - BASE
         self.u = u = Uc(UC_ARCH_X86, UC_MODE_32)
-        u.mem_map(BASE, 0x800000); u.mem_write(BASE, bytes(image))
+        u.mem_map(B, 0x800000); u.mem_write(B, bytes(image))
         for a in (STACK, DATA, API): u.mem_map(a, 0x10000)
         self.monitor = (0, 0)
         u.mem_write(API, b'\xc3' * 0x1000)
-        self.w32(0x1010C1D4, MONITORINFO)              # GetMonitorInfoA import
-        self.w32(0x101D1BF4, DATA + 0x100); self.w32(DATA + 0x100, DATA + 0x200)
+        self.w32(self.move + 0x1010C1D4, MONITORINFO)              # GetMonitorInfoA import
+        self.w32(self.move + 0x101D1BF4, DATA + 0x100); self.w32(DATA + 0x100, DATA + 0x200)
         self.w32(DATA + 0x200 + 0x3C, CLIENT)          # IDirect3D9::GetAdapterMonitor
         u.hook_add(UC_HOOK_CODE, self.api, begin=API, end=API + 0x1000)
     def w32(self, a, v): self.u.mem_write(a, struct.pack('<I', v))
@@ -40,22 +41,24 @@ class Renderer:
     def aspect(self, w, h, monitor=None, fullscreen=1, setting=0):
         self.monitor = monitor or (w, h)
         self.u.mem_write(DATA, struct.pack('<7I', 0, 60, fullscreen, 0, 0, w, h))
-        self.w32(0x101CE80C, DATA + 0x400); self.w32(DATA + 0x408, setting)   # r_aspectRatio
-        self.u.reg_write(UC_X86_REG_EAX, DATA); self.run(0x10011670, API + 0x800)
-        return self.f32(0x101D4CB8), self.f32(0x101D4CBC)
+        self.w32(self.move + 0x101CE80C, DATA + 0x400); self.w32(DATA + 0x408, setting)   # r_aspectRatio
+        self.u.reg_write(UC_X86_REG_EAX, DATA); self.run(self.move + 0x10011670, API + 0x800)
+        return self.f32(self.move + 0x101D4CB8), self.f32(self.move + 0x101D4CBC)
     # Model-detail scale for a view this many degrees wide, with r_lodScale 1.
     def detail(self, fov):
-        self.w32(0x101CE690, DATA + 0x500); self.w32(0x101CE628, DATA + 0x520)
+        self.w32(self.move + 0x101CE690, DATA + 0x500); self.w32(self.move + 0x101CE628, DATA + 0x520)
         self.u.mem_write(DATA + 0x508, struct.pack('<f', 1)); self.u.mem_write(DATA + 0x528, struct.pack('<f', 0))
         self.u.mem_write(DATA + 0x600 + 0x10, struct.pack('<f', fov))
-        self.u.reg_write(UC_X86_REG_ESI, DATA + 0x600); self.run(0x10025B76, 0x10025BE2)
-        return self.f32(0x101D7E88)
+        self.u.reg_write(UC_X86_REG_ESI, DATA + 0x600); self.run(self.move + 0x10025B76, self.move + 0x10025BE2)
+        return self.f32(self.move + 0x101D7E88)
 
 a, b = open(stock, 'rb').read(), open(patched, 'rb').read()
-diff = [i for i in range(len(a)) if a[i] != b[i]]
-check('only the two numbers differ (%d bytes)' % len(diff), len(a) == len(b) and diff and all(0x116F4 <= i < 0x116F8 or 0x19BF90 <= i < 0x19BF98 for i in diff))
-pe = pefile.PE(stock)
+pe, new = pefile.PE(stock), pefile.PE(patched)
 fixups = {e.rva for blk in pe.DIRECTORY_ENTRY_BASERELOC for e in blk.entries if e.type}
+check('new load address 0x40000000, away from the usual 0x10000000', new.OPTIONAL_HEADER.ImageBase == 0x40000000)
+new.relocate_image(BASE); back = bytearray(new.__data__); back[0x154:0x158] = a[0x154:0x158]
+diff = [i for i in range(len(a)) if a[i] != back[i]]
+check('moved back by pefile, only the two numbers differ (%d bytes)' % len(diff), len(a) == len(b) and diff and all(0x116F4 <= i < 0x116F8 or 0x19BF90 <= i < 0x19BF98 for i in diff))
 check('no relocation touches them', not any(r in fixups for s, n in ((0x116F4, 4), (0x19BF90, 8)) for r in range(s - 3, s + n)))
 check('file offset equals address for both', pe.get_offset_from_rva(0x116F4) == 0x116F4 and pe.get_offset_from_rva(0x19BF90) == 0x19BF90)
 

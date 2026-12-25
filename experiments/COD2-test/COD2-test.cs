@@ -1,15 +1,15 @@
-// TEST BUILD, not released. Edits two stored numbers in gfx_d3d_x86_s.dll, the campaign renderer of
-// Call of Duty 2 (2005). CoD2SP_s.exe and the multiplayer files are never opened for writing.
-// Compile with build.ps1 in this folder, together with shared/Backup.cs.
+// TEST BUILD 2, not released. Changes gfx_d3d_x86_s.dll, the campaign renderer of Call of Duty 2 (2005),
+// and a few lines in the campaign's own config.cfg. CoD2SP_s.exe and multiplayer are never written.
+// Compile with build.ps1 in this folder, together with shared/Backup.cs. Config handling is in Settings.cs.
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 
-[assembly: System.Reflection.AssemblyTitle("Call of Duty 2 Ultrawide - test")]
+[assembly: System.Reflection.AssemblyTitle("Call of Duty 2 Ultrawide - test build 2")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Call of Duty 2 (2005, test build)")]
-[assembly: System.Reflection.AssemblyDescription("Test build for Steam build 76657, campaign only. Not yet checked in game.")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
+[assembly: System.Reflection.AssemblyDescription("Test build 2 for Steam build 76657, campaign only. Not yet run in the game.")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
 
 internal static partial class Game
 {
@@ -33,10 +33,17 @@ internal static partial class Game
         0x3FEB0C7B95A7F760L, // 3440 x 1440
         0x3FEB1F592C24E3D6L, // 3840 x 1600
         0x3FEF8D157F78E48BL, // 3840 x 1200
-        0x3FF088DD452D0A97L, // 3840 x 1080
+        0x3FF088DD452D0A97L  // 3840 x 1080
     };
+    // On a video restart the game unloads this DLL and loads it again while the renderer's second thread
+    // is still waiting inside it. That only works if the DLL returns to the same address. Its preferred
+    // address, 0x10000000, is normally taken by the game's own memory, so Windows picks a new one each time
+    // and the thread wakes up in unmapped memory. 0x40000000 is normally free, both times.
+    const int BaseOffset = 0x154, RelocOffset = 0x1AC000, RelocSize = 0x13694;
+    const uint StockBase = 0x10000000, FreeBase = 0x40000000;
 
-    internal static int Preferred() { return Choices.Length - 1; }
+    // Files from test build 1 have the numbers but not the new address.
+    internal static bool Outdated { get; private set; }
 
     static string Hash(byte[] bytes)
     {
@@ -62,17 +69,46 @@ internal static partial class Game
         BitConverter.GetBytes(detail).CopyTo(bytes, DetailOffset);
     }
 
+    // The same change Windows makes in memory when it loads the DLL at another address: add the distance to
+    // every address listed in the file's own relocation table. In this file, offsets equal relative addresses.
+    // Returns false if the table is not the expected one, so a damaged file is never written.
+    static bool Rebase(byte[] bytes, uint to)
+    {
+        uint delta = unchecked(to - BitConverter.ToUInt32(bytes, BaseOffset));
+        BitConverter.GetBytes(to).CopyTo(bytes, BaseOffset);
+        int at = RelocOffset, end = RelocOffset + RelocSize;
+        while (at + 8 <= end)
+        {
+            int page = BitConverter.ToInt32(bytes, at), length = BitConverter.ToInt32(bytes, at + 4);
+            if (length == 0) break;
+            if (length < 8 || at + length > end || page < 0) return false;
+            for (int i = at + 8; i + 2 <= at + length; i += 2)
+            {
+                int entry = BitConverter.ToUInt16(bytes, i), place = page + (entry & 0xFFF);
+                if (entry >> 12 == 0) continue;
+                if (entry >> 12 != 3 || place + 4 > RelocOffset) return false;
+                BitConverter.GetBytes(unchecked(BitConverter.ToUInt32(bytes, place) + delta)).CopyTo(bytes, place);
+            }
+            at += length;
+        }
+        return true;
+    }
+
     // -1 is the original, otherwise the preset. Every byte is accounted for or the file is refused.
     internal static int Detect()
     {
+        Outdated = false;
         byte[] bytes = Read(Target);
         if (Hash(bytes) == Original) return -1;
         float ratio = BitConverter.ToSingle(bytes, AspectOffset);
         long detail = BitConverter.ToInt64(bytes, DetailOffset);
         int index = Array.FindIndex(Choices, p => p.Ratio == ratio);
+        uint address = BitConverter.ToUInt32(bytes, BaseOffset);
         Set(bytes, 16f / 9f, StockDetail);
-        if (index < 0 || Detail[index] != detail || Hash(bytes) != Original)
+        if (index < 0 || Detail[index] != detail || (address != StockBase && address != FreeBase) ||
+            !Rebase(bytes, StockBase) || Hash(bytes) != Original)
             throw new IOException("Unknown version or modification of " + GameFile + ". Only Steam build " + SteamBuild + " is supported.");
+        Outdated = address == StockBase;
         return index;
     }
 
@@ -82,26 +118,38 @@ internal static partial class Game
         if (Process.GetProcessesByName("CoD2SP_s").Length != 0)
             throw new IOException("Close Call of Duty 2 before making changes.");
         if (Detect() != expected) throw new IOException("The game file changed. Reopen the installer.");
-        if (selection == expected) return;
-        try
-        {
-            ChangeFromBackup(expected, Original, delegate(byte[] output)
+        CheckSettingsWritable(); // before anything changes
+        bool old = Outdated;
+        if (selection != expected || old)
+            Named(GameFile, delegate
             {
-                if (selection >= 0) Set(output, Choices[selection].Ratio, Detail[selection]);
-            }, delegate { return Detect() == expected; });
-        }
-        catch (UnauthorizedAccessException) { throw Blocked(); }
+                ChangeFromBackup(expected, Original, delegate(byte[] output)
+                {
+                    if (selection < 0) return;
+                    Set(output, Choices[selection].Ratio, Detail[selection]);
+                    if (!Rebase(output, FreeBase)) throw new IOException("Unexpected relocation table. No changes made.");
+                }, delegate { return Detect() == expected; });
+            });
+        Detect();
+        if (selection < 0) UndoSettings(); else ApplySettings(selection);
+    }
+
+    // Windows' own messages for these cases do not say which file is meant.
+    static void Named(string file, Action action)
+    {
+        try { action(); }
+        catch (UnauthorizedAccessException) { throw Blocked(file); }
         catch (IOException ex)
         {
             int code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-            if (code == 32 || code == 33 || code == 1175) throw Blocked(); // in use, locked, or cannot be replaced
+            if (code == 32 || code == 33 || code == 1175) throw Blocked(file); // in use, locked, or cannot be replaced
             throw;
         }
     }
 
-    static IOException Blocked()
+    static IOException Blocked(string file)
     {
-        return new IOException("Windows would not change " + GameFile +
+        return new IOException("Windows would not change " + file +
             ". It may be in use or read-only, or this folder may not allow changes. Close the game, then try again.");
     }
 }

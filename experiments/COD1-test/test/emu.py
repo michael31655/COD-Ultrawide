@@ -34,7 +34,7 @@ class DLL:
             p, = struct.unpack_from('<I', img, na + 4 * k); nm = bytes(img[p:img.index(0, p)]).decode()
             s.exp[nm] = s.base + struct.unpack_from('<I', img, fa + 4 * struct.unpack_from('<H', img, oa + 2 * k)[0])[0]
         s.log = []; s.handler = None; mu.hook_add(UC_HOOK_CODE, s._sys, begin=STUB, end=STUB)
-        s.heap = HEAP; s.fpu = 0
+        s.heap = HEAP; s.fpu = 0; s.win = {}; s.next = STUB + 0x200
     def _sys(s, mu, a, sz, ud):
         sp = mu.reg_read(UC_X86_REG_ESP); args = struct.unpack('<16I', bytes(mu.mem_read(sp + 4, 64)))
         r = s.handler(args) if s.handler else 0
@@ -61,3 +61,15 @@ class DLL:
         for k in ('ebx', 'esi', 'edi', 'ebp'):
             assert mu.reg_read(globals()['UC_X86_REG_' + k.upper()]) == (fi(keep[k]) if isinstance(keep[k], float) else keep[k]), k + ' not preserved'
         return mu.reg_read(UC_X86_REG_EAX)
+    def windows(s, module_slot, proc_slot, functions=None):
+        """functions: name -> (number of arguments, python function or machine code). None: Windows offers nothing."""
+        def add(n, f):
+            p = s.next; s.next += 0x20; s.mu.mem_write(p, f if isinstance(f, bytes) else b'\xc2' + struct.pack('<H', 4 * n)); s.win[p] = (n, f); return p
+        def hook(mu, a, sz, ud):
+            if a not in s.win or isinstance(s.win[a][1], bytes): return
+            n, f = s.win[a]; args = struct.unpack('<%dI' % n, bytes(mu.mem_read(mu.reg_read(UC_X86_REG_ESP) + 4, 4 * n))) if n else ()
+            mu.reg_write(UC_X86_REG_EAX, (f(*args) or 0) & 0xffffffff); mu.reg_write(UC_X86_REG_ECX, 0xdeadbeef); mu.reg_write(UC_X86_REG_EDX, 0xdeadbeef)
+        s.mu.hook_add(UC_HOOK_CODE, hook, begin=STUB + 0x200, end=STUB + 0xfff)
+        text = lambda p: bytes(s.mu.mem_read(p, 64)).split(b'\0')[0].decode()
+        known = {k: add(*v) for k, v in (functions or {}).items()}
+        s.w32(s.a(module_slot), add(1, lambda m: 0x7000 if functions else 0)); s.w32(s.a(proc_slot), add(2, lambda m, n: known.get(text(n), 0)))

@@ -6,9 +6,9 @@ Work agreed with the player, last checked on December 25, 2026.
 
 | Game | Decision | Next step |
 | --- | --- | --- |
-| [Call of Duty (2003)](#first-three-games) | First test found problems | Research the right method, then make a new test build |
-| [Call of Duty: United Offensive (2004)](#first-three-games) | First test found problems | Research the right method, then make a new test build |
-| [Call of Duty 2 (2005)](#first-three-games) | First test found problems | Research the right method, then make a new test build |
+| [Call of Duty (2003)](#first-three-games) | Test build 2 ready, not yet run in game | Player tests build 2 |
+| [Call of Duty: United Offensive (2004)](#first-three-games) | Test build 2 ready, not yet run in game | Player tests build 2 |
+| [Call of Duty 2 (2005)](#first-three-games) | Test build 2 ready, not yet run in game | Player tests build 2 |
 | [Black Ops (2010)](#black-ops) | Released with the mod file | **Now:** full playthrough |
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
 | [Black Ops II (2012)](#black-ops-ii) | Experimental. DLL version in testing | Player tests the DLL build |
@@ -32,37 +32,36 @@ Work agreed with the player, last checked on December 25, 2026.
 
 ## First three games
 
-The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **Each has a first test build, but the first tests found problems, so these games need more work. There is no download.**
+The player asked on December 25, 2026 to add Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). They are installed on the player's PC. **The first tests found problems, and each game now has test build 2 in its folder. Build 2 has not been run in a game, and there is no download.**
 
-| Game | Single-player EXE | Steam app / build | Files the test build edits | Installer |
+| Game | Single-player EXE | Steam app / build | DLL files the test build edits | Installer |
 | --- | --- | --- | --- | --- |
-| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll` | `COD1-test-installer.exe`, `3973AD4B...` |
-| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll` | `UO-test-installer.exe`, `70AF20A8...` |
-| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll` | `COD2-test-installer.exe`, `A56ACC69...` |
+| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll` | `COD1-test-installer.exe`, `5780DC82...` |
+| United Offensive (2004) | `CoDUOSP.exe`, in the same folder as Call of Duty | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll` | `UO-test-installer.exe`, `792499CD...` |
+| Call of Duty 2 (2005) | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll` | `COD2-test-installer.exe`, `3D5FA1E1...` |
 
-**First test, December 25, 2026.** The causes are not known yet.
+**First test, December 25, 2026:**
 
-| Game | What the player reported |
-| --- | --- |
-| Call of Duty (2003) | They could not select their native resolution, 5120 x 1440 |
-| United Offensive | The same problems as Call of Duty (2003) |
-| Call of Duty 2 | The game crashes when they apply 5120 x 1440 |
+| Game | What the player reported | What the files and logs showed |
+| --- | --- | --- |
+| Call of Duty (2003) | They could not select their native resolution, 5120 x 1440 | Build 1 was installed and the game started normally, but without the Steam launch options it needed. The menu lists only 4:3 sizes |
+| United Offensive | The same problems as Call of Duty (2003) | Build 1 was never installed. The unmodified game does not list 5120 x 1440 |
+| Call of Duty 2 | The game crashes when they apply 5120 x 1440 | Build 1 was never installed. The unmodified game crashes when it changes resolution |
 
-**Files checked the same day:** The edited files were in place for Call of Duty (2003). The United Offensive and Call of Duty 2 files were still the originals, with no backup beside them, so those two test builds were probably not installed. The problems in those two may come from the unmodified games.
+**About test build 2:**
 
-**About the current test builds:**
-
-- **Method:** each installer edits the game's own unpacked DLL files and saves a `.bak` first. It adds no DLL and does not change the EXE. The three EXEs are packed and contain a Steam ownership check, so the project leaves them alone.
-- **Call of Duty (2003) and United Offensive:** the edit corrects the view, HUD and menus. Game messages and possibly subtitles stay stretched, because the EXE draws them. The two installers passed a joint test in one folder in every order.
-- **Launch options for those two:** `+set r_mode -1 +set r_customwidth 5120 +set r_customheight 1440`. Leave `cg_fov` at 80, and clear the options before multiplayer.
-- **Call of Duty 2:** the edit changes two stored numbers, the 16:9 ratio and the model detail distance. That it also corrects the HUD is inferred, not proven. In the game, choose 5120x1440 and aspect ratio **Auto**.
+- **Method:** each installer edits the game's own unpacked DLL files and a few lines of its settings, and saves backups first. It adds no DLL and does not change the EXE. The three EXEs are packed and contain a Steam ownership check, so the project leaves them alone.
+- **Resolution:** the builds set 5120 x 1440 themselves. No Steam launch options are needed. Clear any left from build 1.
+- **Call of Duty (2003) and United Offensive:** the edit corrects the view, HUD and menus, and adds the installed size to the Video Mode list. If Windows display scaling is above 100%, the installer also turns it off for that EXE. Subtitles and game messages may stay stretched, because the EXE draws them. Intro movies may stay black.
+- **Call of Duty 2:** the edit changes the 16:9 ratio and the model detail distance. It also moves the address where the DLL loads, which should stop the crash. That the edit corrects the HUD is inferred, not proven.
 - **Source and full notes:** [Call of Duty (2003)](../experiments/COD1-test/README.md), [United Offensive](../experiments/UO-test/README.md) and [Call of Duty 2](../experiments/COD2-test/README.md).
 
 - [x] Build a first test version of each for the player. All three edit the game's own DLL files.
 - [x] Player tries each game. All three had problems with 5120 x 1440.
-- [ ] Find out why 5120 x 1440 cannot be selected in the first two games, and why Call of Duty 2 crashes.
-- [ ] Research whether editing the game DLLs is the right approach, or whether these games need a different mod or patch. The player asked for this on December 25, 2026. Do not work around the games' protection.
-- [ ] Make new test builds for the player.
+- [x] Find out why 5120 x 1440 cannot be selected in the first two games, and why Call of Duty 2 crashes.
+- [x] Research whether editing the game DLLs is the right approach. Yes for now, together with the settings. A separate mod is the fallback, for example if the player wants subtitles and movies fixed too. Do not work around the games' protection.
+- [x] Make new test builds for the player.
+- [ ] Player tests build 2 of each game: the menu fits the screen, the compass is round and nothing looks stretched. In Call of Duty 2, change a video setting last, after saving.
 - [x] Publish the source. The player asked for it on December 25, 2026. The installers are not downloads.
 - [ ] Decide with the player whether these games are part of 1.0.
 

@@ -11,8 +11,10 @@ FILES = {
          ('data', 0x300657e8, 0xffffffff, 'hook_sys'),   # and every request goes through hook_sys
          ('rel', 0x300119f4, 0x3000ff00, 'crosshair'), ('rel', 0x300128b5, 0x30022dd0, 'tile_pic'),
          ('abs', 0x3001ac5d, 0x3001e030, 'owner_draw')]),
- 'uix86.dll': dict(sha='dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e', header='ui.h', extern={},
-  edits=[('abs', 0x40017e85, 0x40034030, 'g_sys'), ('data', 0x40034030, 0xffffffff, 'hook_sys')]),
+ 'uix86.dll': dict(sha='dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e', header='ui.h', more=('uilog.c', 'window.c'),
+  extern=dict(h_GetModuleHandleA=0x4002a040, h_GetProcAddress=0x4002a03c, h_float_list=0x40016790),
+  edits=[('abs', 0x40017e85, 0x40034030, 'g_sys'), ('data', 0x40034030, 0xffffffff, 'hook_sys'),
+         ('abs', 0x400347b8, 0x40016790, 'float_list')]),
 }
 def run(*a):
     env = dict(os.environ, PATH=GCC + os.pathsep + os.environ['PATH'])
@@ -49,7 +51,7 @@ def build(name, stock, out):
     top = align(max(s[1] + s[0] for s in secs), 0x1000); assert len(d) == max(s[2] + s[3] for s in secs)
     with tempfile.TemporaryDirectory() as tmp:
         objs = []
-        for src in ('hook.c', 'text.c'):
+        for src in ('hook.c', 'text.c') + c.get('more', ()):
             o = os.path.join(tmp, src + '.o'); objs.append(o)
             run('gcc', '-m32', '-march=pentium4', '-mfpmath=sse', '-Os', '-fno-tree-vectorize', '-mstackrealign', '-fno-strict-aliasing', '-ffreestanding',
                 '-fno-builtin', '-fno-asynchronous-unwind-tables', '-fno-ident', '-fno-common', '-Wall', '-Wextra', '-Werror',
@@ -98,11 +100,12 @@ def build(name, stock, out):
     full = bytearray(d) 
     for o, b in changes.items(): full[o:o + len(b)] = b
     full += tail
+    place = 0xffffffff if 'uw_preset' not in sym else sym['uw_preset'] - ib - data_rva + len(d) + align(len(code), 0x1000) + 16
+    if place != 0xffffffff: assert full[place - 16:place] == b'COD-ULTRAWIDE-S\0' and not any(full[place:place + 12])
     # The installer copies the old relocation table from the stock file, so none of it is stored in the patch.
     at = len(tail) - align(len(rel), 0x1000); tail2 = bytearray(tail); tail2[at:at + rsize] = bytes(rsize)
-    assert -len(rel) % 0x1000 >= 4      # the installer keeps the chosen preset in the last 4 bytes, outside the loaded image
     copy = (off(ib + rrva), len(d) + at, rsize)
-    patch = struct.pack('<4s32s32s3IIII', b'UWP1', hashlib.sha256(d).digest(), hashlib.sha256(full).digest(), *copy, len(d), len(tail2), len(changes))
+    patch = struct.pack('<4s32s32s3IIIII', b'UWP2', hashlib.sha256(d).digest(), hashlib.sha256(full).digest(), *copy, len(d), len(tail2), len(changes), place)
     for o, b in sorted(changes.items()): patch += struct.pack('<II', o, len(b)) + b
     patch += tail2
     os.makedirs(out, exist_ok=True); base = name[:-4]
