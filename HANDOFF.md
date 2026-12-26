@@ -12,7 +12,7 @@ Start with [installation and recovery](README.md). Each link below opens a campa
 | [Modern Warfare 2 (2009)](docs/MW2.md) | `iw4sp.exe` | Confirmed working in game. Full campaign completed without issues |
 | [Black Ops (2010)](docs/BO1.md) | `BlackOps.exe` | Confirmed working in game. Installs a mod file. Full campaign completed by the player |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | `iw5sp.exe` | Confirmed in game at 5120 x 1440, including the HUD. Full campaign completed without issues |
-| [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Confirmed in a short in-game test at 5120 x 1440. Installs a mod file. Released, full campaign not played |
+| [Black Ops II (2012)](docs/BO2.md) | `t6sp.exe` | Confirmed in game at 5120 x 1440, including the HUD and cutscenes between missions. Installs a mod file. Released, campaign being played |
 | [Ghosts (2013)](docs/Ghosts.md) | `iw6sp64_ship.exe` | Confirmed working in game |
 | [Advanced Warfare (2014)](docs/AW.md) | `s1_sp64_ship.exe` | Confirmed in game at 5120 x 1440, including the HUD. Installs a mod file |
 | [Black Ops III (2015)](docs/BO3.md) | `BlackOps3.exe` (shared) | First DLL build crashed and was dropped. Our own picture-correcting mod is in a trial stage, no download |
@@ -24,17 +24,17 @@ The [HUD scaling notes](docs/HUD-STRETCH-METHOD.md) explain the MW3 investigatio
 
 ## Resume here (December 25, 2026)
 
-**Where things stand at the end of the day:**
+**Where things stand late that evening:** the player is playing the Black Ops II campaign and will say when they finish it.
 
 | Game | State | Next |
 | --- | --- | --- |
 | Black Ops III | Being worked on. Two earlier routes are dropped. The current one is our own picture-correcting mod. The 3D picture works at 32:9 in the main menu, safehouse and first mission. Picture test 4 ran, and the crosshair is right too. Still open: the seam at the edges of the HUD, the sides of menus and cutscenes, and the pause menu | Pick up from [docs/BO3-RESUME.md](docs/BO3-RESUME.md). The player wants this game working before going on with Black Ops II |
-| Black Ops II | Works, released. Saves, a death, the HUD and the menus are confirmed | Full playthrough and cutscenes |
+| Black Ops II | Being played now. Test build 4 is released. Saves, a death, the HUD, the menus and the cutscenes between missions are confirmed | Player finishes the campaign. Watch for the mission title and for cutscenes during a mission |
 | Black Ops | Finished, full campaign completed | None |
 | Call of Duty (2003), United Offensive | Build 5 works, released | Player tries build 6 |
 | Call of Duty 2 | Build 3 works, released | Player tries build 4 |
 
-The release page has 11 downloads, one per confirmed game. The player asked for this day's work to be pushed that evening, and this version of the handoff is part of that push. What is still only on the player's PC is under [Waiting to go up](#next-steps).
+The release page has 11 downloads, one per confirmed game. The player asked for this day's work to be pushed that evening. Later they asked for the new Black Ops II build in the release and for updated handoffs, and this version is part of that push. What is still only on the player's PC is under [Waiting to go up](#next-steps).
 
 **Version 1.0 target:** each game runs at the right aspect ratio, its HUD works correctly and the player has finished a full playthrough. They set the first two on December 24, 2026 and added the playthrough on December 25: "finish all our games and confirm our 1.0 target of all games working and having a full playthrough". Version 1.0 is still in progress, one game at a time, even though a v1.0.0 release page already exists. The first three games, Call of Duty (2003), United Offensive and Call of Duty 2, are part of 1.0. The player decided that on December 25, 2026. **Cutscene fixes are not part of 1.0.** They are saved for a future release. See [what is left for 1.0](docs/TODO.md#version-10).
 
@@ -42,7 +42,7 @@ The release page has 11 downloads, one per confirmed game. The player asked for 
 
 **Black Ops is finished.** On December 25, 2026 the player reported completing the whole campaign with the released mod at 32:9 and no mod problems. The HUD and the pop-up text that sat off-center before are right for them. Characters turned black in the "Victor Charlie" tunnels, which matches an old bug in the game itself. See the [Black Ops handoff](docs/BO1.md).
 
-**Black Ops III comes first, then Black Ops II.** On December 25, 2026 the player said they want Black Ops III confirmed working before they carry on with Black Ops II, which already works. The last logged Black Ops II session that day lasted 14 minutes and closed normally.
+**Black Ops II is being played now.** Earlier on December 25, 2026 the player wanted Black Ops III confirmed first. That evening they started the Black Ops II campaign instead and asked for its problems to be fixed first. Black Ops III is still open, see [docs/BO3-RESUME.md](docs/BO3-RESUME.md).
 
 **Three older games were added on December 25, 2026:** Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005). The player asked for research into whether an EXE patch or a DLL suits each one, and then for test builds. The first tests found problems. Newer builds followed, and all three games now work in short tests. See the note below. [Modern Warfare Remastered](docs/TODO.md#modern-warfare-remastered) was added the same day, because it does not appear to support 32:9, and now has a DLL test build. [Modern Warfare 2 Campaign Remastered](docs/TODO.md#modern-warfare-2-campaign-remastered) was added on the player's request after they checked it in the game. It has no 32:9 option, 5120 x 1440 cannot be selected and it shows black bars.
 
@@ -68,12 +68,15 @@ The release page has 11 downloads, one per confirmed game. The player asked for 
 
 **Never edit game code in `BlackOps.exe`.** A HUD test that did so closed itself with exit code `0x8000DEAD` when the player died. That code belongs to the game's copy protection. A later read-only check found that loading a save, as the game does after a death, runs a check that covers the changed code. Do not try to get around it. That test build is retired and only on the player's PC.
 
-**Confirmed in a short test: Black Ops II DLL build, test build 2 (released).** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The player asked for it on December 24, 2026. Source, design, log guide and tests are in [experiments/BO2-DLL-test](experiments/BO2-DLL-test/README.md). The installer adds `faultrep.dll`, the method confirmed for World at War. It changes only the stored 16:9 value after Steam's startup is done. `t6sp.exe` stays original.
+**Confirmed in game: Black Ops II DLL build. Test build 4 is released, build 2 was before it.** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. That was test build 2. The player also said the HUD and menus look good. The log shows the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The player asked for it on December 24, 2026. Source, design, log guide and tests are in [experiments/BO2-DLL-test](experiments/BO2-DLL-test/README.md). The installer adds `faultrep.dll`, the method confirmed for World at War. It changes the stored 16:9 value after Steam's startup is done and, since test build 3, the places of movies and the mission title in the game's own data. `t6sp.exe` stays original.
 
 - **Checked:** the DLL in a stand-in 32-bit program with the game's memory layout, 49 installer checks on copies, and separate reviews of the DLL and the installer. The problems they found were fixed.
-- **Still to check:** a full playthrough and the cutscenes.
-- **Reviewed again on December 25, 2026:** no code changes and one 4-byte write to stored data, the same kind of change that survives in the Black Ops mod. Installing, updating and undoing left a scratch copy of the game files identical.
-- **Installer:** the current one is test build 2, `experiments/BO2-DLL-test/bin/BO2-DLL-test-installer.exe`, SHA-256 `E4FB3927...`. It changes only the log. It replaced test build 1 in the game folder on December 25, 2026, with the player's approval. The player installed it that day. The release has this exact file, whose details still say "Not yet checked in game."
+- **Problems the player found on December 25, 2026, with screenshots:** movies cut off at the top and bottom, a broken mission title at the bottom left, and a crosshair that shakes when aiming on the river barge.
+- **Test build 3, tried the same evening:** the title "appears to be fixed", the movies were still cropped because the mod looked for a slightly wrong size.
+- **Test build 4, confirmed by the player the same evening (released):** "cutscenes are fixed and playing in their original aspect ratio". The log agrees. It changes the game's own writable numbers, no code. The installer is `experiments/BO2-DLL-test/bin/BO2-DLL-test-installer.exe`, SHA-256 `46498A64...`. It is in the game folder and installed since December 25, 2026, about 10:15 PM Eastern. The shaking has no proven cause, and the mod is very unlikely to be involved. The player put it down to playing at about 120 frames per second and asked to leave it. See the [test notes](experiments/BO2-DLL-test/README.md).
+- **Test build 2, reviewed again on December 25, 2026:** no code changes and one 4-byte write to stored data, the same kind of change that survives in the Black Ops mod. Installing, updating and undoing left a scratch copy of the game files identical.
+- **Released installer:** test build 4, `games/BO2/BO2-Ultrawide-patcher.exe`, SHA-256 `46498A64...`, since the evening of December 25, 2026, at the player's request: "go ahead and push it into the release with the current build". Its file details still say "Not yet checked in game."
+- **Previous installer:** test build 2, now `bin/archive/BO2-DLL-build2/BO2-Ultrawide-patcher.exe`, SHA-256 `E4FB3927...`. It replaced test build 1 in the game folder on December 25, 2026, with the player's approval. The player installed it that day, and it was the download until test build 4.
 - **If something goes wrong:** read `COD-Ultrawide-BO2.log` in the game folder and the exit code in Steam's `logs/gameprocess_log.txt`. If the game refuses to start or closes itself, stop there and do not work around the protection.
 
 **Ready for the player's test: Infinite Warfare DLL build (source only, no download).** The player asked for another game's test build on December 24, 2026. Source, design, log guide and tests are in [experiments/IW-DLL-test](experiments/IW-DLL-test/README.md). The installer adds `dsound.dll`, which uses the Advanced Warfare method. `iw7_ship.exe` stays original.
@@ -111,7 +114,7 @@ Only the first mission has been checked, there is no download and nothing is pub
 ### Next steps
 
 1. Black Ops III: pick up from [docs/BO3-RESUME.md](docs/BO3-RESUME.md). Read test 4's log and recordings, then correct the seam at the edges of the HUD, the sides of menus and cutscenes, and the pause menu. See [the Black Ops III page](docs/BO3.md) and the [to-do list](docs/TODO.md#black-ops-iii-mod).
-2. After that, the player plays the Black Ops II campaign with the released patcher. Ask how the cutscenes look. Once they finish without issues, mark **Full campaign Tested**.
+2. Black Ops II is the game the player is on now, and its fixes come first. The player confirmed the cutscenes with test build 4. It is the download now. Still to see: the mission title with build 4 and a movie inside a mission. Once they finish without issues, mark **Full campaign Tested**.
 3. Have the player test Modern Warfare 2 Campaign Remastered, first with only the high DPI override and then with the DLL build. State the ban risk in the steps. See the [to-do list](docs/TODO.md#modern-warfare-2-campaign-remastered).
 4. The player tries the newer installers for the first three games: build 6 of Call of Duty (2003), `COD1-Ultrawide-patcher.exe`, and of United Offensive, `UO-Ultrawide-patcher.exe`, and build 4 of Call of Duty 2, `COD2-Ultrawide-patcher.exe`. They are in the game folders beside the confirmed ones, which are still named `*-test-installer.exe`. Replace the released files only after the player has confirmed the new ones in game.
 5. Have the player test the Infinite Warfare DLL build with the plan above. They have not said when.
@@ -123,7 +126,7 @@ Only the first mission has been checked, there is no download and nothing is pub
 11. In a future release, after 1.0, stop cutscenes from stretching, with black bars at the sides if needed. See the [to-do list](docs/TODO.md#cutscenes-in-every-game).
 12. When convenient, run the full suite on Windows, which needs PowerShell 7. The released World at War EXE was built and checked on Linux. The source also compiles with `build.ps1` on Windows, but that build has not been tested.
 
-**Pushing to GitHub:** the player asked on December 25, 2026 to avoid frequent small commits. They approved two combined updates later that day. This version of the handoff is part of the second. Collect new changes in the local folder, list them below, and wait for substantial progress and the player's yes before the next push or release page change.
+**Pushing to GitHub:** the player asked on December 25, 2026 to avoid frequent small commits. They approved two combined updates later that day, and then a third push for the new Black Ops II build and the handoffs. This version is part of the third. Collect new changes in the local folder, list them below, and wait for substantial progress and the player's yes before the next push or release page change.
 
 **Waiting to go up** (add a line for each local change):
 
@@ -168,7 +171,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 - [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all eleven released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
 - [SingleOffset.cs](shared/SingleOffset.cs) handles MW2, BO2 and Ghosts. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [RatioFile.cs](shared/RatioFile.cs) adds and removes the `faultrep.dll` used by the Steam version of WaW and the `hid.dll` used by AW. [BO1](games/BO1/BO1-Ultrawide.cs) does the same for its `XINPUT1_3.dll` and also undoes older EXE patches. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
 - [Backup.cs](shared/Backup.cs) handles recovery. Change only the sibling campaign file. Leave multiplayer, separate Zombies executables and settings alone.
-- `experiments/` holds source for test builds, with their own build scripts, tests and notes. They are not part of `build.ps1`. Compiled files stay out of Git. Builds confirmed in game are kept under `games/<ID>/` with the normal download name, and `release.ps1` publishes them: COD1 `24CAB44E...`, UO `07B468F0...`, COD2 `73EE2095...` and BO2 `E4FB3927...`. They are the exact files the player tested, only renamed, so their windows and one error message still say "test". The next build of each should drop that.
+- `experiments/` holds source for test builds, with their own build scripts, tests and notes. They are not part of `build.ps1`. Compiled files stay out of Git. Builds confirmed in game are kept under `games/<ID>/` with the normal download name, and `release.ps1` publishes them: COD1 `24CAB44E...`, UO `07B468F0...`, COD2 `73EE2095...` and BO2 `46498A64...`. They are the exact files the player tested, only renamed, so their windows and one error message still say "test". The next build of each should drop that.
 - `tests/` contains shared suites and paths. `bin/<ID>/` contains local builds and previews. Keep older builds, retired prototypes, game files, backups and private paths out of Git.
 
 An active patch selects its own preset. For an unpatched game, MW2 and BO1 read `players/config.cfg` and MW3 reads `players2/config.cfg`. The fallback for all games is 32:9.

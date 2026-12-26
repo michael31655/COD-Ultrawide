@@ -9,7 +9,7 @@ Push-Location $PSScriptRoot
 try {
     # Import libraries for only the Windows functions this file uses.
     $imports = @{
-        kernel32 = 'CloseHandle@4 CreateFileA@28 CreateThread@24 DisableThreadLibraryCalls@4 GetCurrentProcess@0 GetCurrentProcessId@0 GetModuleFileNameA@12 GetModuleHandleA@4 GetProcAddress@8 GetSystemDirectoryA@8 GetTickCount@0 LoadLibraryA@4 ReadProcessMemory@20 Sleep@4 VirtualProtect@16 WriteFile@20 lstrcpyA@8'
+        kernel32 = 'CloseHandle@4 CreateFileA@28 CreateThread@24 DisableThreadLibraryCalls@4 GetCurrentProcessId@0 GetModuleFileNameA@12 GetModuleHandleA@4 GetProcAddress@8 GetSystemDirectoryA@8 GetTickCount@0 LoadLibraryA@4 Sleep@4 VirtualProtect@16 WriteFile@20 lstrcpyA@8'
         user32 = 'EnumWindows@8 GetClientRect@8 GetSystemMetrics@4 GetWindowLongA@8 GetWindowThreadProcessId@8 IsWindowVisible@4 wsprintfA wvsprintfA@12'
         winmm = 'timeBeginPeriod@4 timeEndPeriod@4'
     }

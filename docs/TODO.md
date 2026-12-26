@@ -2,7 +2,7 @@
 
 Work agreed with the player, last checked on December 25, 2026.
 
-**Next:** the player finished the Black Ops campaign with the released mod on December 25, 2026. Call of Duty (2003), United Offensive and Call of Duty 2 passed short in-game tests the same day. The player has started [Black Ops II](#black-ops-ii) with the DLL test build, and it works in game. The player also asked to look at [Modern Warfare 2 Campaign Remastered](#modern-warfare-2-campaign-remastered) after Black Ops. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The player wants [Black Ops III](#black-ops-iii-mod) working before going on with Black Ops II. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+**Next:** the player finished the Black Ops campaign with the released mod on December 25, 2026. Call of Duty (2003), United Offensive and Call of Duty 2 passed short in-game tests the same day. The player is playing the [Black Ops II](#black-ops-ii) campaign now, and its cutscenes are fixed since that evening. The player also asked to look at [Modern Warfare 2 Campaign Remastered](#modern-warfare-2-campaign-remastered) after Black Ops. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. [Black Ops III](#black-ops-iii-mod) is still open. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Call of Duty 2 (2005)](#first-three-games) | Test build 3 confirmed in short tests, released | Full playthrough at some point |
 | [Black Ops (2010)](#black-ops) | Released with the mod file. Full campaign completed | None |
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
-| [Black Ops II (2012)](#black-ops-ii) | DLL version confirmed in a short test, released | Full playthrough |
+| [Black Ops II (2012)](#black-ops-ii) | DLL version confirmed in game, released. Cutscenes fixed | Full playthrough, under way |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
 | [Black Ops III (2015)](#black-ops-iii) | First DLL version and Workshop mod dropped. Our own [picture-correcting mod](#black-ops-iii-mod) is in a trial stage | Pick up from [BO3-RESUME.md](BO3-RESUME.md) |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
@@ -128,7 +128,13 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 - [x] Build a DLL version that leaves `t6sp.exe` original. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md).
 - [x] Player tests `BO2-DLL-test-installer.exe`. On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good.
 - [x] Release the installer, at the player's request.
-- [ ] Player finishes the campaign, then mark **Full campaign Tested**. Look at a cutscene on the way.
+- [x] Research the problems the player found on December 25, 2026: movies cut off at the top and bottom, a broken mission title at the bottom left, and a crosshair that shakes when aiming on the river barge.
+- [x] Build fixes for the movies and the mission title, test builds 3 and 4. The title appears fixed with build 3. See the [test notes](../experiments/BO2-DLL-test/README.md).
+- [x] Player tests a cutscene with build 4: fixed, in its original shape.
+- [x] Replace the released build 2 with build 4. The player asked for it on December 25, 2026.
+- [ ] Player looks at the mission title with build 4 and a movie inside a mission. Then read the log.
+- [x] Crosshair shaking on the barge: closed at the player's request on December 25, 2026. They play at about 120 frames per second and put it down to that. The cause was not tested.
+- [ ] Player finishes the campaign, then mark **Full campaign Tested**.
 
 ## Advanced Warfare
 

@@ -9,7 +9,7 @@ foreach ($n in $files) { if (Test-Path "$Work\$n") { Remove-Item "$Work\$n" -Rec
 $source = [IO.File]::ReadAllBytes($Stock)
 function Reset-Exe { [IO.File]::WriteAllBytes("$Work\t6sp.exe", $source) }
 Reset-Exe
-Copy-Item "$PSScriptRoot\..\bin\BO2-DLL-test-installer.exe", "$root\games\BO2\BO2-Ultrawide-patcher.exe" $Work
+Copy-Item "$PSScriptRoot\..\bin\BO2-DLL-test-installer.exe", "$root\bin\archive\BO2-EXE-patcher\BO2-Ultrawide-patcher.exe" $Work
 $flags = [Reflection.BindingFlags]'NonPublic,Static,Public'
 function Get-Game($n) { [Reflection.Assembly]::LoadFile("$Work\$n").GetType('Game') }
 $N = Get-Game 'BO2-DLL-test-installer.exe'; $C = Get-Game 'BO2-Ultrawide-patcher.exe'

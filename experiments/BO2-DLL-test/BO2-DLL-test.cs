@@ -1,4 +1,4 @@
-// TEST BUILD 2, confirmed in a short in-game test. Installs one mod file, faultrep.dll, beside t6sp.exe. The file sets
+// TEST BUILD 4, movie and mission title fixes, confirmed in game and released December 25, 2026. Installs one mod file, faultrep.dll, beside t6sp.exe. The file sets
 // the ratio while the game runs, so t6sp.exe stays original. If t6sp.exe carries the edit made by
 // the older patcher in games/BO2, Install puts the original back first. Campaign only.
 // Compile with build.ps1 in this folder.

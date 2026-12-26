@@ -21,16 +21,17 @@ Invoke-Tool ld -m i386pe --image-base 0x400000 --file-alignment 512 -T "$PSScrip
 Invoke-Tool objcopy -O binary -j .all "$Work\linked.exe" "$Work\code.bin"
 $symbol = @{}; nm "$Work\linked.exe" | ForEach-Object { $p = $_ -split ' '; $symbol[$p[2]] = '0x' + $p[0] }
 $size = [Convert]::ToInt32($symbol['_import_end'], 16) - [Convert]::ToInt32($symbol['_import_start'], 16)
-$cases = @('', 'stamp', 'ratio'); if ($Timeout) { $cases += 'timeout' }
+$cases = @('', '21x9', '16x9', 'stamp', 'ratio'); if ($Timeout) { $cases += 'timeout' }
 $runs = foreach ($v in $cases) {
     $dir = "$Work\case-$v"; New-Item -ItemType Directory -Force $dir | Out-Null
     $extra = @(); if ($v -in 'stamp', 'ratio') { $extra = @($v) }
-    $letter = switch ($v) { '' { 'n' } 'timeout' { 't' } default { 'x' } }
+    $letter = switch ($v) { '' { 'n' } '21x9' { 'u' } '16x9' { 's' } 'timeout' { 't' } default { 'x' } }
     Invoke-Tool python -I "$PSScriptRoot\make-standin.py" $Stock "$Work\code.bin" $symbol['_Start@0'] $symbol['_import_start'] $size "$dir\standin.exe" @extra
     # The installer writes the selected ratio after the tag. Do the same here.
     $mod = [IO.File]::ReadAllBytes("$PSScriptRoot\..\mod\faultrep.dll")
     $at = [Text.Encoding]::GetEncoding(28591).GetString($mod).IndexOf('COD-ULTRAWIDE-BO2') + 20
-    [BitConverter]::GetBytes([float](5120 / 1440)).CopyTo($mod, $at)
+    $ratio = switch ($v) { '21x9' { 3440 / 1440 } '16x9' { 16 / 9 } default { 5120 / 1440 } }
+    [BitConverter]::GetBytes([float]$ratio).CopyTo($mod, $at)
     [IO.File]::WriteAllBytes("$dir\faultrep.dll", $mod)
     Remove-Item "$dir\COD-Ultrawide-BO2.log" -ErrorAction SilentlyContinue
     $p = New-Object Diagnostics.ProcessStartInfo "$dir\standin.exe", $letter
@@ -44,9 +45,8 @@ foreach ($r in $runs) {
     $log = "$($r.Dir)\COD-Ultrawide-BO2.log"
     if (Test-Path $log) { '--- log'; Get-Content $log | ForEach-Object { if ($_.Length -gt 150) { $_.Substring(0, 150) + '...' } else { $_ } } } else { '--- no log' }
     $expect = switch ($r.Case) {
-        '' { 'Ratio set.', '16:9 already copied into game data: 0', 'code references to the ratio: 1 0x004F0001', 'Game window 5120 x 1440,', 'size pairs in game data: 1',
-             'from 0x00FFFFB0:', 'size pairs stored as decimals: 1', 'from 0x040DDC0C:', 'window ratio in game data: 1', 'size pairs stored as decimals: 25',
-             'from 0x010FFFB0:', 'from 0x011004D8:', 'safeArea_horizontal: 1', 'The game closed.' }
+        '16x9' { 'Ratio set.', 'Game window 1920 x 1080,', 'Loading screen or movie opened.', 'The game closed.' }
+        { $_ -in '', '21x9' } { 'Ratio set.', 'Game window ', 'r_loadingScreen 0x02990000', 'Movie found.', 'Mission movie found.', 'title after', 'later', 'A mission title is open and was not recognised.', 'no movie was recognised.', 'The game closed.' }
         'ratio' { 'Nothing was changed.' }
         'timeout' { 'within two minutes. Nothing was changed.' }
     }

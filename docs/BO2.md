@@ -1,8 +1,10 @@
 # Black Ops II (2012) campaign handoff
 
+**Test build 4 fixes the cutscenes, confirmed by the player on December 25, 2026. It is the download now.** During the campaign the player found cut-off movies, a broken mission title at the bottom left and a shaking crosshair on the river barge. Build 3 fixed the title. Build 4 corrects the movie fix. See the [test notes](../experiments/BO2-DLL-test/README.md).
+
 **The DLL build is confirmed in a short in-game test at 5120 x 1440.** On December 25, 2026 the player reported that it works in game, that loading a save works, and that the game reloaded the checkpoint after a death without a crash. The player also said the HUD and menus look good. The full campaign has not been played.
 
-The DLL build leaves `t6sp.exe` original and is the download, `BO2-Ultrawide-patcher.exe`. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The log shows test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The rest of this page describes the retired EXE patcher, which had the same file name (SHA-256 `CAEEA585...`). It was never tested in game and left the release page on December 25, 2026. Steam is likely to refuse its edited EXE, because `t6sp.exe` has the same protected layout as [World at War](WaW.md#launch-failure).
+The DLL build leaves `t6sp.exe` original and is the download, `BO2-Ultrawide-patcher.exe`. See [experiments/BO2-DLL-test](../experiments/BO2-DLL-test/README.md). The first log showed test build 2, the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. The rest of this page describes the retired EXE patcher, which had the same file name (SHA-256 `CAEEA585...`). It was never tested in game and left the release page on December 25, 2026. Steam is likely to refuse its edited EXE, because `t6sp.exe` has the same protected layout as [World at War](WaW.md#launch-failure).
 
 [Game profile](../games/BO2/BO2-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 
