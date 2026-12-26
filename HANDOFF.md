@@ -207,8 +207,8 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 **How to publish.** GitHub CLI and PowerShell 7 are not installed on the player's PC, so GitHub does it:
 
 1. Push the changes to `main`, with the new notes in `release.ps1`.
-2. On a temporary branch `publish-temp`, push a workflow that checks out `main` and runs `./release.ps1 -Publish -Tag v0.5.2` in `pwsh`, with the next number. It needs `contents: write` and `GH_TOKEN`. Add `-DryRun` first to run every check without publishing.
-3. Delete the branch. Compare every public download with its SHA-256, through the `releases/latest/download` links. The public API can show old text for about a minute.
+2. **Never make a helper branch.** The repository has only `main`, at the player's request. Releases up to 0.5.1 used a temporary one. For the next release, put a workflow on `main` that is started by hand or by a pushed tag and runs `./release.ps1 -Publish -Tag v0.5.2` in `pwsh`, first with `-DryRun`. It needs `contents: write` and `GH_TOKEN`. This way has not been tried yet.
+3. Compare every public download with its SHA-256, through the `releases/latest/download` links. The public API can show old text for about a minute.
 
 `release.ps1` publishes the committed patchers without rebuilding them. It stops if the number is not new, or the notes or checksums do not fit.
 

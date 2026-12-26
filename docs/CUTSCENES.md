@@ -62,7 +62,7 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 - [ ] scenes with control are still full width
 - [ ] the player has confirmed it, and the [polish pass table](POLISH-PASS.md#where-every-game-stands) is updated
 
-**The mark on the download page:** a game gets **Cutscenes fixed** in the README and the release notes only after the player has confirmed its cutscenes in the game. Tests outside the game do not count. No game has the mark yet. Black Ops II gets the first one, once the player has finished it and confirms its cutscenes.
+**The mark on the download page:** a game gets **Cutscenes fixed** in the README and the release notes only after the player has confirmed its cutscenes in the game. Tests outside the game do not count. Call of Duty (2003), United Offensive and Call of Duty 2 have it since December 26, 2026, at the player's request "for now": only their intro movies are confirmed, and their later movies are still being tested. Black Ops II is next, once the player has finished it and confirms its cutscenes.
 
 ## Order
 

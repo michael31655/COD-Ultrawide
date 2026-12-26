@@ -32,7 +32,7 @@ The player is about halfway through the Black Ops II campaign, with no problems 
 
 ### Full playthroughs
 
-Tick **Full campaign Tested** in the README, `release.ps1` and the release notes when the player finishes a game without issues. Update the project status at the top of the README too. **Cutscenes fixed** is a mark of its own, see [when a game gets it](CUTSCENES.md#routine-for-each-game). Black Ops II is the first in line, once the player has finished it.
+Tick **Full campaign Tested** in the README, `release.ps1` and the release notes when the player finishes a game without issues. Update the project status at the top of the README too. **Cutscenes fixed** is a mark of its own, see [when a game gets it](CUTSCENES.md#routine-for-each-game). The first three games have it for now, with only their intro movies confirmed. Black Ops II is next, once the player has finished it.
 
 - [x] Modern Warfare 2, Black Ops and Modern Warfare 3.
 - [ ] Black Ops II. Being played, about halfway.

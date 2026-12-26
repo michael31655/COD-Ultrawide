@@ -4,7 +4,7 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9.
 
 **64-bit Windows, campaign only.** No support for multiplayer or Zombies.
 
-**Current version: 0.5.1.** Every game below has an ultrawide fix that was confirmed in the game. Some of the newest fixes are still being tested, see the [release notes](https://github.com/michael31655/COD-Ultrawide/releases/latest). Full playthroughs are still going on.
+**Current version: 0.5.1.** Every game below has an ultrawide fix that was confirmed in the game. **A game stays in testing until a full playthrough is confirmed,** and things will not be fully polished until version 1.0.
 
 ## Choose your game
 
@@ -12,9 +12,9 @@ Each download is one EXE. Nothing to unpack.
 
 | Game | Download | Single-player EXE | Tested in the game | Full campaign Tested | Works | Cutscenes fixed |
 | --- | --- | --- | --- | :---: | :---: | :---: |
-| Call of Duty (2003) | [COD1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | `CoDSP.exe` | Short tests at 5120 x 1440, Steam build 60145 | :white_large_square: | :white_check_mark: | :white_large_square: |
-| Call of Duty: United Offensive (2004) | [UO-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | `CoDUOSP.exe` | Short tests at 5120 x 1440, Steam build 1024 | :white_large_square: | :white_check_mark: | :white_large_square: |
-| Call of Duty 2 (2005) | [COD2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | `CoD2SP_s.exe` | Short tests at 5120 x 1440, Steam build 76657 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Call of Duty (2003) | [COD1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | `CoDSP.exe` | Short tests at 5120 x 1440, Steam build 60145 | :white_large_square: | :white_check_mark: | :white_check_mark: |
+| Call of Duty: United Offensive (2004) | [UO-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | `CoDUOSP.exe` | Short tests at 5120 x 1440, Steam build 1024 | :white_large_square: | :white_check_mark: | :white_check_mark: |
+| Call of Duty 2 (2005) | [COD2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | `CoD2SP_s.exe` | Short tests at 5120 x 1440, Steam build 76657 | :white_large_square: | :white_check_mark: | :white_check_mark: |
 | Call of Duty 4: Modern Warfare (2007) | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Short test, Steam build 2737681 | :white_large_square: | :white_check_mark: | :white_large_square: |
 | World at War (2008) | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | Short test, Steam build 252004 | :white_large_square: | :white_check_mark: | :white_large_square: |
 | Modern Warfare 2 (2009) | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Full campaign, Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: | :white_large_square: |
@@ -28,7 +28,7 @@ Each download is one EXE. Nothing to unpack.
 
 - **Works:** the fix was confirmed in the game, mostly in short tests. Later missions may still have problems.
 - **Full campaign Tested:** the whole campaign was also played from start to finish without issues.
-- **Cutscenes fixed:** every cutscene plays in its original shape.
+- **Cutscenes fixed:** the cutscenes seen so far play in their original shape. Later ones are still being tested.
 
 All tests in the games were done on one 5120 x 1440 screen.
 
