@@ -1,0 +1,68 @@
+# Polish pass: the goals for the final 1.0
+
+**Set by the player on December 26, 2026.** This page says what the finished version 1.0 has to do and how far each game is. The tasks are in the [to-do list](TODO.md#version-10).
+
+## The four goals
+
+1. **World:** the game shows the world at the ultrawide aspect ratio the player wants.
+2. **HUD:** all of the HUD shows without any stretching.
+3. **Cutscenes:** they show at their correct aspect ratio, with black bars. The player should never see random things that would normally be hidden at the correct aspect ratio.
+4. **Menus:** the main menu and the pause menu show at the correct aspect ratio. Whether they fill 32:9 or stay at 16:9 with black bars is decided for each game by what it needs.
+
+**A full playthrough of every game without issues still counts too.** Goal 3 replaces the older rule that cutscenes do not hold up 1.0.
+
+## Where every game stands
+
+Last checked on December 26, 2026, against what the player reported and what is written on each game's page.
+
+:white_check_mark: **Met** in everything the player has seen so far. :x: **Not met**, a problem is known. :white_large_square: **Not checked**, or only partly.
+
+| Game | 1. World | 2. HUD | 3. Cutscenes | 4. Menus | Full campaign |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| [Call of Duty (2003)](COD1-UO-COD2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :x: | :white_large_square: |
+| [United Offensive (2004)](COD1-UO-COD2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :x: | :white_large_square: |
+| [Call of Duty 2 (2005)](COD1-UO-COD2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
+| [Call of Duty 4 (2007)](COD4.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :white_large_square: |
+| [World at War (2008)](WaW.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :white_large_square: |
+| [Modern Warfare 2 (2009)](MW2.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :ballot_box_with_check: |
+| [Black Ops (2010)](BO1.md) | :white_check_mark: | :white_check_mark: | :x: | :white_large_square: | :ballot_box_with_check: |
+| [Modern Warfare 3 (2011)](MW3.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :ballot_box_with_check: |
+| [Black Ops II (2012)](BO2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_check_mark: | :white_large_square: |
+| [Ghosts (2013)](Ghosts.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :white_large_square: |
+| [Advanced Warfare (2014)](AW.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
+| [Black Ops III (2015)](BO3.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_check_mark: | :white_large_square: |
+| [Infinite Warfare (2016)](IW.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
+
+Most marks come from short tests at 5120 x 1440. A mark can change when more of a game has been played.
+
+## What is behind the marks
+
+| Game | Known so far | Left to check or fix |
+| --- | --- | --- |
+| Call of Duty (2003), United Offensive | View, HUD, text and crosshair confirmed. The mod leaves menu and loading backgrounds stretched. | Fix the backgrounds. Look at movies, which may stay black, and at scopes and mounted guns. A few rare messages may be stretched. |
+| Call of Duty 2 | Works, compass round, subtitles centered | Scopes, movies, main menu and pause menu |
+| Call of Duty 4, World at War | Picture confirmed. The player does not recall any HUD problems. | HUD, cutscenes and menus. From the files, movies likely stretch. |
+| Modern Warfare 2 | Full campaign finished with no issues reported. The HUD, cutscenes and menus were not reported on separately. | HUD and menus. From the code, movies fill the whole width, so they likely stretch. |
+| Black Ops | Full campaign finished, whole HUD good. Some cutscenes look right, a couple have very bright white sides. | Turn the white sides black. Look at the menus. |
+| Modern Warfare 3 | Full campaign finished, HUD confirmed | Menus. From the code, movies fill the whole width, so they likely stretch. |
+| Black Ops II | HUD and menus look good. Cutscenes between missions are right. | Cutscenes during a mission, and the mission title with the current build |
+| Ghosts | Picture confirmed. The player does not recall any HUD problems. | HUD, cutscenes and menus |
+| Advanced Warfare | Picture and HUD look right in gameplay | Cutscenes. Whether the menus are readable in borderless mode. |
+| Black Ops III | Picture, HUD, main menu, pause menu and the 16:9 scene before the first mission confirmed | The scrolling text at the start of the first mission, videos and all later missions |
+| Infinite Warfare | Crosshair and objective marker fixed. Without the mod the menus were right. | Menus with the mod, hints, subtitles, the mission map and cutscenes |
+
+## What goal 3 means for the work
+
+There are two kinds of cutscenes, and they need different fixes.
+
+- **Movies** are video files. They need their original shape with black sides. The methods found for each game are in the [cutscene notes](CUTSCENES.md).
+- **Scenes that the game draws live** get wider with our fixes. That can show things the makers left just outside the picture, such as characters waiting or missing scenery. The mod has to know when such a scene runs and cover the sides. Only Black Ops III does this so far, for scenes with a 16:9 camera of their own. For the other games no method has been researched.
+
+Scenes in which the player keeps control are a borderline case. Ask the player whether those should have black bars before building anything.
+
+## How to work through it
+
+1. **Check while playing.** During each playthrough, look at the four goals: the HUD including scopes, hints and subtitles, one movie, one live scene, the main menu and the pause menu. A screenshot of anything odd is enough.
+2. **Fix one game at a time,** starting with a single cutscene or menu. Discuss the method with the player first.
+3. **Update the table** when the player reports a result. Only their report turns a mark into :white_check_mark:.
+4. **After a new build,** the game needs a new test. Ask the player whether a finished game also needs a new full playthrough.

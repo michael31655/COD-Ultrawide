@@ -1,8 +1,8 @@
 # Black Ops III (2015) campaign handoff
 
-**The first version was released on December 25, 2026.** The download is `BO3-Ultrawide-patcher.exe` on the [release page](https://github.com/michael31655/COD-Ultrawide/releases/latest). It is confirmed at 5120 x 1440 in the main menu, the safehouse and part of the first mission.
+**The first version was released on December 25, 2026.** The download is `BO3-Ultrawide-patcher.exe` on the [release page](https://github.com/michael31655/COD-Ultrawide/releases/latest). The current download is version 1.2, **which has not been started in the game yet**. The version before it is confirmed at 5120 x 1440 in the main menu, the safehouse and part of the first mission.
 
-Last updated December 25, 2026, late evening Eastern. This is the only page about this game's mod: the current state and next steps first, then how it works, what each build showed and what was ruled out.
+Last updated December 26, 2026, about 2 AM Eastern. This is the only page about this game's mod: the current state and next steps first, then how it works, what each build showed and what was ruled out.
 
 | Section | What it answers |
 | --- | --- |
@@ -22,36 +22,29 @@ Last updated December 25, 2026, late evening Eastern. This is the only page abou
 ## Current state
 
 - **The first version is released on GitHub**, at the player's request, before a full playthrough. The player starts the campaign after Black Ops II, takes notes and reports bugs. Fix them as they come.
-- The player ran the same picture code as picture test 7, at 5120 x 1440 with **Field of View** at 120 in the game.
+- The player ran the first released version's picture code, the same as picture test 7, at 5120 x 1440 with **Field of View** at 120 in the game.
 - **Confirmed by the player:** 3D picture, crosshair, HUD, menus, pause menu, no seam, no cut icons, the 16:9 scene before the first mission, and ally names.
 - **Played so far:** main menu, safehouse and part of the first mission. No crash with any of the seven test builds.
-- **In the player's game folder:** the released installer and mod file, and the player's own ReShade.
-- **Installer 1.1, released the same night:** it sets Field of View to 120 and puts the old value back on **Remove mod**, as the player asked. They confirmed it with **Remove mod**, **Install mod** and a start of the game, and the log showed the game running at 120. The mod file inside is the same as in the first release. See [Field of View from the installer](#field-of-view-from-the-installer).
+- **In the player's game folder:** the installer of version 1.2, the mod file of version 1.1 until they click **Update mod**, and the player's own ReShade.
+- **Version 1.2, December 26:** no hotkeys, as the player asked, and a fix for menu backgrounds that narrowed for one frame when a menu opened. Checked outside the game only. The player asked to release it before its first start.
+- **Installer 1.1, December 25:** it sets Field of View to 120 and puts the old value back on **Remove mod**. The player confirmed it. See [Field of View from the installer](#field-of-view-from-the-installer).
 
 ## Open points
 
 | | Point | State |
 | --- | --- | --- |
+| 0 | First start of version 1.2 | Not done. Look at a few menus and the safehouse. |
 | 1 | Text scrolling on black at the start of the first mission was stretched in test 6 | The release has a rule for it. The scene did not play in the test 7 run, so nobody has seen the result. The player will watch for it. |
-| 2 | Menu backgrounds are narrowed for one frame when a menu opens | The rule for point 1 mistakes that frame for a picture on black. Found in the trace, not reported by the player. A fix is ready, see below. |
-| 3 | In menus the pointer stays in the middle 16:9 part | Left as it is. All known buttons are there. It is worth changing only if a button cannot be reached. |
-| 4 | Other missions, aiming, other screen sizes, saves and progress over a full campaign | Not checked |
-| 5 | Nexus Mods | Not uploaded. Ask the player first. See the [checks](#checks). |
-
-**The fix for point 2** is in `archive/next-menu-fix` on the player's PC: `layer.c`, `standin.c` and `run.sh`. The rule then works only in missions, and after three frames in a row. It passed 27 stand-in runs and has not run in the game. It is one condition in `ui_place`:
-
-```c
-(on_black && last_shape > 3 && black_run(frame_count) >= 3)
-```
-
-`black_run` counts the frames in a row that had a picture on black.
+| 2 | In menus the pointer stays in the middle 16:9 part | Left as it is. All known buttons are there. It is worth changing only if a button cannot be reached. |
+| 3 | Other missions, aiming, other screen sizes, saves and progress over a full campaign | Not checked |
+| 4 | Nexus Mods | Not uploaded. Ask the player first. See the [checks](#checks). |
 
 ## When the player reports a bug
 
-1. Ask where it happened and whether **F9**, which turns the fix off, changes it.
-2. While the game is closed, copy `COD-Ultrawide-BO3-layer.log` and any `COD-Ultrawide-BO3-frame-*` files from the game folder to a new folder in `archive`. The next start overwrites them. The player's Steam screenshots help too.
+1. Ask where it happened. The released mod has no key to turn it off, so to compare, click **Remove mod** or use a recorder build.
+2. While the game is closed, copy `COD-Ultrawide-BO3-layer.log` and, from a recorder build, any `COD-Ultrawide-BO3-frame-*` files from the game folder to a new folder in `archive`. The next start overwrites them. The player's Steam screenshots help too.
 3. Read the log. `resting` means that reading the HUD positions took too long. Everything is then narrowed for 20 seconds, also the backgrounds. `found late` means that a write to the HUD buffer was missed, and the whole buffer is checked every time from then on.
-4. If the cause is not clear, make a recorder build with `build.sh recorder`. It records frames by itself, writes `COD-Ultrawide-BO3-trace.csv` and adds F8. In the recordings, `placed` means 1 full width, 2 icon, 3 video, 4 screen pixels, 5 ally name, 6 picture on black.
+4. If the cause is not clear, make a recorder build with `build.sh recorder`. It records frames by itself, writes `COD-Ultrawide-BO3-trace.csv` and has keys: F9 turns the fix off and on, F8 only its camera part, and F10 records a frame. Never release that build. In the recordings, `placed` means 1 full width, 2 icon, 3 video, 4 screen pixels, 5 ally name, 6 picture on black.
 5. Add a case to `test/standin.c` that shows the problem, then fix it.
 6. Run `build.sh`, `test/run.sh`, `build-installer.ps1` and `test/installer.ps1`.
 7. Put the installer in the game folder while the game is closed. After the player has confirmed it and said yes, replace the download. Update this page.
@@ -127,7 +120,7 @@ The game keeps the setting as one text line in `players/config.ini`: `FOV = "80"
 - If the setting is not 120 while the mod is installed, the button says **Set view to 120**.
 - If the game was never started, the file does not exist yet. The window then says to start the game once and reopen the installer. A read-only or unknown file is left alone, and the mod still installs.
 
-**Keys and files.** F9 turns the fix off and on. F10 saves one frame as `COD-Ultrawide-BO3-frame-*`. Every session writes a short `COD-Ultrawide-BO3-layer.log`. A build made with `build.sh recorder` also records by itself, writes a trace and has F8 for the camera part.
+**Keys and files.** The released mod has no keys. The player asked for that on December 26, 2026. Every session writes a short `COD-Ultrawide-BO3-layer.log`. The recorder build also records frames and writes a trace. See [when the player reports a bug](#when-the-player-reports-a-bug).
 
 ## Every build
 
@@ -146,6 +139,7 @@ The game keeps the setting as one text line in `players/config.ini`: `FOV = "80"
 | Direct3D 11 layer, picture test 7, December 25 | **Ally names stay on target**, confirmed by the player. ReShade ran next to it in a mission. The text scene on black did not play in this run. A menu background was narrowed for one frame when the menu opened. |
 | **First released version**, December 25 | Same picture code as picture test 7. The automatic recorder, trace file, F8 key and test texts are out. F9 and F10 stay. |
 | **Installer 1.1**, December 25 | Same mod file. The installer now sets Field of View and restores it. Confirmed by the player. |
+| **Version 1.2**, December 26 | F9 and F10 are out. The rule for a picture on black works only in missions and after three frames in a row, which should end the one-frame flicker of menu backgrounds. Released without a start in the game. |
 
 ## What the tests taught
 
@@ -155,7 +149,7 @@ The game keeps the setting as one text line in `players/config.ini`: `FOV = "80"
 - **Test 4:** checking the whole HUD buffer after every write is too slow. The reader passed its own limit after 24 seconds and switched itself off, so most of the fixes stopped working.
 - **Test 5:** moving the drawing area cuts icons off at its edge. Icons are now drawn from a copy of their corners. Showing 6% more than the game prepares made the edges flicker while turning.
 - **Test 6:** ally names drifted because of our camera change, not by design. The world moved 2.02 times further from the middle in that mission, but the name stayed where the game had put it. In the player's screenshot the name was 140 from the middle and Hendricks 283. A web search found nothing about the unmodded game.
-- **Test 7:** a menu looks like a picture on black for its first frame. See the [open points](#open-points).
+- **Test 7:** a menu looks like a picture on black for its first frame, so its background was narrowed for one frame. Fixed in version 1.2.
 - **Unexplained:** the first corner of each ally name arrives as 0, 0 in our copy. It is repaired for names.
 
 ## ReShade
@@ -214,11 +208,11 @@ The `archive` and `bin` folders exist only on the player's PC. They hold builds,
 
 | Item | Place |
 | --- | --- |
-| Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, version 1.1, SHA-256 `9B5F0608...`. The mod file inside is `69017FA6...`. |
+| Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, version 1.2, SHA-256 `9E071B8C...`. The mod file inside is `DAF42E1F...`. |
+| Version 1.1 | `9B5F0608...`, mod file `69017FA6...`, with its source in `experiments/BO3-D3D11-test/archive/release-2` |
 | First release | `5FBA9EE8...`, with its source in `experiments/BO3-D3D11-test/archive/release-1` |
 | Source and tests | [experiments/BO3-D3D11-test](../experiments/BO3-D3D11-test/README.md) |
 | Picture tests 1 to 7 | `experiments/BO3-D3D11-test/archive/test1` to `test7`: source, both files, and recordings and logs in `first-run`. Test 6 also has a `second-run`. |
-| Next version, not run in the game | `experiments/BO3-D3D11-test/archive/next-menu-fix` |
 | Mod Tools tests | `experiments/BO3-mod-test`. What was taken out of the game is in its `archive`. |
 | Dropped DLL build | `experiments/BO3-DLL-test`, installer in `archive`, SHA-256 `2FF5AA21...`. Its crash log is `COD-Ultrawide-BO3.log` in the game folder. |
 | Game folder | `steamapps\common\Call of Duty Black Ops III` in the Steam library |

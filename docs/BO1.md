@@ -21,7 +21,7 @@ Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed
 - **Pop-up text:** the player reported on December 25 that the text that sat off-center before is fixed with this mod.
 - **Longer play:** Steam logged a session of 4 hours 34 minutes on the night of December 24, which ended with exit code 0.
 - **Full campaign finished:** the player reported on December 25 that they finished the whole game. Steam logged three long sessions from the evening of December 24, 4 hours 34 minutes, 4 hours 6 minutes and 2 hours 8 minutes. All ended with exit code 0. The mod log from the last one shows the 32:9 ratio and the HUD margin in use until the game closed.
-- **No mod problems:** asked whether anything else looked wrong, the player named only the black characters below. The white cutscene bars they reported earlier stay noted under [Cutscenes](#cutscenes-notes-for-a-future-release).
+- **No mod problems:** asked whether anything else looked wrong, the player named only the black characters below. The white cutscene bars they reported earlier stay noted under [Cutscenes](#cutscenes).
 - **Not a mod problem:** characters turned black in the "Victor Charlie" tunnels. This matches an old bug in the game that Steam players reported in 2013, without this mod. Turning off the ReShade effects did not change it. The player does not want it worked on.
 - **Not checked:** exclusive fullscreen, a connected controller and the Steam overlay.
 
@@ -43,9 +43,9 @@ The compass, ammo, menus, off-screen waypoint arrows and script text such as "Ho
 
 **Other programs:** the DLL checks the EXE's base address, time stamp and image size. In anything else, including multiplayer, it only passes calls on.
 
-## Cutscenes (notes for a future release)
+## Cutscenes
 
-Cutscene fixes are [not part of 1.0](TODO.md#cutscenes-in-every-game). The method found so far is in the [cutscene notes](CUTSCENES.md). The player reported this on December 25, 2026, during the full playthrough with the mod at 32:9:
+Cutscene fixes are [needed for 1.0](POLISH-PASS.md) since December 26, 2026. The method found so far is in the [cutscene notes](CUTSCENES.md). The player reported this on December 25, 2026, during the full playthrough with the mod at 32:9:
 
 - **Already right:** some cutscenes play at their native shape without stretching.
 - **White bars:** in a couple of those so far, not all, the empty areas beside the picture are extremely bright white instead of black. The player called them blinding.

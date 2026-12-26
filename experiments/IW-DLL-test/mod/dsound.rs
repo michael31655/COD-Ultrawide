@@ -1,12 +1,12 @@
-//! TEST BUILD. Infinite Warfare (2016) campaign mod file. Built as a 64-bit dsound.dll and
+//! Infinite Warfare (2016) campaign mod file. Built as a 64-bit dsound.dll and
 //! placed beside iw7_ship.exe by the installer. The game imports this name itself. Every
 //! dsound.dll function is passed on to Windows, so sound keeps working. dxgi.dll stays free
 //! for ReShade. The EXE is never edited and no game code is changed.
 //!
-//! Build 3 corrects two of the four screen layouts the game keeps in its writable data. On a
+//! It corrects two of the four screen layouts the game keeps in its writable data. On a
 //! wide screen their horizontal scale is too large, which stretches the objective marker. The
-//! other two are right and are left alone, and so is the stored 16:9 value: build 1 changed
-//! that one and broke the main menu. F9 switches the correction off and on.
+//! other two are right and are left alone, and so is the stored 16:9 value: test build 1
+//! changed that one and broke the main menu. The correction is always on. No key is read.
 #![no_std]
 #![allow(non_snake_case, static_mut_refs, dead_code)]
 
@@ -56,9 +56,7 @@ unsafe extern "system" {
 #[link(name = "user32", kind = "raw-dylib")]
 unsafe extern "system" {
     fn EnumWindows(f: unsafe extern "system" fn(H, isize) -> i32, p: isize) -> i32;
-    fn GetAsyncKeyState(k: i32) -> i16;
     fn GetClientRect(h: H, r: *mut Rect) -> i32;
-    fn GetForegroundWindow() -> H;
     fn GetSystemMetrics(i: i32) -> i32;
     fn GetWindowLongW(h: H, i: i32) -> i32;
     fn GetWindowThreadProcessId(h: H, p: *mut u32) -> u32;
@@ -230,13 +228,12 @@ unsafe fn wide(layout: usize) -> Option<(f32, f32)> {
     }
 }
 /// Replaces only numbers that hold exactly the expected value. Returns how many were replaced.
-unsafe fn switch(layout: usize, correct: bool) -> usize {
+unsafe fn correct(layout: usize) -> usize {
     unsafe {
         let Some((w, h)) = wide(layout) else { return 0 };
         let mut n = 0;
         for (i, game, right) in plan(w, h) {
-            let (from, to) = if correct { (game, right) } else { (right, game) };
-            if near(get(layout, i), from) { write_volatile(field(layout, i), to); n += 1; }
+            if near(get(layout, i), game) { write_volatile(field(layout, i), right); n += 1; }
         }
         n
     }
@@ -303,65 +300,44 @@ unsafe fn supported() -> bool {
         *((nt + 8) as *const u32) == STAMP && *((nt + 80) as *const u32) == IMAGE
     }
 }
-/// A key went down since the last look, while the game is in front.
-unsafe fn pressed(key: i32, down: &mut bool) -> bool {
-    unsafe {
-        let state = GetAsyncKeyState(key) as u16;
-        let new = state & 1 != 0 || (state & 0x8000 != 0 && !*down);
-        *down = state & 0x8000 != 0;
-        let mut pid = 0;
-        if new { GetWindowThreadProcessId(GetForegroundWindow(), &mut pid); }
-        new && pid == GetCurrentProcessId()
-    }
-}
-
 unsafe extern "system" fn work(own: H) -> u32 {
     unsafe {
         // In any other EXE, only pass dsound.dll calls through.
         if !game() { return 0; }
         open_log(own);
-        begin(); put(b"Infinite Warfare ultrawide, test build 3. Selected ratio ");
+        begin(); put(b"Infinite Warfare ultrawide, version 1.1. Selected ratio ");
         float(read_volatile(addr_of!(CONFIG.ratio)).to_bits()); put(b". The size comes from the game itself."); end();
         if !supported() { say(b"This game EXE is a different version. Nothing was changed."); return 0; }
         say(b"Loaded by the supported game EXE (Steam build 2715288). Waiting for its screen layouts.");
-        let (mut on, mut down, mut logged, mut pending) = (true, false, SEEN, SEEN);
+        let (mut logged, mut pending) = (SEEN, SEEN);
         // Corrections: since the start, in this second, in this minute. quick: the game keeps
         // overwriting them, so look all the time instead of about once a millisecond.
         let (mut total, mut now, mut minute, mut quick, mut calm) = (0u64, 0u64, 0u64, false, 0);
-        let (mut second, mut keys, mut lines) = (0u64, 0u64, 0);
+        let (mut second, mut lines) = (0u64, 0);
         loop {
             let rounds = if quick { 400 } else { 1 };
             for _ in 0..rounds {
-                if on {
-                    let before = [get(0, 0), get(1, 0)];
-                    let n = switch(0, true) + switch(1, true);
-                    if n > 0 {
-                        total += 1; now += 1; minute += 1;
-                        if total <= 6 {
-                            begin(); put(b"Corrected "); num(n as u64); put(b" numbers. Horizontal scale was ");
-                            float(before[0].to_bits()); put(b" and "); float(before[1].to_bits()); put(b", now ");
-                            float(get(0, 0).to_bits()); put(b" and "); float(get(1, 0).to_bits()); end();
-                        }
+                let before = [get(0, 0), get(1, 0)];
+                let n = correct(0) + correct(1);
+                if n > 0 {
+                    total += 1; now += 1; minute += 1;
+                    if total <= 6 {
+                        begin(); put(b"Corrected "); num(n as u64); put(b" numbers. Horizontal scale was ");
+                        float(before[0].to_bits()); put(b" and "); float(before[1].to_bits()); put(b", now ");
+                        float(get(0, 0).to_bits()); put(b" and "); float(get(1, 0).to_bits()); end();
                     }
                 }
                 if quick { for _ in 0..40 { core::hint::spin_loop(); } }
             }
             if !quick { Sleep(1); }
             let time = GetTickCount64() - START;
-            if time - keys < 40 { continue; }
-            keys = time;
-            if pressed(0x78, &mut down) {
-                on = !on;
-                let n = switch(0, on) + switch(1, on);
-                begin(); put(b"F9 pressed. Correction "); put(if on { b"on" } else { b"off" }); put(b", numbers changed "); num(n as u64); end();
-            }
             if time / 1000 == second { continue; }
             second = time / 1000;
             if now >= 20 && !quick { quick = true; begin(); put(b"The game overwrites its layouts, "); num(now); put(b" times in the last second. Looking all the time now."); end(); }
             if quick { calm = if now < 20 { calm + 1 } else { 0 }; if calm >= 5 { quick = false; calm = 0; say(b"The game stopped overwriting its layouts."); } }
             now = 0;
             if second % 60 == 0 && second <= 14400 {
-                begin(); put(b"Still running. Correction "); put(if on { b"on" } else { b"off" }); put(b", corrected in the last minute "); num(minute);
+                begin(); put(b"Still running. Corrected in the last minute "); num(minute);
                 put(b", in total "); num(total); put(b", horizontal scale "); float(get(0, 0).to_bits()); put(b" and "); float(get(1, 0).to_bits()); end();
                 minute = 0;
             }

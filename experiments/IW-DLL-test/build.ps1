@@ -40,11 +40,11 @@ $edits = @(
   @('                    ? "Keep the in-game aspect ratio on Auto. Close the game before changing or removing the mod. Remove the mod before playing multiplayer."
                     : "Install adds one file, hid.dll, to this folder. Keep the in-game aspect ratio on Auto. Remove the mod before playing multiplayer.");',
     '                    ? Game.Outdated ? "The installed mod file is damaged or from another version. Close the game and click Update mod."
-                        : "The HUD fix is installed and starts on. F9 turns it off and on while you play. Remove the mod before playing multiplayer or Zombies."
+                        : "The HUD fix is installed. Start the campaign from Steam. Remove the mod before playing multiplayer or Zombies."
                     : "Install adds dsound.dll, which corrects the stretched HUD. Ban risk: multiplayer and Zombies use the same EXE, so play only the campaign and remove the mod before going online.");'),
   @('backupStatus.Text = "Mod file    /    hid.dll"', 'backupStatus.Text = "Mod file    /    dsound.dll"'),
   @('"Mod removed. The game is back to how it was. You can delete COD-Ultrawide-AW.log too."', '"Mod removed. The game is back to how it was. You can delete COD-Ultrawide-IW.log too."'),
-  @('"Mod installed. Start the campaign from Steam and keep the aspect ratio on Auto. To undo, close the game and click Remove mod."', '"Mod installed. Start the campaign from Steam. F9 turns the HUD fix off and on. Remove the mod before playing multiplayer or Zombies."')
+  @('"Mod installed. Start the campaign from Steam and keep the aspect ratio on Auto. To undo, close the game and click Remove mod."', '"Mod installed. Start the campaign from Steam. To undo, close the game and click Remove mod. Remove the mod before playing multiplayer or Zombies."')
 )
 foreach ($e in $edits) {
   $old = $e[0].Replace("`r`n", "`n"); $new = $e[1].Replace("`r`n", "`n")

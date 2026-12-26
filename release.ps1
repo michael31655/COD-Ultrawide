@@ -23,7 +23,7 @@ foreach ($id in $games) {
     $assets += $asset
     Get-FileHash -LiteralPath $asset
 }
-# Built in experiments/ and confirmed in game. build.ps1 does not build these, so both modes use the committed copies.
+# Built in experiments/. build.ps1 does not build these, so both modes use the committed copies.
 foreach ($name in 'COD1\COD1-Ultrawide-patcher.exe','UO\UO-Ultrawide-patcher.exe','COD2\COD2-Ultrawide-patcher.exe','BO2\BO2-Ultrawide-patcher.exe','BO3\BO3-Ultrawide-patcher.exe','IW\IW-Ultrawide-patcher.exe') {
     $asset = Join-Path $PSScriptRoot "games\$name"
     if (!(Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing release asset $name" }
@@ -66,7 +66,10 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. Dow
 | Black Ops III (2015) | [BO3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | `BlackOps3.exe` (shared) | Menus, safehouse and part of the first mission at 5120 x 1440, Steam build 24784313. **Ban risk online** | :white_large_square: | :white_check_mark: |
 | Infinite Warfare (2016) | [IW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | `iw7_ship.exe` (shared) | HUD fix, short test at 5120 x 1440, Steam build 2715288. **Ban risk online** | :white_large_square: | :white_check_mark: |
 
-**Works:** :white_check_mark: confirmed in the game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign Tested:** :ballot_box_with_check: played from start to finish without issues, :white_large_square: not yet.
+**What the marks mean:**
+
+- **Works** :white_check_mark: The fix was confirmed in the game, in most cases in a short test. Later missions may still have problems.
+- **Full campaign Tested** :ballot_box_with_check: The campaign was also played from start to finish without issues. :white_large_square: Not yet.
 
 One player did all the testing in the games, on a 5120 x 1440 screen. Other sizes were only checked outside the games.
 
@@ -82,11 +85,18 @@ To undo, close the game and click **Restore original** or **Remove mod**. If you
 
 ### Good to know
 
-- **Black Ops III:** start the game once before you install. The patcher sets **Field of View** to 120, and **Remove mod** puts your old value back. ReShade works next to it if its file is named `dxgi.dll`, not `d3d11.dll`. The scrolling text at the start of the first mission may still look stretched.
-- **Infinite Warfare:** the mod fixes only the HUD, because the game fills the screen by itself. F9 turns the fix off and on. The full campaign has not been played with it yet.
+- **Black Ops III:** start the game once before you install. The patcher sets **Field of View** to 120, and **Remove mod** puts your old value back. ReShade works next to it if its file is named `dxgi.dll`, not `d3d11.dll`. The scrolling text at the start of the first mission may still look stretched. The current version, without hotkeys, has not been started in the game yet. The version before it was confirmed.
+- **Infinite Warfare:** the mod fixes only the HUD, because the game fills the screen by itself. The current version, without hotkeys, has not been started in the game yet. The version before it was confirmed. The full campaign has not been played with it yet.
 - **Black Ops II:** cutscenes between missions are no longer cropped.
 - **Modern Warfare 3:** the HUD fix is included. If you have an older patch installed, click **Apply HUD fix**.
-- **First three games:** the patcher sets the resolution, so leave the Steam launch options empty. Their windows and the Black Ops II one still say "test build". They are the right files.
+- **First three games:** the patcher sets the resolution, so leave the Steam launch options empty.
+- **Cutscenes** may still look stretched or cropped in most games.
+
+### Before you run it
+
+- The patchers are not signed, so Windows may warn about an unknown publisher. You can [compare the checksum](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/CHECKSUMS.md) of your download.
+- They contain no code that goes online, and all source code is in the repository. [What the patchers do to your PC](https://github.com/michael31655/COD-Ultrawide#what-the-patchers-do-to-your-pc) lists every change.
+- The windows of the first three games and Black Ops II still say "test", and World at War says "Experimental". These are the confirmed files.
 
 [Full instructions and help](https://github.com/michael31655/COD-Ultrawide#installation) | [Notes on each game](https://github.com/michael31655/COD-Ultrawide/tree/main/docs)
 

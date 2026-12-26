@@ -1,6 +1,6 @@
 # Tests the installer's file handling on copies, without opening its window.
-# Usage: installer.ps1 -Stock <original iw7_ship.exe> [-Work <empty scratch folder>]
-param([Parameter(Mandatory)][string]$Stock, [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'iw-dll-installer'))
+# Usage: installer.ps1 -Stock <original iw7_ship.exe> [-Work <empty scratch folder>] [-Old <mod file of the first release>]
+param([Parameter(Mandatory)][string]$Stock, [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'iw-dll-installer'), [string]$Old)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Work | Out-Null
 $files = 'iw7_ship.exe','dsound.dll','IW-Ultrawide-patcher.exe'
@@ -24,7 +24,6 @@ $at = [Text.Encoding]::GetEncoding(28591).GetString($dll).IndexOf('COD-ULTRAWIDE
 [IO.File]::WriteAllBytes("$Work\expected.bin", $dll); $expected = (Get-FileHash "$Work\expected.bin").Hash; Remove-Item "$Work\expected.bin"
 function Mod-Ok { (Hash dsound.dll) -eq $expected }
 
-Check "the file it installs is the one tested in the game" ($expected -eq '3CA4BC22F344EB5E7DB8A8F129AEFA9D734A2FB90E7051646FEAE79503C17AA5')
 Check 'original game, no mod' ((Call $N Detect) -eq -1 -and !(Prop RestoreOnly))
 Call $N Change @([int]-1,[int]0) | Out-Null
 Check 'mod installed, EXE original' ((Mod-Ok) -and (Hash iw7_ship.exe) -eq $orig -and (Call $N Detect) -eq 0 -and !(Prop Outdated))
@@ -51,6 +50,11 @@ Reset-Exe
 Check 'no temporary files left' (!(Get-ChildItem $Work -Filter *.tmp))
 
 # Damaged or older mod file.
+if ($Old) {
+    Copy-Item -LiteralPath $Old "$Work\dsound.dll" -Force
+    Check 'the first release, with the F9 key, is offered an update' ((Call $N Detect) -eq 0 -and (Prop Outdated))
+    Call $N Change @([int]0,[int]0) | Out-Null; Check 'and updated' ((Mod-Ok) -and !(Prop Outdated))
+}
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]0) | Out-Null
 $good = [IO.File]::ReadAllBytes("$Work\dsound.dll")
 $x = $good.Clone(); $x[0x700] = $x[0x700] -bxor 1; [IO.File]::WriteAllBytes("$Work\dsound.dll", $x)

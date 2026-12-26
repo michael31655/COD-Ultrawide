@@ -2,7 +2,10 @@
 
 **Released on December 26, 2026.** The game runs at 32:9 by itself, and the 3D picture and the menus are right. Part of the mission HUD is stretched to twice its width, and the mod corrects only that. The player confirmed it in a short test at 5120 x 1440: "this is playable the hud is fixed things feel and look a bit better". **A full playthrough is still to come.**
 
-`IW-Ultrawide-patcher.exe` installs exactly the mod file of test build 3, byte for byte. Only the installer window changed: no "test" wording, and no ratio to pick, because the mod follows the game. The mod's log still says "test build 3".
+| Version | Mod file | What it is | State |
+| --- | --- | --- | --- |
+| 1.0 | `3CA4BC22...` | Test build 3, byte for byte. **F9** switched the fix off and on. | Confirmed by the player |
+| 1.1 | `0581B894...` before installing | The same fix, always on. No key is read, because the player does not want such keys in the mods. | Built and tested outside the game. Released on December 26, 2026. **Not yet started in the game** |
 
 Last updated December 26, 2026, about 1 AM Eastern.
 
@@ -102,9 +105,10 @@ The mission map and cutscenes are the likeliest places for more problems.
 
 ## Next steps
 
-1. The player plays the campaign and says when they finish. **F9** switches the correction off and on, which shows whether the mod causes a problem.
-2. **A menu is wrong:** press F9. If that repairs it, correct the layouts only in missions.
-3. **Marker or crosshair flickers:** read `COD-Ultrawide-IW.log`. `The game overwrites its layouts` means that the correction must run at a fixed point in the frame, as in [Black Ops](BO1.md).
-4. Along the way, check hints, subtitles, the mission map, cutscenes and the gun.
+1. The player starts version 1.1 once and looks at the crosshair and an objective marker. After that it replaces the download.
+2. The player plays the campaign and says when they finish.
+3. **Something looks wrong:** compare with **Remove mod**. If a menu is only wrong with the mod, correct the layouts only in missions.
+4. **Marker or crosshair flickers:** read `COD-Ultrawide-IW.log`. `The game overwrites its layouts` means that the correction must run at a fixed point in the frame, as in [Black Ops](BO1.md).
+5. Along the way, check hints, subtitles, the mission map, cutscenes and the gun.
 
 The source, build steps and tests are in [experiments/IW-DLL-test](../experiments/IW-DLL-test/README.md).

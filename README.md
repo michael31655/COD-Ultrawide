@@ -30,9 +30,14 @@ Each download is one EXE. There is nothing to unpack.
 | Black Ops III (2015) | [BO3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | `BlackOps3.exe` (shared) | Menus, safehouse and part of the first mission at 5120 x 1440, Steam build 24784313. **Ban risk online** | :white_large_square: | :white_check_mark: |
 | Infinite Warfare (2016) | [IW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | `iw7_ship.exe` (shared) | HUD fix, short test at 5120 x 1440, Steam build 2715288. **Ban risk online** | :white_large_square: | :white_check_mark: |
 
-**Works:** :white_check_mark: confirmed in the game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign Tested:** :ballot_box_with_check: played from start to finish without issues, :white_large_square: not yet.
+**What the marks mean:**
+
+- **Works** :white_check_mark: The fix was confirmed in the game, in most cases in a short test. Later missions may still have problems.
+- **Full campaign Tested** :ballot_box_with_check: The campaign was also played from start to finish without issues. :white_large_square: Not yet.
 
 One player did all the testing in the games, on a 5120 x 1440 screen. Other sizes were only checked outside the games.
+
+**Cutscenes** may still look stretched or cropped in most games.
 
 > [!WARNING]
 > **Remove the mod before you play online.** This goes for multiplayer in Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. Black Ops III and Infinite Warfare are the riskiest. Each uses one EXE for everything, so the mod would load online too and **could get you banned**.
@@ -67,7 +72,7 @@ The patcher adds the DLL for you. If another mod already uses that filename, it 
 | Black Ops II | `faultrep.dll` | Cutscenes between missions play whole, with black sides. Cutscenes during a mission have a similar fix that nobody has seen working yet. |
 | Advanced Warfare | `hid.dll` | Keep the aspect ratio on **Auto**. The menu has no 32:9 option. |
 | Black Ops III | `d3d11.dll` | See [below](#black-ops-iii). |
-| Infinite Warfare | `dsound.dll` | Fixes only the HUD, because the game fills the screen by itself. F9 turns the fix off and on. Works next to ReShade if its file is named `dxgi.dll`. |
+| Infinite Warfare | `dsound.dll` | Fixes only the HUD, because the game fills the screen by itself. The current version, without hotkeys, has not been started in the game yet. The version before it was confirmed. Works next to ReShade if its file is named `dxgi.dll`. |
 
 **Modern Warfare 3** includes a HUD fix. If you have an older patch installed, click **Apply HUD fix**.
 
@@ -75,9 +80,8 @@ The patcher adds the DLL for you. If another mod already uses that filename, it 
 
 - **Start the game once before you install.** The patcher sets **Field of View** to 120, which looks like about 74 with the mod. **Remove mod** puts your old value back.
 - **ReShade** works next to the mod if its file is named `dxgi.dll`, not `d3d11.dll`.
-- **Not confirmed yet:** the scrolling text at the start of the first mission may still look stretched.
+- **Not confirmed yet:** the current version, without hotkeys, has not been started in the game yet. The version before it was confirmed. The scrolling text at the start of the first mission may still look stretched.
 - **In menus** the pointer stays in the middle 16:9 part of the screen, where the buttons are.
-- **Keys:** F9 turns the fix off and on. F10 saves a frame for a bug report.
 
 ### First three games
 
@@ -91,7 +95,17 @@ These patchers edit the game's own DLL files and set the resolution for you. Lea
 
 If Call of Duty 2 offers **Safe Mode** or **optimal settings**, choose **No**. At 32:9, **Restore original** leaves its subtitles centered. You can [fix that by hand](docs/COD1-UO-COD2.md#known-limits).
 
-The windows of these three and of Black Ops II still say "test build". They are the right files.
+## What the patchers do to your PC
+
+- **Game files:** an EXE patcher saves a checked backup before its first change. A DLL mod adds one file and leaves the game's own files alone. The patchers for the first three games back up the DLL and settings files they edit.
+- **Settings:** the first three games get your resolution. Call of Duty (2003) and United Offensive also turn off Windows display scaling for their EXE if yours is above 100%. Black Ops III gets a new Field of View.
+- **Undo:** one button, see [Switch or undo](#switch-or-undo).
+- **Internet:** neither the patchers nor the mods contain any code that goes online.
+- **Log:** seven of the mods write a small text file named `COD-Ultrawide-...log` in the game folder, with things like the start time, your screen size and what was changed. It holds no name, account or folder path and stays on your PC. These are Call of Duty (2003), United Offensive, Black Ops, Black Ops II, Black Ops III, Advanced Warfare and Infinite Warfare.
+- **Windows warning:** the patchers are not signed, so Windows may warn about an unknown publisher. Download only from this page and [compare the checksum](docs/CHECKSUMS.md) if you want to be sure. All source code is in this repository.
+- **Old wording:** the windows of the first three games and Black Ops II still say "test", and World at War says "Experimental". These are the confirmed files. The wording goes away with their next version.
+
+An edited game EXE loses its own signature until you restore it.
 
 ## Presets
 
@@ -124,8 +138,6 @@ Close the game, open the patcher again and use the buttons listed above. Keep th
 - **Patcher won't open?** Follow the [manual restore steps](HANDOFF.md#manual-recovery).
 - **Backup missing or damaged?** Use Steam's **Verify integrity of game files**. This may replace other mods.
 - **Different game version?** The patchers are made for the Steam builds in the table. Call of Duty 4 and World at War may show a warning on other versions and then change the wrong value.
-
-The patchers are unsigned, and an edited game EXE loses its signature until you restore it.
 
 ## Build and test
 

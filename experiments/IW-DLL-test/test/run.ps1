@@ -8,7 +8,7 @@ function Invoke-Tool { $tool, $rest = $args; & $tool @rest; if ($LASTEXITCODE) {
 New-Item -ItemType Directory -Force $Work | Out-Null
 $imports = @{
     kernel32 = 'ExitProcess QueryPerformanceCounter QueryPerformanceFrequency GetCommandLineA GetModuleHandleA GetProcAddress GetStdHandle GetSystemDirectoryA GetTickCount Sleep VirtualProtect VirtualQuery WriteFile lstrcpyA'
-    user32 = 'CreateWindowExA GetDesktopWindow DefWindowProcA DestroyWindow DispatchMessageA PeekMessageA RegisterClassA ShowWindow wvsprintfA'
+    user32 = 'CreateWindowExA DefWindowProcA DestroyWindow DispatchMessageA PeekMessageA RegisterClassA ShowWindow wvsprintfA'
     dsound = 'DirectSoundCaptureCreate@6 DirectSoundCreate8@11' # by number only, as the game does
 }
 $libs = foreach ($dll in $imports.Keys) {
@@ -44,8 +44,8 @@ foreach ($r in $runs) {
     $log = "$($r.Dir)\COD-Ultrawide-IW.log"
     if (Test-Path -LiteralPath $log) { '--- log'; Get-Content -LiteralPath $log } else { '--- no log' }
     $expect = switch ($r.Case) {
-        'n' { 'Selected ratio 3.555556', 'Corrected 10 numbers. Horizontal scale was 6.000000 and 6.000000, now 3.000000 and 3.000000', 'F9 pressed. Correction off, numbers changed 10',
-              'F9 pressed. Correction on, numbers changed 10', 'Game window 5120 x 1440', 'layout 0: 3.000000 3.000000 8.000000 3.000000 0.333333 0.333333 0 0 5120.000000 1440.000000 0 0 1706.666' }
+        'n' { 'Selected ratio 3.555556', 'Corrected 10 numbers. Horizontal scale was 6.000000 and 6.000000, now 3.000000 and 3.000000', 'version 1.1',
+              'Game window 5120 x 1440', 'layout 0: 3.000000 3.000000 8.000000 3.000000 0.333333 0.333333 0 0 5120.000000 1440.000000 0 0 1706.666' }
         'r' { 'The game overwrites its layouts', 'The game stopped overwriting its layouts.' }
         'u' { 'Horizontal scale was 4.031250 and 4.031250, now 3.000000 and 3.000000' }
         'w' { 'Waiting for its screen layouts.' }

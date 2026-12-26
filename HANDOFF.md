@@ -8,7 +8,7 @@ This page is for whoever continues the work, with no memory of earlier sessions.
 2. Read the [to-do list](docs/TODO.md). It is the only task list.
 3. Read [working with the player](#working-with-the-player) and the [limits](#limits) before you change or suggest anything.
 4. After a test, read the [logs](#after-a-test) before you ask questions.
-5. When you finish, update the game's page, the to-do list and the table below. Say what is confirmed in game, what is only checked outside it and what is a guess.
+5. When you finish, update the game's page, the to-do list, the [polish pass](docs/POLISH-PASS.md) and the table below. Say what is confirmed in game, what is only checked outside it and what is a guess.
 
 ## Where every game stands
 
@@ -24,13 +24,13 @@ Last checked on December 26, 2026, about 1 AM Eastern. **The player is playing t
 | [Modern Warfare 2 (2009)](docs/MW2.md) | Released, confirmed | **Done** | None |
 | [Black Ops (2010)](docs/BO1.md) | Released, confirmed | **Done** | None |
 | [Modern Warfare 3 (2011)](docs/MW3.md) | Released, confirmed | **Done** | None |
-| [Black Ops II (2012)](docs/BO2.md) | Released, build 4. Confirmed, cutscenes included | **Being played** | Player finishes the campaign |
+| [Black Ops II (2012)](docs/BO2.md) | Released, build 4. Confirmed, with the cutscenes between missions | **Being played** | Player finishes the campaign |
 | [Ghosts (2013)](docs/Ghosts.md) | Released, confirmed | Not yet | Full playthrough |
 | [Advanced Warfare (2014)](docs/AW.md) | Released, confirmed | Not yet | Ask about borderless menus |
-| [Black Ops III (2015)](docs/BO3.md) | Released. Confirmed in the menus, the safehouse and part of the first mission | After Black Ops II | Fix what the player reports |
-| [Infinite Warfare (2016)](docs/IW.md) | Released. HUD fix confirmed in a short test. The game does the 32:9 picture itself | Not yet | Player plays the campaign and says when they finish |
+| [Black Ops III (2015)](docs/BO3.md) | Released, version 1.2. The version before it was confirmed in the menus, the safehouse and part of the first mission. **1.2 was not started in the game before the release** | After Black Ops II | First start of 1.2, then fix what the player reports |
+| [Infinite Warfare (2016)](docs/IW.md) | Released, version 1.1. The HUD fix was confirmed in a short test of 1.0. **1.1 was not started in the game before the release.** The game does the 32:9 picture itself | Not yet | First start of 1.1. Player plays the campaign and says when they finish |
 
-**Version 1.0** means that each game runs at the right aspect ratio, its HUD works and the player has finished a full playthrough. It is still in progress, although a v1.0.0 release page exists. See the [1.0 target](docs/TODO.md#version-10).
+**Version 1.0** means that every game meets the four goals of the [polish pass](docs/POLISH-PASS.md) and the player has finished a full playthrough of it. The goals cover the world, the HUD, cutscenes and menus. Cutscenes count since December 26, 2026. It is still in progress, although a v1.0.0 release page exists. See the [1.0 tasks](docs/TODO.md#version-10).
 
 ### Files and methods
 
@@ -47,12 +47,12 @@ Last checked on December 26, 2026, about 1 AM Eastern. **The player is playing t
 | Black Ops II | `t6sp.exe` | Adds `faultrep.dll` | `46498A64...` | `COD-Ultrawide-BO2.log` |
 | Ghosts | `iw6sp64_ship.exe` | Edits the EXE | `4EC10A76...` | None |
 | Advanced Warfare | `s1_sp64_ship.exe` | Adds `hid.dll` | `7E5E3B38...` | `COD-Ultrawide-AW.log` |
-| Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `9B5F0608...` | `COD-Ultrawide-BO3-layer.log` |
-| Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll`. **Never use test build 1**, it broke the main menu | `A29DBBA5...` | `COD-Ultrawide-IW.log` |
+| Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `9E071B8C...` | `COD-Ultrawide-BO3-layer.log` |
+| Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll`. **Never use test build 1**, it broke the main menu | `6CD844C8...` | `COD-Ultrawide-IW.log` |
 
 "Shared" means that the campaign, multiplayer and Zombies use the same EXE, so a mod file also loads online.
 
-Other pages: [cutscenes in every game](docs/CUTSCENES.md), [HUD scaling](docs/HUD-STRETCH-METHOD.md) and the [Black Ops prompts](docs/BO1-popups.md).
+Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the [checksums](docs/CHECKSUMS.md) of all downloads, [cutscenes in every game](docs/CUTSCENES.md), [HUD scaling](docs/HUD-STRETCH-METHOD.md) and the [Black Ops prompts](docs/BO1-popups.md).
 
 ## Working with the player
 
@@ -83,6 +83,7 @@ Other pages: [cutscenes in every game](docs/CUTSCENES.md), [HUD scaling](docs/HU
 - **Never edit game code in `BlackOps.exe`.** A HUD test that did so closed itself with exit code `0x8000DEAD` when the player died. That code belongs to the game's copy protection. Loading a save, as the game does after a death, runs a check that covers the changed code. See the [Black Ops handoff](docs/BO1.md).
 - Do not unpack the EXEs of the first three games. They contain a Steam ownership check.
 - Do not name a mod file `dxgi.dll`. Other mods on the player's PC, such as ReShade, use that name.
+- **Released builds never have hotkeys.** The player decided this on December 26, 2026, after hitting F9 by accident. The fix is simply always on. Keys for finding bugs belong only in private builds.
 - State the ban risk plainly for every game whose mod could load online: Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare.
 - Keep game files, scripts from the games and official mod tool files out of the repository.
 
@@ -182,10 +183,18 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 - **One download per game.** The player set this on December 25, 2026: "we should only have 1 mod release for each game with the working up to date version there." Name each file `<ID>-Ultrawide-patcher.exe`, without "test". When a newer version is confirmed in game, replace the old file and keep a copy of it on the player's PC under `bin/archive`. Games not confirmed in game get no download.
 - **Few, larger updates.** On December 25, 2026 the player asked to avoid frequent small commits. Collect changes in the local folder, list them under [Only on the player's PC](#only-on-the-players-pc) and wait for their yes. One yes covers one update.
-- **Tables:** the README and the release notes have the same game table, in original release order with the year in each row. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. **Full campaign Tested** follows the player's report.
-- **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the tables stay. Test history and technical detail belong in `docs/`.
+- **Tables:** the README and the release notes have the same game table, in original release order with the year in each row. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. The marks for in testing and broken are not in the legend while no game has them. Add them back if one does. **Full campaign Tested** follows the player's report.
+- **If the first start of Black Ops III 1.2 or Infinite Warfare 1.1 fails,** put the previous installer back: `bin/archive/BO3-Ultrawide-patcher-1.1.exe` (`9B5F0608...`) or `IW-Ultrawide-patcher-1.0.exe` (`A29DBBA5...`), on the player's PC. Change the checksum page with it. The player asked on December 26, 2026 to publish both before that start.
+- **Checksums must match the published files.** Whenever a download changes, update its line in [docs/CHECKSUMS.md](docs/CHECKSUMS.md) and the short hash in the [table above](#files-and-methods) in the same push, then replace the download right away. Run this in the project folder first. It has to print nothing:
+
+  ```powershell
+  Select-String '`(\w+)-Ultrawide-patcher.exe` \| `(\w{64})`' docs\CHECKSUMS.md | % { $m = $_.Matches[0].Groups; $f = "games\$($m[1])\$($m[1])-Ultrawide-patcher.exe"; if ((Get-FileHash $f).Hash -ne $m[2].Value) { "$f does not match" } }
+  ```
+
+  Afterwards compare the table with the values GitHub shows next to each file on the release page.
+- **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the tables stay. Test history, technical detail and the plan for 1.0 belong in `docs/`.
 - **Release notes:** the text in [release.ps1](release.ps1) is the exact text of the live page. Change both together. The player edits the live notes directly, so read them before changing anything.
-- **Source of the released files:** first three games `48d79e1`, Black Ops II `58366d6`, Black Ops III `fdd03a1`, Infinite Warfare `681cf47`, the other seven `a1c9e15`.
+- **Source of the released files:** first three games `48d79e1`, Black Ops II `58366d6`, Black Ops III and Infinite Warfare the commit "Remove hotkeys and update the documentation" of December 26, 2026, right after `805ca7d`, the other seven `a1c9e15`.
 - **Leave the `v1.0.0` tag alone until 1.0 is finished**, then ask the player before moving it. GitHub makes the two "Source code" files on the release page from the tag, so they hold only the first Modern Warfare 2 version. The downloads must stay the same when the tag moves.
 
 **How to push.** The project folder on the player's PC is not a Git checkout.
@@ -206,6 +215,5 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 Add a line for each local change that is not on GitHub.
 
 - **First three games, next version:** build 6 of Call of Duty (2003), SHA-256 `1AFE9A1C...`, and United Offensive, `C1AC2BCF...`, and build 4 of Call of Duty 2, `096E48D7...`. Source and new notes are in the local `experiments/COD1-test`, `UO-test` and `COD2-test`. **Do not push them before the player has confirmed them in game.** The released source is in commit `e1c1b6d`. See [what is new in them](docs/COD1-UO-COD2.md#next-version).
-- **Black Ops III, next version:** the fix for a one-frame flicker of menu backgrounds, in `experiments/BO3-D3D11-test/archive/next-menu-fix`. It has not run in the game.
 
 **Never push:** `bin` and `archive` folders, which hold builds, logs, recordings and a save; `experiments/BO3-mod-test/build.ps1`, which contains a few lines of the game's own script; `experiments/BO1-HUD-test`, the retired test that closes the game; `experiments/WWII-DLL-test`, for a game that needs no work; and `experiments-next`, a leftover copy.

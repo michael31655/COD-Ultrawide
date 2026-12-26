@@ -45,10 +45,10 @@ $edits = @(
                         : Game.ViewLow
                             ? "Field of View is " + Game.View + " in the game, so objects can be missing near the sides. Close the game and click Set view to 120."
                             : Game.View != null
-                                ? "Field of View is 120, as the mod needs. The fix starts on, and F9 turns it off and on. Remove the mod before playing multiplayer or Zombies."
+                                ? "Field of View is 120, as the mod needs. Remove the mod before playing multiplayer or Zombies."
                                 : Game.FirstStart
                                     ? "Field of View is not set yet. Start the game once, close it and reopen this installer. Remove the mod before playing multiplayer or Zombies."
-                                    : "Set Field of View to 120 in the game. The fix starts on, and F9 turns it off and on. Remove the mod before playing multiplayer or Zombies."
+                                    : "Set Field of View to 120 in the game. Remove the mod before playing multiplayer or Zombies."
                     : "Install adds d3d11.dll and sets Field of View to 120. Saves are not touched. Ban risk: multiplayer and Zombies use the same EXE, so play only the campaign and remove the mod before going online.");'),
   @('backupStatus.Text = "Mod file    /    hid.dll"', 'backupStatus.Text = "Mod file    /    d3d11.dll"'),
   @('"Mod removed. The game is back to how it was. You can delete COD-Ultrawide-AW.log too."', 'Game.Note'),

@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 [assembly: System.Reflection.AssemblyTitle("Black Ops III Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops III (2015)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign only. Remove the mod before playing multiplayer or Zombies.")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 internal static partial class Game
 {
@@ -122,7 +122,7 @@ internal static partial class Game
 
     static void RaiseView(bool wasInstalled)
     {
-        const string start = " Start the game from Steam. The fix starts on, and F9 turns it off and on.";
+        const string start = " Start the game from Steam. Remove the mod before playing multiplayer or Zombies.";
         string now = ReadView(Settings);
         if (now == null)
             Note = FirstStart
@@ -147,7 +147,7 @@ internal static partial class Game
 
     static void RestoreView()
     {
-        const string logs = " You can delete the COD-Ultrawide-BO3 log and frame files too.";
+        const string logs = " You can delete any other COD-Ultrawide-BO3 files too.";
         string now = ReadView(Settings), old = ReadView(OldView);
         bool done = true;
         if (old == null)

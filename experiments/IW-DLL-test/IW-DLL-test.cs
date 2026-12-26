@@ -1,5 +1,5 @@
 // Installs one mod file, dsound.dll, beside iw7_ship.exe. It corrects two screen layouts in the
-// running game, and F9 switches that off and on. iw7_ship.exe is only read, to check its version.
+// running game. iw7_ship.exe is only read, to check its version.
 // Campaign, multiplayer and Zombies share that EXE, so the mod must be removed before playing online.
 // Compile with build.ps1 in this folder.
 using System;
@@ -11,7 +11,7 @@ using System.Text;
 [assembly: System.Reflection.AssemblyTitle("Infinite Warfare Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Infinite Warfare (2016)")]
 [assembly: System.Reflection.AssemblyDescription("HUD fix for Steam build 2715288, campaign only.")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 
 internal static partial class Game
 {
@@ -30,7 +30,7 @@ internal static partial class Game
     internal static bool SteamMode { get { return true; } }
     internal static bool OldPatch { get { return false; } }
     internal static bool RestoreOnly { get; private set; }
-    // Our mod file is there but is damaged or from another test build.
+    // Our mod file is there but is damaged or from another version.
     internal static bool Outdated { get; private set; }
     internal static bool CheckBackup(int current) { return false; }
     internal static string BackupName { get { return ModName; } }

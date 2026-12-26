@@ -29,24 +29,18 @@ static void print(const char *format, ...)
 static void check(int ok, const char *what) { checks++; if (!ok) failures++; print("%s  %s\r\n", ok ? "ok  " : "FAIL", what); }
 static DWORD sum(ULONG_PTR from, DWORD bytes) { DWORD h = 2166136261u, i; for (i = 0; i + 4 <= bytes; i += 4) h = (h ^ D(from + i)) * 16777619u; return h; }
 
-static int redirect(const char *name, P mine)
+/* How many places in the mod hold the address of a user32 function. 0 means that it cannot call it. */
+static int uses(const char *name)
 {
     BYTE *b = (BYTE *)GetModuleHandleA("dsound.dll"); ULONG_PTR *p = (ULONG_PTR *)b, real = (ULONG_PTR)GetProcAddress(GetModuleHandleA("user32.dll"), name);
-    DWORD size = *(DWORD *)(b + *(DWORD *)(b + 60) + 80), i, old; int n = 0; MEMORY_BASIC_INFORMATION m;
+    DWORD size = *(DWORD *)(b + *(DWORD *)(b + 60) + 80), i; int n = 0; MEMORY_BASIC_INFORMATION m;
     for (i = 0; i < size / 8; i++)
     {
         if (!(i & 511) && (!VirtualQuery(p + i, &m, sizeof m) || m.State != MEM_COMMIT || (m.Protect & (PAGE_NOACCESS | PAGE_GUARD)))) { i += 511; continue; }
-        if (p[i] == real) { VirtualProtect(p + i, 8, PAGE_READWRITE, &old); p[i] = (ULONG_PTR)mine; VirtualProtect(p + i, 8, old, &old); n++; }
+        if (p[i] == real) n++;
     }
     return n;
 }
-/* Key presses for the mod alone. No key is really pressed. */
-static volatile LONG f9, behind;
-static HWND front;
-static SHORT WINAPI keys(int k) { return k == VK_F9 && InterlockedExchange(&f9, 0) ? 1 : 0; }
-static HWND WINAPI in_front(void) { return behind ? GetDesktopWindow() : front; }
-static void press(void) { DWORD t = GetTickCount(); f9 = 1; while (f9 && GetTickCount() - t < 3000) Sleep(5); Sleep(150); }
-
 static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM a, LPARAM b) { return DefWindowProcA(w, m, a, b); }
 static void pump(DWORD ms)
 {
@@ -86,8 +80,7 @@ void Start(void)
     mode--;
     if (*mode == 'w') { w = 2560; h = 1440; }
     if (*mode == 'u') { w = 3440; h = 1440; }
-    front = CreateWindowExA(0, "STATIC", "", WS_POPUP, -30000, -30000, 10, 10, 0, 0, 0, 0); /* never shown */
-    check(redirect("GetForegroundWindow", in_front) == 1 && redirect("GetAsyncKeyState", keys) == 1, "test keys are in place");
+    check(uses("GetSystemMetrics") == 1 && !uses("GetAsyncKeyState") && !uses("GetKeyState") && !uses("SetWindowsHookExW"), "the mod reads no keys");
     for (i = 0; i < 0x40000; i += 4) if (i < 0x20000 || i >= 0x20000 + 448) D(LAYOUTS - 0x20000 + i) = i * 2654435761u;
     text = sum(CODE, CODE_SIZE); ro = sum(RDATA, RDATA_SIZE); near_by = around();
     Sleep(500);
@@ -97,16 +90,11 @@ void Start(void)
     if (*mode == 'w' || *mode == 'x' || *mode == 'o')
     {
         check(same(), "layouts left alone");
-        f9 = 1; Sleep(1000); f9 = 0;
-        check(same(), "also with F9");
+        Sleep(1000); check(same(), "and still a second later");
     }
     else
     {
         make(w, h, 1); check(same(), "both stretched layouts are right, the other two unchanged");
-        behind = 1; press(); check(same(), "F9 in another program does nothing"); behind = 0;
-        press(); make(w, h, 0); check(same(), "F9 puts the game's own numbers back");
-        store(); Sleep(200); check(same(), "and they stay while it is off");
-        press(); make(w, h, 1); check(same(), "F9 again corrects them");
         make(w, h, 0); store(); Sleep(200); make(w, h, 1); check(same(), "corrected again after the game writes them once");
         make(2560, 1440, 0); store(); Sleep(200); check(same(), "a change to a 16:9 size is left alone");
         make(3840, 1080, 0); store(); Sleep(200); make(3840, 1080, 1); check(same(), "a change to another wide size is corrected");

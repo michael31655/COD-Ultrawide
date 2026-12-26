@@ -1,5 +1,6 @@
 // Black Ops III graphics-layer trial. A d3d11.dll that passes everything to Windows' own d3d11.dll.
-// The fix starts on. F9: the fix on and off. F8: its 3D camera part on and off. F10: record one frame to files. A few recordings are also made by themselves.
+// The fix is always on. The released build has no keys and records nothing. Only the private recorder build does: F9 the fix on and off,
+// F8 its 3D camera part, F10 record one frame to files. It also makes a few recordings by itself.
 // It changes only Direct3D's own objects. It never reads or writes the game's code, values or files.
 #define COBJMACROS
 #define INITGUID
@@ -14,9 +15,9 @@
 #include "hud.h"
 
 #define SLOT(type, name) (offsetof(type, name) / sizeof(void *))
-__attribute__((used)) static const char tag[] = "COD-ULTRAWIDE-B3-LAYER 1.0.0"; // the installer only replaces or removes a file with this text
+__attribute__((used)) static const char tag[] = "COD-ULTRAWIDE-B3-LAYER 1.1.0"; // the installer only replaces or removes a file with this text
 static HMODULE self, real;
-#ifdef RECORDER // a build for finding problems: it records frames by itself, writes a trace file and has the F8 key
+#ifdef RECORDER // a build for finding problems: it records frames by itself, writes a trace file and has the keys F8, F9 and F10. Never release it
 #define AUTO 1
 #else
 #define AUTO 0
@@ -63,7 +64,7 @@ extern void *const ctx_thunks[TABLE];
 static struct { ID3D11DeviceContext *c; void **original, **ours; } contexts[64]; static volatile LONG context_count;
 static void *context_old(void *c, int slot) { for (int i = 0; i < context_count; i++) if (contexts[i].c == c) return contexts[i].original[slot]; return (*(void ***)c)[slot]; }
 static volatile LONG capturing; static int frame_no;
-static int fix = 1, wide = 1;      // F9, F8
+static int fix = 1, wide = 1;      // F9, F8 in the recorder build only
 static UINT screen_w, screen_h;    // size of the final picture
 static double narrow = 1;          // 16:9 width as a part of the real width, .5 at 32:9
 static void *back_id;              // the final picture, only compared, never used
@@ -313,6 +314,7 @@ static void trace_step(ID3D11DeviceContext *c) {
     if (!(x1 - x0 >= 600) || trace_len[trace_now] > 7900) return; Tex t[8]; int n = textures(c, t), b = 0; for (int i = 1; i < n; i++) if (t[i].w > t[b].w) b = i; if (!n) t[0] = (Tex){0};
     trace_len[trace_now] += snprintf(trace[trace_now] + trace_len[trace_now], 8192 - trace_len[trace_now], "part,%ld,%u,%.1f,%.1f,%.1f,%.1f,%08x,%ux%u,%u,%d,%016llx\n", ui_steps, placed_n, x0, x1, y0, y1, *(unsigned *)(placed_v + 4), t[b].w, t[b].h, t[b].format, placed_as, placed_look);
 }
+static int black_run(LONG now) { static LONG at = -9; static int run; if (at != now) { run = now - at == 1 ? run + 1 : 1; at = now; } return run; } // frames in a row with a picture on black
 static int ui_place(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed);
 static int ui_begin(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) { placed_v = NULL; int u = ui_place(c, o, count, indexed); if (AUTO && u != 3 && fix) trace_step(c); return u; }
 static int ui_place(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) {
@@ -334,11 +336,12 @@ static int ui_place(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) {
         if (at.kind == HUD_COVER) { // a wide part that shows only through a small window, such as a list, is not a background
             ID3D11RasterizerState *rs = NULL; D3D11_RECT w[16]; UINT nw = 16; ID3D11DeviceContext_RSGetState(c, &rs); if (rs) { D3D11_RASTERIZER_DESC rd; ID3D11RasterizerState_GetDesc(rs, &rd); ID3D11RasterizerState_Release(rs); ID3D11DeviceContext_RSGetScissorRects(c, &nw, w); if (rd.ScissorEnable && nw && w[0].right - w[0].left < screen_w * 0.9) at.kind = HUD_NARROW; } }
         if (at.kind == HUD_COVER && last_steps < 60) { // a picture on solid black, as in the text before the first mission, keeps its shape. It keeps it while the black fades too.
+            // Only in missions, and only after three frames in a row: a menu that opens looks the same for one frame.
             static UINT kept_w, kept_h; static LONG kept_at; static LONG long_at; Tex t[8]; int n = textures(c, t), big = 0; for (int i = 1; i < n; i++) if (t[i].w > t[big].w) big = i;
             const BYTE *k = (const BYTE *)(placed_v + 4); int solid = !n || t[big].w <= 16; float y0 = 1e9f, y1 = -1e9f; for (UINT i = 0; i < placed_n; i++) { y0 = fminf(y0, placed_v[i * 8 + 1]); y1 = fmaxf(y1, placed_v[i * 8 + 1]); }
             if (last_covers >= 5 && last_shape > 3) { if (long_at != frame_count) { long_at = frame_count; many_covers++; } } 
             if (solid) { if (k[0] <= 8 && k[1] <= 8 && k[2] <= 8 && k[3] >= 0xf0 && y0 <= 4 && y1 >= 1076) on_black = 1; }
-            else if (on_black || (kept_w == t[big].w && kept_h == t[big].h && frame_count - kept_at <= 1) || (many_covers > 30 && t[big].w >= 1024)) { at.kind = HUD_NARROW; kept_w = t[big].w; kept_h = t[big].h; kept_at = frame_count; count_kept++; placed_as = 6; }
+            else if ((on_black && last_shape > 3 && black_run(frame_count) >= 3) || (kept_w == t[big].w && kept_h == t[big].h && frame_count - kept_at <= 1) || (many_covers > 30 && t[big].w >= 1024)) { at.kind = HUD_NARROW; kept_w = t[big].w; kept_h = t[big].h; kept_at = frame_count; count_kept++; placed_as = 6; }
         }
         if (at.kind == HUD_COVER && !(video = is_video(c))) { count_cover++; placed_as = 1; ID3D11RenderTargetView_Release(rt); return 0; }
     }
@@ -476,11 +479,15 @@ static void draw_pointer(ID3D11Device *d, ID3D11DeviceContext *c, ID3D11Texture2
 }
 
 // ---- the end of each frame
-static int p10_next; static BOOL was8, was9, was10; static double spent; static LONG spent_maps;
+static int p10_next; static double spent; static LONG spent_maps;
 static void frame_end(IDXGISwapChain *sc) {
     static int first; static LONG said_ui = -1, said_cam = -1; static DWORD said_at; static float said_x, said_shape; static LONG frames; frames++; ID3D11Device *d = NULL; ID3D11DeviceContext *c = NULL; ID3D11Texture2D *back = NULL; D3D11_TEXTURE2D_DESC bd;
-    BOOL k8 = GetAsyncKeyState(VK_F8) < 0, k9 = GetAsyncKeyState(VK_F9) < 0, k10 = GetAsyncKeyState(VK_F10) < 0; DWORD pid = 0; GetWindowThreadProcessId(GetForegroundWindow(), &pid); if (pid != GetCurrentProcessId()) k8 = k9 = k10 = FALSE;
-    int p8 = AUTO && k8 && !was8, p9 = k9 && !was9, p10 = k10 && !was10; was8 = k8; was9 = k9; was10 = k10; if (test_off) { p9 = 1; test_off = 0; } if (test_capture) { p10 = 1; test_capture = 0; }
+    int p8 = 0, p9 = 0, p10 = 0;
+#ifdef RECORDER
+    static BOOL was8, was9, was10; BOOL k8 = GetAsyncKeyState(VK_F8) < 0, k9 = GetAsyncKeyState(VK_F9) < 0, k10 = GetAsyncKeyState(VK_F10) < 0; DWORD pid = 0; GetWindowThreadProcessId(GetForegroundWindow(), &pid); if (pid != GetCurrentProcessId()) k8 = k9 = k10 = FALSE;
+    p8 = k8 && !was8; p9 = k9 && !was9; p10 = k10 && !was10; was8 = k8; was9 = k9; was10 = k10; if (test_capture) { p10 = 1; test_capture = 0; }
+#endif
+    if (test_off) { p9 = 1; test_off = 0; } // set by the stand-in program, to compare with the plain picture
     if (p9) { fix = !fix; say("Fix %s", fix ? "on" : "off"); } if (p8) { wide = !wide; say("Wide camera %s", wide ? "on" : "off"); }
     if ((!first || fix || p9 || p10 || capturing || attached) && SUCCEEDED(IDXGISwapChain_GetDevice(sc, &IID_ID3D11Device, (void **)&d))) {
         if (SUCCEEDED(IDXGISwapChain_GetBuffer(sc, 0, &IID_ID3D11Texture2D, (void **)&back))) {
