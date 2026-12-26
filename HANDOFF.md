@@ -29,8 +29,6 @@ Last checked on December 25, 2026, late evening. **The player is playing the Bla
 | [Advanced Warfare (2014)](docs/AW.md) | Released, confirmed | Not yet | Ask about borderless menus |
 | [Black Ops III (2015)](docs/BO3.md) | Released. Confirmed in the menus, the safehouse and part of the first mission | After Black Ops II | Fix what the player reports |
 | [Infinite Warfare (2016)](experiments/IW-DLL-test/README.md) | Test build, never run in the game | | Player tests it |
-| [Modern Warfare Remastered (2017)](experiments/MWR-DLL-test/README.md) | Test build, never run in the game | | Player tries the game without a mod |
-| [Modern Warfare 2 Campaign Remastered (2020)](experiments/MW2CR-DLL-test/README.md) | Test build, never run in the game | | Player tries the high DPI override |
 
 **Version 1.0** means that each game runs at the right aspect ratio, its HUD works and the player has finished a full playthrough. It is still in progress, although a v1.0.0 release page exists. See the [1.0 target](docs/TODO.md#version-10).
 
@@ -51,8 +49,6 @@ Last checked on December 25, 2026, late evening. **The player is playing the Bla
 | Advanced Warfare | `s1_sp64_ship.exe` | Adds `hid.dll` | `7E5E3B38...` | `COD-Ultrawide-AW.log` |
 | Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `9B5F0608...` | `COD-Ultrawide-BO3-layer.log` |
 | Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll` | No download | `COD-Ultrawide-IW.log` |
-| Modern Warfare Remastered | `h1_sp64_ship.exe` | Adds `hid.dll` | No download | `COD-Ultrawide-MWR.log` |
-| Modern Warfare 2 Campaign Remastered | `MW2CR.exe` | Adds `hid.dll` | No download | `COD-Ultrawide-MW2CR.log` |
 
 "Shared" means that the campaign, multiplayer and Zombies use the same EXE, so a mod file also loads online.
 
@@ -76,6 +72,8 @@ Other pages: [cutscenes in every game](docs/CUTSCENES.md), [HUD scaling](docs/HU
 | Black Ops | No borderless mode. The black characters in "Victor Charlie" are an old bug of the game itself and stay as they are. |
 | Black Ops II | The crosshair shaking on the river barge is dropped. The player puts it down to playing at about 120 frames per second. The cause is not proven. |
 | Black Ops III | No stretched play and no black bars around the whole game. The stored-value DLL and the Steam Workshop mod are both dropped. |
+| Modern Warfare 2 Campaign Remastered (2020) | Out of the project for now, because it runs at 32:9 by itself. Keep it out of the README and the release page. All findings, and how to pick it back up, are in [docs/MW2CR.md](docs/MW2CR.md). The original Modern Warfare 2 keeps its patcher. |
+| Modern Warfare Remastered (2017) | Out of the project for now, because it runs at 32:9 by itself. Keep it out of the README and the release page. All findings, and how to pick it back up, are in [docs/MWR.md](docs/MWR.md). |
 | Modern Warfare (2019) | Left out, see the [to-do list](docs/TODO.md#modern-warfare-2019). |
 
 ## Limits
@@ -85,7 +83,7 @@ Other pages: [cutscenes in every game](docs/CUTSCENES.md), [HUD scaling](docs/HU
 - **Never edit game code in `BlackOps.exe`.** A HUD test that did so closed itself with exit code `0x8000DEAD` when the player died. That code belongs to the game's copy protection. Loading a save, as the game does after a death, runs a check that covers the changed code. See the [Black Ops handoff](docs/BO1.md).
 - Do not unpack the EXEs of the first three games. They contain a Steam ownership check.
 - Do not name a mod file `dxgi.dll`. Other mods on the player's PC, such as ReShade, use that name.
-- State the ban risk plainly for every game whose mod could load online: Black Ops, Black Ops II, Advanced Warfare, Black Ops III, Infinite Warfare and both remasters.
+- State the ban risk plainly for every game whose mod could load online: Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare.
 - Keep game files, scripts from the games and official mod tool files out of the repository.
 
 ## After a test

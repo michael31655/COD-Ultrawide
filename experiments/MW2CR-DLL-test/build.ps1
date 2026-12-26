@@ -52,8 +52,8 @@ $edits = @(
   @('                    ? "Keep the in-game aspect ratio on Auto. Close the game before changing or removing the mod. Remove the mod before playing multiplayer."
                     : "Install adds one file, hid.dll, to this folder. Keep the in-game aspect ratio on Auto. Remove the mod before playing multiplayer.");',
     '                    ? Game.Outdated ? "The installed mod file is damaged or from another test build. Click Update mod to replace it."
-                        : (Game.CheckOnly(current) ? "Check only: nothing is changed. " : "Mod active. ") + "At your own risk: bans for modifying game data can be permanent and can cover your other Call of Duty games. Remove the mod when you are done testing."
-                    : "BAN RISK: Activision''s policy covers this game and bars software that modifies game data, which this does. Bans can be permanent and can cover your other Call of Duty games. No campaign exemption is given. Install adds one file, hid.dll. Use Check only for the first run.");'),
+                        : Game.CheckOnly(current) ? "Check only: nothing is changed, a log is written." : "Mod active. Keep the in-game aspect ratio on Auto. F9 tries the wider ratio limit, F10 saves a small picture beside the game."
+                    : "Install adds one file, hid.dll. Keep the in-game aspect ratio on Auto. Use at your own risk: Activision''s policy bars software that modifies game data and gives no campaign exemption. Bans can be permanent and can cover other Call of Duty games.");'),
   @('state.Text = "Check the game file";
             backupStatus.Text = "Mod file    /    hid.dll";', 'state.Text = Game.Ready ? "Check the game file" : "No game profile yet";
             backupStatus.Text = "Mod file    /    hid.dll";'),
@@ -63,7 +63,7 @@ $edits = @(
   @('backupStatus = Caption("", 26, 361, 488, 39, 14, Lime, true);', 'backupStatus = Caption("", 26, 385, 488, 39, 14, Lime, true);'),
   @('button.SetBounds(x, 416, 236, 44);', 'button.SetBounds(x, 440, 236, 44);'),
   @('"Mod removed. The game is back to how it was. You can delete COD-Ultrawide-AW.log too."', '"Mod removed. The game is back to how it was. You can delete COD-Ultrawide-MW2CR.log too."'),
-  @('"Mod installed. Start the campaign from Steam and keep the aspect ratio on Auto. To undo, close the game and click Remove mod."', '"Mod installed. Start the game from Battle.net with Aspect Ratio on Auto. At your own risk: bans for modifying game data can be permanent and can cover your other Call of Duty games."')
+  @('"Mod installed. Start the campaign from Steam and keep the aspect ratio on Auto. To undo, close the game and click Remove mod."', '"Mod installed. Start the game from Battle.net with Aspect Ratio on Auto. The mod writes a log and saves up to 10 small pictures of the game beside it."')
 )
 foreach ($e in $edits) {
   $old = $e[0].Replace("`r`n", "`n"); $new = $e[1].Replace("`r`n", "`n")

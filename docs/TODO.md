@@ -12,8 +12,6 @@ The only task list of this project, last checked on December 25, 2026, late even
 | Game | What the player does |
 | --- | --- |
 | [First three games](#first-three-games) | Tries the newer patchers in the game folders |
-| [Modern Warfare 2 Campaign Remastered](#modern-warfare-2-campaign-remastered) | Tries the high DPI override without a mod |
-| [Modern Warfare Remastered](#modern-warfare-remastered) | Starts the campaign without a mod |
 | [Infinite Warfare](#infinite-warfare) | Starts the campaign without the mod, then with it |
 | [Advanced Warfare](#advanced-warfare) | Says whether borderless menus are readable |
 
@@ -22,8 +20,6 @@ The only task list of this project, last checked on December 25, 2026, late even
 **Target:** each game runs at the right aspect ratio, its HUD works, and the player has finished a full playthrough. The player set the first two on December 24, 2026 and added the playthrough the next day. The first three games count too.
 
 **Not required:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0.
-
-**Not decided:** whether the two remasters count for 1.0. Ask the player when it matters.
 
 - [ ] Confirm the ratio and HUD in Infinite Warfare.
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any problems there and will check during the full playthroughs.
@@ -88,23 +84,6 @@ Tick **Full campaign Tested** in the README, `release.ps1` and the release notes
 - [ ] Player starts the campaign once without the mod at 5120 x 1440 and takes screenshots of the HUD, the mission map and a cutscene.
 - [ ] Decide with the player whether the ban risk is acceptable.
 - [ ] Player installs the mod and takes the same screenshots. Read the log and the exit code.
-
-## Modern Warfare Remastered
-
-[Test build notes](../experiments/MWR-DLL-test/README.md), with the test plan and the ban risk
-
-- [ ] Player starts the campaign without the mod at 5120 x 1440 on Auto and takes screenshots of the HUD, the pause menu and a cutscene. If it looks right, no mod is needed.
-- [ ] Decide with the player whether the ban risk is acceptable.
-- [ ] If it looks wrong, the player installs **Check only** and sends the log. Try 32:9 only if the log supports it.
-
-## Modern Warfare 2 Campaign Remastered
-
-[Test build notes](../experiments/MW2CR-DLL-test/README.md), with the test plan and the ban risk. The player checked the game without a mod: no 32:9 option, 5120 x 1440 cannot be selected, black bars. They want the common 32:9 sizes covered, not only their own.
-
-- [ ] Player sets the high DPI override for `MW2CR.exe` to **Application** and starts the game without the mod. If 5120 x 1440 can then be selected and the bars are gone, no mod is needed.
-- [ ] Decide with the player whether the ban risk is acceptable. It is wider than for the older games.
-- [ ] If the bars remain, the player installs **Check only** and sends the log. Try 32:9 only if the log supports it.
-- [ ] Before calling 3840 x 1080 or 7680 x 2160 confirmed, get a report from someone with that screen.
 
 ## Cutscenes in every game
 

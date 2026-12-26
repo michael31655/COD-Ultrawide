@@ -5,9 +5,12 @@
 //!
 //! The game's read-only data is plain on disk but its code is encrypted. After the game has unpacked
 //! its code, this checks that the code reads one stored 64:27 ratio at a known address, logs what it
-//! finds and changes that one value. 64:27 is the likely limit of the game's own 21:9 support. The
-//! 16:9 values are only reported. With "check only" selected nothing is changed. In any
-//! other program, or built without a game profile, it only passes calls through. Based on
+//! finds and leaves the value alone. F9 switches it between 64:27 and the chosen ratio. Modern Warfare
+//! Remastered has the same value and reaches 32:9 without a change, so it may not matter here either. The
+//! 16:9 values are only reported. It also tells Windows that the program handles display scaling,
+//! shortens the resolution list and measures the picture, see graphics.rs. With "check only" selected
+//! nothing is changed, only logged and measured. In any other program, or built without a game
+//! profile, it only passes calls through. Based on
 //! experiments/MWR-DLL-test, whose game has the same layout.
 #![no_std]
 #![allow(non_snake_case, static_mut_refs, dead_code)]
@@ -57,6 +60,7 @@ unsafe extern "system" {
     fn GetProcAddress(h: H, n: *const u8) -> *const c_void;
     fn GetSystemDirectoryW(b: *mut u16, n: u32) -> u32;
     fn GetTickCount64() -> u64;
+    fn MoveFileExW(a: *const u16, b: *const u16, f: u32) -> i32;
     fn LoadLibraryW(n: *const u16) -> H;
     fn ReadProcessMemory(p: H, a: *const c_void, b: *mut c_void, n: usize, r: *mut usize) -> i32;
     fn Sleep(ms: u32);
@@ -69,6 +73,11 @@ unsafe extern "system" {
     fn GetClientRect(h: H, r: *mut Rect) -> i32;
     fn GetSystemMetrics(i: i32) -> i32;
     fn GetWindowLongW(h: H, i: i32) -> i32;
+    fn EnumDisplaySettingsW(d: *const u16, m: u32, s: *mut u32) -> i32;
+    fn GetForegroundWindow() -> H;
+    fn GetAsyncKeyState(k: i32) -> i16;
+    fn IsProcessDPIAware() -> i32;
+    fn SetProcessDPIAware() -> i32;
     fn GetWindowThreadProcessId(h: H, p: *mut u32) -> u32;
     fn IsWindowVisible(h: H) -> i32;
 }
@@ -237,15 +246,29 @@ unsafe fn end() {
 }
 unsafe fn say(s: &[u8]) { unsafe { begin(); put(s); end(); } }
 
+static mut OWN: H = null_mut();
+/// Puts the folder of this DLL into `path` and returns its length, or 0.
+unsafe fn own_folder(path: &mut [u16; 600]) -> usize {
+    unsafe {
+        let n = GetModuleFileNameW(OWN, path.as_mut_ptr(), 520) as usize;
+        if n == 0 || n >= 520 { return 0; }
+        let mut cut = n;
+        while cut > 0 && path[cut - 1] != b'\\' as u16 { cut -= 1; }
+        cut
+    }
+}
 unsafe fn open_log(own: H) {
     unsafe {
         let mut path = [0u16; 600];
-        let n = GetModuleFileNameW(own, path.as_mut_ptr(), 520) as usize;
-        if n == 0 || n >= 520 { return; }
-        let mut cut = n;
-        while cut > 0 && path[cut - 1] != b'\\' as u16 { cut -= 1; }
-        let name = b"COD-Ultrawide-MW2CR.log\0";
-        for (i, c) in name.iter().enumerate() { path[cut + i] = *c as u16; }
+        let mut before = [0u16; 600];
+        OWN = own;
+        let cut = own_folder(&mut path);
+        if cut == 0 { return; }
+        own_folder(&mut before);
+        for (i, c) in b"COD-Ultrawide-MW2CR.log\0".iter().enumerate() { path[cut + i] = *c as u16; }
+        // Keep one older log, so a second start does not wipe the first.
+        for (i, c) in b"COD-Ultrawide-MW2CR-previous.log\0".iter().enumerate() { before[cut + i] = *c as u16; }
+        MoveFileExW(path.as_ptr(), before.as_ptr(), 1);
         let h = CreateFileW(path.as_ptr(), 0x4000_0000, 3, null(), 2, 0x80, null_mut());
         if h as isize != -1 { LOG = h; }
     }
@@ -340,6 +363,8 @@ unsafe fn users(target: usize) {
         end();
     }
 }
+
+include!("graphics.rs");
 
 // ---- Game window ---------------------------------------------------------------------
 
@@ -452,21 +477,45 @@ unsafe fn set(rva: usize, bits: u32) -> bool {
     }
 }
 
+/// The game's own 64:27, or anything that is not a wider ratio, means check only.
+unsafe fn check_only() -> bool {
+    unsafe {
+        let wanted = read_volatile(addr_of!(CONFIG.ratio));
+        !(wanted > f32::from_bits(TARGET) && wanted < 8.0)
+    }
+}
+/// A key went down since the last look, while the game is in front.
+unsafe fn pressed(key: i32, down: &mut bool) -> bool {
+    unsafe {
+        let state = GetAsyncKeyState(key) as u16;
+        let new = state & 1 != 0 || (state & 0x8000 != 0 && !*down);
+        *down = state & 0x8000 != 0;
+        let mut pid = 0;
+        if new { GetWindowThreadProcessId(GetForegroundWindow(), &mut pid); }
+        new && pid == GetCurrentProcessId()
+    }
+}
+/// Set in DllEntry: 0 not tried, 1 was already on, 2 turned on, 3 refused.
+static mut SCALING: u32 = 0;
+
 unsafe extern "system" fn work(own: H) -> u32 {
     unsafe {
         // In any other EXE, only pass hid.dll calls through.
         if !campaign() { return 0; }
+        let version = supported();
+        if version { graphics(); }
         open_log(own);
-        let wanted = read_volatile(addr_of!(CONFIG.ratio));
-        // The game's own 64:27, or anything that is not a wider ratio, means check only.
-        let check = !(wanted > f32::from_bits(TARGET) && wanted < 8.0);
-        let wanted = wanted.to_bits();
-        begin(); put(b"MW2 Campaign Remastered ultrawide, test build 1. Selected ratio "); float(wanted);
+        let wanted = read_volatile(addr_of!(CONFIG.ratio)).to_bits();
+        let check = check_only();
+        begin(); put(b"MW2 Campaign Remastered ultrawide, test build 3. Selected ratio "); float(wanted);
         if check { put(b" (check only)"); }
         end();
-        if !supported() { say(b"This campaign EXE is a different version. Nothing was changed."); return 0; }
+        if !version { say(b"This campaign EXE is a different version. Nothing was changed."); return 0; }
         begin(); put(b"Loaded by the supported campaign EXE (version "); put(GAME_VERSION.as_bytes());
         put(b"). Waiting for the game to unpack its code."); end();
+        say(match SCALING { 1 => b"Display scaling: the program already handles it.", 2 => b"Display scaling: turned off for this program.",
+            3 => b"Display scaling: Windows refused the change.", _ => b"Display scaling: left alone." });
+        flush();
         // Wait until enough code samples have changed and two scans give the same number of places
         // that read the value, at least one. If the value itself is not where it should be, two equal
         // scans are enough to stop. Only reads. On a timeout, still write the report but change nothing.
@@ -474,6 +523,7 @@ unsafe extern "system" fn work(own: H) -> u32 {
         let (mut settled, mut placed, mut count, mut last) = (false, false, 0, usize::MAX);
         let (mut found, mut enough) = (Hits { at: [0; 16], total: 0 }, 0);
         while GetTickCount64() - START < 120_000 {
+            flush();
             if unpacked() < ENOUGH { Sleep(10); continue; }
             if enough == 0 { enough = GetTickCount64(); }
             found = find(RDATA, TARGET);
@@ -489,7 +539,7 @@ unsafe extern "system" fn work(own: H) -> u32 {
         if enough == 0 { found = find(RDATA, TARGET); placed = found.total == 1 && found.at[0] == TARGET_RVA; count = references(TARGET_RVA, &mut list).0; }
 
         begin(); put(b"64:27 values found: "); num(found.total as u64); put(b", code references: "); num(count as u64); put(b". ");
-        let mut written = false;
+        let mut ready = false;
         if !settled || !placed || count == 0 {
             put(if found.total != 1 { b"There must be exactly one" } else if !placed { b"It is not at the expected address" }
                 else if count == 0 { b"No code reads it" } else { b"The code did not settle" });
@@ -497,9 +547,8 @@ unsafe extern "system" fn work(own: H) -> u32 {
         } else if check {
             put(b"Check only: the one at 0x"); hex(TARGET_RVA as u64, 8); put(b" would be changed. Nothing was changed."); end();
         } else {
-            put(b"Changing the one at 0x"); hex(TARGET_RVA as u64, 8); put(b" now."); end();
-            written = set(TARGET_RVA, wanted);
-            say(if written { b"Changed and read back correctly." } else { b"The value could not be changed." });
+            put(b"The one at 0x"); hex(TARGET_RVA as u64, 8); put(b" is left alone. F9 switches it."); end();
+            ready = true;
         }
 
         say(b"Values for the next build:");
@@ -522,8 +571,25 @@ unsafe extern "system" fn work(own: H) -> u32 {
         begin(); put(b"Screen as the game sees it "); int(GetSystemMetrics(0) as i64); put(b" x "); int(GetSystemMetrics(1) as i64); end();
         // Watch for half an hour. Logs each window size once it has settled.
         let (mut logged, mut pending, mut changes, mut warned, mut again) = (SEEN, SEEN, 0, false, 0);
-        for second in 1..=1800 {
-            Sleep(1000);
+        let (mut current, mut down) = (TARGET, false);
+        let mut due;
+        let since = GetTickCount64();
+        for second in 1..=1800u64 {
+            due = false;
+            loop {
+                Sleep(50);
+                if GetTickCount64() - since >= second * 1000 { due = true; }
+                if !pressed(0x78, &mut down) { if due { break; } continue; }
+                begin(); put(b"F9 pressed. ");
+                if !ready { put(b"Nothing was changed."); end(); continue; }
+                let next = if current == TARGET { wanted } else { TARGET };
+                if set(TARGET_RVA, next) { current = next; put(b"Changed and read back correctly, now "); float(next); }
+                else { put(b"The value could not be changed."); }
+                end();
+                // Look again shortly after, in case the game follows at once.
+                if logged.w > 0 { again = second + 3; }
+            }
+            flush();
             // Shows how long the game stayed open if it closes itself.
             if second % 60 == 0 { say(b"Still running."); }
             let now = window();
@@ -538,12 +604,12 @@ unsafe extern "system" fn work(own: H) -> u32 {
                 say(b"  done");
             } else if second == again && now == logged {
                 // The renderer may set its ratio after the window appears.
-                say(b"Same window 20 seconds later:");
+                say(b"Same window, second look:");
                 live();
                 describe(now);
                 say(b"  done");
             }
-            if written && !warned && dword(TARGET_RVA) != Some(wanted) {
+            if ready && !warned && dword(TARGET_RVA) != Some(current) {
                 warned = true;
                 say(b"The game put a different value back.");
             }
@@ -560,6 +626,10 @@ pub unsafe extern "system" fn DllEntry(own: H, reason: u32, _: H) -> i32 {
         if reason == 1 && PROFILED {
             START = GetTickCount64();
             DisableThreadLibraryCalls(own);
+            // This has to come before the game's first window. It is what "High DPI scaling override: Application" does.
+            if campaign() && supported() && !check_only() {
+                SCALING = if IsProcessDPIAware() != 0 { 1 } else if SetProcessDPIAware() != 0 { 2 } else { 3 };
+            }
             let t = CreateThread(null(), 0, work, own, 0, null_mut());
             if !t.is_null() { CloseHandle(t); }
         }

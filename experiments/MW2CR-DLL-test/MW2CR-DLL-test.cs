@@ -12,7 +12,7 @@ using System.Text;
 [assembly: System.Reflection.AssemblyTitle("Modern Warfare 2 Campaign Remastered Ultrawide - DLL test")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare 2 Campaign Remastered (2020, DLL test build)")]
 [assembly: System.Reflection.AssemblyDescription("Test build. Not yet checked in game.")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
 
 internal static partial class Game
 {
@@ -39,9 +39,9 @@ internal static partial class Game
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
     }
 
-    // The game's settings are not read. The last entry is "check only" and is preselected in this test build.
-    // It stores the game's own 64:27, which tells the mod file to change nothing.
-    internal static int Preferred() { return Choices.Length - 1; }
+    // The game's settings are not read. 32:9 is preselected. The last entry is "check only": it stores the game's own
+    // 64:27, which tells the mod file to change nothing.
+    internal static int Preferred() { return Choices.Length - 2; }
     internal static bool CheckOnly(int selection) { return selection == Choices.Length - 1; }
 
     // ---- MW2CR.exe: only read ----
@@ -89,7 +89,7 @@ internal static partial class Game
             throw new IOException("Another mod is using " + ModName + " in this folder. Move that file, then reopen the installer.");
         // A damaged ratio counts as check only. Detect then reports the file as damaged.
         int index = Array.FindIndex(Choices, p => p.Ratio == BitConverter.ToSingle(library, position));
-        return index < 0 ? Preferred() : index;
+        return index < 0 ? Choices.Length - 1 : index;
     }
 
     static byte[] ModFor(int selection)

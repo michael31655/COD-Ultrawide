@@ -1,6 +1,8 @@
 # Modern Warfare Remastered (2017) campaign DLL test build
 
-Built for Steam build 4038607 of the campaign. **It has never run in the game.** The installer was copied to the player's game folder on December 25, 2026 and has not been run. Everything below about the running game is an inference until the first Check only log exists. Not released, and not part of the project's `build.ps1` or `release.ps1`. Do not offer it as a download until the player has tested it.
+**Not needed. The game runs at 32:9 by itself, and the player took it out of the project on December 25, 2026.** All findings, the log evidence and how to pick the game back up are in [docs/MWR.md](../../docs/MWR.md). This page only describes the build.
+
+**Do not use its 32:9 setting.** It changes a 64:27 value that turned out not to limit the picture. **Check only** still works as a way to look at the game, and it is the only mode that has run in it. Built for Steam build 4038607, source only, never released.
 
 ## Ban risk
 
@@ -11,8 +13,6 @@ Multiplayer is a separate Steam app (393100) and program, but it is installed in
 ## Why a DLL
 
 The game's data is readable on disk, but its code is encrypted. The file therefore shows the ratio values, but not which one the code reads. Only the running game can show that. The DLL looks after the game has unpacked its own code, and the EXE stays original. No game code is changed, in the file or in memory.
-
-**An EXE edit is possible later.** The value sits in readable data, so once a run confirms it is the right one, it could be changed in the file, as with Ghosts. First check on a copy that Steam still starts an edited EXE. World at War did not.
 
 If the game rejects the DLL or closes itself, stop there. Do not look for ways around the protection.
 
@@ -31,25 +31,6 @@ If the game rejects the DLL or closes itself, stop there. Do not look for ways a
 | Log | `COD-Ultrawide-MWR.log` in the game folder, overwritten at each start. It holds addresses and data values, never code bytes. |
 
 2560 x 1080 is not in the list, because it is exactly 64:27, the value the game already has.
-
-## Confirmed from the file
-
-- `h1_sp64_ship.exe`, 20,213,128 bytes, version 1.0.0.1, SHA-256 `3D23E86930668244D43A026552D5E1298A7C8CC63B82A54A7AD857E7B41F9190`. Steam app 393080, build 4038607.
-- `.rdata` is readable and `.text` is encrypted. Windows loads the EXE at a random address, so all addresses here are offsets from its start.
-- The game imports 12 functions from `hid.dll` by name.
-- 64:27 occurs once in `.rdata`, at `0x7F0158`, among renderer start-up constants.
-- 16:9 occurs twice. `0x8AF380` is an entry in a maths table. `0x78398C` follows 1/36, and its purpose is unknown.
-- 32:9 at `0x79797C` and 4:3 at `0x7987EC` look like HUD drawing constants. 21:9 (2.3333) and 43:18 do not occur.
-
-## Still a guess
-
-- **That 64:27 is the limit for Auto and "wide 21:9".** This comes from its value and its neighbors in the file. No code that reads it has been seen.
-- Whether 32:9 already works without a mod. Check this first. In a [November 2022 discussion](https://steamcommunity.com/app/393080/discussions/0/5239403117933363918/) a player said 21:9 is the widest setting. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_Remastered) lists ultrawide as working, with side bars on prerecorded cutscenes.
-- Whether changing 64:27 is enough for the picture, and what happens to the HUD.
-- Whether the change comes early enough. The game may read the value before the DLL has found it.
-- Whether the game starts and stays open with the DLL.
-- Whether the reference count will be above zero. The DLL finds instructions in the main `.text` area that point straight at the value. If the game reaches it another way, or from its small second `.text` area, the log says `No code reads it` and nothing is changed.
-- Prerecorded movies. This build does nothing for them.
 
 ## Building and testing
 
@@ -74,18 +55,6 @@ The profiler's report lists the names the game imports that Windows would load f
 - `mod/build.ps1`: the crate name. If the game imports by number, also set the numbers, as in `experiments/IW-DLL-test/mod/build.ps1`.
 - `MWR-DLL-test.cs` (`ModName`), the texts in `build.ps1`, the `hid.dll` check in `profile.py`, and the tests.
 
-## Test plan for the player
-
-Keep **Aspect Ratio on Auto** for every step, at 5120 x 1440.
-
-1. **No mod.** Start the campaign. Take screenshots of a mission with the HUD, the pause menu and a cutscene. If 32:9 already looks right, no mod is needed.
-2. **Check only.** Close the game. Open the installer, keep **Check only** and click **Install mod**. Start the campaign, load a mission, stay at least 30 seconds and quit. If the game fails to open only with the mod, click **Remove mod** and stop.
-3. Copy `COD-Ultrawide-MWR.log` somewhere safe, because the next start overwrites it. Read it before going on (see below).
-4. **32:9.** Only if the log says `Check only: the one at 0x007F0158 would be changed`. Choose **32:9**, click **Change ratio** and take the same screenshots. Play at least ten minutes and die once. Keep this log too.
-5. Click **Remove mod** before playing multiplayer.
-
-To undo without the installer, close the game and delete `hid.dll`. The log can be deleted too.
-
 ## Reading the log
 
 1. No log at all means the DLL was not loaded or the program was not the campaign.
@@ -100,7 +69,7 @@ Also read the exit code in Steam's `logs/gameprocess_log.txt`.
 
 ## What was tested
 
-**The game was never started.** The stand-in is a made-up program with the same kind of layout: readable data and encrypted code that is replaced at start. It shows that the DLL behaves as designed, not that it works in the game.
+**None of these tests start the game.** The stand-in is a made-up program with the same kind of layout: readable data and encrypted code that is replaced at start. It shows that the DLL behaves as designed, not that it works in the game.
 
 | Test | Covers | Result on December 25, 2026 |
 |---|---|---|

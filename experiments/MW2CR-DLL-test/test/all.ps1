@@ -7,6 +7,7 @@ $ErrorActionPreference = 'Stop'
 [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
 & "$PSScriptRoot\prepare.ps1" -Work $Work | Out-Null
 $parts = [ordered]@{ stand1 = 'run.ps1" -Brief -Cases n,a,z,d,w,l'; stand2 = 'run.ps1" -Brief -Cases c,b,h,x,i,o,p,e'; installer = 'installer.ps1"'; profiler = 'profiler.ps1"' }
+$parts.graphics = 'run.ps1" -Brief -Cases g,k'
 if (!$Fast) { $parts.never = 'run.ps1" -Brief -Cases u,t' }
 if ($Real) {
     New-Item -ItemType Directory -Force "$Work\real" | Out-Null

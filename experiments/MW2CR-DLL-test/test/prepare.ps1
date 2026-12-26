@@ -6,8 +6,10 @@ $env:PATH = "$Tools;$env:PATH"
 function Invoke-Tool { $tool, $rest = $args; & $tool @rest; if ($LASTEXITCODE) { throw "$tool failed" } }
 New-Item -ItemType Directory -Force $Work | Out-Null
 $imports = @{
-    kernel32 = 'ExitProcess GetCommandLineA GetModuleHandleA GetProcAddress GetStdHandle GetSystemDirectoryA GetTickCount Sleep VirtualProtect VirtualQuery WriteFile lstrcpyA'
-    user32 = 'CreateWindowExA DefWindowProcA DestroyWindow DispatchMessageA PeekMessageA RegisterClassA ShowWindow wvsprintfA'
+    kernel32 = 'ExitProcess GetCommandLineA GetModuleHandleA GetProcAddress GetStdHandle GetSystemDirectoryA GetTickCount Sleep VirtualAlloc VirtualProtect VirtualQuery WriteFile lstrcpyA'
+    user32 = 'CreateWindowExA EnumDisplaySettingsA GetDesktopWindow GetSystemMetrics DefWindowProcA DestroyWindow DispatchMessageA PeekMessageA RegisterClassA ShowWindow wvsprintfA'
+    dxgi = 'CreateDXGIFactory'
+    d3d11 = 'D3D11CreateDevice'
     hid = 'HidD_GetAttributes HidD_GetHidGuid HidP_GetCaps' # by name, as Advanced Warfare does
 }
 $libs = foreach ($dll in $imports.Keys) {

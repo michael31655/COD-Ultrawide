@@ -18,7 +18,7 @@
 | Ghosts | Probably | Method worked outside the game with two movies |
 | Advanced Warfare | Probably | Same method as Ghosts, not tried |
 | Infinite Warfare | Uncertain | Same method. The policy risk is the player's decision. |
-| First three games, both remasters | Not researched | |
+| First three games | Not researched | |
 
 ## Findings by game
 

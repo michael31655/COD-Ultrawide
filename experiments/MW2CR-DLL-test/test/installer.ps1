@@ -117,16 +117,16 @@ function Screen($o, $label, $left, $leftOn, $right, $rightOn, $status, $msg) {
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
 function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null } # only used where it succeeds, so no message box
 Call $N Detect | Out-Null; Call $N Change @([int]4,[int]-1) | Out-Null
-$o = Window; Screen $o 'first opened' 'Remove mod' $false 'Install mod' $true '*never changed' 'BAN RISK: Activision*covers this game*modifies game data*permanent*other Call of Duty games*No campaign exemption*Use Check only for the first run.'
+$o = Window; Screen $o 'first opened' 'Remove mod' $false 'Install mod' $true '*never changed' 'Install adds one file, hid.dll.*Auto*own risk*no campaign exemption*permanent*other Call of Duty games.'
 $list = Field $o list
-Check 'Check only is preselected' ($list.SelectedIndex -eq 4 -and "$($list.SelectedItem)" -like 'Check only*Changes nothing*')
+Check '32:9 is preselected' ($list.SelectedIndex -eq 3 -and "$($list.SelectedItem)" -like '32:9*' -and "$($list.Items[4])" -like 'Check only*Changes nothing*')
 Check 'the entries are 21:9, 24:10, 32:10, 32:9 and Check only' ((@($list.Items | ForEach-Object { $_.Family }) -join ',') -eq '21:9,24:10,32:10,32:9,Check only')
 Check 'only Check only stores the game''s own 64:27' (@($list.Items | Where-Object { [BitConverter]::ToUInt32([BitConverter]::GetBytes($_.Ratio), 0) -le 0x4017B426 }).Count -eq 1 -and [BitConverter]::ToUInt32([BitConverter]::GetBytes($list.Items[4].Ratio), 0) -eq 0x4017B426)
-Click $o 4; Screen $o 'after installing Check only' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod installed. Start the game from Battle.net*Aspect Ratio on Auto*permanent*other Call of Duty games.'
-$o = Window; Screen $o 'check only, reopened' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Check only: nothing is changed. *permanent*other Call of Duty games. Remove the mod when you are done testing.'
+Click $o 4; Screen $o 'after installing Check only' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod installed. Start the game from Battle.net*Aspect Ratio on Auto*writes a log*'
+$o = Window; Screen $o 'check only, reopened' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Check only: nothing is changed*'
 Click $o 3; Screen $o 'after Change ratio' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod installed.*'
 Check 'and the files agree' ((Hash MW2CR.exe) -eq $orig -and (Mod-Ok $ratios[3]))
-$o = Window; Screen $o '32:9, reopened' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod active. *permanent*other Call of Duty games. Remove the mod when you are done testing.'
+$o = Window; Screen $o '32:9, reopened' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod active. *Auto*F10*'
 (Field $o list).SelectedIndex = 1; Screen $o 'another preset picked' 'Remove mod' $true 'Change ratio' $true 'Mod installed*' '*'
 Click $o -1; Screen $o 'after Remove mod' 'Remove mod' $false 'Install mod' $true '*never changed' 'Mod removed.*'
 Click $o 4; $x = [IO.File]::ReadAllBytes("$Work\hid.dll"); $x[0x700] = $x[0x700] -bxor 1; [IO.File]::WriteAllBytes("$Work\hid.dll", $x)
