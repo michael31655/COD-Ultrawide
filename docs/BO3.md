@@ -175,7 +175,7 @@ The player's 14 points from December 26, 2026, at 5120 x 1440 with Field of View
 | | Report | Cause | Next |
 | --- | --- | --- | --- |
 | 1 | Icons in the safehouse still jump around, less than before | Ours. In the clips, an icon is taken for normal HUD for one frame and lands about 1,000 pixels away, then returns (clip 1, frames 4638 and 4673). At the screen's edge, icons also hop about 150 pixels when their target leaves the game's own view (clips 2, 19, 20 and 21), because the edge rule stops at once there. | [Icon plan](#icons-placed-by-the-game) |
-| 2 | "Crazy shit that just happens randomly" next to a wall | Screenshot 3 shows icons split over the screen. Probably the same as point 1. No clip of that moment. | Icon plan |
+| 2 | Random glitches next to a wall | Screenshot 3 shows icons split over the screen. Probably the same as point 1. No clip of that moment. | Icon plan |
 | 3 | The pointer should move over the whole screen in the pause menu and main menu | Ours, by design until now | [The pointer](#the-pointer) |
 | 4 | Icons jump away and back at the same spot each time | Ours, same as point 1. It depends on the icon's exact position, which fits "the same spot". | Icon plan |
 | 5 | Walking past icons is fine. When it works, turning is fine too | Nothing to fix | |
