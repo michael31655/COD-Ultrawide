@@ -62,7 +62,7 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 - [ ] scenes with control are still full width
 - [ ] the player has confirmed it, and the [polish pass table](POLISH-PASS.md#where-every-game-stands) is updated
 
-**The mark on the download page:** a game gets **Cutscenes fixed** in the README and the release notes only after the player has confirmed its cutscenes in the game. Tests outside the game do not count. Call of Duty (2003), United Offensive and Call of Duty 2 have it since December 26, 2026, at the player's request "for now": only their intro movies are confirmed, and their later movies are still being tested. Black Ops II has it since the same day, because the player said its cutscenes are fixed. Its campaign is still being played.
+**The mark on the download page:** a game gets **Cutscenes fixed** in the README and the release notes only after the player has confirmed its cutscenes in the game. Tests outside the game do not count. Call of Duty (2003), United Offensive and Call of Duty 2 have it since December 26, 2026, at the player's request "for now": only their intro movies are confirmed, and their later movies are still being tested. Black Ops II has it since the same day, because the player said its cutscenes are fixed. Its campaign is still being played. Black Ops and Black Ops III have it since that day too, at the player's request. Still open there: the new "Press Any Key" screen and the white sides beside some cutscenes in Black Ops, and everything after the first mission in Black Ops III.
 
 ## Order
 
