@@ -4,7 +4,7 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9.
 
 **64-bit Windows, campaign only.** No support for multiplayer or Zombies.
 
-**Current version: 0.5.1.** Every game below has an ultrawide fix that was confirmed in the game. **A game stays in testing until a full playthrough is confirmed,** and things will not be fully polished until version 1.0.
+**Current version: 0.5.1.** Every game below has an ultrawide fix that was confirmed in the game. **A game stays in testing until a full playthrough is confirmed.**
 
 ## Choose your game
 
