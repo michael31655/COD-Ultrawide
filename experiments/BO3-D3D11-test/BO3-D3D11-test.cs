@@ -1,16 +1,18 @@
 // Installs one mod file, d3d11.dll, beside BlackOps3.exe. The file changes the picture
 // on its way to the screen. BlackOps3.exe is never opened. Campaign, multiplayer and Zombies share that EXE,
-// so the mod must be removed before playing online. Compile with build-installer.ps1 in this folder.
+// so the mod must be removed before playing online. It also sets one line, Field of View, in players\config.ini
+// to 120 and puts the old value back on Remove mod. Compile with build-installer.ps1 in this folder.
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 [assembly: System.Reflection.AssemblyTitle("Black Ops III Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops III (2015)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign only. Remove the mod before playing multiplayer or Zombies.")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 
 internal static partial class Game
 {
@@ -73,11 +75,104 @@ internal static partial class Game
             ". It may be in use or read-only, or this folder may not allow changes. Close the game, then try again.");
     }
 
+    // ---- Field of View ----
+    // The game keeps it as one text line in players\config.ini:  FOV = "80" // 65 to 120
+    // Only the number is changed. The value from before the mod is kept in a small file beside the mod.
+
+    const string Wanted = "120";
+    static readonly string Settings = Path.Combine(Folder, "players", "config.ini");
+    static readonly string OldView = Path.Combine(Folder, "COD-Ultrawide-BO3-FOV.txt");
+    static readonly Encoding Bytes = Encoding.GetEncoding(28591); // keeps every byte as it is
+    static readonly Regex ViewLine = new Regex("^([ \\t]*FOV[ \\t]*=[ \\t]*\")([0-9]{1,3}(?:\\.[0-9]+)?)(?=\")", RegexOptions.Multiline);
+
+    internal static string View { get; private set; }  // the game's value now, or null if it cannot be read
+    internal static string Note { get; private set; }  // what the last change did, for the window
+    internal static bool FirstStart { get { return !File.Exists(Settings); } }
+    internal static bool ViewLow { get { return View != null && !IsWanted(View); } }
+
+    static bool IsWanted(string value)
+    {
+        return decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture) == 120;
+    }
+
+    // The value in a file, or null if there is not exactly one such line.
+    static string ReadView(string path)
+    {
+        try
+        {
+            if (!File.Exists(path) || new FileInfo(path).Length > 1048576) return null;
+            MatchCollection found = ViewLine.Matches(Bytes.GetString(File.ReadAllBytes(path)));
+            return found.Count == 1 ? found[0].Groups[2].Value : null;
+        }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
+    }
+
+    static bool WriteView(string value)
+    {
+        try
+        {
+            string text = Bytes.GetString(File.ReadAllBytes(Settings));
+            Publish(Bytes.GetBytes(ViewLine.Replace(text, delegate(Match m) { return m.Groups[1].Value + value; })), Settings);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return ReadView(Settings) == value;
+    }
+
+    static void RaiseView(bool wasInstalled)
+    {
+        const string start = " Start the game from Steam. The fix starts on, and F9 turns it off and on.";
+        string now = ReadView(Settings);
+        if (now == null)
+            Note = FirstStart
+                ? "Mod installed. Field of View is not set yet. Start the game once, close it and reopen this installer, or set it to 120 in the game."
+                : "Mod installed, but Field of View could not be read. Set it to 120 in the game.";
+        else if (IsWanted(now)) Note = "Mod installed. Field of View is already 120." + start;
+        else
+        {
+            bool saved = true;
+            // An update keeps the value from before the first install.
+            if (!wasInstalled || ReadView(OldView) == null)
+            {
+                try { Publish(Bytes.GetBytes("Field of View before the mod. Remove mod puts it back.\r\nFOV = \"" + now + "\"\r\n"), OldView); }
+                catch (IOException) { saved = false; }
+                catch (UnauthorizedAccessException) { saved = false; }
+            }
+            Note = saved && WriteView(Wanted)
+                ? "Mod installed. Field of View was " + now + " and is now 120." + start
+                : "Mod installed, but Field of View could not be changed. Set it to 120 in the game. It is " + now + " now.";
+        }
+    }
+
+    static void RestoreView()
+    {
+        const string logs = " You can delete the COD-Ultrawide-BO3 log and frame files too.";
+        string now = ReadView(Settings), old = ReadView(OldView);
+        bool done = true;
+        if (old == null)
+            Note = now != null && IsWanted(now)
+                ? "Mod removed. Field of View is still 120. Change it in the game if you used another value." + logs
+                : "Mod removed. The game is back to how it was." + logs;
+        else if (now != null && !IsWanted(now)) Note = "Mod removed. Field of View stays at " + now + ", as you set it." + logs;
+        else if (now != null && WriteView(old)) Note = "Mod removed. Field of View is back to " + old + "." + logs;
+        else
+        {
+            done = false;
+            Note = "Mod removed, but Field of View could not be put back. It was " + old + ", so set that in the game.";
+        }
+        if (!done) return;
+        try { File.Delete(OldView); } // left behind, it does no harm
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     // ---- Menu actions ----
 
     internal static int Detect()
     {
         RestoreOnly = Outdated = false;
+        View = ReadView(Settings);
         int installed = InstalledMod();
         if (!File.Exists(Path.Combine(Folder, GameFile)))
         {
@@ -102,6 +197,8 @@ internal static partial class Game
         else Publish(EmbeddedMod(), ModPath);
         if (InstalledMod() != selection || (!RestoreOnly && (Detect() != selection || Outdated)))
             throw new IOException("The change did not verify. Reopen the installer.");
+        // The mod itself is done here. Trouble with the setting is told in the window and never undoes it.
+        if (selection < 0) RestoreView(); else RaiseView(expected >= 0);
     }
 
     // Writes a complete, verified file beside the target, then swaps it in.

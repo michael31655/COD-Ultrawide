@@ -34,7 +34,7 @@ Download one EXE from the table or [browse all downloads](https://github.com/mic
 
 **Black Ops III** was added on December 25, 2026. `BO3-Ultrawide-patcher.exe` adds one file, `d3d11.dll`, and never edits the game EXE. The mod corrects the picture while the game draws it: the 3D view fills the screen without stretching, the HUD and menus keep their shape, and 16:9 scenes and videos stay 16:9 with black sides. A player confirmed it at **5120 x 1440 only**, in the menus, the safehouse and part of the first mission. Nobody has played the full campaign with it yet, and other screen sizes have not been tried in the game.
 
-- **Set Field of View to 120 in the game.** With the mod it looks like about 74. At lower settings, objects can be missing near the sides. Set it back after removing the mod.
+- **Field of View is set to 120 for you.** **Install mod** changes that one line in the game's settings file, and **Remove mod** puts your old value back. With the mod, 120 looks like about 74. At lower settings, objects can be missing near the sides. If you have never started the game, start it once before you install.
 - **Not confirmed yet:** the scene with scrolling text on black at the start of the first mission was stretched in an earlier build. This version has a fix that nobody has seen working in the game yet.
 - **Known quirks:** in menus the pointer stays in the middle 16:9 part of the screen, where all the buttons are. The background can flicker for a single frame when a menu opens.
 - **ReShade** works next to the mod if its file is named `dxgi.dll`. As `d3d11.dll` it takes the name this mod needs, and the patcher then stops without changing anything.
@@ -72,7 +72,7 @@ You don't need to download or copy a DLL yourself. The patcher contains it and p
 | Black Ops | `XINPUT1_3.dll` | Also moves the HUD in slightly from the screen edges, because the earlier patcher could leave the compass and the cutscene skip prompt cut off. If you used the earlier patcher, close the game and click **Install mod** in the new one. It puts your original EXE back first. |
 | Black Ops II | `faultrep.dll` | If you used the earlier patcher, it puts your original EXE back first. |
 | Advanced Warfare | `hid.dll` | Keep the in-game aspect ratio on **Auto**, because the menu has no 32:9 option. |
-| Black Ops III | `d3d11.dll` | Set **Field of View** to 120 in the game. Works next to ReShade if that is installed as `dxgi.dll`. |
+| Black Ops III | `d3d11.dll` | The installer sets **Field of View** to 120 and puts the old value back on **Remove mod**. Works next to ReShade if that is installed as `dxgi.dll`. |
 
 **Playing multiplayer?** Remove the Black Ops, Black Ops II, Advanced Warfare or Black Ops III mod first. The same goes for Zombies in Black Ops II and Black Ops III.
 
@@ -93,7 +93,7 @@ More detail: [Call of Duty (2003)](experiments/COD1-test/README.md), [United Off
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
 2. Put the patcher beside the single-player EXE listed above.
 3. Run the patcher, select your resolution and click **Apply patch**. It automatically saves and verifies your original EXE. For World at War, Black Ops, Black Ops II, Advanced Warfare and Black Ops III, click **Install mod** instead. See [the difference](#exe-patchers-and-dll-mods). The [first three games](#first-three-games) have their own steps.
-4. Launch the campaign at your monitor's native resolution. Set the aspect ratio to **Auto**. If the picture looks stretched, try **16:9**. Black Ops III has no such setting. Set its **Field of View** to 120.
+4. Launch the campaign at your monitor's native resolution. Set the aspect ratio to **Auto**. If the picture looks stretched, try **16:9**. Black Ops III has no such setting, and its installer sets **Field of View** for you.
 
 **MW3** includes the HUD fix. If you used an older patcher, select the active preset and click **Apply HUD fix**. If you see **Undo HUD fix**, it's already active.
 

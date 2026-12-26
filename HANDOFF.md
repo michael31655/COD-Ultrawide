@@ -49,7 +49,7 @@ Last checked on December 25, 2026, late evening. **The player is playing the Bla
 | Black Ops II | `t6sp.exe` | Adds `faultrep.dll` | `46498A64...` | `COD-Ultrawide-BO2.log` |
 | Ghosts | `iw6sp64_ship.exe` | Edits the EXE | `4EC10A76...` | None |
 | Advanced Warfare | `s1_sp64_ship.exe` | Adds `hid.dll` | `7E5E3B38...` | `COD-Ultrawide-AW.log` |
-| Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `5FBA9EE8...` | `COD-Ultrawide-BO3-layer.log` |
+| Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `9B5F0608...` | `COD-Ultrawide-BO3-layer.log` |
 | Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll` | No download | `COD-Ultrawide-IW.log` |
 | Modern Warfare Remastered | `h1_sp64_ship.exe` | Adds `hid.dll` | No download | `COD-Ultrawide-MWR.log` |
 | Modern Warfare 2 Campaign Remastered | `MW2CR.exe` | Adds `hid.dll` | No download | `COD-Ultrawide-MW2CR.log` |
@@ -140,7 +140,7 @@ For a mod file, close the game and delete it from the game folder:
 | World at War on Steam, Black Ops II | `faultrep.dll` |
 | Black Ops | `XINPUT1_3.dll` |
 | Advanced Warfare | `hid.dll` |
-| Black Ops III | `d3d11.dll`, only if it is ours and not ReShade's. Then set Field of View back in the game. |
+| Black Ops III | `d3d11.dll`, only if it is ours and not ReShade's. Then set Field of View back in the game. The old value is in `COD-Ultrawide-BO3-FOV.txt`. |
 
 For the first three games, rename the `.bak` file of each edited DLL back to its original name. Their settings files also have a copy ending in `.before-ultrawide`.
 

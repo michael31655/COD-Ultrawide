@@ -24,8 +24,8 @@ $edits = @(
 '),
   @('            if (Game.OldPatch) { apply.Enabled = true; apply.BackColor = Lime; }
             apply.Text = !installed ? "Install mod" : list.SelectedIndex == current ? "Installed" : "Change ratio";',
-    '            if (Game.Outdated && !Game.RestoreOnly) { apply.Enabled = true; apply.BackColor = Lime; }
-            apply.Text = !installed ? "Install mod" : apply.Enabled ? "Update mod" : "Installed";'),
+    '            if ((Game.Outdated || installed && Game.ViewLow) && !Game.RestoreOnly) { apply.Enabled = true; apply.BackColor = Lime; }
+            apply.Text = !installed ? "Install mod" : !apply.Enabled ? "Installed" : Game.Outdated ? "Update mod" : "Set view to 120";'),
   @('Text = "Advanced Warfare Ultrawide";', 'Text = "Black Ops III Ultrawide";'),
   @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"BLACK OPS III   /   2015     \u2022     CAMPAIGN"'),
   @('                ? "Mod installed    /    hid.dll" : "Mod not installed    /    s1_sp64_ship.exe is never changed";
@@ -42,12 +42,18 @@ $edits = @(
                 : result ?? (current >= 0
                     ? Game.Outdated
                         ? "The installed copy is from another build or is damaged. Close the game and click Update mod."
-                        : "Set Field of View to 120 in the game. The fix starts on, and F9 turns it off and on. Remove the mod before playing multiplayer or Zombies."
-                    : "Install adds one file, d3d11.dll. Saves are not touched. Ban risk: multiplayer and Zombies use the same EXE, so play only the campaign and remove the mod before going online.");'),
+                        : Game.ViewLow
+                            ? "Field of View is " + Game.View + " in the game, so objects can be missing near the sides. Close the game and click Set view to 120."
+                            : Game.View != null
+                                ? "Field of View is 120, as the mod needs. The fix starts on, and F9 turns it off and on. Remove the mod before playing multiplayer or Zombies."
+                                : Game.FirstStart
+                                    ? "Field of View is not set yet. Start the game once, close it and reopen this installer. Remove the mod before playing multiplayer or Zombies."
+                                    : "Set Field of View to 120 in the game. The fix starts on, and F9 turns it off and on. Remove the mod before playing multiplayer or Zombies."
+                    : "Install adds d3d11.dll and sets Field of View to 120. Saves are not touched. Ban risk: multiplayer and Zombies use the same EXE, so play only the campaign and remove the mod before going online.");'),
   @('backupStatus.Text = "Mod file    /    hid.dll"', 'backupStatus.Text = "Mod file    /    d3d11.dll"'),
-  @('"Mod removed. The game is back to how it was. You can delete COD-Ultrawide-AW.log too."', '"Mod removed. The game is back to how it was. You can delete the COD-Ultrawide-BO3 log and frame files too."'),
+  @('"Mod removed. The game is back to how it was. You can delete COD-Ultrawide-AW.log too."', 'Game.Note'),
   @('"Mod installed. Start the campaign from Steam and keep the aspect ratio on Auto. To undo, close the game and click Remove mod."',
-    '"Mod installed. Start the game from Steam and set Field of View to 120. The fix starts on, and F9 turns it off and on."')
+    'Game.Note')
 )
 foreach ($e in $edits) {
   $old = $e[0].Replace("`r`n", "`n"); $new = $e[1].Replace("`r`n", "`n")

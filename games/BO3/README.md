@@ -1,6 +1,6 @@
 # Black Ops III (2015) campaign
 
-`BO3-Ultrawide-patcher.exe` is the released download. It adds one mod file, `d3d11.dll`, beside `BlackOps3.exe` and never edits the EXE. Set **Field of View** to 120 in the game. **Remove the mod before playing multiplayer or Zombies**, which use the same EXE and could get you banned. The source is in [experiments/BO3-D3D11-test](../../experiments/BO3-D3D11-test/README.md).
+`BO3-Ultrawide-patcher.exe` is the released download. It adds one mod file, `d3d11.dll`, beside `BlackOps3.exe` and never edits the EXE. It also sets **Field of View** to 120 in the game's settings file and puts the old value back on **Remove mod**. **Remove the mod before playing multiplayer or Zombies**, which use the same EXE and could get you banned. The source is in [experiments/BO3-D3D11-test](../../experiments/BO3-D3D11-test/README.md).
 
 The [screenshot comparison tool](../../shared/compare_view.py) checks the scale of the game world at 32:9. It runs outside the game and only reads screenshots.
 

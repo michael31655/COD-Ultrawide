@@ -6,7 +6,7 @@ A `d3d11.dll` beside `BlackOps3.exe` passes every call to Windows' own file. It 
 
 ## What it does
 
-Set **Field of View to 120** in the game. Set it back after removing the mod.
+The mod needs **Field of View at 120**. The installer sets it and puts the old value back on **Remove mod**.
 
 | Key | Effect |
 |---|---|
@@ -39,4 +39,4 @@ Set **Field of View to 120** in the game. Set it back after removing the mod.
 1. `build.sh` makes `bin/d3d11.dll`. It needs MSYS2's mingw64 gcc and Python.
 2. `build-installer.ps1` makes `bin/BO3-Ultrawide-patcher.exe` from the shared menu.
 3. `test/run.sh` runs the layer in a hidden stand-in program, 25 ways: 0 failed. It checks the narrowed HUD, the full-width 3D picture, the changed and unchanged cameras, the pointer, a 16:9 screen where nothing may change, a recording, and that the drawing state is put back. `test/read_hud.py` reads a `.hud` file, and `test/hud_check.c` runs the HUD rules over recordings.
-4. `test/installer.ps1` checks the installer on a made-up game folder: 25 checks, 0 failed with the older builds from the local archive, 18 without.
+4. `test/installer.ps1` checks the installer on a made-up game folder: 45 checks, 0 failed with the older builds from the local archive, 38 without.

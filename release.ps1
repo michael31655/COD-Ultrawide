@@ -74,7 +74,7 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 
 **Black Ops III** was added on December 25, 2026. `BO3-Ultrawide-patcher.exe` adds one file, `d3d11.dll`, and never edits the game EXE. The mod corrects the picture while the game draws it: the 3D view fills the screen without stretching, the HUD and menus keep their shape, and 16:9 scenes and videos stay 16:9 with black sides. A player confirmed it at **5120 x 1440 only**, in the menus, the safehouse and part of the first mission. Nobody has played the full campaign with it yet, and other screen sizes have not been tried in the game.
 
-- **Set Field of View to 120 in the game.** With the mod it looks like about 74. At lower settings, objects can be missing near the sides. Set it back after removing the mod.
+- **Field of View is set to 120 for you.** **Install mod** changes that one line in the game's settings file, and **Remove mod** puts your old value back. With the mod, 120 looks like about 74. At lower settings, objects can be missing near the sides. If you have never started the game, start it once before you install.
 - **Not confirmed yet:** the scene with scrolling text on black at the start of the first mission was stretched in an earlier build. This version has a fix that nobody has seen working in the game yet.
 - **Known quirks:** in menus the pointer stays in the middle 16:9 part of the screen, where all the buttons are. The background can flicker for a single frame when a menu opens.
 - **ReShade** works next to the mod if its file is named `dxgi.dll`. As `d3d11.dll` it takes the name this mod needs, and the patcher then stops without changing anything.

@@ -25,7 +25,8 @@ Last updated December 25, 2026, late evening Eastern. This is the only page abou
 - The player ran the same picture code as picture test 7, at 5120 x 1440 with **Field of View** at 120 in the game.
 - **Confirmed by the player:** 3D picture, crosshair, HUD, menus, pause menu, no seam, no cut icons, the 16:9 scene before the first mission, and ally names.
 - **Played so far:** main menu, safehouse and part of the first mission. No crash with any of the seven test builds.
-- **In the player's game folder:** the release installer, picture test 7's mod file (the installer offers **Update mod**), and the player's own ReShade.
+- **In the player's game folder:** the released installer and mod file, and the player's own ReShade.
+- **Installer 1.1, released the same night:** it sets Field of View to 120 and puts the old value back on **Remove mod**, as the player asked. They confirmed it with **Remove mod**, **Install mod** and a start of the game, and the log showed the game running at 120. The mod file inside is the same as in the first release. See [Field of View from the installer](#field-of-view-from-the-installer).
 
 ## Open points
 
@@ -55,7 +56,7 @@ Last updated December 25, 2026, late evening Eastern. This is the only page abou
 6. Run `build.sh`, `test/run.sh`, `build-installer.ps1` and `test/installer.ps1`.
 7. Put the installer in the game folder while the game is closed. After the player has confirmed it and said yes, replace the download. Update this page.
 
-**Back to the plain game:** close it, open `BO3-Ultrawide-patcher.exe`, click **Remove mod**, and set **Field of View** back. The player had 80.
+**Back to the plain game:** close it, open `BO3-Ultrawide-patcher.exe`, and click **Remove mod**. It also puts **Field of View** back to the player's 80.
 
 ## Goal and limits
 
@@ -117,6 +118,15 @@ The first two rules and the icons are in `hud.h`, the rest in `layer.c`.
 
 **Pointer.** The game's clicks are not changed. While the HUD or a menu is narrowed, the normal pointer is hidden, and the layer draws an arrow where a click really lands. This puts a message handler of ours in front of the game window's own, through a normal Windows function. The arrow hides after 3 seconds without movement.
 
+### Field of View from the installer
+
+The game keeps the setting as one text line in `players/config.ini`: `FOV = "80" // 65 to 120`. The file has no checksum, is not in Steam Cloud and holds no progress. Changing the number in a copy gave exactly the file that the game itself wrote after the player chose 120.
+
+- **Install mod** and **Update mod** write the old value to `COD-Ultrawide-BO3-FOV.txt` in the game folder and set 120. An update keeps the first old value.
+- **Remove mod** puts the old value back and deletes that file. If the player has chosen another value since, that one stays.
+- If the setting is not 120 while the mod is installed, the button says **Set view to 120**.
+- If the game was never started, the file does not exist yet. The window then says to start the game once and reopen the installer. A read-only or unknown file is left alone, and the mod still installs.
+
 **Keys and files.** F9 turns the fix off and on. F10 saves one frame as `COD-Ultrawide-BO3-frame-*`. Every session writes a short `COD-Ultrawide-BO3-layer.log`. A build made with `build.sh recorder` also records by itself, writes a trace and has F8 for the camera part.
 
 ## Every build
@@ -135,6 +145,7 @@ The first two rules and the icons are in `hud.h`, the rest in `layer.c`.
 | Direct3D 11 layer, picture test 6, December 25 | **Seam, cut icons, menu lag, flicker and the half-loaded scene are fixed**, confirmed by the player. Left: one stretched text cutscene, and ally names that drift. |
 | Direct3D 11 layer, picture test 7, December 25 | **Ally names stay on target**, confirmed by the player. ReShade ran next to it in a mission. The text scene on black did not play in this run. A menu background was narrowed for one frame when the menu opened. |
 | **First released version**, December 25 | Same picture code as picture test 7. The automatic recorder, trace file, F8 key and test texts are out. F9 and F10 stay. |
+| **Installer 1.1**, December 25 | Same mod file. The installer now sets Field of View and restores it. Confirmed by the player. |
 
 ## What the tests taught
 
@@ -203,7 +214,8 @@ The `archive` and `bin` folders exist only on the player's PC. They hold builds,
 
 | Item | Place |
 | --- | --- |
-| Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, SHA-256 `5FBA9EE8...`. The mod file inside is `69017FA6...`. |
+| Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, version 1.1, SHA-256 `9B5F0608...`. The mod file inside is `69017FA6...`. |
+| First release | `5FBA9EE8...`, with its source in `experiments/BO3-D3D11-test/archive/release-1` |
 | Source and tests | [experiments/BO3-D3D11-test](../experiments/BO3-D3D11-test/README.md) |
 | Picture tests 1 to 7 | `experiments/BO3-D3D11-test/archive/test1` to `test7`: source, both files, and recordings and logs in `first-run`. Test 6 also has a `second-run`. |
 | Next version, not run in the game | `experiments/BO3-D3D11-test/archive/next-menu-fix` |
