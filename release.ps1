@@ -78,7 +78,8 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **6
 - **Call of Duty (2003) and United Offensive:** intro movies show again. Main menu and loading screens are no longer stretched.
 - **Call of Duty 2:** intro movies are no longer stretched. **Restore original** also puts the subtitles back.
 - **All three:** more wide screen sizes in the list.
-- **Call of Duty 4, World at War, Modern Warfare 2 and Modern Warfare 3:** movies in 16:9 with black sides. *Not yet tested in the game.*
+- **Call of Duty 4, World at War, Modern Warfare 2 and Modern Warfare 3:** movies in 16:9 with black sides.
+- **Modern Warfare 3:** main menu no longer looks stretched or pixelated.
 - **Black Ops:** "Press Any Key" screen in 16:9 with black sides. *Not yet tested in the game.*
 - **Black Ops III:**
   - The mouse moves over the whole screen in menus.

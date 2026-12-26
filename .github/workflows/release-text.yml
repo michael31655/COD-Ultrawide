@@ -1,0 +1,12 @@
+name: Update the text of 0.5.1
+on: { push: { branches: [main], paths: [.github/workflows/release-text.yml] } }
+permissions: { contents: write }
+jobs:
+  text:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -c "s=open('release.ps1',encoding='utf-8-sig').read(); a=s.index(\"notes = @'\n\")+len(\"notes = @'\n\"); open('/tmp/n.md','w').write(s[a:s.index(\"\n'@\",a)])"
+          gh release edit v0.5.1 --notes-file /tmp/n.md
