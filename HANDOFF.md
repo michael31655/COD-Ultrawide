@@ -19,11 +19,11 @@ Last checked on December 26, 2026, about 1 AM Eastern. **The player is playing t
 | [Call of Duty (2003)](docs/COD1-UO-COD2.md) | Released, build 8. Confirmed in short tests | Not yet | Build 8 confirmed: intro movies, main menu, loading screens |
 | [United Offensive (2004)](docs/COD1-UO-COD2.md) | Released, build 8. Confirmed in short tests | Not yet | Build 8 confirmed: intro movies, main menu, loading screens |
 | [Call of Duty 2 (2005)](docs/COD1-UO-COD2.md) | Released, build 5. Confirmed in short tests | Not yet | Build 5 confirmed: intro movies |
-| [Call of Duty 4 (2007)](docs/COD4.md) | Released, confirmed | Not yet | Player tries the movie fix, see [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
-| [World at War (2008)](docs/WaW.md) | Released, confirmed | Not yet | Player tries the movie fix, see [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
-| [Modern Warfare 2 (2009)](docs/MW2.md) | Released, confirmed | **Done** | Player tries the movie fix, see [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
+| [Call of Duty 4 (2007)](docs/COD4.md) | Released, confirmed | Not yet | Movie fix confirmed on December 26, 2026: intros and the cutscenes the player saw. See [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
+| [World at War (2008)](docs/WaW.md) | Released, confirmed | Not yet | Movie fix confirmed on December 26, 2026: intros and the cutscenes the player saw. See [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
+| [Modern Warfare 2 (2009)](docs/MW2.md) | Released, confirmed | **Done** | Movie fix confirmed on December 26, 2026: intros and the cutscenes the player saw. See [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
 | [Black Ops (2010)](docs/BO1.md) | Released, confirmed | **Done** | Player looks at the fixed "Press Any Key" screen, see [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
-| [Modern Warfare 3 (2011)](docs/MW3.md) | Released, confirmed | **Done** | Player tries the movie fix, see [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
+| [Modern Warfare 3 (2011)](docs/MW3.md) | Released, confirmed | **Done** | Movie fix confirmed on December 26, 2026: intros and the cutscenes the player saw. See [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
 | [Black Ops II (2012)](docs/BO2.md) | Released, build 4. Confirmed, with the cutscenes between missions | **Being played** | Player finishes the campaign |
 | [Ghosts (2013)](docs/Ghosts.md) | Released, confirmed | Not yet | Full playthrough |
 | [Advanced Warfare (2014)](docs/AW.md) | Released, confirmed | Not yet | Ask about borderless menus |
@@ -179,7 +179,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 ## Publishing
 
-**The current release:** [v0.5.1](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.1), with 13 downloads. The new movie fixes of Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War, and the "Press Any Key" fix of Black Ops, have **not been seen in the game yet**. The player asked for them in this release. The same goes for the icon and sprite fixes of Black Ops III. The previous versions of these six are in [v0.5.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.0).
+**The current release:** [v0.5.1](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.1), with 13 downloads. The player confirmed the new movie fixes of Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War after the release. The "Press Any Key" fix of Black Ops has **not been seen in the game yet**. The player asked for them in this release. The same goes for the icon and sprite fixes of Black Ops III. The previous versions of these six are in [v0.5.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.0).
 
 - **All 13 installers go into every release**, also those that did not change. `release.ps1` stops if one is missing.
 - **Collect changes** in the local folder and list them under [Only on the player's PC](#only-on-the-players-pc). Documentation goes up together with a release.

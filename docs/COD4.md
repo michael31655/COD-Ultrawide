@@ -1,6 +1,6 @@
 # Call of Duty 4 Modern Warfare (2007) campaign handoff
 
-**Released in 0.5.1, not yet seen in the game:** movies in 16:9 with black sides, through a new `ddraw.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+**Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides, through a new `ddraw.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 
 **Confirmed working in game. The player did not specify the resolution or exact build.**
 

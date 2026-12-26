@@ -1,6 +1,6 @@
 # World at War (2008) campaign handoff
 
-**Released in 0.5.1, not yet seen in the game:** movies in 16:9 with black sides, inside `faultrep.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+**Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides, inside `faultrep.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 
 **Confirmed working in game on Steam build 252004. The Steam version will not start with an edited EXE, so the tool installs a small mod file, `faultrep.dll`, instead.**
 

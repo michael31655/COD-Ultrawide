@@ -1,6 +1,6 @@
 # Modern Warfare 3 (2011) campaign handoff
 
-**Released in 0.5.1, not yet seen in the game:** movies in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+**Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 
 **Confirmed in game at 5120 x 1440, including the HUD. Full campaign completed without issues. Other presets have file checks only.**
 

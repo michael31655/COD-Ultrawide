@@ -1,6 +1,6 @@
 # Cutscenes in every game: the method
 
-**Plan from December 26, 2026.** One way of working for all games, so they can be cleaned up one by one. Cutscenes are [goal 3 of version 1.0](POLISH-PASS.md). Black Ops II and Black Ops III have a fix. The first three games have one that the player confirmed for the intro movies. It is in release 0.5.1. Modern Warfare 2 and 3, Call of Duty 4 and World at War have one that [waits for a look in the game](#movie-builds-of-december-26-2026-afternoon). Discuss each fix with the player before writing code.
+**Plan from December 26, 2026.** One way of working for all games, so they can be cleaned up one by one. Cutscenes are [goal 3 of version 1.0](POLISH-PASS.md). Black Ops II and Black Ops III have a fix. The first three games have one that the player confirmed for the intro movies. It is in release 0.5.1. Modern Warfare 2 and 3, Call of Duty 4 and World at War have one that the player [confirmed the same day](#movie-builds-of-december-26-2026-afternoon). Discuss each fix with the player before writing code.
 
 ## Target
 
@@ -62,7 +62,7 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 - [ ] scenes with control are still full width
 - [ ] the player has confirmed it, and the [polish pass table](POLISH-PASS.md#where-every-game-stands) is updated
 
-**The mark on the download page:** a game gets **Cutscenes fixed** in the README and the release notes only after the player has confirmed its cutscenes in the game. Tests outside the game do not count. Call of Duty (2003), United Offensive and Call of Duty 2 have it since December 26, 2026, at the player's request "for now": only their intro movies are confirmed, and their later movies are still being tested. Black Ops II has it since the same day, because the player said its cutscenes are fixed. Its campaign is still being played. Black Ops and Black Ops III have it since that day too, at the player's request. Still open there: the new "Press Any Key" screen and the white sides beside some cutscenes in Black Ops, and everything after the first mission in Black Ops III.
+**The mark on the download page:** a game gets **Cutscenes fixed** in the README and the release notes only after the player has confirmed its cutscenes in the game. Tests outside the game do not count. Call of Duty (2003), United Offensive and Call of Duty 2 have it since December 26, 2026, at the player's request "for now": only their intro movies are confirmed, and their later movies are still being tested. Black Ops II has it since the same day, because the player said its cutscenes are fixed. Its campaign is still being played. Black Ops and Black Ops III have it since that day too, at the player's request. Call of Duty 4, World at War, Modern Warfare 2 and Modern Warfare 3 have it since the player checked them that day. Still open in the Black Ops games: the new "Press Any Key" screen and the white sides beside some cutscenes in Black Ops, and everything after the first mission in Black Ops III.
 
 ## Order
 
@@ -110,7 +110,7 @@ Read from the files on December 26, 2026, before patching. All 210 movie files h
 
 ### Movie builds of December 26, 2026, afternoon
 
-The player saw stretched movies in Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War, and a stretched "Press Any Key" screen in Black Ops. **All five have a new patcher in their game folder. They are in release 0.5.1. None has been seen in the game yet.** The older patchers are in `bin/archive/from-game-folders-2026-12-26`, the older source in `bin/archive/before-movie-fix-2026-12-26`.
+The player saw stretched movies in Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War, and a stretched "Press Any Key" screen in Black Ops. **All five have a new patcher in their game folder. They are in release 0.5.1. The player confirmed the four movie fixes the same day: intro movies and the cutscenes they saw. The Black Ops screen has not been seen in the game yet.** The older patchers are in `bin/archive/from-game-folders-2026-12-26`, the older source in `bin/archive/before-movie-fix-2026-12-26`.
 
 | Game | Method | Patcher, SHA-256 | Button |
 | --- | --- | --- | --- |
@@ -122,7 +122,7 @@ The player saw stretched movies in Modern Warfare 2, Modern Warfare 3, Call of D
 
 - **Source:** `shared/Movies.cs` and the edit tables in the two Modern Warfare profiles, `shared/movies.h`, `shared/MovieFile.cs`, `games/COD4/movies`, `games/WaW/ratio`, `games/BO1/ratio`. Tests: `tests/movies.c` and `experiments/movie-fix-tests`.
 - **Checked outside the games:** the two edited functions ran on copies in memory and gave 1280 black, 2560 movie, 1280 black. The Bink code ran with each game's own library: picture identical, sides black, nothing written outside the buffers. Install, update and restore work on copies.
-- **Not known:** whether Call of Duty 4 and World at War draw the wider movie as expected. If not, read `COD-Ultrawide-COD4.log` or `COD-Ultrawide-WaW.log` first. Each lists the movies it widened.
+- **If a movie looks wrong** in Call of Duty 4 or World at War, read `COD-Ultrawide-COD4.log` or `COD-Ultrawide-WaW.log` first. Each lists the movies it widened.
 - **Screens narrower than 16:9** lose the bars above and below in Modern Warfare 2 and 3 while the patch is on.
 - **Multiplayer:** `iw3mp.exe` would load `ddraw.dll` too. It does nothing there, but restore before playing online.
 - **F12 in Call of Duty 4 and World at War** is the game's own screenshot key. In Call of Duty 4 at 5120 x 1440 it ended with `Hunk_AllocateTempMemory: failed on 22118416 bytes`. This is not our bug, but the player wants it fixed, see the [to-do list](TODO.md#version-10).
