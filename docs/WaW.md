@@ -11,7 +11,7 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 - If an older patch edited the EXE, the left button reads **Restore original**, and either button first restores the EXE from `CoDWaW.exe.bak` or `CoDWaW.exe.ultrawide.bak`.
 - ReShade can be installed as `d3d9.dll` as usual. The player has used both together and reported on December 25, 2026 that they work. The patcher never touches that file. A `faultrep.dll` from another mod is never replaced or removed.
 
-## Current state (December 24, 2026)
+## Current state
 
 | Item | State |
 | --- | --- |
@@ -19,7 +19,8 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 | Checks passed on that build | On Linux only. 33 real-file (`test-steam.ps1`), 31 synthetic (`test-scanner.ps1`), 10 menu checks with a temporary driver. |
 | Still to run | The test suites on Windows. The source compiles there with `build.ps1`. |
 | In-game result | The player confirmed the patch in game on December 24, 2026. The logged run was about 1 minute and closed normally. They do not recall any HUD issues and will check again during a full playthrough at some point. They have also used it with ReShade, and both work. No separate notes on aiming. The patcher window still says Experimental until the next rebuild. |
-| GitHub | Source and patcher are on `main`. The v1.0.0 download is this build, verified by SHA-256 on December 24, 2026. |
+| Released | Yes. The download is this build. |
+| Player's PC | The game was not installed on December 25, 2026. After reinstalling it, click **Install mod** again. |
 
 ## Launch failure
 
@@ -28,7 +29,7 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 - PCGamingWiki's [Steam DRM notes](https://www.pcgamingwiki.com/wiki/User:Cyanic/Steam_DRM) list error 3 as a tampered Steam file or game executable. [Another project](https://github.com/arastella625/DAORework/pull/14) got the same code after editing a wrapped EXE, and removing its edit fixed it.
 - `CoDWaW.exe` starts in Steam's `.bind` wrapper and its code is encrypted on disk.
 - The wrapper alone does not block edits. `iw5sp.exe` (MW3) also starts in `.bind`, but its code is not encrypted and it runs with our edit.
-- `t6sp.exe` (Black Ops II) has the same layout as WaW: `.bind` with encrypted code. Expect the same failure until it is tested in game. A [DLL build](../experiments/BO2-DLL-test/README.md) that uses this game's method works in game.
+- `t6sp.exe` (Black Ops II) has the same layout as WaW: `.bind` with encrypted code. An edited EXE would probably fail in the same way, but that was never tried. Its [released mod](BO2.md) uses this game's method and works.
 - `iw6sp64_ship.exe` (Ghosts) and `BlackOps.exe` have no `.bind` section.
 
 Do not strip the wrapper or defeat its check.
@@ -76,7 +77,7 @@ Files of other sizes still use the scanner and EXE edit below. A file of another
 | Original SHA-256 | `732900D158982C33E3121F0B86D22230BE79839BBCBFE3BDFC1238F408A7D64D` |
 | SHA-256 with the older 32:9 EXE edit | `BFA44D0497DC5BAD57C86693B07B93A0CCAC15BD085F0DC3CC136DC6E2548B91` |
 
-[Scanner.cs](../shared/Scanner.cs) checks the hash of the original or saved backup for either game's tested size, then require the scanner to agree on the offset. It requires a 32-bit x86 PE, game and aspect-setting markers and one aligned 16:9 float in initialized non-executable data with 4:3 and 16:10 within 512 bytes. COD4 additionally rejects dense ratio tables. For other sizes require the single-player executable name marker. Reject a match at the Steam offset or with the last raw section ending at the Steam file size, since a length change could otherwise skip hash validation. The regression suites cover appended data, missing single-player markers and older patches. For an ambiguous older patch with a matching backup, allow restoration only. Disable further patching after restoration. Other scanner matches show an unverified-version warning. A scanner match alone cannot authenticate a build.
+[Scanner.cs](../shared/Scanner.cs) checks the hash of the original or saved backup for either game's tested size, then requires the scanner to agree on the offset. It requires a 32-bit x86 PE, game and aspect-setting markers and one aligned 16:9 float in initialized non-executable data with 4:3 and 16:10 within 512 bytes. COD4 additionally rejects dense ratio tables. For other sizes require the single-player executable name marker. Reject a match at the Steam offset or with the last raw section ending at the Steam file size, since a length change could otherwise skip hash validation. The regression suites cover appended data, missing single-player markers and older patches. For an ambiguous older patch with a matching backup, allow restoration only. Disable further patching after restoration. Other scanner matches show an unverified-version warning. A scanner match alone cannot authenticate a build.
 
 Keep the synthetic checks for ambiguous files, appended bytes and modified files.
 

@@ -1,12 +1,22 @@
 # Infinite Warfare (2016) campaign DLL test build
 
-Test build, source only. Not released, not part of the project's `build.ps1` or `release.ps1`, and not yet run in the game. Do not offer it as a download until the player has tested it.
+Test build, source only. Not released, not part of the project's `build.ps1` or `release.ps1`, and **never run in the game**. The installer, SHA-256 `5091D2F8...`, was copied to the player's game folder on December 24, 2026. Do not offer it as a download until the player has tested it.
+
+## Test plan for the player
+
+1. **No mod.** Start the campaign at 5120 x 1440. Take screenshots of a mission with the HUD, the mission map and a cutscene. If it looks right, no mod is needed.
+2. Decide whether the [ban risk](#online-modes-and-activisions-policy) is acceptable. Close the game, open `IW-DLL-test-installer.exe`, choose **32:9** and click **Install mod**. Take the same screenshots, play at least ten minutes and die once.
+3. Click **Remove mod** before playing multiplayer or Zombies.
+
+Afterwards read the [log](#reading-the-log) and the exit code in Steam's `logs/gameprocess_log.txt`.
 
 ## Why a DLL
 
 `iw7_ship.exe` is encrypted on disk and holds no readable 16:9 value, like Advanced Warfare. This build uses the method the player confirmed there: a DLL the game already loads by name changes one stored number after the game has unpacked itself. No game code is changed, in the file or in memory, and `iw7_ship.exe` stays original.
 
-PCGamingWiki lists Arxan anti-tamper for this game. If the game rejects the DLL or closes itself, stop there. Do not look for ways around the protection.
+The EXE is 48,612,264 bytes, SHA-256 `A883EE28EE9F552C63D8ED1E352F60501B2E256D8857CA178C6DD3AAE622723B`, from Steam app 292730.
+
+[PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Infinite_Warfare) lists Arxan anti-tamper for this game. If the game rejects the DLL or closes itself, stop there. Do not look for ways around the protection.
 
 ## What it does
 
@@ -24,7 +34,7 @@ That the game has one such value, and that it controls the picture or HUD, is an
 ## Not known yet
 
 - Whether the game starts and stays open with the DLL.
-- Whether the mod is needed. Players at 21:9 in 2016 said real-time scenes were right, while the HUD and prerecorded cutscenes were stretched. Nobody has looked at 32:9 on the player's PC. Play once without the mod to compare.
+- Whether the mod is needed. Reports conflict. A [2016 player at 3440 x 1440](https://steamcommunity.com/app/292730/discussions/0/276237094313014839/) described a stretched HUD and stretched cutscenes, with real-time scenes right. [WSGF](https://www.wsgf.org/dr/call-duty-infinite-warfare) rates the HUD as fine but says some mission map information cannot be read. Nobody has looked at 32:9 on the player's PC. Play once without the mod to compare.
 - Prerecorded movies and the mission map. This build does nothing for them.
 - Display scaling. The player's display is at 125%. The log shows whether the game sees 5120 x 1440 or 4096 x 1152.
 - ReShade and the other add-ons that are already in the game folder. If the game does not start, try it without the mod first, because the game had not been started since it was installed.
@@ -48,3 +58,5 @@ Campaign, multiplayer and Zombies share one EXE, so the mod cannot tell them apa
 - `IW-DLL-test.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`. The shared file is unchanged.
 - `test/run.ps1 -Stock <original EXE>`: runs the DLL in a stand-in program with the game's memory layout. None of the game's code runs. `-Timeout` adds the two-minute case.
 - `test/installer.ps1 -Stock <original EXE>`: tests the installer on copies. No window is shown.
+
+Both passed on December 24, 2026: eight cases in the stand-in and 36 installer checks.

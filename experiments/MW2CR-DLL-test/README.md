@@ -47,7 +47,6 @@ The player's screen is 5120 x 1440, so the other two cannot be confirmed in the 
 
 These steps are for the player's own 5120 x 1440 screen. On another screen, use its native size.
 
-
 1. **No mod.** Right-click `MW2CR.exe`, then Properties, Compatibility, Change high DPI settings. Tick the override, choose Application, and start the game. If 5120 x 1440 can now be selected and the bars are gone, stop. No mod is needed.
 2. **Check only.** Close the game, open `MW2CR-DLL-test-installer.exe`, keep **Check only** and click **Install mod**. Start the game from Battle.net, load a mission with Aspect Ratio on Auto, stay 30 seconds and quit. Read the log before going on.
 3. **32:9.** Only if the log says `Check only: the one at 0x009A0178 would be changed`. Choose **32:9** and click **Change ratio**. Check the bars, the resolution list, the HUD, the pause menu and a cutscene.

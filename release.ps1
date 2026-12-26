@@ -24,7 +24,7 @@ foreach ($id in $games) {
     Get-FileHash -LiteralPath $asset
 }
 # Built in experiments/ and confirmed in game. build.ps1 does not build these, so both modes use the committed copies.
-foreach ($name in 'COD1\COD1-Ultrawide-patcher.exe','UO\UO-Ultrawide-patcher.exe','COD2\COD2-Ultrawide-patcher.exe','BO2\BO2-Ultrawide-patcher.exe') {
+foreach ($name in 'COD1\COD1-Ultrawide-patcher.exe','UO\UO-Ultrawide-patcher.exe','COD2\COD2-Ultrawide-patcher.exe','BO2\BO2-Ultrawide-patcher.exe','BO3\BO3-Ultrawide-patcher.exe') {
     $asset = Join-Path $PSScriptRoot "games\$name"
     if (!(Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing release asset $name" }
     $assets += $asset
@@ -63,14 +63,24 @@ Download one Windows x64 patcher for your game. **Campaign only.** Place it besi
 | Black Ops II (2012), campaign | `t6sp.exe` | Confirmed in game at 5120 x 1440 only, DLL test build 4 for Steam build 26246181. Adds one mod file. Download `BO2-Ultrawide-patcher.exe`. | :white_large_square: | :white_check_mark: |
 | Ghosts (2013), campaign | `iw6sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24723416 | :white_large_square: | :white_check_mark: |
 | Advanced Warfare (2014), campaign | `s1_sp64_ship.exe` | Confirmed in game, file-tested on Steam build 24781812 | :white_large_square: | :white_check_mark: |
-| Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | **In progress.** The first test build crashed the game and was dropped. Our own mod that corrects the picture as the game draws it is in a trial stage. The 3D picture and crosshair work so far, the HUD and menus are not finished. No download. [Notes](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/BO3.md). | :white_large_square: | :yellow_circle: |
+| Black Ops III (2015), campaign | `BlackOps3.exe` (shared) | Confirmed in game at 5120 x 1440 only, in the menus, the safehouse and part of the first mission, on Steam build 24784313. Adds one mod file. **Ban risk online**, see below. Download `BO3-Ultrawide-patcher.exe`. | :white_large_square: | :white_check_mark: |
 | Infinite Warfare (2016), campaign | `iw7_ship.exe` (shared) | **In testing**, DLL test build for Steam build 2715288. Not yet run in game, no download. [Test build source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments/IW-DLL-test). | :white_large_square: | :yellow_circle: |
 | Call of Duty: Modern Warfare Remastered (2017), campaign | `h1_sp64_ship.exe` | **In testing**, DLL test build for Steam build 4038607. Not yet run in game, no download. [Test build source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments/MWR-DLL-test). | :white_large_square: | :yellow_circle: |
 | Call of Duty: Modern Warfare 2 Campaign Remastered (2020), campaign | `MW2CR.exe` | **In testing**, DLL test build for Battle.net version 1.1.3.1279292, aimed at 32:9 screens in general. Not yet run in game, no download. [Test build source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments/MW2CR-DLL-test). | :white_large_square: | :yellow_circle: |
 
 **Works:** :white_check_mark: confirmed in game, :yellow_circle: still in testing, :x: known to be broken. **Full campaign Tested:** :ballot_box_with_check: played from start to finish with the patch installed and no issues, :white_large_square: not yet.
 
-**In testing:** Infinite Warfare, Modern Warfare Remastered and Modern Warfare 2 Campaign Remastered have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments) is available, not a download. The one for Modern Warfare 2 Campaign Remastered has a single 32:9 setting meant for 3840 x 1080, 5120 x 1440 and 7680 x 2160. Black Ops III needs a different kind of mod, one that corrects the HUD, menus and stretched scenes as the game draws them. It is in a trial stage: the 3D picture works in the parts tested so far, the HUD and menus are not finished.
+**In testing:** Infinite Warfare, Modern Warfare Remastered and Modern Warfare 2 Campaign Remastered have test builds that add one mod file and leave the game EXE original. None has been run in game yet, so only the [source](https://github.com/michael31655/COD-Ultrawide/tree/main/experiments) is available, not a download. The one for Modern Warfare 2 Campaign Remastered has a single 32:9 setting meant for 3840 x 1080, 5120 x 1440 and 7680 x 2160.
+
+**Black Ops III** was added on December 25, 2026. `BO3-Ultrawide-patcher.exe` adds one file, `d3d11.dll`, and never edits the game EXE. The mod corrects the picture while the game draws it: the 3D view fills the screen without stretching, the HUD and menus keep their shape, and 16:9 scenes and videos stay 16:9 with black sides. A player confirmed it at **5120 x 1440 only**, in the menus, the safehouse and part of the first mission. Nobody has played the full campaign with it yet, and other screen sizes have not been tried in the game.
+
+- **Set Field of View to 120 in the game.** With the mod it looks like about 74. At lower settings, objects can be missing near the sides. Set it back after removing the mod.
+- **Not confirmed yet:** the scene with scrolling text on black at the start of the first mission was stretched in an earlier build. This version has a fix that nobody has seen working in the game yet.
+- **Known quirks:** in menus the pointer stays in the middle 16:9 part of the screen, where all the buttons are. The background can flicker for a single frame when a menu opens.
+- **ReShade** works next to the mod if its file is named `dxgi.dll`. As `d3d11.dll` it takes the name this mod needs, and the patcher then stops without changing anything.
+- **Keys:** F9 turns the fix off and on. F10 saves one frame to the game folder for a bug report.
+
+**Remove the mod before playing multiplayer or Zombies.** They use the same EXE, so the mod would load there too and could get you banned.
 
 **Black Ops II** now installs a mod file. `BO2-Ultrawide-patcher.exe` adds one file, `faultrep.dll`, and leaves the game EXE original. A player confirmed it in a short campaign test at **5120 x 1440 only**, including the HUD, the menus, loading a save and dying, on December 25, 2026. It was updated later that day: cutscenes between missions are no longer cropped at the top and bottom. They now play whole in the center, with black sides, which the player confirmed. The mission title at the bottom left is also corrected. Cutscenes that play during a mission have a similar fix that has not been seen in game yet. If you have the version from earlier that day, open the new one and click **Update mod**. If you used the older patcher that edited the EXE, **Install mod** puts the original EXE back first. **Remove the mod before playing multiplayer or Zombies.**
 

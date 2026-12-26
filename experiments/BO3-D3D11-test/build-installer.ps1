@@ -26,12 +26,12 @@ $edits = @(
             apply.Text = !installed ? "Install mod" : list.SelectedIndex == current ? "Installed" : "Change ratio";',
     '            if (Game.Outdated && !Game.RestoreOnly) { apply.Enabled = true; apply.BackColor = Lime; }
             apply.Text = !installed ? "Install mod" : apply.Enabled ? "Update mod" : "Installed";'),
-  @('Text = "Advanced Warfare Ultrawide";', 'Text = "Black Ops III Ultrawide - Picture test 4";'),
-  @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"BLACK OPS III   /   2015     \u2022     CAMPAIGN     \u2022     PICTURE TEST 4"'),
+  @('Text = "Advanced Warfare Ultrawide";', 'Text = "Black Ops III Ultrawide";'),
+  @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"BLACK OPS III   /   2015     \u2022     CAMPAIGN"'),
   @('                ? "Mod installed    /    hid.dll" : "Mod not installed    /    s1_sp64_ship.exe is never changed";
             state.Text = current >= 0 ? "Mod ratio    /    " + Game.Choices[current] : "Game ratio    /    Not changed";',
     '                ? "Mod installed    /    d3d11.dll" : "Mod not installed    /    BlackOps3.exe is never changed";
-            state.Text = current < 0 ? "Picture test 4    /    Not installed" : Game.Outdated ? "Picture test 4    /    Needs an update" : "Picture test 4    /    Installed";'),
+            state.Text = current < 0 ? "Game picture    /    Not changed" : Game.Outdated ? "Mod version    /    Needs an update" : "Mod version    /    Up to date";'),
   @('            message.Text = Game.RestoreOnly
                 ? "The game EXE has changed since this mod was made, so the mod does nothing. Click Remove mod."
                 : result ?? (current >= 0

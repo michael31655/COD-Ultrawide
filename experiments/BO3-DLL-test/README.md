@@ -4,7 +4,7 @@ Test build, source only. Not released, and not part of the project's `build.ps1`
 
 **Result, December 25, 2026:** with 32:9 installed, the first run crashed after the intro movies, before the main menu. The log shows the value at `0x02F28C90` changed 3 seconds in and the window at 5120 x 1440. About 25 seconds later the game jumped to an address outside every loaded file (exit code `0xC0000005`). The next run, without the mod, lasted two minutes, updated the campaign save and exited normally. So the mod is almost certainly the cause. The crash dump fits a reaction by the game's protection, which is likely but not proven. This build is dropped: leave the mod off, skip **Check only** and do not work around the protection.
 
-**Without the mod at 5120 x 1440**, measured from the player's screenshots the same day: one mission scene is correct, with more view at the sides. Menus, on-screen icons, the main menu character and a hangar-like room are stretched to twice their width. A later test showed that the room is the safehouse, `cp_sh_mobile`. What makes some scenes stretch is unknown. No mission HUD was visible in the shots. The game has no aspect ratio setting. The player turned down black bars and wants a real fix. That is now [a different mod of our own](../../docs/TODO.md#black-ops-iii-mod).
+**Without the mod at 5120 x 1440**, measured from the player's screenshots the same day: one mission scene is correct, with more view at the sides. Menus, on-screen icons, the main menu character and a hangar-like room are stretched to twice their width. A later test showed that the room is the safehouse, `cp_sh_mobile`. The stretched scenes use a 16:9 camera on the whole picture, as a later test showed. No mission HUD was visible in the shots. The game has no aspect ratio setting. The player turned down black bars and wanted a real fix. That is now [a different mod of our own](../../docs/BO3.md), which is released.
 
 ## Ban risk
 
@@ -13,7 +13,6 @@ Campaign, multiplayer and Zombies share one EXE, so the mod cannot tell them apa
 - Play only the campaign, with the game's internet access blocked. Remove the mod before unblocking it.
 - On December 24, 2026 the player's PC already had an active outbound firewall block for `BlackOps3.exe`. It does not block Steam itself.
 - The block lowers the risk. It does not remove it.
-- Any public release needs a clear warning.
 
 ## Why a DLL
 
@@ -37,21 +36,11 @@ If the game rejects the DLL or closes itself, stop there. Do not look for ways a
 
 That the game has one such value, and that it controls the picture or HUD, is an inference from Advanced Warfare. It cannot be read on disk.
 
-## Not known yet
+## What its one test showed
 
-- Whether the game starts and stays open with the DLL. [Another mod's users](https://github.com/Callum-Bell/BO3-Mod-Check-Patch/issues/4) reported about half of launches failing after a 2026 update. The report blames a loader that edits the game's import table and pauses its threads during startup. This DLL does neither, but that explanation is unverified.
-- Whether changing the value helps. Reports say missions already look right at ultrawide, while the HUD, menus, hub areas and movies stretch. The change could fix those, do nothing, or make missions look wrong.
-- Prerecorded movies. This build does nothing for them.
+It crashed, so whether changing the value would have helped was never seen. The likely cause is the game's protection, which is not proven: the loading method or a wrong value are also possible. No further tests are planned. The released mod works differently and is described on the [Black Ops III page](../../docs/BO3.md).
 
-## Test plan
-
-1. Confirm the firewall block is still on. Start the campaign without the mod at 5120 x 1440. Take screenshots of a mission with the HUD, a hub area, the pause menu and a cutscene.
-2. Close the game. Open `BO3-DLL-test-installer.exe`, choose **16:9, Check only** and click **Install mod**. Start the game about five times. If it fails to open only with the mod, click **Remove mod** and stop.
-3. Copy `COD-Ultrawide-BO3.log` somewhere safe, because the next start overwrites it.
-4. Choose **32:9**, click **Change ratio** and take the same screenshots. Play at least ten minutes and die once.
-5. Click **Remove mod** before going online.
-
-To undo without the installer, close the game and delete `hid.dll`. The log can be deleted too.
+[Another mod's users](https://github.com/Callum-Bell/BO3-Mod-Check-Patch/issues/4) reported about half of launches failing after a 2026 update. The report blames a loader that edits the game's import table and pauses its threads during startup. This DLL does neither.
 
 ## Reading the log
 

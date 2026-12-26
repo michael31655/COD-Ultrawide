@@ -1,8 +1,8 @@
 # Advanced Warfare campaign at 32:9
 
-**Confirmed in game on December 24, 2026.** With the mod installed, the player reported that the game recognizes 5120 x 1440 and that the picture and HUD look right in gameplay. The aspect ratio setting stays on **Auto**, because the menu has no 32:9 option.
+**Confirmed in game on December 24, 2026.** With the mod installed, the player reported that the game recognizes 5120 x 1440 and that the picture and HUD look right in gameplay. It is released. The aspect ratio setting stays on **Auto**, because the menu has no 32:9 option.
 
-**Not yet confirmed:** whether menus are readable in borderless mode, prerecorded movies, other ratios and a full campaign playthrough. Movie fixes are saved for a [release after 1.0](TODO.md#version-10). The player wants to play borderless, and the stock menus zoomed in too far to read in that mode.
+**Not yet confirmed:** whether menus are readable in borderless mode, prerecorded movies, other ratios and a full campaign playthrough. Movie fixes are saved for a [release after 1.0](CUTSCENES.md). The player wants to play borderless, and the stock menus zoomed in too far to read in that mode.
 
 Target the original Windows Steam campaign, app 209650, build 24781812, `s1_sp64_ship.exe`. The file is 13,877,232 bytes, version 2.0.0.1, SHA-256 `A30A1100F040FF2A248657784ED9CA7173C446614AB4AE5EA24B31BC4CC1FF56`. Steam can allocate a full-size file of zeros while downloading. Never use that file as a baseline.
 
@@ -25,6 +25,7 @@ The log from the player's run on December 24, 2026 matches the report.
 - There was one 16:9 value, at `0x00633E48` from the image base. It was changed to 3.555556 and read back correctly. Four places in the code refer to it.
 - The window went from 2515 x 1415 to 5120 x 1351, then to 5120 x 1440. The game's own stored ratio followed each size and ended at 3.555556.
 - The config then held `r_fullscreen "1"`, `r_fullscreenWindow "1"` and `r_aspectRatio "auto"`. `vid_width` and `vid_height` still held the old window size.
+- Before the mod, the config said `r_mode "5120x1440"` while the game ran in a 2515 x 1415 window. While the game is windowed, `r_mode` is not the size in use.
 
 ## Build and test
 

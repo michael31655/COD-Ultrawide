@@ -22,7 +22,8 @@ static HudPlace hud_place(Hud *s, const float *v, int corners, unsigned long lon
     for (int i = 0; i < corners; i++, v += 8) { x0 = fminf(x0, v[0]); x1 = fmaxf(x1, v[0]); y0 = fminf(y0, v[1]); y1 = fmaxf(y1, v[1]); z = fmaxf(z, fabsf(v[2])); }
     if (!(x1 - x0 < 1e5f && y1 - y0 < 1e5f)) { s->open = 0; return r; }
     float w = x1 - x0, h = y1 - y0;
-    if (z < 1 && x0 <= 4 && x1 >= 1916) { s->open = 0; r.kind = HUD_COVER; return r; }
+    // Backgrounds move a little, and grow into place when a menu opens. They stay covers while they do, or the sides would flicker or fill in late.
+    if ((x0 <= 4 && x1 >= 1916) || (corners <= 64 && ((x0 <= 60 && x1 >= 1860) || (w >= 1500 && h >= 800)))) { s->open = 0; r.kind = HUD_COVER; return r; }
     int flat = z < 1 && corners == 4 && w > 2 && h > 2 && hud_tidy(w) && hud_tidy(h), known = -1; float best = 200;
     if (flat) for (int i = 0; i < s->last_count; i++) if (s->last[i].look == look && fabsf(s->last[i].w - w) < .01f && fabsf(s->last[i].h - h) < .01f) {
         float d = fabsf(s->last[i].ax - s->last[i].ox - x0) + fabsf(s->last[i].ay - s->last[i].oy - y0); if (d < best) { best = d; known = i; } }

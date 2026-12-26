@@ -44,5 +44,9 @@ $o = Window; Screen $o 'reopened' $true 'Installed' $false 'Set Field of View*'
 [IO.File]::WriteAllBytes($mod, $b); $o = Window; Screen $o 'another build' $true 'Update mod' $true '*'
 Click $o 0; Screen $o 'after Update mod' $true 'Installed' $false 'Mod installed*'
 Click $o -1; Screen $o 'after Remove mod' $false 'Install mod' $true 'Mod removed.*'
+[IO.File]::WriteAllText($mod, 'someone else'); $o = Window; $m = Field $o message
+Check "screen, another mod [$($m.Text)]" ($m.Text -like 'Another mod is using d3d11.dll*dxgi.dll.' -and !(Field $o apply).Enabled -and !(Field $o restore).Enabled -and [Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -le $m.Height); Remove-Item $mod
+foreach ($old in Get-ChildItem "$PSScriptRoot\..\archive\test*\d3d11.dll" -ErrorAction SilentlyContinue) { Copy-Item $old $mod; $o = Window; $before = (Field $o apply).Text; Click $o 0; Check "$($old.Directory.Name) is updated" ($before -eq 'Update mod' -and (Field $o apply).Text -eq 'Installed'); Remove-Item $mod }
+if ($env:SHOT) { $o = Window; Click $o 0; $o = Window; $o.ShowInTaskbar = $false; $o.StartPosition = 'Manual'; $o.Location = New-Object Drawing.Point -32000, -32000; $o.Show(); $x = New-Object Drawing.Bitmap $o.Width, $o.Height; $o.DrawToBitmap($x, (New-Object Drawing.Rectangle 0, 0, $o.Width, $o.Height)); $x.Save($env:SHOT); $o.Close(); Remove-Item $mod }
 Check 'EXE and saves unchanged, no temporary files' ($others -eq (Hash "$Work\BlackOps3.exe") + (Hash "$Work\players\save.cgp") -and !(Get-ChildItem $Work -Filter *.tmp))
 "$script:count checks, $script:fail failed"

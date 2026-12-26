@@ -1,27 +1,75 @@
 # Black Ops III (2015) campaign handoff
 
-**Start with [BO3-RESUME.md](BO3-RESUME.md): test 4 has run, and its open problems and next steps are there.**
+**The first version was released on December 25, 2026.** The download is `BO3-Ultrawide-patcher.exe` on the [release page](https://github.com/michael31655/COD-Ultrawide/releases/latest). It is confirmed at 5120 x 1440 in the main menu, the safehouse and part of the first mission.
 
-**Being worked on. No finished fix exists yet and there is no download.** Written on the evening of December 25, 2026, so that someone with no context can pick it up. Keep it up to date with every build.
+Last updated December 25, 2026, late evening Eastern. This is the only page about this game's mod: the current state and next steps first, then how it works, what each build showed and what was ruled out.
 
-## Goal
+| Section | What it answers |
+| --- | --- |
+| [Current state](#current-state) | What works, and what the player has seen |
+| [Open points](#open-points) | What is left to do or confirm |
+| [When the player reports a bug](#when-the-player-reports-a-bug) | The steps from report to new download |
+| [Goal and limits](#goal-and-limits) | What the player wants, and what is off limits |
+| [What the unmodded game does](#what-the-unmodded-game-does) | Which scenes stretch, and why |
+| [How the mod works](#how-the-mod-works) | The rules for the camera, HUD, scenes, videos and pointer |
+| [Every build](#every-build) | What was tried and how it ended |
+| [What the tests taught](#what-the-tests-taught) | Mistakes not to repeat |
+| [ReShade](#reshade) | How both run together |
+| [Dropped routes](#dropped-routes) | The first DLL build and the Mod Tools |
+| [Where everything is](#where-everything-is) | Source, builds, recordings and backups |
+| [Checks](#checks) | What is still unchecked |
 
-One mod of our own for the whole campaign at 32:9 (5120 x 1440): mission HUD, all menus, main menu, safehouse and every other stretched scene. Saves and progress must work normally. The player turned down playing it stretched or with black bars, and wants this game working before going on with Black Ops II.
+## Current state
 
-When it is ready it goes on GitHub and Nexus Mods, both with our shared installer. There will be no Steam Workshop version. **Publish nothing until the player says so.**
+- **The first version is released on GitHub**, at the player's request, before a full playthrough. The player starts the campaign after Black Ops II, takes notes and reports bugs. Fix them as they come.
+- The player ran the same picture code as picture test 7, at 5120 x 1440 with **Field of View** at 120 in the game.
+- **Confirmed by the player:** 3D picture, crosshair, HUD, menus, pause menu, no seam, no cut icons, the 16:9 scene before the first mission, and ally names.
+- **Played so far:** main menu, safehouse and part of the first mission. No crash with any of the seven test builds.
+- **In the player's game folder:** the release installer, picture test 7's mod file (the installer offers **Update mod**), and the player's own ReShade.
 
-## Limits
+## Open points
+
+| | Point | State |
+| --- | --- | --- |
+| 1 | Text scrolling on black at the start of the first mission was stretched in test 6 | The release has a rule for it. The scene did not play in the test 7 run, so nobody has seen the result. The player will watch for it. |
+| 2 | Menu backgrounds are narrowed for one frame when a menu opens | The rule for point 1 mistakes that frame for a picture on black. Found in the trace, not reported by the player. A fix is ready, see below. |
+| 3 | In menus the pointer stays in the middle 16:9 part | Left as it is. All known buttons are there. It is worth changing only if a button cannot be reached. |
+| 4 | Other missions, aiming, other screen sizes, saves and progress over a full campaign | Not checked |
+| 5 | Nexus Mods | Not uploaded. Ask the player first. See the [checks](#checks). |
+
+**The fix for point 2** is in `archive/next-menu-fix` on the player's PC: `layer.c`, `standin.c` and `run.sh`. The rule then works only in missions, and after three frames in a row. It passed 27 stand-in runs and has not run in the game. It is one condition in `ui_place`:
+
+```c
+(on_black && last_shape > 3 && black_run(frame_count) >= 3)
+```
+
+`black_run` counts the frames in a row that had a picture on black.
+
+## When the player reports a bug
+
+1. Ask where it happened and whether **F9**, which turns the fix off, changes it.
+2. While the game is closed, copy `COD-Ultrawide-BO3-layer.log` and any `COD-Ultrawide-BO3-frame-*` files from the game folder to a new folder in `archive`. The next start overwrites them. The player's Steam screenshots help too.
+3. Read the log. `resting` means that reading the HUD positions took too long. Everything is then narrowed for 20 seconds, also the backgrounds. `found late` means that a write to the HUD buffer was missed, and the whole buffer is checked every time from then on.
+4. If the cause is not clear, make a recorder build with `build.sh recorder`. It records frames by itself, writes `COD-Ultrawide-BO3-trace.csv` and adds F8. In the recordings, `placed` means 1 full width, 2 icon, 3 video, 4 screen pixels, 5 ally name, 6 picture on black.
+5. Add a case to `test/standin.c` that shows the problem, then fix it.
+6. Run `build.sh`, `test/run.sh`, `build-installer.ps1` and `test/installer.ps1`.
+7. Put the installer in the game folder while the game is closed. After the player has confirmed it and said yes, replace the download. Update this page.
+
+**Back to the plain game:** close it, open `BO3-Ultrawide-patcher.exe`, click **Remove mod**, and set **Field of View** back. The player had 80.
+
+## Goal and limits
+
+One mod of our own for the whole campaign at 32:9: mission HUD, all menus, main menu, safehouse and every other stretched scene. Saves and progress must work normally. The player turned down playing it stretched or with black bars around everything. For cutscenes they set this rule: "we should just have 16:9 cutscenes render in 16:9 and have black bars beside them when appropriate".
 
 - Never disable, hide from or work around the game's protection. If a build sets it off, stop and say so.
-- `BlackOps3.exe` is shared by the campaign, multiplayer and Zombies, so any mod is also loaded online. The player accepts the ban risk for their own tests and will not play this game online. State the risk plainly for everyone else.
-- Do not name a mod file `dxgi.dll`.
-- Do not change files while the game runs, and do not start or close it.
-- Keep Treyarch's scripts and Mod Tools files out of the repository.
-- Ask the player before any download.
+- `BlackOps3.exe` is shared by the campaign, multiplayer and Zombies, so the mod would also load online. The player accepts the ban risk for themself and will not play this game online. State the risk plainly for everyone else.
+- Do not name a mod file `dxgi.dll`. Do not change files while the game runs, and do not start or close it. Leave `dxgi.dll`, the other ReShade files, `reshade-shaders` and the save folders alone.
+- Keep Treyarch's scripts and Mod Tools files out of the repository. Ask the player before any download.
+- There will be no Steam Workshop version. Changes to the download and an upload to Nexus Mods each need the player's yes.
 
-## What stretches
+## What the unmodded game does
 
-Measured from the player's screenshots at 5120 x 1440, without a fix.
+Measured from the player's screenshots at 5120 x 1440.
 
 | Scene | Result |
 | --- | --- |
@@ -31,19 +79,47 @@ Measured from the player's screenshots at 5120 x 1440, without a fix.
 | Menus, icons, prompts and the ammo counter, in every scene | Stretched to about twice their width |
 | Text and shapes drawn by a script | Correct in both maps. A 40 x 40 box came out 120 x 120 pixels. |
 
-Other missions, other safehouses, cutscenes and the 88 MKV movies have not been checked.
+The cause of the stretched scenes: the main menu and safehouse use a 16:9 camera on the whole picture, the first mission a 32:9 one. Why the game does that is not known. Other missions, other safehouses and the 88 MKV movies have not been checked.
 
-**Readings from test 1**
+## How the mod works
 
-| Reading | Safehouse, stretched | First mission, correct |
+A `d3d11.dll` beside the EXE passes every call to Windows' own file. The game imports `D3D11CreateDevice` from `d3d11.dll` by name, so it loads ours first. The layer changes only what is drawn and how the pointer is shown. It does not read or change the game's code, stored values or files, so saves should not be affected. It does nothing on a 16:9 screen.
+
+**3D picture.** The game leaves out what its own view cannot see, so a view that is only widened has gaps at the sides. The game's **Field of View** at 120 makes its 16:9 view 113.7 degrees wide, about as wide as a normal 32:9 view. The layer keeps that width and takes a normal height out of it.
+
+- Cameras are in constant buffers of 3024 bytes (offsets 0 and 128) and 240 bytes (offsets 0 and 64). Values under 0.15 belong to blur steps and are left alone.
+- `x` is the camera's sideways scale at 16:9. A bigger number is a narrower view. Setting 120 is `x` = 0.653. `HIP` is 0.6596 at 32:9.
+
+| Game camera | What is shown |
+| --- | --- |
+| `x` up to `HIP` | The game's width, 1% inside its edges, with the height cropped. Setting 120 looks like about 74. |
+| `x` between `HIP` and twice `HIP` | Held at `HIP`, so the view does not jump while the game zooms |
+| `x` above that: menus and aiming | Widened. Objects can be missing at the sides. |
+| Already 32:9, as in missions | Same rules, so 120 does not become far too wide |
+
+**Scenes with a 16:9 camera of their own**, such as the one before the first mission, keep their 16:9 picture with black sides (`box_or_not`, `box_picture`). A scene is recognised when the view cuts to a narrower camera with no menu open. A gun zoom changes step by step and does not count.
+
+**HUD and menus.** The finished 3D picture is put on the screen by one opaque full-screen step. Everything drawn onto the screen after it is HUD or menu. All of it is made of rectangles in one vertex buffer, 4 corners of 32 bytes each, on a sheet of 1920 x 1080 or in real screen pixels.
+
+| HUD step | How it is recognised | What happens |
 | --- | --- | --- |
-| Picture shape (`ViewAspect`) | 1.7778 | 1.7778 |
-| Field of view | 64.306 | 64.306 |
-| Extra cameras | 0 | 0 |
+| Background, fade, tint | Reaches from edge to edge, also while it moves or grows | Full width. Narrowed if the game shows it only through a small window. |
+| Video | Three single-colour textures, or one uncompressed 16:9 picture, with no menu open | 16:9 with black sides |
+| Picture on solid black, as in the text scene of the first mission | Fewer than 60 HUD steps, and a black layer behind it. Also large pictures after 30 frames with 5 or more full-width parts in a mission. | 16:9 with black sides. **Not confirmed in the game.** |
+| Floating icon with its label | Tidy sizes at positions with an odd fraction. All parts of one icon share the fraction of y. Not while a menu is open. | Normal shape, moved onto its target |
+| Ally name | In screen pixels, in the colour 94 D6 DE | Moved with the camera, so it stays above the head |
+| Crosshair, script text | In screen pixels | Left alone |
+| Everything else | | Narrowed around the centre |
 
-So these three readings do not explain the difference, and `ViewAspect` says 16:9 even where the picture is correct. The main menu gave no readings, because campaign scripts do not run there. Picture test 1 later showed that the stretched scenes use a 16:9 camera on the whole picture. Why the game does that in some scenes is not known.
+The first two rules and the icons are in `hud.h`, the rest in `layer.c`.
 
-## What was tried
+**Reading the positions.** The layer gives the game a copy of the 17.5 MB HUD buffer to write into and passes the changed parts on. The game writes it in order from the start, so only the part around the last write is checked, and the whole buffer once a frame. This took 0.2 to 1.0 ms a frame in the game. If it takes more than 4 ms a frame for 200 frames, it rests for 20 seconds, and everything is narrowed meanwhile.
+
+**Pointer.** The game's clicks are not changed. While the HUD or a menu is narrowed, the normal pointer is hidden, and the layer draws an arrow where a click really lands. This puts a message handler of ours in front of the game window's own, through a normal Windows function. The arrow hides after 3 seconds without movement.
+
+**Keys and files.** F9 turns the fix off and on. F10 saves one frame as `COD-Ultrawide-BO3-frame-*`. Every session writes a short `COD-Ultrawide-BO3-layer.log`. A build made with `build.sh recorder` also records by itself, writes a trace and has F8 for the camera part.
+
+## Every build
 
 | Build | How it ended |
 | --- | --- |
@@ -54,9 +130,46 @@ So these three readings do not explain the difference, and `ViewAspect` says 16:
 | Direct3D 11 layer, picture test 1, December 25 | **Accepted by the game.** Squeeze correct, clicks out of line, 11 frames recorded. [Notes](../experiments/BO3-D3D11-test/README.md). |
 | Direct3D 11 layer, picture test 2, December 25 | **Works in the main menu and safehouse.** Full width, normal shapes, no bars. Objects are missing at the sides. [Notes](../experiments/BO3-D3D11-test/README.md). |
 | Direct3D 11 layer, picture test 3, December 25 | **The 3D picture works in the main menu, safehouse and first mission.** Nothing vanished at the sides at Field of View 120, and the player noticed no slowdown. HUD problems: see below. |
-| Direct3D 11 layer, picture test 4, December 25 | **Current. Ran in the game.** The crosshair is right. The HUD seam, menu and cutscene sides and the pause menu are still wrong. See [where to pick up](BO3-RESUME.md). |
+| Direct3D 11 layer, picture test 4, December 25 | Crosshair fixed. Seams, cut icons and open sides remained, because reading the HUD positions switched itself off after 24 seconds. |
+| Direct3D 11 layer, picture test 5, December 25 | HUD reading stayed on. Menus full width and icons on target in the recordings. Left: icons cut near the edges, a light seam, and short distortion at the edges while turning. |
+| Direct3D 11 layer, picture test 6, December 25 | **Seam, cut icons, menu lag, flicker and the half-loaded scene are fixed**, confirmed by the player. Left: one stretched text cutscene, and ally names that drift. |
+| Direct3D 11 layer, picture test 7, December 25 | **Ally names stay on target**, confirmed by the player. ReShade ran next to it in a mission. The text scene on black did not play in this run. A menu background was narrowed for one frame when the menu opened. |
+| **First released version**, December 25 | Same picture code as picture test 7. The automatic recorder, trace file, F8 key and test texts are out. F9 and F10 stay. |
 
-**Why the player dropped the Workshop route:** it would not solve everything, the main menu included, and they do not want a full playthrough lost because it will not save. The Mod Tools stay useful for learning how the game works.
+## What the tests taught
+
+- **Test 1:** squeezing the whole picture gives black bars, and clicks land where the stretched buttons were.
+- **Test 2:** widening the camera alone leaves objects missing at the sides. That is why Field of View has to be at 120.
+- **Test 3:** the HUD cannot be narrowed as one piece. Backgrounds then end in a visible line, the world shows beside cutscenes, icons are cut off and the crosshair is squished.
+- **Test 4:** checking the whole HUD buffer after every write is too slow. The reader passed its own limit after 24 seconds and switched itself off, so most of the fixes stopped working.
+- **Test 5:** moving the drawing area cuts icons off at its edge. Icons are now drawn from a copy of their corners. Showing 6% more than the game prepares made the edges flicker while turning.
+- **Test 6:** ally names drifted because of our camera change, not by design. The world moved 2.02 times further from the middle in that mission, but the name stayed where the game had put it. In the player's screenshot the name was 140 from the middle and Hendricks 283. A web search found nothing about the unmodded game.
+- **Test 7:** a menu looks like a picture on black for its first frame. See the [open points](#open-points).
+- **Unexplained:** the first corner of each ally name arrives as 0, 0 in our copy. It is repaired for names.
+
+## ReShade
+
+**Both work together when ReShade's file is named `dxgi.dll`.** The player installed ReShade 6.9.1 that way on December 25, 2026 and said "it works fine". It ran next to picture test 6 in the menus or safehouse, and next to picture test 7 in the first mission. The game closed normally both times.
+
+- ReShade can also be installed as `d3d11.dll`, the name our mod needs. Only one of them can be there. One report from about 2016 says that only this name worked in this game. That was not the case here.
+- The installer only replaces or removes a `d3d11.dll` that carries our tag. For any other file it stops and says what to do. Installing, removing and the window text are tested in this state.
+- A player who installs ReShade as `d3d11.dll` after our mod replaces our file.
+
+## Dropped routes
+
+**First DLL build, crashed.** Notes and the crash details are in [experiments/BO3-DLL-test](../experiments/BO3-DLL-test/README.md). Do not use it.
+
+**Mod Tools and the Steam Workshop, dropped by the player.** It would not solve everything, the main menu included, and they do not want a full playthrough lost because it will not save. Do not offer it again.
+
+**Readings from Mod Tools test 1**
+
+| Reading | Safehouse, stretched | First mission, correct |
+| --- | --- | --- |
+| Picture shape (`ViewAspect`) | 1.7778 | 1.7778 |
+| Field of view | 64.306 | 64.306 |
+| Extra cameras | 0 | 0 |
+
+So these three readings do not explain the difference, and `ViewAspect` says 16:9 even where the picture is correct. The main menu gave no readings, because campaign scripts do not run there. Picture test 1 later showed that the stretched scenes use a 16:9 camera on the whole picture. Why the game does that in some scenes is not known.
 
 **Saves with a Mod Tools mod.** The mod had its own save folder, `players/mods/cod_ultrawide_test`, now in the archive.
 
@@ -64,110 +177,7 @@ So these three readings do not explain the difference, and `ViewAspect` says 16:
 - The player statistics file looked almost empty: 10 bytes in use, against 26 in the normal one. Counters that rose in normal play stayed at zero.
 - That fits a [report that the game turns campaign progression off while a mod is loaded](https://steamcommunity.com/sharedfiles/filedetails/?id=3849441429), and a [template](https://github.com/Darkstar6423/Black-ops-3-Moddable-Campaign-Template) that says it repairs that system. **Still unproven:** no mission was finished with the mod on, and the meaning of each counter is not known.
 
-## Current plan: a Direct3D 11 layer
-
-A `d3d11.dll` beside the EXE passes every call to Windows' own file. It changes only what is drawn and, since test 2, how the pointer is shown. It does not read or write the game's code, stored values or files, so saves should not be affected. The game imports `D3D11CreateDevice` from `d3d11.dll` by name.
-
-**Picture test 1 ran on December 25, 2026, 7:44 to 7:48 PM.** The game accepted the layer and closed normally. F9 gave normal proportions with black sides. Mouse clicks still landed where the stretched buttons were. F10 saved 11 frames, kept in `experiments/BO3-D3D11-test/archive/test1/first-run`.
-
-**What the 11 frames show**
-
-| Finding | Detail |
-| --- | --- |
-| Two scenes only | Frames 1 to 7 are the main menu. Frames 8 to 11 are one level, probably the safehouse: stretched, and it draws several screens inside the room. Not proven, because the recordings had no picture. |
-| The camera is 16:9 in both | Shape 1.7778, drawn onto a 5120 x 1440 picture. That is exactly what stretches the 3D scene to twice its width. |
-| No mission frame | A mission that looks right should show 3.5556. This follows from the screenshots and has not been recorded. |
-| Where the cameras are | Constant buffers of 3024 bytes (offsets 0 and 128) and 240 bytes (offsets 0 and 64) |
-| False matches | The 3.5556 rows with scale 0.0125 come with the blur steps and are not cameras. |
-| HUD and menus can be separated | In every frame the finished 3D picture is put on the final picture by one opaque full-screen step. All steps onto it after that are HUD or menu: 19 in the level, 124 in the main menu. |
-| Panels inside the 3D scene | Drawn first into a 3072 x 1680 texture. The layer leaves that texture alone. |
-
-**Picture test 2** is built on this. F9 turns the fix on and off, F8 only its camera part.
-
-1. A 16:9 camera gets the real picture's shape before it reaches the graphics card. A camera that already has that shape is left alone, so no scene list is needed.
-2. HUD and menu steps are narrowed around the centre.
-3. The mouse: the game's clicks are not changed. While the HUD or a menu is narrowed, the normal pointer is hidden and the layer draws an arrow where a click really lands. This puts a message handler of ours in front of the game window's own, through a normal Windows function.
-4. F10 also saves a half-size picture and the raw camera data, so scenes can be told apart.
-
-**Picture test 2 ran on December 25, 2026, 7:56 to 7:58 PM.** The log shows the fix on from the intro movies until the game closed, and four Steam screenshots were taken in that time: one of the main menu, three in the safehouse. The files are in `experiments/BO3-D3D11-test/archive/test2/first-run`.
-
-- Main menu and safehouse fill the screen with normal shapes and no bars. Menus, icons and the drawn arrow look right.
-- In the safehouse, objects near the left and right edges are missing until the player turns towards them. The game leaves out what its own 16:9 view cannot see.
-- In the main menu, the dark tint behind the buttons covers only the middle part, so its edges are faintly visible.
-- No mission was entered. Whether the unmodified game also drops objects in missions is not known.
-
-**Picture test 3: use the game's own Field of View setting.** Its settings file allows 65 to 120 and describes the number as the width of a 16:9 view. The player had 80. A 16:9 view at 120 is about as wide as a 32:9 view at 80, so the game then draws everything the wide screen needs. The layer keeps that width and takes a normal height out of it.
-
-`x` below is the camera's sideways scale at 16:9. A bigger number is a narrower view. `HIP` is 0.614 at 32:9, the view that test 2 showed at setting 80.
-
-| Game camera | What the layer shows |
-| --- | --- |
-| `x` up to `HIP`, about setting 117 and higher | Same width as the game, height cropped. Nothing should be missing at the sides. |
-| `x` between `HIP` and twice `HIP` | Held at `HIP`, so the view does not jump while the game zooms. Some objects can be missing. |
-| `x` above that: menus, aiming, scenes with a view of their own | Widened as in test 2. Objects can be missing at the sides. |
-| Camera already 32:9, expected in missions | Same rule, so setting 120 does not become far too wide there |
-
-The fix now starts on. The layer also records by itself: 12 seconds and 42 seconds after each loading screen, up to 10 times a session. Each recording now has a `.hud` file with the data of every HUD step.
-
-**Picture test 3 ran on December 25, 2026, from 8:04 PM.** No crash through the safehouse and into the first mission. The player took nine Steam screenshots, and the layer made six recordings.
-
-| Finding | Detail |
-| --- | --- |
-| Sides | The player saw nothing vanish at setting 120, and it did not feel slower. Frame times were not measured. |
-| Mission camera | Shape 3.5556 in the first mission, 1.7778 in the main menu and safehouse. Setting 120 reads as 113.7 in the camera, and the layer shows it like 78.3 in both. |
-| Scripted scenes | The log shows cameras between 36 and 62 in some scenes. These were only widened. |
-| Visible lines at the sides | Full-width HUD layers, such as tints, were narrowed with the rest, so their edges showed. |
-| World visible beside a cutscene | Same cause. The first mission's opening text runs over a black layer that hides the loading level. Narrowed, it left the sides open. |
-| Icons cut off | Icons that follow something in the world were narrowed with the HUD and cut at its edge. |
-| Narrow crosshair | It measured 44 by 100 pixels between its outer marks. The game has a second 2D setup that counts real screen pixels and has the right shape already. The crosshair very likely uses it, but no recording has a crosshair in it yet. |
-
-**How the HUD is built.** All HUD steps are rectangles in one vertex buffer, 4 corners of 32 bytes each. The 3024-byte constant buffer holds the 2D setup at offset 128: either a sheet of 1920 x 1080 or real screen pixels.
-
-**Picture test 4** gives each HUD step its own place. The rules are in `experiments/BO3-D3D11-test/hud.h` and were checked against the six recordings with `test/hud_check.c`.
-
-| HUD step | How it is recognised | What happens |
-| --- | --- | --- |
-| Cover: fade, tint, background | Reaches from the left edge to the right edge | Stays full width |
-| Video | A cover that reads three single-colour textures, one 16:9 and two half its size | Keeps 16:9, black at the sides. **No video has been recorded, so this is a guess about how the game draws them.** |
-| Crosshair and script text | Drawn with the screen-pixel setup | Left alone |
-| Floating icon with its label | Tidy sizes at positions with an odd fraction. All parts of one icon share the fraction of y. | Normal shape, moved onto its target. If the target is outside our view but inside the game's, the icon waits at the edge. |
-| Everything else | | Narrowed around the centre, as before |
-
-Some menu buttons look like floating icons to this rule, so icons are only handled while the mouse cursor is hidden. The drawn arrow now disappears after 3 seconds without movement, because it stayed on screen during a cutscene.
-
-**Reading the positions.** The layer gives the game a copy of the HUD vertex buffer to write into, then passes the changed pages on to the real one. This stays within Direct3D's own buffers. It costs about 5 to 10 microseconds per write in a separate measurement. If it takes more than 3 ms a frame for 60 frames, it switches itself off, and the HUD is placed as in test 3.
-
-**Open questions for test 4**
-
-- Are the lines gone, and does the world stay hidden behind covers and videos?
-- Do floating icons sit on their targets, in the safehouse and in a mission? Icons whose size changes with distance may not be recognised.
-- Is the crosshair right?
-- Do intro movies and loading screens look right?
-- Aiming, and scenes with a view of their own, can still lose objects at the sides.
-- Does it work together with the Steam overlay?
-
-## Working next to ReShade
-
-The player asked about this on December 25, 2026. Nothing has been tested with ReShade yet.
-
-- ReShade usually installs as `dxgi.dll`, which does not clash with our `d3d11.dll`. It can also be installed as `d3d11.dll`, which does. **In this game that may be common:** the one report found, from about 2016, says `dxgi.dll` crashed and `d3d11.dll` worked.
-- **The installer already protects it.** It only replaces or removes a `d3d11.dll` that carries our tag. For any other file it stops with "Another mod is using d3d11.dll in this folder. Move that file, then reopen the installer." Tests cover a refused install and a refused removal, both leaving the file unchanged. The installer window in this state has no test yet.
-- **For a later build:** name ReShade in that message and say what to do. Possible ways for both to work are renaming ReShade's file, or letting our layer load a renamed ReShade file and pass calls through it. Neither has been tried. Do not advise `dxgi.dll` before it has been checked in this game.
-- Players who install ReShade as `d3d11.dll` after our mod could replace our file. The release text should mention it.
-
-## Leads, not tested
-
-From web research on December 25, 2026.
-
-- **ReShade.** Its [add-on interface](https://raw.githubusercontent.com/crosire/reshade/main/REFERENCE.md) can intercept and replace drawing steps, but needs the build with full add-on support. A fallback if our own layer fails.
-- **3DMigoto.** [This tool](https://github.com/bo3b/3Dmigoto) recentered another game's HUD with shader patches, which suggests that HUD steps can be separated.
-- **No published layer of this kind** was found for this game.
-- **Checks in the game.** It reportedly checks itself in many places. In a related game, failed checks caused delayed crashes like ours, but only code was checked there, not stored data.
-- **Lua.** The template above changes the mission HUD by wrapping `LUI.createMenu.T7Hud_CP`. A [splitscreen mod](https://github.com/Felix-tar/Black-Ops-3-Splitscreen-and-tournament-mod) changes the front end through `core_frontend_patch_require.lua`. Both need L3akMod, an unofficial add-on that replaces `libtiff64r.dll` in the Mod Tools. The one scaling call seen, `setScale`, takes a single value, so correcting only the width is unproven.
-- **Game settings.** A public Black Ops II list has `r_aspectRatio`, but its name was not found among the settings in our crash dump. `r_extracam_custom_aspectratio` is there and is normally -1. The first mission's script changes it for a security camera. Neither was tried.
-- **Ruled out:** a custom client with an ultrawide option exists, but it removes ownership checks.
-
-## Learned from the Mod Tools
+### Learned from the Mod Tools
 
 - They are Steam app 455130, in their own folder, `Call of Duty Black Ops III 455130`.
 - The official linker stops with `Lua not supported`. The HUD and menus are Lua files, and their source is not included.
@@ -175,34 +185,47 @@ From web research on December 25, 2026.
 - The main menu and safehouse both load `_multi_extracam.csc`. Test 1 counted no extra cameras, so this is a weak lead.
 - The [licence](https://store.steampowered.com/eula/455130_eula_0) allows sharing mods only free of charge and bars reverse engineering of the tools. Our own layer uses no Mod Tools files.
 
+## Leads, not tested
+
+From web research on December 25, 2026.
+
+- **ReShade add-ons.** The [add-on interface](https://raw.githubusercontent.com/crosire/reshade/main/REFERENCE.md) can intercept and replace drawing steps, but needs the build with full add-on support. A fallback if our own layer ever fails.
+- **3DMigoto.** [This tool](https://github.com/bo3b/3Dmigoto) recentered another game's HUD with shader patches, which suggests that HUD steps can be separated.
+- **No published layer of this kind** was found for this game.
+- **Checks in the game.** It reportedly checks itself in many places. In a related game, failed checks caused delayed crashes like ours, but only code was checked there, not stored data.
+- **Lua.** The [template](https://github.com/Darkstar6423/Black-ops-3-Moddable-Campaign-Template) changes the mission HUD by wrapping `LUI.createMenu.T7Hud_CP`. A [splitscreen mod](https://github.com/Felix-tar/Black-Ops-3-Splitscreen-and-tournament-mod) changes the front end through `core_frontend_patch_require.lua`. Both need L3akMod, an unofficial add-on that replaces `libtiff64r.dll` in the Mod Tools. The one scaling call seen, `setScale`, takes a single value, so correcting only the width is unproven.
+- **Game settings.** A public Black Ops II list has `r_aspectRatio`, but its name was not found among the settings in our crash dump. `r_extracam_custom_aspectratio` is there and is normally -1. The first mission's script changes it for a security camera. Neither was tried.
+- **Ruled out:** a custom client with an ultrawide option exists, but it removes ownership checks.
+
 ## Where everything is
+
+The `archive` and `bin` folders exist only on the player's PC. They hold builds, recordings and a save, and stay off GitHub.
 
 | Item | Place |
 | --- | --- |
-| Layer source | `experiments/BO3-D3D11-test`: `layer.c`, `build.sh`, `build-installer.ps1`, tests in `test`, results in `bin` |
-| Picture test 4 installer | `BO3-Ultrawide-patcher.exe` in the game folder, SHA-256 `B48B81D9...`. Its `d3d11.dll` is installed. |
-| Picture test 3 | `experiments/BO3-D3D11-test/archive/test3`: source, both files and the recordings |
-| Picture test 2 | `experiments/BO3-D3D11-test/archive/test2`: source, both files and the recordings |
-| Picture test 1 | `experiments/BO3-D3D11-test/archive/test1`: source, both files and the recordings |
-| Mod Tools test source and test 3 installer | `experiments/BO3-mod-test`, installer in `bin`, SHA-256 `B33EB8C7...` |
-| Dropped DLL build | `experiments/BO3-DLL-test`, installer in `archive`, SHA-256 `2FF5AA21...`. Do not use it. |
-| Files taken out of the game | `experiments/BO3-mod-test/archive`: the test 2 mod folder, the save that the mod made for itself, and the test 3 installer. Moved there on December 25, 2026 at the player's request. That mod is no longer in the game folder. |
-| Log of the DLL crash | `COD-Ultrawide-BO3.log` in the game folder |
-| Save backup | `players - backup 2026-12-25` in the game folder, made before test 1 |
-| Normal save | `players`. On December 25, 2026 at 7:37 PM its campaign checkpoint file was identical to the backup. |
-| Mod Tools copy of the mod | `mods/cod_ultrawide_test` in the Mod Tools folder |
+| Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, SHA-256 `5FBA9EE8...`. The mod file inside is `69017FA6...`. |
+| Source and tests | [experiments/BO3-D3D11-test](../experiments/BO3-D3D11-test/README.md) |
+| Picture tests 1 to 7 | `experiments/BO3-D3D11-test/archive/test1` to `test7`: source, both files, and recordings and logs in `first-run`. Test 6 also has a `second-run`. |
+| Next version, not run in the game | `experiments/BO3-D3D11-test/archive/next-menu-fix` |
+| Mod Tools tests | `experiments/BO3-mod-test`. What was taken out of the game is in its `archive`. |
+| Dropped DLL build | `experiments/BO3-DLL-test`, installer in `archive`, SHA-256 `2FF5AA21...`. Its crash log is `COD-Ultrawide-BO3.log` in the game folder. |
+| Game folder | `steamapps\common\Call of Duty Black Ops III` in the Steam library |
+| Player's screenshots | `userdata\<account number>\760\remote\311210\screenshots` in the Steam folder |
+| Saves | `players` in the game folder. The copy `players - backup 2026-12-25` was made before the first Mod Tools test. |
 
-## Before a release
+## Checks
+
+The player asked for the release before the open points were done. They will report bugs during their playthrough.
 
 - [ ] The fix works in the menus, the safehouses and all missions, in a full playthrough.
 - [ ] Saves and progress work normally.
 - [ ] Other 32:9 resolutions work, and 16:9 is left alone.
-- [ ] The shared installer adds and removes only our file, and refuses if another mod already uses that name. This includes a clear message in the window.
-- [ ] Our layer works together with ReShade installed as `dxgi.dll`, if ReShade itself runs that way in this game. For ReShade as `d3d11.dll` there is a tested way for both to work, or clear instructions.
-- [ ] The ban risk is stated plainly, with advice to remove the mod before multiplayer or Zombies.
+- [x] The shared installer adds and removes only our file, and refuses if another mod already uses that name. This includes a clear message in the window.
+- [x] A mission played with ReShade as `dxgi.dll` next to our layer. For ReShade as `d3d11.dll` the installer says what to do.
+- [x] The ban risk is stated plainly, with advice to remove the mod before multiplayer or Zombies.
 - [ ] Read the [Nexus file rules](https://help.nexusmods.com/article/28-file-submission-guidelines) again. New tag rules for AI-made content start on January 2, 2027.
 - [ ] Confirm in a browser that Nexus has a Black Ops III page. The automatic check was refused.
-- [ ] The player says yes.
+- [x] The player says yes to GitHub. Nexus Mods needs its own yes.
 
 ## Steam baseline
 
@@ -215,13 +238,6 @@ From web research on December 25, 2026.
 
 Steam reported all download and staging bytes complete. The installation had one game executable plus a crash uploader, with no separate campaign EXE. Treat the binary as shared across modes. The video directory contained 88 MKV files.
 
-## How to compare screenshots
+## Comparing screenshots
 
-The [WSGF Steam report](https://www.wsgf.org/dr/call-duty-black-ops-iii) describes a wider horizontal view, an 80 to 120 FOV slider and stretching of the HUD, menus and movies on ultrawide displays. Check these observations on this build at 5120 x 1440. Do not assume that an FOV change can repair a distorted interface.
-
-1. Record display mode, FOV and the checkpoint. Compare 2560 x 1440 with 5120 x 1440 while holding the camera still. Run [compare_view.py](../shared/compare_view.py) as described in the guide. If the same objects keep their shape and vertical framing while the sides gain scenery, preserve the world projection.
-2. Compare a centered circular reticle or scope at both resolutions. Check the ratio of its width to its height, aim alignment, subtitles, corner indicators and weapon framing. Repeat while aiming down sights.
-3. Check menu proportions, cursor alignment and reachability of controls. Compare real-time sequences with prerecorded video. Record any bars, stretching or lost image area separately.
-4. Investigate only the affected layers. Prefer available campaign settings first. The shared executable makes a global binary edit unsuitable without proof that the change is confined to the solo campaign. Do not reuse another game's offsets or apply the five-preset interface by default.
-
-For future implementation, follow the [maintainer guide](../HANDOFF.md) for backups, restore, validation and publication. Keep this entry experimental pending gameplay evidence.
+[compare_view.py](../shared/compare_view.py) checks from two screenshots whether the 3D view keeps its shape and only gains scenery at the sides. The steps are in the [game folder's guide](../games/BO3/README.md). For the HUD, measure something round, such as a scope: its width and height must match.

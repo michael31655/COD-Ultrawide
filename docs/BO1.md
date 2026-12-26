@@ -45,7 +45,7 @@ The compass, ammo, menus, off-screen waypoint arrows and script text such as "Ho
 
 ## Cutscenes (notes for a future release)
 
-Cutscene fixes are [not part of 1.0](TODO.md#cutscenes-in-every-game). The player reported this on December 25, 2026, during the full playthrough with the mod at 32:9:
+Cutscene fixes are [not part of 1.0](TODO.md#cutscenes-in-every-game). The method found so far is in the [cutscene notes](CUTSCENES.md). The player reported this on December 25, 2026, during the full playthrough with the mod at 32:9:
 
 - **Already right:** some cutscenes play at their native shape without stretching.
 - **White bars:** in a couple of those so far, not all, the empty areas beside the picture are extremely bright white instead of black. The player called them blinding.

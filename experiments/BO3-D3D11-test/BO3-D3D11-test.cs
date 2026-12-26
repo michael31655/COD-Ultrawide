@@ -1,4 +1,4 @@
-// TEST BUILD, not released. Installs one mod file, d3d11.dll, beside BlackOps3.exe. The file changes the picture
+// Installs one mod file, d3d11.dll, beside BlackOps3.exe. The file changes the picture
 // on its way to the screen. BlackOps3.exe is never opened. Campaign, multiplayer and Zombies share that EXE,
 // so the mod must be removed before playing online. Compile with build-installer.ps1 in this folder.
 using System;
@@ -7,10 +7,10 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-[assembly: System.Reflection.AssemblyTitle("Black Ops III Ultrawide - picture test 4")]
-[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops III (2015, picture test 4)")]
-[assembly: System.Reflection.AssemblyDescription("Test build, campaign only. Not yet checked in game.")]
-[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyTitle("Black Ops III Ultrawide")]
+[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops III (2015)")]
+[assembly: System.Reflection.AssemblyDescription("Campaign only. Remove the mod before playing multiplayer or Zombies.")]
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 internal static partial class Game
 {
@@ -50,7 +50,7 @@ internal static partial class Game
         if (!folder && !File.Exists(ModPath)) return -1;
         byte[] library = folder || new FileInfo(ModPath).Length > 4194304 ? new byte[0] : File.ReadAllBytes(ModPath);
         if (Encoding.GetEncoding(28591).GetString(library).IndexOf(ModTag, StringComparison.Ordinal) < 0)
-            throw new IOException("Another mod is using " + ModName + " in this folder. Move that file, then reopen the installer.");
+            throw new IOException("Another mod is using " + ModName + " in this folder. Move that file, then reopen the installer. ReShade works next to this mod if its file is named dxgi.dll.");
         return 0;
     }
 

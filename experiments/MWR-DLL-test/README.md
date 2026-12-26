@@ -44,7 +44,7 @@ If the game rejects the DLL or closes itself, stop there. Do not look for ways a
 ## Still a guess
 
 - **That 64:27 is the limit for Auto and "wide 21:9".** This comes from its value and its neighbors in the file. No code that reads it has been seen.
-- Whether 32:9 already works without a mod. Check this first.
+- Whether 32:9 already works without a mod. Check this first. In a [November 2022 discussion](https://steamcommunity.com/app/393080/discussions/0/5239403117933363918/) a player said 21:9 is the widest setting. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_Remastered) lists ultrawide as working, with side bars on prerecorded cutscenes.
 - Whether changing 64:27 is enough for the picture, and what happens to the HUD.
 - Whether the change comes early enough. The game may read the value before the DLL has found it.
 - Whether the game starts and stays open with the DLL.
