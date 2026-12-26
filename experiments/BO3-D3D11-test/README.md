@@ -1,6 +1,6 @@
 # Black Ops III picture mod
 
-**Status, December 26, 2026: version 1.2 is released** and built from this source. It has not been started in the game yet. Seven test builds and version 1.1 ran in the game without a crash. The state, open points and all findings are on the [Black Ops III page](../../docs/BO3.md).
+**Status, December 26, 2026: version 1.2 is released** and built from this source. Icons in the safehouse can jump in this version. Version 1.3 should fix that and waits for a test in the game. Its source follows with its release. Seven test builds and versions 1.1 and 1.2 ran in the game without a crash. The state, open points and all findings are on the [Black Ops III page](../../docs/BO3.md).
 
 A `d3d11.dll` beside `BlackOps3.exe` passes every call to Windows' own file. It changes Windows' graphics objects in the running game, and nothing in the game's code, stored values or files. **If the game's protection reacts to it, stop. Do not work around it.** Ban risk: multiplayer and Zombies use the same EXE, so remove the mod before going online.
 

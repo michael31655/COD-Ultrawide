@@ -1,6 +1,6 @@
 # Black Ops III (2015) campaign handoff
 
-**The first version was released on December 25, 2026.** The download is `BO3-Ultrawide-patcher.exe` on the [release page](https://github.com/michael31655/COD-Ultrawide/releases/latest). The current download is version 1.2, **which has not been started in the game yet**. The version before it is confirmed at 5120 x 1440 in the main menu, the safehouse and part of the first mission.
+**The first version was released on December 25, 2026.** The download is `BO3-Ultrawide-patcher.exe` on the [release page](https://github.com/michael31655/COD-Ultrawide/releases/latest). The current download is version 1.2. **Known bug: icons in the safehouse jump.** Version 1.3 should fix it and waits for a test in the game. The released versions are confirmed at 5120 x 1440 in the main menu, the safehouse and part of the first mission.
 
 Last updated December 26, 2026, about 2 AM Eastern. This is the only page about this game's mod: the current state and next steps first, then how it works, what each build showed and what was ruled out.
 
@@ -25,19 +25,21 @@ Last updated December 26, 2026, about 2 AM Eastern. This is the only page about 
 - The player ran the first released version's picture code, the same as picture test 7, at 5120 x 1440 with **Field of View** at 120 in the game.
 - **Confirmed by the player:** 3D picture, crosshair, HUD, menus, pause menu, no seam, no cut icons, the 16:9 scene before the first mission, and ally names.
 - **Played so far:** main menu, safehouse and part of the first mission. No crash with any of the seven test builds.
-- **In the player's game folder:** the installer of version 1.2, the mod file of version 1.1 until they click **Update mod**, and the player's own ReShade.
-- **Version 1.2, December 26:** no hotkeys, as the player asked, and a fix for menu backgrounds that narrowed for one frame when a menu opened. Checked outside the game only. The player asked to release it before its first start.
+- **In the player's game folder:** the installer of version 1.3, the mod file of version 1.2 until they click **Update mod**, and the player's own ReShade.
+- **Version 1.3, December 26, not released:** new rule for floating icons, against the [jumping icons](#the-jumping-icons). Checked outside the game only.
+- **Version 1.2, December 26:** no hotkeys, as the player asked, and a fix for menu backgrounds that narrowed for one frame when a menu opened. Released before its first start, as the player asked. It then ran in the menus and the safehouse without a crash.
 - **Installer 1.1, December 25:** it sets Field of View to 120 and puts the old value back on **Remove mod**. The player confirmed it. See [Field of View from the installer](#field-of-view-from-the-installer).
 
 ## Open points
 
 | | Point | State |
 | --- | --- | --- |
-| 0 | First start of version 1.2 | Not done. Look at a few menus and the safehouse. |
+| 0 | Icons in the safehouse jump | In every version up to 1.2. Version 1.3 is ready for a test in the game. See [the jumping icons](#the-jumping-icons). |
 | 1 | Text scrolling on black at the start of the first mission was stretched in test 6 | The release has a rule for it. The scene did not play in the test 7 run, so nobody has seen the result. The player will watch for it. |
 | 2 | In menus the pointer stays in the middle 16:9 part | Left as it is. All known buttons are there. It is worth changing only if a button cannot be reached. |
 | 3 | Other missions, aiming, other screen sizes, saves and progress over a full campaign | Not checked |
 | 4 | Nexus Mods | Not uploaded. Ask the player first. See the [checks](#checks). |
+| 5 | No black bars while the player is in control | The player set this rule on December 26. The mod only sees the camera: it adds bars when the view cuts to 74 degrees or less, and not when it zooms step by step. A turret, vehicle or drone with such a view of its own could get bars by mistake. None has been seen yet. |
 
 ## When the player reports a bug
 
@@ -100,7 +102,7 @@ A `d3d11.dll` beside the EXE passes every call to Windows' own file. The game im
 | Background, fade, tint | Reaches from edge to edge, also while it moves or grows | Full width. Narrowed if the game shows it only through a small window. |
 | Video | Three single-colour textures, or one uncompressed 16:9 picture, with no menu open | 16:9 with black sides |
 | Picture on solid black, as in the text scene of the first mission | Fewer than 60 HUD steps, and a black layer behind it. Also large pictures after 30 frames with 5 or more full-width parts in a mission. | 16:9 with black sides. **Not confirmed in the game.** |
-| Floating icon with its label | Tidy sizes at positions with an odd fraction. All parts of one icon share the fraction of y. Not while a menu is open. | Normal shape, moved onto its target |
+| Floating icon with its label | Tidy sizes at positions with an odd fraction. The parts of an icon keep exactly the same distances to each other, and the mod remembers them. One step can hold the symbols of several icons. Not while a menu is open. | Normal shape, moved onto its target |
 | Ally name | In screen pixels, in the colour 94 D6 DE | Moved with the camera, so it stays above the head |
 | Crosshair, script text | In screen pixels | Left alone |
 | Everything else | | Narrowed around the centre |
@@ -140,6 +142,16 @@ The game keeps the setting as one text line in `players/config.ini`: `FOV = "80"
 | **First released version**, December 25 | Same picture code as picture test 7. The automatic recorder, trace file, F8 key and test texts are out. F9 and F10 stay. |
 | **Installer 1.1**, December 25 | Same mod file. The installer now sets Field of View and restores it. Confirmed by the player. |
 | **Version 1.2**, December 26 | F9 and F10 are out. The rule for a picture on black works only in missions and after three frames in a row, which should end the one-frame flicker of menu backgrounds. Released without a start in the game. |
+| **Version 1.3**, December 26, not released | New rule for floating icons, against the jumping in the safehouse. |
+
+## The jumping icons
+
+The player reported on December 26 that icons in the safehouse "jump and glitch around the screen a bit", in all tests. Two web searches found no report about the unmodded game. Real safehouse recordings showed two faults in our rule:
+
+1. **Several symbols in one step.** Rooms away from the middle of the view shrink to one square symbol, and the game draws the symbols of several rooms together. In a recording from test 5 there were four. The old rule did not see them as icons and narrowed them with the HUD, so they were off target and jumped when a room opened or shrank.
+2. **Neighbours mixed up.** The old rule joined parts that were close and had the same fraction of y. Two icons near each other could match for a frame, and one was then drawn in the other's place.
+
+Version 1.3 gives every symbol its own target, and knows an icon by the exact distances between its parts. Its source goes on GitHub together with its installer, so the source there is still version 1.2. A new test, `icons.c`, moves icons like a turning camera. With the old rule almost every frame had a part out of place, with the new one at most 0.11%, at the highest speed. In the stand-in, two symbols in one step land on their targets, and the old build fails that case.
 
 ## What the tests taught
 
@@ -209,6 +221,8 @@ The `archive` and `bin` folders exist only on the player's PC. They hold builds,
 | Item | Place |
 | --- | --- |
 | Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, version 1.2, SHA-256 `9E071B8C...`. The mod file inside is `DAF42E1F...`. |
+| Version 1.3, not released | `experiments/BO3-D3D11-test/bin`, SHA-256 `3CD40C51...`, mod file `2452B996...` |
+| Source of version 1.2 | `experiments/BO3-D3D11-test/archive/release-3`, with the log of its first run |
 | Version 1.1 | `9B5F0608...`, mod file `69017FA6...`, with its source in `experiments/BO3-D3D11-test/archive/release-2` |
 | First release | `5FBA9EE8...`, with its source in `experiments/BO3-D3D11-test/archive/release-1` |
 | Source and tests | [experiments/BO3-D3D11-test](../experiments/BO3-D3D11-test/README.md) |

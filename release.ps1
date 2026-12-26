@@ -85,8 +85,8 @@ To undo, close the game and click **Restore original** or **Remove mod**. If you
 
 ### Good to know
 
-- **Black Ops III:** start the game once before you install. The patcher sets **Field of View** to 120, and **Remove mod** puts your old value back. ReShade works next to it if its file is named `dxgi.dll`, not `d3d11.dll`. The scrolling text at the start of the first mission may still look stretched. The current version, without hotkeys, has not been started in the game yet. The version before it was confirmed.
-- **Infinite Warfare:** the mod fixes only the HUD, because the game fills the screen by itself. The current version, without hotkeys, has not been started in the game yet. The version before it was confirmed. The full campaign has not been played with it yet.
+- **Black Ops III:** start the game once before you install. The patcher sets **Field of View** to 120, and **Remove mod** puts your old value back. ReShade works next to it if its file is named `dxgi.dll`, not `d3d11.dll`. The scrolling text at the start of the first mission may still look stretched. Known bug: icons in the safehouse can jump around. A fix is being tested.
+- **Infinite Warfare:** the mod fixes only the HUD, because the game fills the screen by itself. The full campaign has not been played with it yet.
 - **Black Ops II:** cutscenes between missions are no longer cropped.
 - **Modern Warfare 3:** the HUD fix is included. If you have an older patch installed, click **Apply HUD fix**.
 - **First three games:** the patcher sets the resolution, so leave the Steam launch options empty.

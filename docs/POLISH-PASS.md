@@ -56,9 +56,9 @@ Most marks come from short tests at 5120 x 1440. A mark can change when more of 
 There are two kinds of cutscenes, and they need different fixes.
 
 - **Movies** are video files. They need their original shape with black sides. The methods found for each game are in the [cutscene notes](CUTSCENES.md).
-- **Scenes that the game draws live** get wider with our fixes. That can show things the makers left just outside the picture, such as characters waiting or missing scenery. The mod has to know when such a scene runs and cover the sides. Only Black Ops III does this so far, for scenes with a 16:9 camera of their own. For the other games no method has been researched.
+- **Scenes that the game draws live** get wider with our fixes. That can show things the makers left just outside the picture, such as characters waiting or missing scenery. The mod has to know when such a scene runs, and whether the player has control, before it covers the sides. Only Black Ops III does this so far, for scenes with a 16:9 camera of their own. For the other games no method has been researched.
 
-Scenes in which the player keeps control are a borderline case. Ask the player whether those should have black bars before building anything.
+**No black bars while the player is in control.** The player decided this on December 26, 2026: "if the player is in control of the character intentionally by the games design. then it should not have black bars". So a story scene in which you can move or look around by design keeps the full width. Only scenes you just watch get bars.
 
 ## How to work through it
 

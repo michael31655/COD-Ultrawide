@@ -5,7 +5,7 @@
 | Version | Mod file | What it is | State |
 | --- | --- | --- | --- |
 | 1.0 | `3CA4BC22...` | Test build 3, byte for byte. **F9** switched the fix off and on. | Confirmed by the player |
-| 1.1 | `0581B894...` before installing | The same fix, always on. No key is read, because the player does not want such keys in the mods. | Built and tested outside the game. Released on December 26, 2026. **Not yet started in the game** |
+| 1.1 | `0581B894...` before installing | The same fix, always on. No key is read, because the player does not want such keys in the mods. | Built and tested outside the game. Released on December 26, 2026. **The player confirmed on the same day that it "boots and looks normal"** |
 
 Last updated December 26, 2026, about 1 AM Eastern.
 
@@ -105,7 +105,7 @@ The mission map and cutscenes are the likeliest places for more problems.
 
 ## Next steps
 
-1. The player starts version 1.1 once and looks at the crosshair and an objective marker. After that it replaces the download.
+1. Done on December 26: the player started version 1.1 and it looks normal.
 2. The player plays the campaign and says when they finish.
 3. **Something looks wrong:** compare with **Remove mod**. If a menu is only wrong with the mod, correct the layouts only in missions.
 4. **Marker or crosshair flickers:** read `COD-Ultrawide-IW.log`. `The game overwrites its layouts` means that the correction must run at a fixed point in the frame, as in [Black Ops](BO1.md).

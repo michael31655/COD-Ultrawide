@@ -26,7 +26,6 @@ The only task list of this project, last checked on December 26, 2026, about 1 A
 - [ ] Finish a full playthrough of every game, see below. Look at the four goals along the way.
 - [ ] Check what the [polish pass table](POLISH-PASS.md#where-every-game-stands) shows as not checked, and fix what is not met.
 - [ ] First known menu fault: the stretched menu and loading backgrounds in Call of Duty (2003) and United Offensive.
-- [ ] Ask the player whether live scenes in which they keep control should also have black bars.
 - [ ] Trim or remove the text logs once the playthroughs are done. Seven mods write a small one in the game folder: Call of Duty (2003), United Offensive, Black Ops, Black Ops II, Black Ops III, Advanced Warfare and Infinite Warfare. Until then they stay, because they help to find bugs. Nothing is sent anywhere.
 - [ ] **Last step:** ask the player, then move the `v1.0.0` tag to the current code. Do not touch the tag before that. See [Publishing](../HANDOFF.md#publishing).
 
@@ -55,7 +54,9 @@ Tick **Full campaign Tested** in the README, `release.ps1` and the release notes
 
 [Game page](BO3.md), with all [open points](BO3.md#open-points) and [what to do with a bug report](BO3.md#when-the-player-reports-a-bug)
 
-- [ ] **First start of version 1.2.** It was released without one, as the player asked. Click **Update mod**, open a few menus and load the safehouse. If it fails, see [Publishing](../HANDOFF.md#publishing).
+- [x] First start of version 1.2, on December 26, 2026: menus and safehouse, no crash.
+- [ ] **Jumping icons in the safehouse.** Known bug in the released version and all before it. Version 1.3 is in the player's game folder: click **Update mod**, turn around in the safehouse and watch the icons. After the player's yes, replace the download and take the known bug out of the README and the release text.
+- [ ] Check that scenes in which the player keeps control get no black bars. See [open point 5](BO3.md#open-points).
 - [ ] Player plays the campaign after Black Ops II and takes notes. Fix bugs as they come.
 - [ ] Confirm the scene with scrolling text at the start of the first mission.
 - [ ] Check that saves and progress work normally over the campaign.
@@ -85,7 +86,7 @@ Tick **Full campaign Tested** in the README, `release.ps1` and the release notes
 
 [Game page](IW.md), with the findings, the evidence and the ban risk. The game runs at 32:9 without a mod, and the released mod corrects its HUD. The player confirmed the fix in a short test of version 1.0 on December 26, 2026.
 
-- [ ] **First start of version 1.1.** It was released without one, as the player asked. Click **Update mod**, load a mission, then look at the menus, the crosshair and an objective marker. If it fails, see [Publishing](../HANDOFF.md#publishing).
+- [x] First start of version 1.1. The player confirmed on December 26, 2026 that it starts and looks normal.
 - [ ] Player finishes the campaign. Fix what they report.
 - [ ] Along the way, look at hints, subtitles, the mission map, cutscenes and the gun. None of them has been checked.
 

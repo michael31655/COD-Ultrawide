@@ -1,6 +1,6 @@
 # Infinite Warfare (2016) HUD fix
 
-**Status, December 26, 2026:** version 1.0 is confirmed by the player in a short test. The source here is version 1.1, the same fix without the F9 key. It has not been started in the game yet. A full playthrough is still to come. It corrects the stretched objective marker and crosshair. All findings, the ban risk and the next steps are in [docs/IW.md](../../docs/IW.md). This page only describes the build. Made for Steam build 2715288.
+**Status, December 26, 2026:** version 1.0 is confirmed by the player in a short test. The source here is version 1.1, the same fix without the F9 key. The player confirmed that it starts and looks normal. A full playthrough is still to come. It corrects the stretched objective marker and crosshair. All findings, the ban risk and the next steps are in [docs/IW.md](../../docs/IW.md). This page only describes the build. Made for Steam build 2715288.
 
 | Build | What it does | Result |
 |---|---|---|

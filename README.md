@@ -72,7 +72,7 @@ The patcher adds the DLL for you. If another mod already uses that filename, it 
 | Black Ops II | `faultrep.dll` | Cutscenes between missions play whole, with black sides. Cutscenes during a mission have a similar fix that nobody has seen working yet. |
 | Advanced Warfare | `hid.dll` | Keep the aspect ratio on **Auto**. The menu has no 32:9 option. |
 | Black Ops III | `d3d11.dll` | See [below](#black-ops-iii). |
-| Infinite Warfare | `dsound.dll` | Fixes only the HUD, because the game fills the screen by itself. The current version, without hotkeys, has not been started in the game yet. The version before it was confirmed. Works next to ReShade if its file is named `dxgi.dll`. |
+| Infinite Warfare | `dsound.dll` | Fixes only the HUD, because the game fills the screen by itself. Works next to ReShade if its file is named `dxgi.dll`. |
 
 **Modern Warfare 3** includes a HUD fix. If you have an older patch installed, click **Apply HUD fix**.
 
@@ -80,7 +80,8 @@ The patcher adds the DLL for you. If another mod already uses that filename, it 
 
 - **Start the game once before you install.** The patcher sets **Field of View** to 120, which looks like about 74 with the mod. **Remove mod** puts your old value back.
 - **ReShade** works next to the mod if its file is named `dxgi.dll`, not `d3d11.dll`.
-- **Not confirmed yet:** the current version, without hotkeys, has not been started in the game yet. The version before it was confirmed. The scrolling text at the start of the first mission may still look stretched.
+- **Known bug:** icons in the safehouse can jump around. A fix is being tested.
+- **Not confirmed yet:** the scrolling text at the start of the first mission may still look stretched.
 - **In menus** the pointer stays in the middle 16:9 part of the screen, where the buttons are.
 
 ### First three games
