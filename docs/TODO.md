@@ -1,6 +1,6 @@
 # To do
 
-The only task list of this project, last checked on December 25, 2026, late evening. It holds open work. What is finished, and how, is on each game's page. For the state of every game see the [maintainer handoff](../HANDOFF.md#where-every-game-stands).
+The only task list of this project, last checked on December 26, 2026, about 1 AM Eastern. It holds open work. What is finished, and how, is on each game's page. For the state of every game see the [maintainer handoff](../HANDOFF.md#where-every-game-stands).
 
 ## Now
 
@@ -12,8 +12,8 @@ The only task list of this project, last checked on December 25, 2026, late even
 | Game | What the player does |
 | --- | --- |
 | [First three games](#first-three-games) | Tries the newer patchers in the game folders |
-| [Infinite Warfare](#infinite-warfare) | Starts the campaign without the mod, then with it |
 | [Advanced Warfare](#advanced-warfare) | Says whether borderless menus are readable |
+| [Infinite Warfare](#infinite-warfare) | Plays the campaign with the HUD fix and says when they finish |
 
 ## Version 1.0
 
@@ -21,7 +21,7 @@ The only task list of this project, last checked on December 25, 2026, late even
 
 **Not required:** [cutscene fixes](#cutscenes-in-every-game). A stretched or cropped cutscene does not hold up 1.0.
 
-- [ ] Confirm the ratio and HUD in Infinite Warfare.
+- [x] Fix the HUD in Infinite Warfare. Released on December 26, 2026.
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any problems there and will check during the full playthroughs.
 - [ ] Finish a full playthrough of every game, see below.
 - [ ] **Last step:** ask the player, then move the `v1.0.0` tag to the current code. Do not touch the tag before that. See [Publishing](../HANDOFF.md#publishing).
@@ -37,7 +37,7 @@ Tick **Full campaign Tested** in the README, `release.ps1` and the release notes
 - [ ] Call of Duty 4 and World at War. Neither was installed on December 25, 2026. Reinstall them first, then apply the patch or click **Install mod** again.
 - [ ] Ghosts.
 - [ ] Advanced Warfare.
-- [ ] Infinite Warfare, once its build works in the game.
+- [ ] Infinite Warfare. The player will say when they finish.
 
 ## Black Ops II
 
@@ -79,11 +79,11 @@ Tick **Full campaign Tested** in the README, `release.ps1` and the release notes
 
 ## Infinite Warfare
 
-[Test build notes](../experiments/IW-DLL-test/README.md), with the test plan, the ban risk and what other players report
+[Game page](IW.md), with the findings, the evidence and the ban risk. The game runs at 32:9 without a mod, and the released mod corrects its HUD. The player confirmed the fix in a short test on December 26, 2026.
 
-- [ ] Player starts the campaign once without the mod at 5120 x 1440 and takes screenshots of the HUD, the mission map and a cutscene.
-- [ ] Decide with the player whether the ban risk is acceptable.
-- [ ] Player installs the mod and takes the same screenshots. Read the log and the exit code.
+- [ ] Player finishes the campaign. Fix what they report.
+- [ ] Along the way, look at hints, subtitles, the mission map, cutscenes and the gun. None of them has been checked.
+- [ ] At the next build of the mod file, remove "test build 3" from its log text. A new mod file needs a new test in the game.
 
 ## Cutscenes in every game
 

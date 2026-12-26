@@ -12,7 +12,7 @@ This page is for whoever continues the work, with no memory of earlier sessions.
 
 ## Where every game stands
 
-Last checked on December 25, 2026, late evening. **The player is playing the Black Ops II campaign now.** Black Ops III comes after it, and they will take notes as they play.
+Last checked on December 26, 2026, about 1 AM Eastern. **The player is playing the Black Ops II campaign now.** Black Ops III comes after it, and they will take notes as they play.
 
 | Game | State | Full campaign | Next |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Last checked on December 25, 2026, late evening. **The player is playing the Bla
 | [Ghosts (2013)](docs/Ghosts.md) | Released, confirmed | Not yet | Full playthrough |
 | [Advanced Warfare (2014)](docs/AW.md) | Released, confirmed | Not yet | Ask about borderless menus |
 | [Black Ops III (2015)](docs/BO3.md) | Released. Confirmed in the menus, the safehouse and part of the first mission | After Black Ops II | Fix what the player reports |
-| [Infinite Warfare (2016)](experiments/IW-DLL-test/README.md) | Test build, never run in the game | | Player tests it |
+| [Infinite Warfare (2016)](docs/IW.md) | Released. HUD fix confirmed in a short test. The game does the 32:9 picture itself | Not yet | Player plays the campaign and says when they finish |
 
 **Version 1.0** means that each game runs at the right aspect ratio, its HUD works and the player has finished a full playthrough. It is still in progress, although a v1.0.0 release page exists. See the [1.0 target](docs/TODO.md#version-10).
 
@@ -48,7 +48,7 @@ Last checked on December 25, 2026, late evening. **The player is playing the Bla
 | Ghosts | `iw6sp64_ship.exe` | Edits the EXE | `4EC10A76...` | None |
 | Advanced Warfare | `s1_sp64_ship.exe` | Adds `hid.dll` | `7E5E3B38...` | `COD-Ultrawide-AW.log` |
 | Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `9B5F0608...` | `COD-Ultrawide-BO3-layer.log` |
-| Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll` | No download | `COD-Ultrawide-IW.log` |
+| Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll`. **Never use test build 1**, it broke the main menu | `A29DBBA5...` | `COD-Ultrawide-IW.log` |
 
 "Shared" means that the campaign, multiplayer and Zombies use the same EXE, so a mod file also loads online.
 
@@ -106,14 +106,15 @@ Other pages: [cutscenes in every game](docs/CUTSCENES.md), [HUD scaling](docs/HU
 | Ghosts | EXE patch | One stored number, no game code. |
 | Advanced Warfare | Mod file | The EXE is encrypted on disk. |
 | Black Ops III | Mod file that corrects the drawing | One stored number crashed the game, and it would not have been enough for the HUD and menus. |
+| Infinite Warfare | Mod file | The EXE is encrypted on disk, and the wrong HUD numbers exist only while the game runs. |
 
 ## Project layout
 
 - `games/<ID>/` holds the profile, standalone `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. AW and BO3 have guides for comparing screenshots with [compare_view.py](shared/compare_view.py). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
-- [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all twelve released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
+- [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all thirteen released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
 - [SingleOffset.cs](shared/SingleOffset.cs) handles MW2 and Ghosts, and the retired BO2 EXE patcher. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [RatioFile.cs](shared/RatioFile.cs) adds and removes the `faultrep.dll` used by the Steam version of WaW and the `hid.dll` used by AW. [BO1](games/BO1/BO1-Ultrawide.cs) does the same for its `XINPUT1_3.dll` and also undoes older EXE patches. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
 - [Backup.cs](shared/Backup.cs) handles recovery. Change only the sibling campaign file. Leave multiplayer, separate Zombies executables and settings alone.
-- `experiments/` holds the source of builds that `build.ps1` does not make, each with its own build script, tests and notes. **The released patchers of COD1, UO, COD2, BO2 and BO3 come from here.** Once a build is confirmed in game, its exact file is copied to `games/<ID>/` under the normal download name, and `release.ps1` publishes that copy. The windows of COD1, UO, COD2 and BO2 still say "test", because those files were not rebuilt. The next build of each should drop that.
+- `experiments/` holds the source of builds that `build.ps1` does not make, each with its own build script, tests and notes. **The released patchers of COD1, UO, COD2, BO2, BO3 and IW come from here.** Once a build is confirmed in game, its exact file is copied to `games/<ID>/` under the normal download name, and `release.ps1` publishes that copy. The windows of COD1, UO, COD2 and BO2 still say "test", because those files were not rebuilt. The next build of each should drop that.
 - `docs/` holds one page per game or group of games and the to-do list.
 - `tests/` contains shared suites and paths. `bin/<ID>/` contains local builds and previews. Keep older builds, retired prototypes, game files, backups and private paths out of Git.
 
@@ -121,7 +122,7 @@ An active patch selects its own preset. For an unpatched game, MW2 and BO1 read 
 
 ## Backup compatibility
 
-This applies to every tool that edits its EXE. World at War on Steam uses it only to undo an edit left by an older patcher. Black Ops, Black Ops II, Advanced Warfare and Black Ops III do not use it. The Black Ops patcher leaves an older `.bak` file in place. The first three games back up their DLL files in the same way.
+This applies to every tool that edits its EXE. World at War on Steam uses it only to undo an edit left by an older patcher. Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare do not use it. The Black Ops patcher leaves an older `.bak` file in place. The first three games back up their DLL files in the same way.
 
 Append `.bak` to the complete EXE filename. Opening the menu checks the backup without writing anything. Use the previous `.ultrawide.bak` or `.original-<build>.bak` only when the new file is absent. Verify that older backup and copy it to the new name on the next change, including restore. Never overwrite either file or bypass a corrupt new backup.
 
@@ -129,7 +130,7 @@ On first apply, verify the unpatched bytes, write a unique temporary file beside
 
 ## Manual recovery
 
-If the patcher will not open, close the game and show file extensions in Explorer. Move the patched EXE aside. Copy the verified backup for the same build and rename the copy to the [original filename](README.md#switch-or-undo). Keep the backup intact.
+If the patcher will not open, close the game and show file extensions in Explorer. Move the patched EXE aside. Copy the verified backup for the same build and take `.bak` off the name of the copy. The [backup names](README.md#switch-or-undo) are in the README. Keep the backup intact.
 
 For a mod file, close the game and delete it from the game folder:
 
@@ -139,6 +140,7 @@ For a mod file, close the game and delete it from the game folder:
 | Black Ops | `XINPUT1_3.dll` |
 | Advanced Warfare | `hid.dll` |
 | Black Ops III | `d3d11.dll`, only if it is ours and not ReShade's. Then set Field of View back in the game. The old value is in `COD-Ultrawide-BO3-FOV.txt`. |
+| Infinite Warfare | `dsound.dll` |
 
 For the first three games, rename the `.bak` file of each edited DLL back to its original name. Their settings files also have a copy ending in `.before-ultrawide`.
 
@@ -176,11 +178,14 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 ## Publishing
 
-**The release page:** [v1.0.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v1.0.0) has 12 downloads, one per game confirmed in game.
+**The release page:** [v1.0.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v1.0.0) has 13 downloads, one per game confirmed in game.
 
 - **One download per game.** The player set this on December 25, 2026: "we should only have 1 mod release for each game with the working up to date version there." Name each file `<ID>-Ultrawide-patcher.exe`, without "test". When a newer version is confirmed in game, replace the old file and keep a copy of it on the player's PC under `bin/archive`. Games not confirmed in game get no download.
 - **Few, larger updates.** On December 25, 2026 the player asked to avoid frequent small commits. Collect changes in the local folder, list them under [Only on the player's PC](#only-on-the-players-pc) and wait for their yes. One yes covers one update.
-- **Tables:** the game tables in the README, [release.ps1](release.ps1) and the GitHub release notes must match, in original release order with the year in each row. Use "Confirmed in game, file-tested on Steam build N" once the player confirms a game. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. **Full campaign Tested** follows the player's report. The player edits the release notes directly, so read the live text before changing it.
+- **Tables:** the README and the release notes have the same game table, in original release order with the year in each row. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. **Full campaign Tested** follows the player's report.
+- **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the tables stay. Test history and technical detail belong in `docs/`.
+- **Release notes:** the text in [release.ps1](release.ps1) is the exact text of the live page. Change both together. The player edits the live notes directly, so read them before changing anything.
+- **Source of the released files:** first three games `48d79e1`, Black Ops II `58366d6`, Black Ops III `fdd03a1`, Infinite Warfare the commit that added `games/IW`, the other seven `a1c9e15`.
 - **Leave the `v1.0.0` tag alone until 1.0 is finished**, then ask the player before moving it. GitHub makes the two "Source code" files on the release page from the tag, so they hold only the first Modern Warfare 2 version. The downloads must stay the same when the tag moves.
 
 **How to push.** The project folder on the player's PC is not a Git checkout.
@@ -203,4 +208,4 @@ Add a line for each local change that is not on GitHub.
 - **First three games, next version:** build 6 of Call of Duty (2003), SHA-256 `1AFE9A1C...`, and United Offensive, `C1AC2BCF...`, and build 4 of Call of Duty 2, `096E48D7...`. Source and new notes are in the local `experiments/COD1-test`, `UO-test` and `COD2-test`. **Do not push them before the player has confirmed them in game.** The released source is in commit `e1c1b6d`. See [what is new in them](docs/COD1-UO-COD2.md#next-version).
 - **Black Ops III, next version:** the fix for a one-frame flicker of menu backgrounds, in `experiments/BO3-D3D11-test/archive/next-menu-fix`. It has not run in the game.
 
-**Never push:** `bin` and `archive` folders, which hold builds, logs, recordings and a save; `experiments/BO3-mod-test/build.ps1`, which contains a few lines of the game's own script; `experiments/BO1-HUD-test`, the retired test that closes the game; and `experiments-next`, a leftover copy.
+**Never push:** `bin` and `archive` folders, which hold builds, logs, recordings and a save; `experiments/BO3-mod-test/build.ps1`, which contains a few lines of the game's own script; `experiments/BO1-HUD-test`, the retired test that closes the game; `experiments/WWII-DLL-test`, for a game that needs no work; and `experiments-next`, a leftover copy.

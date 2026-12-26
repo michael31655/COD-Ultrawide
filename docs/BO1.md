@@ -83,5 +83,5 @@ powershell -NoProfile -File games/BO1/test/test-mod.ps1 -Stock $stock
 ```
 
 - [test-bo1.ps1](../tests/test-bo1.ps1) runs 51 checks of the patcher: all five presets, switching from older patches, removal, unknown EXEs, foreign or damaged mod files, locked files and every screen.
-- [test-mod.ps1](../games/BO1/test/test-mod.ps1) runs the DLL in a stand-in program with the game's memory layout and its real HUD function. No game startup, Steam or graphics code runs. It needs MSYS2 `mingw64` GCC and Python.
+- [test-mod.ps1](../games/BO1/test/test-mod.ps1) runs the DLL in a stand-in program with the game's memory layout and its real HUD function. No game startup, Steam or graphics code runs. It needs MSYS2 `mingw64` GCC and Python. All 39 checks passed.
 - [ratio/build.ps1](../games/BO1/ratio/build.ps1) rebuilds the DLL with the same compiler. Repeat builds are identical. A changed DLL needs a new test in the game.

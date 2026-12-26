@@ -1,0 +1,110 @@
+# Infinite Warfare (2016) at 32:9
+
+**Released on December 26, 2026.** The game runs at 32:9 by itself, and the 3D picture and the menus are right. Part of the mission HUD is stretched to twice its width, and the mod corrects only that. The player confirmed it in a short test at 5120 x 1440: "this is playable the hud is fixed things feel and look a bit better". **A full playthrough is still to come.**
+
+`IW-Ultrawide-patcher.exe` installs exactly the mod file of test build 3, byte for byte. Only the installer window changed: no "test" wording, and no ratio to pick, because the mod follows the game. The mod's log still says "test build 3".
+
+Last updated December 26, 2026, about 1 AM Eastern.
+
+## What the player saw
+
+All on December 26, 2026, on a 5120 x 1440 screen with ReShade and its add-ons in the game folder:
+
+| Start | Mod | Result |
+| --- | --- | --- |
+| 00:17 and 00:20 | Test build 1 | "the menus are busted i cant even click through them". Both runs closed normally, with exit code 0. |
+| 00:29 | None | First "iw is actually working without the mod at 32:9", then, in a mission, "THE HUD IS STRETCHED" |
+| 00:48 | Test build 3 | "the hud is fixed". The game closed normally after about a minute and a half, exit code 0. The log shows 4 corrections, all while starting. ReShade was running next to it as `dxgi.dll`. |
+
+Measured from the player's screenshots of the run without the mod. There is no screenshot with build 3, so the fix has not been measured in a picture.
+
+| Part | Result |
+| --- | --- |
+| Objective marker, distance text and icon | **Stretched** to twice its width |
+| Crosshair | **Stretched** to twice its width. Side arms 29 pixels long and 75.5 from the middle, the other two 15 long and 37.5 from the middle. |
+| Compass, ammo counter, equipment, helmet lines | Right shape, inside the middle 16:9 part |
+| 3D picture | Right shape. See [the 3D picture](#the-3d-picture). |
+
+Not checked, and not mentioned by the player: the menus with build 3, hints and subtitles, the mission map, cutscenes, other screen sizes and a full playthrough.
+
+## The cause, and what build 3 does
+
+Read from the open game, without changing anything:
+
+| Layout | Address | Scale across x down | Used by |
+| --- | --- | --- | --- |
+| 0 and 1 | `0x0525B1A0`, `0x0525B210` | 6 x 3, **stretched** | Probably the marker and the crosshair, which show the same factor of 2 |
+| 2 and 3 | `0x0525B280`, `0x0525B2F0` | 3 x 3, right | Not known |
+
+- The game gives 640 units three quarters of the screen width. That is only right at 16:9.
+- These numbers were the same in the log of build 1. So the stored 16:9 value, which broke the menu, does not control them.
+- The menus have the right shape while these two layouts are stretched. So the menus probably do not use them.
+- **Build 3** writes the numbers of a right layout into layouts 0 and 1: five numbers each, at places 0, 4, 12, 20 and 26 of 28. A number is replaced only if it holds exactly what the game's formula gives. At 16:9 nothing changes. No code and no stored value is touched.
+- **The game does not write the layouts on every frame.** With build 3 it wrote them 4 times in the first 20 seconds, and build 3 corrected them each time. In 10 seconds of constant reading after that, the stretched numbers never came back. So flicker is not expected.
+- The number after layout 3, at `0x0525B35C`, changes between 0 and 3 several times a frame. It probably selects a layout. Leave it alone.
+
+## The 3D picture
+
+The player felt that the world was stretched too. **Measured in the picture itself, it is not.** From the screenshot of 00:45:
+
+| Scale, in pixels | Across | Down |
+| --- | --- | --- |
+| Measured in the picture | about 1346, likely range 1325 to 1380 | about 1289, single holes 1140 to 1400 |
+| The game's camera numbers | 1294 | 1294 |
+| If the picture were stretched to twice its width | 2589 | 1294 |
+
+- **Across:** from the tilt of 13 bars in the floor grating against the direction of the corridor. This assumes that the bars are square to the corridor.
+- **Down:** from the shape of 10 holes in the right wall. This assumes that they are round.
+- **Camera numbers** at `0x09AED730`, among other places: 126.4 degrees wide, 58.2 high, ratio exactly 3.5556, next to 1/5120 and 1/1440. So the scene is drawn at the full 5120 x 1440.
+- **What the player probably feels:** at such a width every flat picture stretches things toward the sides, by calculation about 1.4 times halfway to the edge and 2.2 times at the edge. A lower Field of View makes it a little smaller.
+- **The gun and hands:** no separate, stretched view was found in the game's numbers. They have not been measured in a picture.
+
+The scripts are in `experiments/IW-DLL-test/archive/measure`, on the player's PC only.
+
+## What went wrong with build 1
+
+**Test build 1 broke the main menu.** It changed the stored 16:9 value at `0x014B7478` to 32:9 when the game started. That was right for Advanced Warfare and wrong here.
+
+- In the player's screenshot the menu is about twice as large as it should be, so its upper half is off the screen. That fits a 1920 x 1080 menu scaled by the screen's width (2.67) instead of its height (1.33).
+- **Likely reason, not proven:** the menu compares the screen with this value to choose between width and height, and picks the width when the value is 32:9.
+- The game accepted the mod file. There was no crash and no sign of the protection reacting in two runs, both under three minutes.
+
+## Evidence from the log
+
+From the second start with build 1. The log and the screenshot are in `experiments/IW-DLL-test/archive/build1`, on the player's PC only. Addresses are offsets from the start of the EXE in memory.
+
+| What the log shows | What it means |
+| --- | --- |
+| Window 5120 x 1440, stored ratio 3.555556 at `0x08B9D7C4` | The game uses the real shape of the screen. |
+| Screen as the game sees it: 5120 x 1440 | Windows display scaling does not get in the way. |
+| Two 16:9 values, `0x014B7478` and `0x01607F10` | Code reads the first in five places: `0x006CBA1F`, `0x006CBB7B`, `0x009E4163`, `0x00DD53A1` and `0x00DD55A5`. The second is an entry in a maths table. **Leave both alone.** |
+| `0x009E4163` is right behind two functions that [iw7-mod](https://github.com/auroramod/iw7-mod) names as screen placement | What the five places do is not known. |
+| Four screen layouts from `0x0525B1A0`, 112 bytes each | The first two had scale 6 by 3 and the last two 3 by 3, the same as without the mod. |
+| No 21:9 or 64:27 value | There is no sign of a limit at 21:9. |
+
+## Findings from the files
+
+- **EXE:** `iw7_ship.exe`, 48,612,264 bytes, SHA-256 `A883EE28EE9F552C63D8ED1E352F60501B2E256D8857CA178C6DD3AAE622723B`. Steam app 292730, build 2715288. Its code and stored data are encrypted on disk, so it can only be examined while it runs. Campaign, multiplayer and Zombies share it.
+- **Protection:** [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Infinite_Warfare) lists Arxan anti-tamper. Do not work around it.
+- **Mod file name:** the game imports `dsound.dll` by number, and that name worked. It does not import `hid.dll`. ReShade uses `dxgi.dll`.
+- **Cutscenes:** the game uses Bink 2, like Ghosts and Advanced Warfare. A fix for stretched movies is uncertain. The method would be the one in the [cutscene notes](CUTSCENES.md).
+
+## Public sources
+
+- A [2016 player at 3440 x 1440](https://steamcommunity.com/app/292730/discussions/0/276237094313014839/) described a stretched HUD and stretched prerecorded cutscenes, with real-time scenes right.
+- [WSGF](https://www.wsgf.org/dr/call-duty-infinite-warfare) rates the HUD as fine but says some mission map information cannot be read.
+
+The mission map and cutscenes are the likeliest places for more problems.
+
+## Ban risk of any mod
+
+[Activision's policy for this game](https://support.activision.com/call-of-duty--infinite-warfare/articles/call-of-duty-infinite-warfare-security-enforcement-policy) bans software that deliberately changes game data on disk or in memory. The listed penalty is a permanent online suspension and an account wipe. The page is written around online play and does not say whether the campaign is exempt. Because all modes share one EXE, a mod file would also load in multiplayer and Zombies. Remove any mod before playing them.
+
+## Next steps
+
+1. The player plays the campaign and says when they finish. **F9** switches the correction off and on, which shows whether the mod causes a problem.
+2. **A menu is wrong:** press F9. If that repairs it, correct the layouts only in missions.
+3. **Marker or crosshair flickers:** read `COD-Ultrawide-IW.log`. `The game overwrites its layouts` means that the correction must run at a fixed point in the frame, as in [Black Ops](BO1.md).
+4. Along the way, check hints, subtitles, the mission map, cutscenes and the gun.
+
+The source, build steps and tests are in [experiments/IW-DLL-test](../experiments/IW-DLL-test/README.md).

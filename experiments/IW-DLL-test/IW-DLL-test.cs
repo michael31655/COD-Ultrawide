@@ -1,6 +1,6 @@
-// TEST BUILD, not released. Installs one mod file, dsound.dll, beside iw7_ship.exe. The file sets
-// the ratio while the game runs. iw7_ship.exe is only read, to check its version. Campaign, multiplayer
-// and Zombies share that EXE, so the mod must be removed before playing online.
+// Installs one mod file, dsound.dll, beside iw7_ship.exe. It corrects two screen layouts in the
+// running game, and F9 switches that off and on. iw7_ship.exe is only read, to check its version.
+// Campaign, multiplayer and Zombies share that EXE, so the mod must be removed before playing online.
 // Compile with build.ps1 in this folder.
 using System;
 using System.Diagnostics;
@@ -8,10 +8,10 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-[assembly: System.Reflection.AssemblyTitle("Infinite Warfare Ultrawide - DLL test")]
-[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Infinite Warfare (2016, DLL test build)")]
-[assembly: System.Reflection.AssemblyDescription("Test build for Steam build 2715288, campaign only. Not yet checked in game.")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
+[assembly: System.Reflection.AssemblyTitle("Infinite Warfare Ultrawide")]
+[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Infinite Warfare (2016)")]
+[assembly: System.Reflection.AssemblyDescription("HUD fix for Steam build 2715288, campaign only.")]
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 internal static partial class Game
 {
@@ -19,6 +19,9 @@ internal static partial class Game
     const string ModTag = "COD-ULTRAWIDE-IW\0\0\0\0";
     const string Original = "A883EE28EE9F552C63D8ED1E352F60501B2E256D8857CA178C6DD3AAE622723B";
     const int Size = 48612264;
+    // The mod only logs this number. It takes the screen size from the game. Always the same, so
+    // every install has the exact file that was tested in the game.
+    const float Logged = 5120f / 1440;
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
     static readonly string Target = Path.Combine(Folder, GameFile);
     static readonly string ModPath = Path.Combine(Folder, ModName);
@@ -38,8 +41,7 @@ internal static partial class Game
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
     }
 
-    // The game's settings are not read. 32:9 is preselected.
-    internal static int Preferred() { return Choices.Length - 1; }
+    internal static int Preferred() { return 0; }
 
     // ---- iw7_ship.exe: only read ----
 
@@ -49,7 +51,7 @@ internal static partial class Game
         if (!info.Exists)
         {
             if (InstalledMod() >= 0) return false; // the game is gone, so only offer to remove the mod
-            throw new IOException("Place IW-DLL-test-installer.exe in the same folder as " + GameFile + ", then reopen it.");
+            throw new IOException("Place IW-Ultrawide-patcher.exe in the same folder as " + GameFile + ", then reopen it.");
         }
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
@@ -83,15 +85,13 @@ internal static partial class Game
         int position = RatioPosition(library);
         if (position < 0)
             throw new IOException("Another mod is using " + ModName + " in this folder. Move that file, then reopen the installer.");
-        // A damaged ratio counts as 32:9. Detect then reports the file as damaged.
-        int index = Array.FindIndex(Choices, p => p.Ratio == BitConverter.ToSingle(library, position));
-        return index < 0 ? Choices.Length - 1 : index;
+        return 0;
     }
 
-    static byte[] ModFor(int selection)
+    static byte[] Mod()
     {
         byte[] library = EmbeddedMod();
-        BitConverter.GetBytes(Choices[selection].Ratio).CopyTo(library, RatioPosition(library));
+        BitConverter.GetBytes(Logged).CopyTo(library, RatioPosition(library));
         return library;
     }
 
@@ -99,7 +99,7 @@ internal static partial class Game
     {
         InstalledMod(); // refuse a file that is not ours
         if (selection < 0) Named(ModPath, delegate { File.Delete(ModPath); });
-        else Publish(ModFor(selection), ModPath);
+        else Publish(Mod(), ModPath);
     }
 
     // Windows' own messages for these two cases do not say which file is meant.
@@ -134,7 +134,7 @@ internal static partial class Game
             RestoreOnly = true;
             return installed;
         }
-        Outdated = installed >= 0 && Hash(File.ReadAllBytes(ModPath)) != Hash(ModFor(installed));
+        Outdated = installed >= 0 && Hash(File.ReadAllBytes(ModPath)) != Hash(Mod());
         return installed;
     }
 

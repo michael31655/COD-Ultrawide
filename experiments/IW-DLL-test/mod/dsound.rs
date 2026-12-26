@@ -3,14 +3,16 @@
 //! dsound.dll function is passed on to Windows, so sound keeps working. dxgi.dll stays free
 //! for ReShade. The EXE is never edited and no game code is changed.
 //!
-//! After the game has unpacked its data, this looks for the stored 16:9 ratio, logs what it
-//! finds and changes that one value. Everything else is read only. Based on games/AW/ratio.
+//! Build 3 corrects two of the four screen layouts the game keeps in its writable data. On a
+//! wide screen their horizontal scale is too large, which stretches the objective marker. The
+//! other two are right and are left alone, and so is the stored 16:9 value: build 1 changed
+//! that one and broke the main menu. F9 switches the correction off and on.
 #![no_std]
 #![allow(non_snake_case, static_mut_refs, dead_code)]
 
 use core::arch::naked_asm;
 use core::ffi::c_void;
-use core::ptr::{addr_of, addr_of_mut, null, null_mut, read_volatile, write_volatile};
+use core::ptr::{addr_of, null, null_mut, read_volatile, write_volatile};
 use core::sync::atomic::{AtomicUsize, Ordering::*};
 
 type H = *mut c_void;
@@ -26,32 +28,11 @@ static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-IW\0\0\0\0", ratio: 1
 const BASE: usize = 0x1_4000_0000;
 const STAMP: u32 = 0x5AD6_A265;
 const IMAGE: u32 = 0x0C30_1400;
-const TEXT: (usize, usize) = (0x1000, 0x142_7E00);
-const RDATA: (usize, usize) = (0x143_5000, 0x30_C000);
-const DATA: (usize, usize) = (0x174_1000, 0x995_249C);
-const DATA_STORED: (usize, usize) = (0x174_1000, 0x4B_0800);
-/// Where the renderer keeps its sizes and ratios, as named by the open source iw7-mod
-/// project. Only logged, and only trusted if it matches the window.
+/// Four screen layouts of 28 numbers each. The first two are the stretched ones.
+const LAYOUTS: usize = 0x525_B1A0;
+const FIELDS: usize = 28;
+/// The renderer's scene size, window size and ratios. Only logged.
 const VIDCONFIG: usize = 0x8B9_D7A8;
-/// Encrypted samples of the read-only data as stored in the EXE, one from each twelfth of
-/// the area. The game replaces them while starting.
-const STORED: [(usize, [u32; 4]); 12] = [
-    (0x1436200, [0xF57ECD60, 0x705E36AA, 0x240FE3A1, 0x6DFC4F9A]),
-    (0x149E200, [0x36D4B006, 0x1F6A22CE, 0xBEBEAED3, 0x297DB26F]),
-    (0x14EA200, [0x3EC1F22A, 0x175DDEB2, 0xB7F77E9B, 0xAB4A4518]),
-    (0x14FB200, [0x3EDF376E, 0x2344BEFC, 0xD7A32A7A, 0x39BF5B03]),
-    (0x156F200, [0x4BC12E88, 0xAAE34AB3, 0xDF3860E1, 0x1E137A60]),
-    (0x15A2210, [0x3DB06AB7, 0xD0EB2EA1, 0x501057B1, 0xC19A3E53]),
-    (0x15C0210, [0xA598DF45, 0x9D3846E2, 0x68E35448, 0x66959F81]),
-    (0x162B200, [0x3D15139F, 0x6E1BF0AA, 0xEF976A76, 0x3CADE22D]),
-    (0x166B200, [0xAB5C9A11, 0x9EFBFFA0, 0x2EE1ECA9, 0xDC52349A]),
-    (0x1688200, [0x6EFE7FAB, 0xB2072128, 0x4BED5406, 0x631528BA]),
-    (0x16C0210, [0xA52932A3, 0x6B46A6E9, 0x26E18712, 0x6F106755]),
-    (0x171F200, [0xC6876B2E, 0x6ED3BDDE, 0xAE97CD0C, 0x1525D1AD]),
-];
-/// Enough changed samples to go on if the area then stays still for a while.
-const ENOUGH: usize = 9;
-const STOCK: u32 = 0x3FE3_8E39; // exact bits of 16:9
 
 #[repr(C)] struct Rect { l: i32, t: i32, r: i32, b: i32 }
 
@@ -62,7 +43,6 @@ unsafe extern "system" {
     fn CreateThread(s: *const c_void, z: usize, f: unsafe extern "system" fn(H) -> u32, p: H, c: u32, i: *mut u32) -> H;
     fn DisableThreadLibraryCalls(h: H) -> i32;
     fn ExitThread(c: u32) -> !;
-    fn GetCurrentProcess() -> H;
     fn GetCurrentProcessId() -> u32;
     fn GetModuleFileNameW(h: H, b: *mut u16, n: u32) -> u32;
     fn GetModuleHandleW(n: *const u16) -> H;
@@ -70,15 +50,15 @@ unsafe extern "system" {
     fn GetSystemDirectoryW(b: *mut u16, n: u32) -> u32;
     fn GetTickCount64() -> u64;
     fn LoadLibraryW(n: *const u16) -> H;
-    fn ReadProcessMemory(p: H, a: *const c_void, b: *mut c_void, n: usize, r: *mut usize) -> i32;
     fn Sleep(ms: u32);
-    fn VirtualProtect(a: *mut c_void, n: usize, p: u32, o: *mut u32) -> i32;
     fn WriteFile(h: H, b: *const u8, n: u32, w: *mut u32, o: *mut c_void) -> i32;
 }
 #[link(name = "user32", kind = "raw-dylib")]
 unsafe extern "system" {
     fn EnumWindows(f: unsafe extern "system" fn(H, isize) -> i32, p: isize) -> i32;
+    fn GetAsyncKeyState(k: i32) -> i16;
     fn GetClientRect(h: H, r: *mut Rect) -> i32;
+    fn GetForegroundWindow() -> H;
     fn GetSystemMetrics(i: i32) -> i32;
     fn GetWindowLongW(h: H, i: i32) -> i32;
     fn GetWindowThreadProcessId(h: H, p: *mut u32) -> u32;
@@ -228,94 +208,53 @@ unsafe fn open_log(own: H) {
     }
 }
 
-// ---- Reading memory. ReadProcessMemory on ourselves cannot fault. ---------------------
+// ---- Screen layouts ------------------------------------------------------------------
 
-const CHUNK: usize = 0x1_0000;
-const KEEP: usize = 16;
-static mut BUFFER: [u8; CHUNK + KEEP] = [0; CHUNK + KEEP];
+unsafe fn field(layout: usize, i: usize) -> *mut f32 { (BASE + LAYOUTS + (layout * FIELDS + i) * 4) as *mut f32 }
+unsafe fn get(layout: usize, i: usize) -> f32 { unsafe { read_volatile(field(layout, i)) } }
+fn near(a: f32, b: f32) -> bool { let d = a - b; let m = b * 0.0001; d <= m && d >= -m }
 
-unsafe fn read(rva: usize, out: *mut u8, n: usize) -> bool {
+/// The numbers that differ: (place in the layout, the game's value, the right value).
+/// The game uses 3/4 of the screen width for 640 units. Square units need height / 480.
+fn plan(w: f32, h: f32) -> [(usize, f32, f32); 5] {
+    let (game, right) = (w * 0.75 / 640.0, h / 480.0);
+    [(0, game, right), (4, 1.0 / game, 1.0 / right), (12, w / game, w / right), (20, w / game, w / right),
+     (26, (w - 640.0 * game) / 2.0, (w - 640.0 * right) / 2.0)]
+}
+/// The screen size a layout is made for, if it looks like a layout for a screen wider than 16:9.
+unsafe fn wide(layout: usize) -> Option<(f32, f32)> {
     unsafe {
-        let mut got = 0;
-        ReadProcessMemory(GetCurrentProcess(), (BASE + rva) as H, out as H, n, &mut got) != 0 && got == n
+        let (w, h) = (get(layout, 8), get(layout, 9));
+        if !(w >= 640.0 && w <= 32768.0 && h >= 480.0 && h <= 16384.0) || w / h < 1.8 { return None; }
+        if near(get(layout, 1), h / 480.0) && near(get(layout, 2), w / 640.0) { Some((w, h)) } else { None }
     }
 }
-unsafe fn dword(rva: usize) -> Option<u32> {
-    unsafe { let mut v = 0u32; if read(rva, &mut v as *mut u32 as *mut u8, 4) { Some(v) } else { None } }
-}
-unsafe fn at(i: usize) -> u32 { unsafe { (addr_of!(BUFFER) as *const u8).add(i).cast::<u32>().read_unaligned() } }
-
-/// Calls `f(rva, value, next value)` for every position. Unreadable blocks are skipped and counted.
-unsafe fn walk(area: (usize, usize), step: usize, f: &mut dyn FnMut(usize, u32, u32)) -> usize {
+/// Replaces only numbers that hold exactly the expected value. Returns how many were replaced.
+unsafe fn switch(layout: usize, correct: bool) -> usize {
     unsafe {
-        let (mut p, stop, mut skipped) = (area.0, area.0 + area.1, 0);
-        while p < stop {
-            let body = if stop - p < CHUNK { stop - p } else { CHUNK };
-            let tail = if stop - p - body < KEEP { stop - p - body } else { KEEP };
-            memset(addr_of_mut!(BUFFER) as H, 0, CHUNK + KEEP);
-            if read(p, addr_of_mut!(BUFFER) as *mut u8, body + tail) || (tail > 0 && read(p, addr_of_mut!(BUFFER) as *mut u8, body)) {
-                let mut i = 0;
-                while i < body { f(p + i, at(i), at(i + 4)); i += step; }
-            } else { skipped += 1; }
-            p += body;
+        let Some((w, h)) = wide(layout) else { return 0 };
+        let mut n = 0;
+        for (i, game, right) in plan(w, h) {
+            let (from, to) = if correct { (game, right) } else { (right, game) };
+            if near(get(layout, i), from) { write_volatile(field(layout, i), to); n += 1; }
         }
-        skipped
+        n
     }
 }
-unsafe fn checksum(area: (usize, usize)) -> (u64, usize) {
+unsafe fn show(rva: usize, count: usize) {
     unsafe {
-        let mut h = 0xCBF2_9CE4_8422_2325u64;
-        let skipped = walk(area, 4, &mut |_, v, _| h = (h ^ v as u64).wrapping_mul(0x100_0000_01B3));
-        (h, skipped)
-    }
-}
-
-struct Hits { at: [usize; 16], total: usize }
-unsafe fn find(area: (usize, usize), want: u32) -> Hits {
-    unsafe {
-        let mut h = Hits { at: [0; 16], total: 0 };
-        walk(area, 4, &mut |a, v, _| if v == want { if h.total < 16 { h.at[h.total] = a; } h.total += 1; });
-        h
-    }
-}
-unsafe fn neighbours(rva: usize, before: usize, count: usize) {
-    unsafe {
-        begin(); put(b"    from 0x"); hex((rva - before * 4) as u64, 8); put(b":");
         for i in 0..count {
             put(b" ");
-            match dword(rva - before * 4 + i * 4) {
-                // Small whole numbers are sizes or counts. Everything else is shown as a float.
-                Some(v) if v < 0x1_0000 => num(v as u64),
-                Some(v) => { float(v); }
-                None => put(b"?"),
-            }
+            let v = read_volatile((BASE + rva + i * 4) as *const u32);
+            // Small whole numbers are sizes or counts. Everything else is shown as a float.
+            if v < 0x1_0000 { num(v as u64) } else { float(v) }
         }
-        end();
     }
 }
-unsafe fn report(label: &[u8], area: (usize, usize), want: u32, context: bool) -> Hits {
+unsafe fn describe() {
     unsafe {
-        let h = find(area, want);
-        begin(); put(b"  "); put(label); put(b" found "); num(h.total as u64); put(b":");
-        for i in 0..h.total.min(16) { put(b" 0x"); hex(h.at[i] as u64, 8); }
-        end();
-        if context { for i in 0..h.total.min(8) { neighbours(h.at[i], 8, 20); } }
-        h
-    }
-}
-/// Which instructions read a value, so later builds can tell a live constant from an unused one.
-unsafe fn users(target: usize) -> usize {
-    unsafe {
-        let (mut list, mut total) = ([0usize; 12], 0);
-        let skipped = walk(TEXT, 1, &mut |a, v, _| {
-            let aim = (a as i64 + 4 + v as i32 as i64) as usize;
-            if aim == target || aim + 1 == target { if total < 12 { list[total] = a; } total += 1; }
-        });
-        begin(); put(b"  code references to 0x"); hex(target as u64, 8); put(b": "); num(total as u64);
-        for a in list.iter().take(total.min(12)) { put(b" 0x"); hex(*a as u64, 8); }
-        if skipped > 0 { put(b"  unreadable blocks "); num(skipped as u64); }
-        end();
-        total
+        begin(); put(b"  renderer settings:"); show(VIDCONFIG, 12); end();
+        for k in 0..4 { begin(); put(b"  layout "); num(k as u64); put(b":"); show(LAYOUTS + k * FIELDS * 4, FIELDS); end(); }
     }
 }
 
@@ -340,32 +279,6 @@ unsafe extern "system" fn each_window(h: H, _: isize) -> i32 {
 unsafe fn window() -> View {
     unsafe { SEEN = View { w: 0, h: 0, style: 0 }; EnumWindows(each_window, 0); SEEN }
 }
-/// Finds two neighbouring values in the game's working data and shows what is around them.
-unsafe fn pairs(label: &[u8], a: u32, b: u32, before: usize, count: usize) {
-    unsafe {
-        let mut hits = [0usize; 10]; let mut total = 0;
-        walk(DATA, 4, &mut |p, x, y| if x == a && y == b {
-            if total < 10 { hits[total] = p; } total += 1;
-        });
-        begin(); put(b"  "); put(label); put(b" "); num(total as u64); end();
-        for p in hits.iter().take(total.min(10)) { neighbours(*p, before, count); }
-    }
-}
-/// Where the game keeps its size and ratio while running. Read only.
-unsafe fn describe(v: View) {
-    unsafe {
-        let ratio = v.w as f32 / v.h as f32;
-        // Scene size, display size, three small fields, then window, scene and display ratio.
-        say(b"  renderer settings:");
-        neighbours(VIDCONFIG, 0, 12);
-        pairs(b"size pairs in game data", v.w as u32, v.h as u32, 4, 24);
-        // The HUD layout stores its size as fractions, with its scale 8 values earlier.
-        pairs(b"HUD layouts in game data", (v.w as f32).to_bits(), (v.h as f32).to_bits(), 8, 30);
-        report(b"16:9 in game data", DATA, STOCK, false);
-        if ratio.to_bits() != STOCK { report(b"window ratio in game data", DATA, ratio.to_bits(), false); }
-    }
-}
-
 // ---- Main work -----------------------------------------------------------------------
 
 /// True only when the running program is named iw7_ship.exe.
@@ -390,26 +303,15 @@ unsafe fn supported() -> bool {
         *((nt + 8) as *const u32) == STAMP && *((nt + 80) as *const u32) == IMAGE
     }
 }
-/// How many samples no longer match the EXE on disk.
-unsafe fn unpacked() -> usize {
+/// A key went down since the last look, while the game is in front.
+unsafe fn pressed(key: i32, down: &mut bool) -> bool {
     unsafe {
-        let mut changed = 0;
-        for (rva, stored) in STORED.iter() {
-            let mut now = [0u32; 4];
-            if read(*rva, now.as_mut_ptr() as *mut u8, 16) && now != *stored { changed += 1; }
-        }
-        changed
-    }
-}
-unsafe fn set(rva: usize, bits: u32) -> bool {
-    unsafe {
-        let p = (BASE + rva) as *mut u32;
-        let mut old = 0;
-        if VirtualProtect(p as H, 4, 4, &mut old) == 0 { return false; }
-        write_volatile(p, bits);
-        let mut unused = 0;
-        VirtualProtect(p as H, 4, old, &mut unused);
-        read_volatile(p) == bits
+        let state = GetAsyncKeyState(key) as u16;
+        let new = state & 1 != 0 || (state & 0x8000 != 0 && !*down);
+        *down = state & 0x8000 != 0;
+        let mut pid = 0;
+        if new { GetWindowThreadProcessId(GetForegroundWindow(), &mut pid); }
+        new && pid == GetCurrentProcessId()
     }
 }
 
@@ -418,81 +320,60 @@ unsafe extern "system" fn work(own: H) -> u32 {
         // In any other EXE, only pass dsound.dll calls through.
         if !game() { return 0; }
         open_log(own);
-        let wanted = read_volatile(addr_of!(CONFIG.ratio)).to_bits();
-        begin(); put(b"Infinite Warfare ultrawide, test build 1. Selected ratio "); float(wanted); end();
+        begin(); put(b"Infinite Warfare ultrawide, test build 3. Selected ratio ");
+        float(read_volatile(addr_of!(CONFIG.ratio)).to_bits()); put(b". The size comes from the game itself."); end();
         if !supported() { say(b"This game EXE is a different version. Nothing was changed."); return 0; }
-        say(b"Loaded by the supported game EXE (Steam build 2715288). Waiting for the game to unpack.");
-        // Wait until the samples have changed and the whole area has stopped changing. A few
-        // samples may never change, so most of them are enough after a longer still period.
-        // On a timeout, still write the report but leave the game alone.
-        let mut ready = false;
-        let mut last = (0u64, usize::MAX);
-        let mut since = START;
-        while GetTickCount64() - START < 120_000 {
-            let changed = unpacked();
-            if changed < ENOUGH { Sleep(1); continue; }
-            let next = checksum(RDATA);
-            let now = GetTickCount64();
-            if next.1 != 0 || next != last { last = next; since = now; }
-            else if changed == STORED.len() || now - since >= 500 { ready = true; break; }
-            Sleep(5);
-        }
-        begin(); put(if ready { b"Game data is unpacked. Changed samples " } else { b"Timed out waiting for the game data. Changed samples " });
-        num(unpacked() as u64); put(b" of "); num(STORED.len() as u64); end();
-
-        let main = find(RDATA, STOCK);
-        let mut target = 0;
-        if ready && main.total == 1 {
-            target = main.at[0];
-        } else if ready && main.total > 1 && main.total <= main.at.len() {
-            // Several copies. Use the one the game's code reads, if there is only one such copy.
-            say(b"More than one 16:9 value. Checking which ones the code reads.");
-            let mut used = 0;
-            for a in main.at.iter().take(main.total) { if users(*a) > 0 { used += 1; target = *a; } }
-            if used != 1 { target = 0; }
-        }
-        begin(); put(b"16:9 values found: "); num(main.total as u64);
-        if target != 0 {
-            put(b". Changing the one at 0x"); hex(target as u64, 8); put(b" now."); end();
-            if set(target, wanted) { say(b"Changed and read back correctly."); }
-            else { say(b"The value could not be changed."); target = 0; }
-        } else { put(b". Nothing was changed."); end(); }
-
-        say(b"Values for the next build:");
-        if target != 0 { neighbours(target, 8, 20); users(target); }
-        else { for i in 0..main.total.min(8) { neighbours(main.at[i], 8, 20); users(main.at[i]); } }
-        report(b"16:9 rounded down", RDATA, 0x3FE3_8E38, true);
-        report(b"16:9 rounded up", RDATA, 0x3FE3_8E3A, true);
-        report(b"16:9 double, high half", RDATA, 0x3FFC_71C7, true);
-        report(b"9:16", RDATA, 0x3F10_0000, true);
-        report(b"4:3", RDATA, 0x3FAA_AAAB, true);
-        report(b"16:10", RDATA, 0x3FCC_CCCD, true);
-        report(b"21:9", RDATA, 0x4015_5555, true);
-        report(b"64:27", RDATA, 0x4017_B426, true);
-        report(b"16:9 in stored game data", DATA_STORED, STOCK, true);
-
-        begin(); put(b"Screen as the game sees it "); int(GetSystemMetrics(0) as i64); put(b" x "); int(GetSystemMetrics(1) as i64); end();
-        // Watch for half an hour. Logs each window size once it has settled.
-        let (mut logged, mut pending, mut changes, mut warned) = (SEEN, SEEN, 0, false);
-        for _ in 0..1800 {
-            Sleep(1000);
-            let now = window();
-            if now != pending { pending = now; }
-            else if now != logged && now.w > 64 && now.h > 64 && changes < 12 {
-                logged = now; changes += 1;
-                begin(); put(b"Game window "); int(now.w as i64); put(b" x "); int(now.h as i64);
-                put(b", ratio "); float((now.w as f32 / now.h as f32).to_bits());
-                put(b", style 0x"); hex(now.style as u32 as u64, 8); end();
-                describe(now);
-                say(b"  done");
+        say(b"Loaded by the supported game EXE (Steam build 2715288). Waiting for its screen layouts.");
+        let (mut on, mut down, mut logged, mut pending) = (true, false, SEEN, SEEN);
+        // Corrections: since the start, in this second, in this minute. quick: the game keeps
+        // overwriting them, so look all the time instead of about once a millisecond.
+        let (mut total, mut now, mut minute, mut quick, mut calm) = (0u64, 0u64, 0u64, false, 0);
+        let (mut second, mut keys, mut lines) = (0u64, 0u64, 0);
+        loop {
+            let rounds = if quick { 400 } else { 1 };
+            for _ in 0..rounds {
+                if on {
+                    let before = [get(0, 0), get(1, 0)];
+                    let n = switch(0, true) + switch(1, true);
+                    if n > 0 {
+                        total += 1; now += 1; minute += 1;
+                        if total <= 6 {
+                            begin(); put(b"Corrected "); num(n as u64); put(b" numbers. Horizontal scale was ");
+                            float(before[0].to_bits()); put(b" and "); float(before[1].to_bits()); put(b", now ");
+                            float(get(0, 0).to_bits()); put(b" and "); float(get(1, 0).to_bits()); end();
+                        }
+                    }
+                }
+                if quick { for _ in 0..40 { core::hint::spin_loop(); } }
             }
-            if target != 0 && !warned && dword(target) != Some(wanted) {
-                warned = true;
-                say(b"The game put a different value back.");
+            if !quick { Sleep(1); }
+            let time = GetTickCount64() - START;
+            if time - keys < 40 { continue; }
+            keys = time;
+            if pressed(0x78, &mut down) {
+                on = !on;
+                let n = switch(0, on) + switch(1, on);
+                begin(); put(b"F9 pressed. Correction "); put(if on { b"on" } else { b"off" }); put(b", numbers changed "); num(n as u64); end();
+            }
+            if time / 1000 == second { continue; }
+            second = time / 1000;
+            if now >= 20 && !quick { quick = true; begin(); put(b"The game overwrites its layouts, "); num(now); put(b" times in the last second. Looking all the time now."); end(); }
+            if quick { calm = if now < 20 { calm + 1 } else { 0 }; if calm >= 5 { quick = false; calm = 0; say(b"The game stopped overwriting its layouts."); } }
+            now = 0;
+            if second % 60 == 0 && second <= 14400 {
+                begin(); put(b"Still running. Correction "); put(if on { b"on" } else { b"off" }); put(b", corrected in the last minute "); num(minute);
+                put(b", in total "); num(total); put(b", horizontal scale "); float(get(0, 0).to_bits()); put(b" and "); float(get(1, 0).to_bits()); end();
+                minute = 0;
+            }
+            let seen = window();
+            if seen != pending { pending = seen; }
+            else if seen != logged && seen.w > 64 && seen.h > 64 && lines < 12 {
+                logged = seen; lines += 1;
+                begin(); put(b"Game window "); int(seen.w as i64); put(b" x "); int(seen.h as i64); put(b", style 0x"); hex(seen.style as u32 as u64, 8);
+                put(b", screen as the game sees it "); int(GetSystemMetrics(0) as i64); put(b" x "); int(GetSystemMetrics(1) as i64); end();
+                describe();
             }
         }
-        say(b"Finished watching.");
-        0
     }
 }
 
