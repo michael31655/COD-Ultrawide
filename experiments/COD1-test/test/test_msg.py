@@ -80,7 +80,7 @@ LONG = "All right, listen up. Private Martin, you're on the obstacle course and 
 CUT = ["weapons training today.", "All right, listen up. Private Martin, you're on the obstacle course and doing"]
 LONG2 = "The number of rounds in your weapon and the number of rounds you are carrying are displayed in the lower right corner of your HUD. Keep tabs on it, soldier!"
 CUT2 = ["are displayed in the lower right corner of your HUD. Keep tabs on it, soldier!", "The number of rounds in your weapon and the number of rounds you are carrying"]
-for w, h, base in ((5120, 1440, None), (3840, 1080, None), (7680, 2160, None), (3440, 1440, None), (2560, 1080, None), (5120, 1440, 0x20000000)):
+for w, h, base in ((5120, 1440, None), (3840, 1080, None), (7680, 2160, None), (3440, 1440, None), (2560, 1080, None), (2560, 720, None), (5120, 1440, 0x20000000)):
     tag = '%dx%d%s' % (w, h, ' moved' if base else '')
     def new(): return Game(w, h, base=base)
     # the three kinds, with the line breaks seen in screenshots of the unchanged drawing

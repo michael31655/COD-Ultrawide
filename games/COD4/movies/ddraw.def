@@ -1,0 +1,25 @@
+LIBRARY ddraw.dll
+EXPORTS
+    AcquireDDThreadLock=pass_AcquireDDThreadLock @1
+    CompleteCreateSysmemSurface=pass_CompleteCreateSysmemSurface @2
+    D3DParseUnknownCommand=pass_D3DParseUnknownCommand @3
+    DDGetAttachedSurfaceLcl=pass_DDGetAttachedSurfaceLcl @4
+    DDInternalLock=pass_DDInternalLock @5
+    DDInternalUnlock=pass_DDInternalUnlock @6
+    DSoundHelp=pass_DSoundHelp @7
+    DirectDrawCreate=pass_DirectDrawCreate @8
+    DirectDrawCreateClipper=pass_DirectDrawCreateClipper @9
+    DirectDrawCreateEx=pass_DirectDrawCreateEx @10
+    DirectDrawEnumerateA=pass_DirectDrawEnumerateA @11
+    DirectDrawEnumerateExA=pass_DirectDrawEnumerateExA @12
+    DirectDrawEnumerateExW=pass_DirectDrawEnumerateExW @13
+    DirectDrawEnumerateW=pass_DirectDrawEnumerateW @14
+    DllCanUnloadNow=pass_DllCanUnloadNow @15
+    DllGetClassObject=pass_DllGetClassObject @16
+    GetDDSurfaceLocal=pass_GetDDSurfaceLocal @17
+    GetOLEThunkData=pass_GetOLEThunkData @18
+    GetSurfaceFromDC=pass_GetSurfaceFromDC @19
+    RegisterSpecialCase=pass_RegisterSpecialCase @20
+    ReleaseDDThreadLock=pass_ReleaseDDThreadLock @21
+    SetAppCompatData=pass_SetAppCompatData @22
+    CodUltrawide @100 NONAME DATA

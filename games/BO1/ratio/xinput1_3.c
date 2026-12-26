@@ -1,12 +1,12 @@
-/* Black Ops (2010) campaign ultrawide mod file. The log and version details still say "test
-   build" because the released DLL is exactly the file the player tested in game.
+/* Black Ops (2010) campaign ultrawide mod file.
    Built as a 32-bit XINPUT1_3.dll and placed beside BlackOps.exe by the patcher. The game
    loads this name itself. Every XInput call is passed on to Windows, so controllers keep
    working. d3d9.dll and dxgi.dll stay free for ReShade.
 
-   Only stored numbers are changed: the 16:9 ratio, and the edges the game keeps for placing
-   HUD items. The EXE is not edited and no game code is changed, in the file or in memory. */
+   Only stored values are changed: the 16:9 ratio, the edges the game keeps for placing HUD
+   items, and the layout of the "Press Any Key" screen. The EXE is not edited and no game code is changed, in the file or in memory. */
 #include <windows.h>
+#include <stddef.h>
 
 /* The installer finds this tag and stores the selected ratio directly after it. */
 __declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawide =
@@ -22,6 +22,9 @@ __declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawid
 #define READY  ((volatile LONG *)0x2B10C98)  /* not zero while the renderer is running */
 #define HUD    ((volatile float *)0xC78DA0)  /* placement record for HUD items and menus */
 #define FULL   ((volatile float *)0xC78E18)  /* same record for full-screen drawing, never changed here */
+#ifndef MENUS
+#define MENUS  ((BYTE *)0xC84B8C)  /* the loaded menus, 850 places of 400 bytes */
+#endif
 
 /* Fields of a placement record, as indexes into its 30 floats. */
 enum { INV_X = 4, INV_Y = 5, VIRTUAL_A = 6, VIRTUAL_B = 10, VIEW = 16, REAL_A = 20, REAL_B = 24, FIELDS = 30 };
@@ -114,11 +117,81 @@ static void adjust_hud(const char *caller)
     }
 }
 
+/* ---- "Press Any Key" screen ---- */
+
+typedef struct
+{
+    const char *name;
+    float rect[4]; LONG align[2];
+    float client[4]; LONG client_align[2];
+    DWORD unused;
+    LONG style;       /* 1 filled, 3 picture */
+    DWORD unused2;
+    float back[4];
+    DWORD unused3[3];
+    float fore[4];
+    DWORD unused4[13];
+    void *picture;    /* at 0xA0 */
+    DWORD unused5[3];
+    LONG items;       /* 0xB0, menus only */
+    DWORD unused6[5];
+    void *motion;     /* 0xC8, items only: slides the fog sideways */
+} Window;
+typedef char window_layout[offsetof(Window, style) == 0x38 && offsetof(Window, fore) == 0x5C && offsetof(Window, picture) == 0xA0 && offsetof(Window, items) == 0xB0 && offsetof(Window, motion) == 0xC8 ? 1 : -1];
+
+static BOOL copy(const void *from, void *to, DWORD size)
+{
+    SIZE_T done;
+    return from && ReadProcessMemory(GetCurrentProcess(), from, to, size, &done) && done == size;
+}
+
+static BOOL is_rect(const float *r, float x, float y, float w, float h) { return r[0] == x && r[1] == y && r[2] == w && r[3] == h; }
+
+/* The menu "main_lockout" stretches its picture over the whole screen, with fog sliding over it.
+   The fog item becomes the picture, in 16:9 and drawn first, and the menu itself becomes a
+   plain black screen, as many of the game's own menus are. So the fog is gone. Nothing is
+   written unless the menu and all four of its items are exactly the expected ones. */
+static void fix_start_screen(void)
+{
+    int i, k;
+    float width = 640.0f * (16.0f / 9.0f) / CodUltrawide.ratio;
+    for (i = 0; i < 850; i++)
+    {
+        Window *menu = (Window *)(MENUS + i * 400), item;
+        char name[13];
+        Window *list[4], *fog;
+        if (menu->style != 1 || menu->items != 4 || !menu->picture || menu->align[0] != 4 || menu->align[1] != 4 ||
+            !is_rect(menu->rect, 0, 0, 640, 480)) continue;
+        if (!copy(menu->name, name, sizeof name) || name[12] || lstrcmpA(name, "main_lockout")) continue;
+        if (!copy(*(void **)((BYTE *)menu + 0x188), list, sizeof list)) continue;
+        for (k = 0; k < 4; k++)
+        {
+            if (!copy(list[k], &item, sizeof item)) break;
+            if (k == 0 && !(item.style == 3 && is_rect(item.rect, -192, -40, 384, 96))) break;
+            if (k == 1 && !is_rect(item.rect, -320, -22, 640, 22)) break;
+            if (k == 2 && !(item.style == 3 && item.align[0] == 4 && item.motion && is_rect(item.rect, -107, 0, 1708, 480))) break;
+            if (k == 3 && !is_rect(item.rect, -60, 100, 120, 20)) break;
+        }
+        if (k < 4) continue;
+        fog = list[2];
+        fog->motion = 0;
+        fog->rect[0] = fog->client[0] = (640.0f - width) / 2;
+        fog->rect[2] = fog->client[2] = width;
+        for (k = 0; k < 4; k++) fog->fore[k] = 1;
+        fog->picture = menu->picture;
+        menu->picture = 0;
+        (*(Window ***)((BYTE *)menu + 0x188))[2] = list[0];
+        (*(Window ***)((BYTE *)menu + 0x188))[0] = fog;
+        if (lines < 200) { lines++; say("Start screen set to 16:9, x %d, width %d of 640.", (int)fog->rect[0], (int)width); }
+    }
+}
+
 /* The game asks for the controller state once a frame on its main thread, connected or not. */
 DWORD WINAPI XInputGetState(DWORD index, void *state)
 {
     if (!frames) { frames = 1; say("First controller check by the game."); }
     adjust_hud("frame");
+    if (active && *READY) fix_start_screen(); /* here only, on the thread that draws the menus */
     return pass_get_state(index, state);
 }
 
@@ -182,7 +255,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *process_exit)
         DisableThreadLibraryCalls(self);
         if (!supported()) return TRUE; /* only pass calls on, without a log */
         open_log();
-        say("Black Ops ultrawide, DLL test build 1. Ratio x 1000 = %d", (int)(CodUltrawide.ratio * 1000.0f));
+        say("Black Ops ultrawide, version 1.1. Ratio x 1000 = %d", (int)(CodUltrawide.ratio * 1000.0f));
         if (*RATIO != STOCK)
             say("BlackOps.exe is already edited (0x%08lX). Nothing was changed. Reopen the installer.", *RATIO);
         else if (!set_ratio(wanted))

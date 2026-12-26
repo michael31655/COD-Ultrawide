@@ -1,5 +1,7 @@
 # Modern Warfare 2 (2009) campaign handoff
 
+**Released in 0.5.1, not yet seen in the game:** movies in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+
 **Confirmed working in game. The player completed the full campaign with the patch installed and no issues (reported December 24, 2026). The resolution and preset were not specified.**
 
 [Game profile](../games/MW2/MW2-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)

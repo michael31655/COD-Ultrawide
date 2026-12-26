@@ -3,7 +3,7 @@
 import math, os, sys
 from emu import *
 stock, built = sys.argv[1:3]; fonts = sys.argv[3] if len(sys.argv) > 3 else None
-SIZES = [(640, 480), (1280, 1024), (1920, 1080), (2560, 1080), (3440, 1440), (3840, 1600), (5120, 1600), (5120, 1440)]
+SIZES = [(640, 480), (1280, 1024), (1920, 1080), (2560, 1080), (3440, 1440), (3840, 1600), (5120, 1600), (5120, 1440), (3840, 1080), (7680, 2160), (2560, 720)]
 n = bad = 0
 def check(what, ok, extra=''):
     global n, bad; n += 1
@@ -71,5 +71,5 @@ for base in (None, 0x20000000):
     # tile border stays in real pixels
     q = run(p, 0x30012830 if 0 else p.sym['tile_pic'], 0.0, 10.0, 100.0, 50.0, 0.0, 0.0, 1.0, 1.0, 5)[0]; check(tag + ' border', near(q[0][1], [0, 10, 100, 50]))
     if not wide:
-        for f in (0x30012200, 0x30011c40): check(tag + ' 4:3 identical to stock', run(p, f, 10.0, 20.0, 30.0, 40.0, 7)[0] == run(o, f, 10.0, 20.0, 30.0, 40.0, 7)[0])
+        for f, k in ((0x30012200, 7), (0x30011c40, 0)): check(tag + ' 4:3 identical to stock', run(p, f, 10.0, 20.0, 30.0, 40.0, k)[0] == run(o, f, 10.0, 20.0, 30.0, 40.0, k)[0])
 print(n, 'checks,', bad, 'failed'); sys.exit(bad > 0)

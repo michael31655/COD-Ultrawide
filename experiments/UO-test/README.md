@@ -1,4 +1,12 @@
-# Call of Duty: United Offensive ultrawide: test build 5
+# Call of Duty: United Offensive ultrawide: build 8
+
+**Build 8 shows the main menu background and the loading pictures in their original 4:3 shape. The player confirmed the main menu and loading screens in game at 5120 x 1440 on December 26, 2026.** Build 7 still stretched them over the whole screen. See [Full width pictures](#full-width-pictures).
+
+**Not reported yet for build 8:** whether the mouse hits the menu buttons where they are drawn, the pictures before the first mission of a campaign, and the screens after dying and after a mission. All should have their normal shape with black at both sides.
+
+**Build 7 is confirmed in game at 5120 x 1440 (2026-12-26): the intro movies are visible, in 4:3 with black sides.** At any size wider than 4:3 the original game paints the screen black over its own movies, so only their sound is left. See [Movies](#movies). The log lists each movie, whether it was seen, and whether a key or button was pressed. In that run the player skipped them, so no movie was watched to its end.
+
+**Build 6 changed only the installer and was never used on the game.** A screen with a wide size that is not in the list now gets its own line, marked "this screen". It has to be wider than 16:9 and at most 32:9.
 
 **Build 5 is confirmed in game: saving by hand works in both games at 5120 x 1440 (2026-12-25), here in the large mission Bastogne that crashed before.** Build 4 crashed after every save by hand in both games: a new memory check of the mod used the wrong engine request (9, which writes through a pointer, instead of 10, which reads a setting). The saved games were complete. Steam version, campaign only. Build 3 ran at 5120 x 1440 on December 25, 2026: the player reports that it looks correct, but the game stopped with a memory error on a save by hand. Build 1 was never installed: in the December 25, 2026 test the player looked for 5120 x 1440 in the unmodified game's menu, did not find it, and stopped there. Since build 2 the mod sets the resolution itself and adds it to that menu. Build 3 also gives messages and subtitles their normal shape and the crosshair its original size.
 
@@ -37,21 +45,23 @@ If the game has never been started, there is no settings file yet. The mod then 
 | Extra DLL beside the EXE | Works: CoDUO-YAP (GPL-3.0) does it, and can also reach movies and subtitles. But an extra DLL can also load into the other games in this folder, and it changes the EXE in memory |
 | Edit `CoDUOSP.exe` | Ruled out. It is packed (PECompact 2) and its loader checks Steam ownership |
 
-Known limits of this way: messages that the EXE writes by itself, without the game DLL, may stay stretched. Menu and loading backgrounds stay stretched. Movies are not changed.
+Known limits of this way: messages that the EXE writes by itself, without the game DLL, may stay stretched.
 
 Sources: [custom size and lost edges in both games](https://steamcommunity.com/app/2620/discussions/0/3426690829907295534), [settings and native resolution](https://steamcommunity.com/app/2620/discussions/0/2989789048625763846), [settings file names, menu showing a wrong size](https://csenger41.blogspot.com/2016/08), [CoDUO-YAP](https://github.com/Clippy95/CoDUO-YAP), [its report of crashes on Foy and Train Bridge](https://github.com/Clippy95/CoDUO-YAP/issues/35), [freezes cured by lowering World Dynamic Light Quality](https://steamcommunity.com/app/2640/discussions/0/4811511685067295205). Only facts were used, no code.
 
 ## Checked, on copies only
 
-- 7510 drawing checks, 0 failed: the changed DLLs in an emulator at nine screen sizes, against the original at 4:3.
-- 496 checks of messages, subtitles and the save picture, with the game DLL's own save command, 0 failed: place, size, line breaks, colors, times, fading, several at once, texts left to the engine.
+- 8261 drawing checks, 0 failed: the changed DLLs in an emulator at ten screen sizes, against the original at 4:3.
+- 558 checks of messages, subtitles and the save picture, with the game DLL's own save command, 0 failed: place, size, line breaks, colors, times, fading, several at once, texts left to the engine.
 - 58 checks of the start-up code with a stand-in for Windows, 0 failed: 125% and 100% scaling, missing settings, a mode picked by the player, borderless, never more than one restart.
 - 89 checks in a small 32-bit test program, 0 failed: Windows loads both DLLs, the game's real Video Mode list gets the new entry, clicking through it works, and the log is written.
-- 103 installer checks, 0 failed: every size, undo, binds changed in between, missing, read-only and locked settings, other compatibility flags, updating and removing builds 1, 3 and 4, window texts. The Windows setting itself was simulated.
-- 72 checks with the original game's installer in the same folder, 0 failed: every order of installing and removing, also over builds 1, 3 and 4 of either game. Multiplayer files stayed the same.
+- 12314 checks of full width pictures, 0 failed, also with the DLLs moved: eleven screen sizes, five heights, colors and fading, fills, small pictures, numbers given out again, the loading picture through the menu DLL's own function.
+- 580 checks of movies, 0 failed, with a model of the engine: ten wide sizes and four others, order of drawing, shape, sides, the log, answers as in the original DLL.
+- 112 installer checks, 0 failed: every size, five screens with other sizes, four that are not supported, undo, binds changed in between, missing, read-only and locked settings, other compatibility flags, updating and removing builds 3 and 5, window texts. The Windows setting itself was simulated.
+- 72 checks with the original game's installer in the same folder, 0 failed: every order of installing and removing, also over build 5 of either game. Multiplayer files stayed the same.
 - Seven deliberate mistakes in build 2's menu, log and start-up code: all caught.
 
-`test\` holds the scripts: `test_draw.py`, `test_msg.py` and `test_window.py` (Python with `unicorn`), `load.ps1`, `installer.ps1`, `shared-folder.ps1`.
+`test\` holds the scripts: `test_draw.py`, `test_msg.py`, `test_window.py` and `test_movie.py` (Python with `unicorn`), `load.ps1`, `installer.ps1`, `shared-folder.ps1`.
 
 ## Only the game can show
 
@@ -77,6 +87,25 @@ By the mission sizes in the game's `hunkusage.dat`, 5120 x 1440 is too much for 
 - **Crosshair:** the game draws it at a fixed size in pixels, so it gets tiny at high resolutions. It now looks as large as at 1024 x 768: twice the pixels at 1440 lines. The gaps, which show the spread, are not changed.
 - Fades and full-screen pictures cover the whole screen. At 4:3 or narrower nothing changes.
 
+## Movies
+
+The movies are 512 x 512 squares made for a 4:3 screen: 1920 x 1440 on a 5120 x 1440 screen, with 1600 of black on each side.
+
+- **Why they were black:** on a screen wider than 4:3 the engine first fills the screen with black, unless a mission is running. It hands that over as an ordinary picture, which waits until a picture with another image comes. A movie is drawn at once, so the waiting black lands on top of it. This happens without the mod too, as soon as such a size is set. Two other projects describe the same fault: [Pavlov Fix](https://github.com/TGP482/CallofDuty-PavlovFix) (MIT) and [CoDUO-YAP](https://github.com/Clippy95/CoDUO-YAP) (GPL-3.0). Facts only, no code taken.
+- **Fix (`mod/movie.c`):** right after the black, the engine asks the menu DLL whether a menu covers the screen (`vmMain` command 6). At that moment the DLL now draws one picture without any size from another image, which sends the black off first. It also gives the movie the 4:3 place (request 0x50).
+- **Movies cut short:** the engine does not clear how far the last movie had come. On a fast PC the next one in the older `.roq` format then rushes to that point, so a short one ends at once. The number is set to 0 when a movie starts. This is written in the engine's data at `0x00877558` + `0x14C`, and only while the name of a movie stands at that address. The movies of United Offensive itself are `.bik` files and do not need it. They also ignore the volume setting, which is not changed.
+- **Movies shown by a menu** (requests 0x4F and 0x50) get the same shape and black sides.
+- **Confirmed in game on December 26, 2026:** the log shows the movies on the screen and pure black at both sides. The player skipped them with a key or button, which also explains why the movies ended early in older runs. Not seen yet: a movie running to its end.
+
+## Full width pictures
+
+The menu backgrounds, loading pictures, mission briefings and the screens after a mission are made for a full 4:3 screen, 640 x 480 in the game's own units. The game stretches everything it draws to the screen's width. Smaller things were already corrected. Pictures over the full width were left stretched, because plain fades have to cover the whole screen.
+
+- **Fix (`mod/image.c`):** both DLLs ask the engine for a picture by its name before they draw it. The mod remembers which numbers belong to which names. In the menu DLL every full width picture keeps 4:3, except the plain ones: `white`, `black`, `fadebox` and `BLACKGRAD`. In the game DLL only pictures from `levelshots/` do, which are the briefings. Scopes and other overlays are left alone.
+- **Black sides:** drawn beside each picture at the same height. Beside a briefing picture they fade together with it.
+- **Mouse and buttons** already used the same 4:3 area since build 2, so they need no change.
+- Filling a 32:9 screen without stretching would cut off almost two thirds of the picture's height, so that is not done.
+
 ## Technical notes
 
 `uo_cgamex86.dll` SHA-256 `38F65A0D...`, base `0x30000000`; `uo_uix86.dll` `DD1C3632...`, base `0x40000000`.
@@ -91,8 +120,8 @@ By the mission sizes in the game's `hunkusage.dat`, 5120 x 1440 is too much for 
 - Start of the menu DLL, right after request 0x33: `window.c` writes the log, turns scaling off if the Windows setting is missing, removes the window frame if wanted, and restores the size once if the settings file did not have it. The chosen size is stored behind the mark `COD-ULTRAWIDE-S`.
 - "Reset system to defaults" in the game's options runs `setRecommended` in the EXE and may change the mode. Pick the size again under Video Mode, or click **Set size again** in the installer.
 
-`mod\*.patch` hold only our code, offsets and new values. Rebuild: `build.ps1 -Stock <folder with the two original DLLs>`. Shared with the test build of the original game: `text.c`, `msg.c`, `cross.c`, `shot.c`, `uilog.c`, `window.c`, `Settings.cs`.
+`mod\*.patch` hold only our code, offsets and new values. Rebuild: `build.ps1 -Stock <folder with the two original DLLs>`. Shared with the test build of the original game: `text.c`, `msg.c`, `cross.c`, `shot.c`, `uilog.c`, `window.c`, `movie.c`, `image.c`, `Settings.cs`.
 
 ## Cutscene notes (not part of this build)
 
-In-engine scenes get the wider view too; things parked just outside the 4:3 picture may become visible. Movies go through separate requests that are passed on unchanged. Players report that they can stay black at custom sizes.
+In-engine scenes get the wider view too; things parked just outside the 4:3 picture may become visible. Movies are part of build 7, see above.

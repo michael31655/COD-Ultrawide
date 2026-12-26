@@ -3,6 +3,7 @@
    replaces it. K is how much wider than 4:3 the screen is. At 4:3 or narrower nothing changes.
    Built twice by build.py: -DCG for uo_cgamex86.dll, -DUI for uo_uix86.dll. The h_ symbols are
    addresses inside the game DLL, supplied by build.py. No imports and no CRT. */
+#include "image.h"
 #ifdef UI
 #include "ui.h"
 #else
@@ -31,6 +32,14 @@ enum { CONFIG = 0x50, COLOR = 0x4a, PIC = 0x4b, GRADIENT = 0x4c, TURNED = 0x4d, 
 #else
 enum { CONFIG = 0x33, COLOR = 0x22, PIC = 0x23, TEXT = 0x39, CURSOR = 0x3a, WIDTH = 0x37, FONT = 0x36, SHADER = 0x1a };
 #endif
+#ifdef CG
+extern int h_white; /* the solid color image */
+enum { MENU = 0 };
+#define WHITE h_white
+#else
+enum { MENU = 1 };
+#define WHITE h_white_image
+#endif
 
 typedef union { int i; float f; void *p; } Arg;
 
@@ -49,7 +58,6 @@ extern float h_scale_x;             /* pixels per 640-unit, horizontally */
 extern char *h_weapon, **h_weapons; /* the weapon in hand, all weapons */
 extern unsigned char h_entities[];  /* the byte at 3 of each entry is its weapon */
 extern int h_mounted;               /* the entry of the mounted gun in use */
-extern int h_white;                 /* the solid color image */
 extern char h_view[];               /* the player's view, also used for the sky */
 extern void h_crosshair(void), h_weapon_select(void);
 extern int h_objectives(void);
@@ -122,7 +130,7 @@ void w_owner_draw(int x, int y, int w, int h, int tx, int ty, int id, int a, int
 static void place(Arg *a) /* a[1] = left, a[3] = width, in pixels of the stretched picture */
 {
     float x = a[1].f, w = a[3].f;
-    if (x <= .5f && x + w >= g_w - .5f) return; /* fades, menu backgrounds and the like still cover the screen */
+    if (x <= .5f && x + w >= g_w - .5f) return; /* fades and the like still cover the screen */
     a[1].f = g_w / 2 + (x - g_w / 2) / g_k + g_shift;
     /* Thin frame lines stay at least one pixel wide. */
     if (w > 1) a[3].f = w / g_k > 1 ? w / g_k : 1;
@@ -142,6 +150,13 @@ int hook_c(Arg *a)
         window_start((int)g_w, (int)g_h);
 #endif
         return 1;
+    case SHADER:
+        g_ret = g_sys(SHADER, a[1].p, a[2].i);
+        image_name(a[1].p, g_ret, MENU);
+        return 1;
+    case COLOR:
+        image_color(a[1].p);
+        return 0;
     case FONT:
         g_ret = g_sys(FONT, a[1].p, a[2].i, a[3].p, a[4].i);
         text_font(a[1].p, a[2].i, a[3].p);
@@ -149,6 +164,8 @@ int hook_c(Arg *a)
     }
 #ifdef UI
     if (a[0].i == PIC) window_later();
+    if (g_k > 1.001f && a[0].i == UI_MOVIE_PLACE) { g_ret = movie_place(a[1].i, a[2].i, a[3].i, a[4].i, a[5].i); return 1; }
+    if (g_k > 1.001f && a[0].i == UI_MOVIE_DRAW) { g_ret = movie_draw(a[1].i); return 1; }
 #endif
 #ifdef CG
     if (a[0].i == COMMAND && shot_skip(a[2].p)) { g_ret = 0; return 1; }
@@ -172,9 +189,11 @@ int hook_c(Arg *a)
 #endif
     case TEXT:
         g_ret = 0;
+        image_color(0); /* text always ends with the engine's white */
         return text_draw(a[1].f, a[2].f, a[3].i, a[4].f, a[5].p, a[6].p, a[7].f, a[8].i, a[9].i);
     case CURSOR:
         g_ret = 0;
+        image_color(0);
         return text_draw_cursor(a[1].f, a[2].f, a[3].i, a[4].f, a[5].p, a[6].p, a[7].i, a[8].i, a[9].i, a[10].i, 1);
     case PIC:
 #ifdef CG
@@ -190,6 +209,11 @@ int hook_c(Arg *a)
         if (raw) n[1].f += side;
         else
 #endif
+        if (a[0].i == PIC && a[1].f <= .5f && a[1].f + a[3].f >= g_w - .5f && image_fits(a[9].i, WHITE, MENU)) {
+            image_sides(a[2].i, a[4].i, WHITE, PIC, COLOR, MENU);
+            n[1].f = side;
+            n[3].f = g_w / g_k;
+        } else
         place(n);
         g_ret = g_sys(n[0].i, n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10], n[11]);
         return 1;

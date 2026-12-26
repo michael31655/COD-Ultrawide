@@ -6,7 +6,7 @@ import hashlib, os, struct, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = {
     'uo_cgamex86.dll': dict(
-        define='CG', sources=('hook', 'text', 'msg', 'cross', 'shot'), size=520192, sha='38F65A0DFB63B69B2029524C8A7445256BF6281BD338213C4CEDFF17B30E4E9B',
+        define='CG', sources=('hook', 'text', 'image', 'msg', 'cross', 'shot'), size=520192, sha='38F65A0DFB63B69B2029524C8A7445256BF6281BD338213C4CEDFF17B30E4E9B',
         entry=0x30029EE0, sysptr=0x3006E980,
         symbols=dict(h_scale_x=0x3024B740, h_white=0x3024E4B0, h_weapon=0x30275DF0, h_weapons=0x3013D478, h_entities=0x3027B740, h_mounted=0x3026DF88, game_scope=0x300110B0, h_view=0x30275EB0, h_crosshair=0x300117D0,
                      h_weapon_select=0x300339A0, h_objectives=0x30026FF0, h_owner_draw=0x30025690),
@@ -15,10 +15,10 @@ FILES = {
         # A stored absolute address: same place, new target. Its relocation still applies.
         pointers={0x30022152: ('h_owner_draw', 'w_owner_draw')}),
     'uo_uix86.dll': dict(
-        define='UI', sources=('hook', 'text', 'uilog', 'window'), size=258048, sha='DD1C36329C30A89BAEA4C119A8F19F0D58D52FDC81BC45DF2B429D5530959513',
+        define='UI', sources=('hook', 'text', 'image', 'uilog', 'window', 'movie'), size=258048, sha='DD1C36329C30A89BAEA4C119A8F19F0D58D52FDC81BC45DF2B429D5530959513',
         entry=0x40018560, sysptr=0x4003AA58, calls={},
-        symbols=dict(h_float_list=0x40016DE0, h_GetModuleHandleA=0x4002B058, h_GetProcAddress=0x4002B054),
-        pointers={0x4003A828: ('h_float_list', 'float_list')}),  # the menu keyword table
+        symbols=dict(h_float_list=0x40016DE0, h_GetModuleHandleA=0x4002B058, h_GetProcAddress=0x4002B054, h_white_image=0x4020508C, h_other_image=0x40204FCC, h_full_screen=0x4000CF80, h_full_case=0x40007CF6, h_set_menu=0x40007CFB),
+        pointers={0x4003A828: ('h_float_list', 'float_list'), 0x40007D6C: ('h_full_case', 'full_screen'), 0x40007D70: ('h_set_menu', 'set_menu')}),  # the menu keyword table
 }
 u16 = lambda b, a: struct.unpack_from('<H', b, a)[0]
 u32 = lambda b, a: struct.unpack_from('<I', b, a)[0]

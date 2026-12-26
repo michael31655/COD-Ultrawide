@@ -69,7 +69,7 @@ def state(d, spread, scope, kind, fovx):
 def larger(h, *sizes):         # crosshair pictures look as they did at 1024x768; near a whole number, exactly that
     s = h / 768; s = round(s) if abs(s - round(s)) < .2 else s
     return [int(v * max(s, 1) + .5) for v in sizes]
-for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080), (1720, 720)):
+for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080), (7680, 2160), (2560, 720), (1720, 720)):
   for base in (None, 0x20000000):
     tag = '%dx%d%s' % (w, h, ' moved' if base else ''); w43 = h * 4 // 3; pad = (w - w43) / 2; k = w / w43
     P = Game(PC, SC, w, h, base=base); O = Game(OC, None, w43, h)
@@ -141,7 +141,8 @@ for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080
     # menus through the menu DLL's own drawing functions
     U.wf(U.a(0x401c045c), h / 480, w / 640)
     for r in ((0, 0, 640, 320), (0, 320, 640, 160)):
-        e = U.go(U.a(0x40018370), r[0] * w / 640, r[1] * h / 480, r[2] * w / 640, r[3] * h / 480, 0., 0., 1., 1., 9); check(tag + ' menu background', near(e[0][1][:4], [0, r[1] * h / 480, w, r[3] * h / 480]), e)
+        e = U.go(U.a(0x40018370), r[0] * w / 640, r[1] * h / 480, r[2] * w / 640, r[3] * h / 480, 0., 0., 1., 1., 9); u = h / 480
+        want = [[0, r[1] * u, pad, r[3] * u], [w - pad, r[1] * u, pad, r[3] * u], [pad, r[1] * u, w - 2 * pad, r[3] * u]]; e = [i for i in e if i[0] == 'pic']; check(tag + ' menu background', len(e) == 3 and all(near(a[1][:4], b) for a, b in zip(e, want)), e)
     e = U.go(U.a(0x40018370), 100. * w / 640, 50. * h / 480, 200. * w / 640, 20. * h / 480, 0., 0., 1., 1., 9); check(tag + ' menu picture', near(e[0][1][:4], [pad + 100 * h / 480, 50 * h / 480, 200 * h / 480, 20 * h / 480]), e)
 # not wider than 4:3: both DLLs must send exactly what stock sends
 for w, h in ((640, 480), (1280, 1024), (1600, 1200)):

@@ -4,7 +4,7 @@
 param([Parameter(Mandatory)][string]$Stock, [Parameter(Mandatory)][string]$Work, [Parameter(Mandatory)][string]$Build1)
 $ErrorActionPreference = 'Stop'
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory $Work | Out-Null
-Copy-Item "$PSScriptRoot\..\bin\COD1-test-installer.exe" $Work
+Copy-Item "$PSScriptRoot\..\bin\COD1-Ultrawide-patcher.exe" $Work
 $C = 'cgamex86.dll'; $U = 'uix86.dll'
 $others = 'CoDSP.exe','gamex86.dll','uo_cgamex86.dll','uo_uix86.dll'   # stand-ins, to see that nothing else changes
 foreach ($n in $others) { Set-Content "$Work\$n" "stand-in $n" }
@@ -13,7 +13,8 @@ foreach ($n in 'Main\config_mp.cfg','uo\uoconfig.cfg') { Set-Content "$Work\$n" 
 $latin = [Text.Encoding]::GetEncoding(28591); $cfgFile = "$Work\Main\config.cfg"; $cfg = [IO.File]::ReadAllText("$Build1\config.cfg", $latin); $record = 'COD-Ultrawide-COD1.settings'
 $sc = [IO.File]::ReadAllBytes("$Stock\$C"); $su = [IO.File]::ReadAllBytes("$Stock\$U")
 $flags = [Reflection.BindingFlags]'NonPublic,Static,Public'; $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
-$asm = [Reflection.Assembly]::LoadFile("$Work\COD1-test-installer.exe"); $G = $asm.GetType('Game'); $W = $asm.GetType('MenuWindow')
+$asm = [Reflection.Assembly]::LoadFile("$Work\COD1-Ultrawide-patcher.exe"); $G = $asm.GetType('Game'); $W = $asm.GetType('MenuWindow')
+$script:desk = [int[]]@(5120, 1440); $G.GetField('Screen', $flags).SetValue($null, [Func[int[]]] { ,[int[]]$script:desk })
 function Call($m, $a = @()) { try { $G.GetMethod($m, $flags).Invoke($null, $a) } catch { 'ERR ' + $_.Exception.GetBaseException().Message } }
 function Prop($p) { $G.GetProperty($p, $flags).GetValue($null) }
 function Hash($f) { if (Test-Path -LiteralPath "$Work\$f") { (Get-FileHash -LiteralPath "$Work\$f").Hash } else { 'none' } }
@@ -124,6 +125,20 @@ Reset; $script:layer = '~ RUNASADMIN HIGHDPIAWARE'; Call Change @([int]-1, [int]
 Reset; $script:layer = '~ WIN7RTM DPIUNAWARE'; Call Change @([int]-1, [int]$last, $false) | Out-Null; $a = $script:layer; Call Change @([int]$last, [int]-1, $false) | Out-Null; Check "other flags are kept [$a]" ($a -eq '~ WIN7RTM HIGHDPIAWARE' -and $script:layer -eq '~ WIN7RTM DPIUNAWARE')
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; $script:layer = '~ HIGHDPIAWARE WIN7RTM'; Call Change @([int]$last, [int]-1, $false) | Out-Null; Check "a flag added later stays [$script:layer]" ($script:layer -eq '~ WIN7RTM')
 
+# A screen whose size is not in the list
+foreach ($t in @(2560,720,'32:9'), @(3440,968,'32:9'), @(5760,1620,'32:9'), @(3440,1080,'3.19:1'), @(3840,1620,'21:9')) {
+  $script:desk = [int[]]@($t[0], $t[1]); Reset; $i = Call Preferred; $all = $G.GetField('Choices', $flags).GetValue($null)
+  $r = Call Change @([int]-1, [int]$i, $false); $b = [IO.File]::ReadAllBytes("$Work\$U"); $at = $latin.GetString($b).IndexOf('COD-ULTRAWIDE-S') + 16
+  $good = $null -eq $r -and "$($all[$i])" -like "$($t[2]) *$($t[0]) x $($t[1])    (this screen)" -and (Cfg) -match "(?m)^seta r_customwidth ""$($t[0])""" -and (Cfg) -match "(?m)^seta r_customheight ""$($t[1])""" -and [BitConverter]::ToInt32($b, $at) -eq $t[0] -and [BitConverter]::ToInt32($b, $at + 4) -eq $t[1]
+  Copy-Item "$Work\COD1-Ultrawide-patcher.exe" "$Work\again$i.exe"; $again = [Reflection.Assembly]::LoadFile("$Work\again$i.exe")   # the installer opened again, on another monitor
+  $again.GetType('Settings').GetField('ScalingInUse', $flags).SetValue($null, [Func[bool]] { $false }); $again = $again.GetType('Game'); $again.GetField('Screen', $flags).SetValue($null, [Func[int[]]] { ,[int[]]@(3440, 1440) })
+  $now = $again.GetMethod('Detect', $flags).Invoke($null, @()); $still = $again.GetField('Choices', $flags).GetValue($null)[$now]
+  $still = $still.Width -eq $t[0] -and $still.Height -eq $t[1] -and !$again.GetProperty('Outdated', $flags).GetValue($null) -and !$again.GetProperty('SettingsChanged', $flags).GetValue($null)
+  $r = Call Change @([int]$i, [int]-1, $false); Check "own size [$($all[$i])]: offered, installed, still known on another monitor, removed $r" ($good -and $still -and $null -eq $r -and (Original) -and (Cfg) -ceq $cfg) }
+foreach ($t in @(1920,1080), @(1920,1200), @(5760,1080), @(0,0)) { $script:desk = [int[]]$t; $was = $G.GetField('Choices', $flags).GetValue($null).Count; Call Detect | Out-Null
+  Check "a screen of $t adds nothing, 5120 x 1440 is offered" ($G.GetField('Choices', $flags).GetValue($null).Count -eq $was -and (Call Size @([int](Call Preferred))) -eq '5120 x 1440') }
+$script:desk = [int[]]@(5120, 1440)
+
 # Backups
 Reset; Set-Content "$Work\$C.bak" 'not ours'; $odd = Hash "$C.bak"
 Check 'a foreign .bak stops the install and is kept' ("$(Call Change @([int]-1, [int]$last, $false))" -like 'ERR cgamex86.dll.bak is not*' -and (Original) -and (Hash "$C.bak") -eq $odd)
@@ -166,7 +181,7 @@ $o = Window; Check 'borderless is still ticked after reopening' ((Field $o borde
 PutCfg ((Cfg) -replace 'seta r_mode "-1"', 'seta r_mode "8"'); $o = Window; Screen $o 'other mode picked in the game' $true 'Set size again' $true 'The game is now set*'; Click $o 1
 [IO.File]::WriteAllBytes("$Work\$C", $sc); $o = Window; Screen $o 'half installed' $true 'Update mod' $true '*incomplete*'
 Click $o -1; Screen $o 'after Remove mod' $false 'Install mod' $true 'Mod removed*'; Check 'and the files are original' (Original)
-OldBuild; $o = Window; Screen $o 'build 1 installed' $true 'Update mod' $true '*another test build*'; Check '5120 x 1440 is preselected over build 1' ((Field $o list).SelectedIndex -eq $last)
+OldBuild; $o = Window; Screen $o 'build 1 installed' $true 'Update mod' $true '*another version*'; Check '5120 x 1440 is preselected over build 1' ((Field $o list).SelectedIndex -eq $last)
 Click $o $last; Screen $o 'after Update mod' $true 'Installed' $false 'Mod installed: 5120 x 1440, fullscreen*'
 Reset; Remove-Item $cfgFile; $o = Window; Click $o $last; Screen $o 'no settings file yet' $true 'Installed' $false '*first start restarts*'
 Reset; Set-Content "$Work\$C" 'x'; $o = Window; Screen $o 'unknown file' $false 'Install mod' $false 'Unknown version*'

@@ -73,10 +73,23 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **6
 
 **[Choose your game and download](https://github.com/michael31655/COD-Ultrawide#choose-your-game)**, or take its file from the bottom of this page.
 
-### What's new in 0.5.0
+### What's new in 0.5.1
 
-- **Black Ops III:** new, with corrected picture, HUD and menus.
-- **Infinite Warfare:** new. It fixes the stretched HUD.
+- **Call of Duty (2003) and United Offensive:** intro movies show again. Main menu and loading screens are no longer stretched.
+- **Call of Duty 2:** intro movies are no longer stretched. **Restore original** also puts the subtitles back.
+- **All three:** more wide screen sizes in the list.
+- **Call of Duty 4, World at War, Modern Warfare 2 and Modern Warfare 3:** movies in 16:9 with black sides. *Not yet tested in the game.*
+- **Black Ops:** "Press Any Key" screen in 16:9 with black sides. *Not yet tested in the game.*
+- **Black Ops III:**
+  - The mouse moves over the whole screen in menus.
+  - The scrolling text scene keeps its shape.
+  - The spare ammo count is back in its box.
+  - Steadier icons in the safehouse. *Not yet tested in the game.*
+  - Fire, smoke and dust stay in place when you turn. *Not yet tested in the game.*
+
+**Call of Duty 4** now also adds `ddraw.dll`. Click **Restore original** before you play multiplayer.
+
+Something wrong with a new fix? The previous versions are in [0.5.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.0).
 
 ### Install
 
@@ -93,12 +106,12 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **6
 ### Known issues
 
 - **All games:** cutscenes may look stretched or cropped, and most campaigns have not been played to the end with the mod yet. Only tested in the games at 5120 x 1440.
-- **Call of Duty (2003) and United Offensive:** the intro movies may stay black. Some menu backgrounds, loading screens and a few rare messages may be stretched.
-- **Call of Duty 2:** at 32:9, **Restore original** leaves the subtitles in the middle. You can [fix that by hand](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/COD1-UO-COD2.md#known-limits).
+- **Call of Duty (2003) and United Offensive:** a few rare messages may be stretched.
 - **Black Ops:** a couple of cutscenes have very bright white sides.
 - **Black Ops II:** cutscenes during a mission have a fix that is not confirmed yet.
 - **Advanced Warfare:** in borderless mode the menus may be zoomed in too far to read.
-- **Black Ops III:** objective icons can jump around. The pointer only reaches the middle 16:9 part of menus, where the buttons are. The scrolling text at the start of the first mission may be stretched.
+- **Call of Duty 4:** the F12 screenshot key can stop the game with an error on very wide screens.
+- **Black Ops III:** objective icons may still jump around. Some lights and details only appear up close.
 
 The patchers are not signed, so Windows may show a warning. You can [compare the checksum](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/CHECKSUMS.md) of your download, and see [what they change on your PC](https://github.com/michael31655/COD-Ultrawide#what-the-patchers-do-to-your-pc). Every change can be undone.
 '@

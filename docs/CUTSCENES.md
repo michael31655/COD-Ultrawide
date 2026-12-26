@@ -1,6 +1,6 @@
 # Cutscenes in every game: the method
 
-**Plan from December 26, 2026.** One way of working for all games, so they can be cleaned up one by one. Cutscenes are [goal 3 of version 1.0](POLISH-PASS.md). Black Ops II and Black Ops III have a fix. For the other games nothing is built yet. Discuss each fix with the player before writing code.
+**Plan from December 26, 2026.** One way of working for all games, so they can be cleaned up one by one. Cutscenes are [goal 3 of version 1.0](POLISH-PASS.md). Black Ops II and Black Ops III have a fix. The first three games have one that the player confirmed for the intro movies. It is in release 0.5.1. Modern Warfare 2 and 3, Call of Duty 4 and World at War have one that [waits for a look in the game](#movie-builds-of-december-26-2026-afternoon). Discuss each fix with the player before writing code.
 
 ## Target
 
@@ -31,7 +31,7 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 | C | **Cannot be done by a changed number alone.** Needs a DLL mod. | Notice that the scene runs, then cover the sides |
 | D, E | Nothing | Nothing |
 
-- **First three games:** their patchers edit the games' own DLL files. Movies are drawn elsewhere, so a fix may need a separate mod. Not researched.
+- **First three games:** their patchers edit the games' own DLL files, and the movie fix is part of the same edits. The player **confirmed it for the intro movies**. The other movies have not been seen yet.
 - **Live scenes (C):** only Black Ops III has this. It spots a sudden cut to a narrower camera with no menu open. The scripts of the other games lock the player with commands such as `freezecontrols` and `playerlinktoabsolute`, or use a separate camera. Those are leads for a signal. No method is proven. `playerlinktodelta` usually still lets you look around, so treat it as D.
 - **If in doubt, no bars.** Bars during play are worse than a wide scene.
 
@@ -43,10 +43,10 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 - Look for scripted scenes where the player is locked, and list them as C or D.
 - Compare the settings and files that our mod changes with what starts the intro movies.
 
-**2. The player, first look: two short starts**
+**2. The player, first look: one short start**
 
 - **With the mod:** let the intro movies run without skipping, then go to the quick spot below. Does each movie play? Is it stretched, cropped or right? What is at the sides?
-- **Without the mod:** the intro movies only. If one is missing here too, it is the game's own fault, not the mod's.
+- **Without the mod, only if a movie is missing:** start once more and let the intro movies run. If one is missing here too, it is the game's own fault, not the mod's.
 
 **3. Claude:** proposes the fix, builds it after a yes, and tests it outside the game. Start with one movie. A DLL mod writes each movie and its place to its log, so screenshots are not needed.
 
@@ -68,18 +68,18 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 
 **A finished playthrough does not exempt a game.** Modern Warfare 2, Black Ops and Modern Warfare 3 get the same cutscene check as the rest. The player asked for this on December 26, 2026.
 
-**First pass: the games up to Black Ops, then Modern Warfare 3.** Installed games come first, so work can start while the others download. Modern Warfare 2, World at War, Call of Duty 4 and Modern Warfare 3 were not in the Steam folders on December 26, 2026.
+**First pass: the games up to Black Ops, then Modern Warfare 3.** All of them are installed since December 26, 2026. The four that were reinstalled have complete, original files, and their patcher is in each game folder.
 
 | | Game | Why here | Likely fix | Difficulty | Quick spot |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Call of Duty (2003) | Intro movies did not play | Find the cause first, then the shape | Unknown | Launch: `atvi`, `iw_logo`, `cod_intro` |
-| 2 | United Offensive | Same fault, probably the same cause | As above | Unknown | Launch: `atvi`, `gmi_logo`, `coduo_intro` |
-| 3 | Call of Duty 2 | Close relative of the first two | Not researched | Unknown | Launch: `atvi`, `iw_logo`, `cod_intro` |
+| 1 | Call of Duty (2003) | Intro movies did not play | In build 7 and later. **Intro movies confirmed.** | Low | Launch: `atvi`, `iw_logo`, `cod_intro` |
+| 2 | United Offensive | Same fault, same cause in the files | In build 7 and later. **Intro movies confirmed.** | Low | Launch: `atvi`, `gmi_logo`, `coduo_intro` |
+| 3 | Call of Duty 2 | Its files have the same weakness | In build 5. **Intro movies confirmed.** | Low | Launch: `atvi`, `iw_logo`, `cod_intro` |
 | 4 | Black Ops | Known fault, and the mod already changes HUD numbers | Stored numbers | Medium | "Executive Order", early on: hiding the body starts `mid_flashpoint_1` |
-| 5 | Modern Warfare 2 | Surest method. **Install first.** | About 23 bytes in the draw function | Low to medium | Loading the first mission: `trainer_load` |
-| 6 | World at War | **Install first.** | Black sides added to the movie picture | High | Launch: `Treyarch`, then the first mission: `intro_pac_load` |
-| 7 | Call of Duty 4 | **Install first.** Learns from the two before it. | As Modern Warfare 2 or World at War | Unknown | Launch, then the first loading movie |
-| 8 | Modern Warfare 3 | **Install first.** Same function as Modern Warfare 2. | Rewrite of the draw function | Low to medium | Launch: `startup`, `opening` |
+| 5 | Modern Warfare 2 | Surest method | About 23 bytes in the draw function | Low to medium | Launch: `IW_logo`. Then **New Game**: `intro_credits_load`, `trainer_load` |
+| 6 | World at War | Its DLL is already in use | Black sides added to the movie picture | High | Launch: `Treyarch`, then the first mission: `intro_pac_load` |
+| 7 | Call of Duty 4 | Learns from the two before it | As Modern Warfare 2 or World at War | Unknown | Launch: `IW_logo`, `atvi`, `cod_intro`. Then the first mission: `killhouse_load` |
+| 8 | Modern Warfare 3 | Same function as Modern Warfare 2 | Rewrite of the draw function | Low to medium | Launch: `startup`. Then the first mission. |
 
 **Second pass**
 
@@ -91,13 +91,56 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 | 12 | Advanced Warfare | After Ghosts | High | First mission: `seoul_load` |
 | 13 | Infinite Warfare | Last, because its protection makes it the least certain | High | `europa_load` |
 
+## Movie lists of the four reinstalled games
+
+Read from the files on December 26, 2026, before patching. All 210 movie files have the size that their own header states. What counts here is 1280 x 720. Special Ops, survival and Zombies movies are left out.
+
+| Game | Launch | Loading movies, one per mission | Other movies to check | Leave alone |
+| --- | --- | --- | --- | --- |
+| Call of Duty 4 | `IW_logo`, `atvi`, `cod_intro` | 21, from `killhouse_load` and `cargoship_load` to `jeepride_load` and `airplane_load` | 19 named `_fade`, 1 to 5 seconds, at the start of a mission. `zakhaev_escape` in `launchfacility_b`. | `asad_speech_180`, `Killhouse_monitor1` |
+| World at War | `Treyarch` | 15, from `mak_load` to `ber3b_load`. `intro_pac_load` is before the first, `outro_load` after the last. | None | None |
+| Modern Warfare 2 | `IW_logo`, `legal` | 19, from `trainer_load` to `ending_load`. `intro_credits_load` is before the first. | `estate_fade`, `boneyard_fade` | `gulag_securitycam`, `afcaves_countdown_hires` |
+| Modern Warfare 3 | `startup` | 19, from `prologue_select_load` and `sp_intro_load` to `sp_dubai_load` | `india_flashback_1_1` to `_5_1`, `payback_fade`, `ugv_startup`, `opening` | Small ones such as `castle_tv`, `dubai_pip01` and `london_football` |
+
+- **Saves:** the World at War settings on the PC say that all 15 missions are unlocked. For the other three, no saves were found on the PC, so later missions may have to be unlocked again.
+- **First start:** Call of Duty 4 and World at War have a setting that remembers whether the intro was played. So the long intro may play by itself only once. Do not skip it.
+- **Live scenes, where scripts lock the view completely:** Call of Duty 4 has them in `cargoship`, `coup`, `hunted`, `scoutsniper`, `sniperescape`, `village_assault`, `ambush`, `icbm`, `jeepride` and `airplane`. World at War has them in `pby_fly` and `sniper`. This shows where to look, not how long the lock lasts. The scripts of the Modern Warfare 2 files looked at always leave some looking around. Modern Warfare 3 is not checked.
+
 ## Findings by game
+
+### Movie builds of December 26, 2026, afternoon
+
+The player saw stretched movies in Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War, and a stretched "Press Any Key" screen in Black Ops. **All five have a new patcher in their game folder. They are in release 0.5.1. None has been seen in the game yet.** The older patchers are in `bin/archive/from-game-folders-2026-12-26`, the older source in `bin/archive/before-movie-fix-2026-12-26`.
+
+| Game | Method | Patcher, SHA-256 | Button |
+| --- | --- | --- | --- |
+| Modern Warfare 2 | EXE edit, 14 places in the movie function. Swaps width and height, so the bars move to the sides. | 1.1, `72E8BEA4...` | **Update patch** |
+| Modern Warfare 3 | The same edit, 14 places | 1.1, `F0100541...` | **Update patch** |
+| Call of Duty 4 | Its code is encrypted on disk, so an EXE edit is not possible. A new `ddraw.dll` widens the movie at the Bink library and fills the sides with black. The ratio stays an EXE patch. | 1.1, `086B3198...` | **Update patch** |
+| World at War | The same movie code, inside its `faultrep.dll` | 1.1, `97056460...` | **Update mod** |
+| Black Ops | In `XINPUT1_3.dll`: the menu `main_lockout` becomes black with its picture in 16:9. The moving fog on that screen is gone. | 2.1, `0997C1F1...` | **Update mod** |
+
+- **Source:** `shared/Movies.cs` and the edit tables in the two Modern Warfare profiles, `shared/movies.h`, `shared/MovieFile.cs`, `games/COD4/movies`, `games/WaW/ratio`, `games/BO1/ratio`. Tests: `tests/movies.c` and `experiments/movie-fix-tests`.
+- **Checked outside the games:** the two edited functions ran on copies in memory and gave 1280 black, 2560 movie, 1280 black. The Bink code ran with each game's own library: picture identical, sides black, nothing written outside the buffers. Install, update and restore work on copies.
+- **Not known:** whether Call of Duty 4 and World at War draw the wider movie as expected. If not, read `COD-Ultrawide-COD4.log` or `COD-Ultrawide-WaW.log` first. Each lists the movies it widened.
+- **Screens narrower than 16:9** lose the bars above and below in Modern Warfare 2 and 3 while the patch is on.
+- **Multiplayer:** `iw3mp.exe` would load `ddraw.dll` too. It does nothing there, but restore before playing online.
+- **F12 in Call of Duty 4 and World at War** is the game's own screenshot key. In Call of Duty 4 at 5120 x 1440 it ended with `Hunk_AllocateTempMemory: failed on 22118416 bytes`. This is not our bug, but the player wants it fixed, see the [to-do list](TODO.md#version-10).
 
 Addresses belong to the builds on each game's page. Check them again before use. Do not convert movie files in bulk, and do not use code from decompiled games.
 
-**Call of Duty (2003) and United Offensive.** The player reported on December 26, 2026 that the intro movies did not play. The cause is not known, and whether they play without the mod has not been checked. The movie files are not the problem: all of them pass the archive check and decode from start to end outside the game. In both settings files `com_introplayed` is `0`. Call of Duty has four movies: the three at launch and `cod_end` after Berlin. United Offensive has seven: also `coduo_british`, `coduo_american`, `coduo_russian` and `coduo_outro`. `cgamex86.dll` has a setting named `cg_letterbox`. What it does here has not been checked.
+**Call of Duty (2003) and United Offensive.** The player reported on December 26, 2026 that the intro movies did not play. **With build 7, on the same day, they confirmed them: right shape, black sides.**
 
-**Call of Duty 2.** Seven movies: three at launch, then `movie_eastern`, `movie_africa`, `movie_europe` and `movie_victory`. All of them decode outside the game too. The game's log from December 25 shows it calling the launch movies. That does not prove they were visible.
+- **Cause, from the files:** at sizes wider than 4:3 the engine paints the screen black over its own movies, so only the sound is left. By this reading it happens without the mod too, once such a size is set. In Call of Duty (2003) a movie can also be cut short on a fast PC.
+- **Fix in build 7:** the black is drawn first, and the movie gets its 4:3 place with black sides. Build 8 has the same movie fix.
+- **Still open:** no movie has been seen running to its end, because the log shows a key press during each one. So the fix for movies cut short is not confirmed. The movies later in the campaign have not been seen either.
+- **Test:** start the game once, press nothing and let all three run. The log lists each movie, how long it ran and whether a key was pressed.
+- **Build 8, not yet seen in the game:** it also shows the still pictures in 4:3 with black sides: main menu, loading, briefing, death and mission end. That is mostly [goal 4](POLISH-PASS.md#the-four-goals).
+- **Details:** the [game page](COD1-UO-COD2.md#next-version) and the test notes of [Call of Duty](../experiments/COD1-test/README.md#movies) and [United Offensive](../experiments/UO-test/README.md#movies).
+
+**Their movies.** Call of Duty has four movies: the three at launch and `cod_end` after Berlin. United Offensive has seven: also `coduo_british`, `coduo_american`, `coduo_russian` and `coduo_outro`. `cgamex86.dll` has a setting named `cg_letterbox`. What it does here has not been checked.
+
+**Call of Duty 2.** Seven movies: three at launch, then `movie_eastern`, `movie_africa`, `movie_europe` and `movie_victory`. All of them decode outside the game too. The original DLL stretches full-screen movies and can hide them the same way as in the first two games. **Build 5** draws what is waiting first and gives movies their 4:3 place with black sides. The player confirmed the intro movies with it on December 26, 2026. Open: whether they run to their end, and the four later movies. This mod writes no log of the movies, so the player has to look. See the [test notes](../experiments/COD2-test/README.md#movies).
 
 **Black Ops.** Loading movies follow the ratio that the mod sets. Mission movies are a HUD element of 640 x 480 with the material `cinematic`, in a list at `0x1A565A8`: 1024 entries of `0x84` bytes, x at `+0x00`, width at `+0x54`. At 32:9 the right values are x 160 and width 320. Fades use the same rectangle, so check the material.
 
@@ -106,12 +149,12 @@ Addresses belong to the builds on each game's page. Check them again before use.
 
 **Modern Warfare 2.** Movies always fill the width, through the function at `0x14000B830`. Swap the reads of the screen size at `0x14000B867` and `0x14000B88C`, turn the division at `0x14000B8BC` into a multiplication by the untouched 16:9 float at `0x140367BD0`, and swap where x and y, and width and height, are stored. Edits to code in this EXE are untested. Check `boneyard_fade` and `estate_fade`. Leave `gulag_securitycam` and `afcaves_countdown_hires` alone.
 
-**World at War and Call of Duty 4.** Menus draw movies through owner-draw 277, which in Modern Warfare 2 calls the full-width function, so they likely stretch. Add the sides where the game calls the Bink movie library. World at War import slots: BinkGetRects `0x7EB41C`, BinkOpen `0x7EB42C`, BinkGetFrameBuffersInfo `0x7EB434`, BinkDoFrame `0x7EB444`. The result of BinkGetRects has to be widened too. Leave movies opened from memory, flag `0x04000000`, alone. World at War refuses a changed EXE, so use its DLL. Call of Duty 4 has no movie list yet.
+**World at War and Call of Duty 4.** Menus draw movies through owner-draw 277, which in Modern Warfare 2 calls the full-width function, so they likely stretch. Add the sides where the game calls the Bink movie library. World at War import slots: BinkGetRects `0x7EB41C`, BinkOpen `0x7EB42C`, BinkGetFrameBuffersInfo `0x7EB434`, BinkDoFrame `0x7EB444`. The result of BinkGetRects has to be widened too. Leave movies opened from memory, flag `0x04000000`, alone. World at War refuses a changed EXE, so use its DLL.
 
 **Modern Warfare 3.** The draw function is at VA `0x1401A16F0` to `0x1401A1888`. It always uses the full width, works out the height as the smaller of H and W x pixel shape / 1.7778, and has bars only for the top and bottom. Rewrite it in place: width is the smaller of W and H x 1.7778 / pixel shape, with bars at the sides. The 16:9 number at RVA `0x3F7EC8` is shared, so leave it alone. Look at `india_flashback_1_1` to `_5_1` separately.
 
 **Black Ops II.** Movies between missions are confirmed. In the player's session of December 26, 2026, the log shows two movies during a mission found and set to the right place, x 160 and width 320, for the first time. A copy of the log is in `experiments/BO2-DLL-test/archive`, on the player's PC only. The player has not said how they looked. One opening of 50 seconds at 2888 seconds had no movie that the mod recognized. It may have been a plain loading screen. See the [test notes](../experiments/BO2-DLL-test/README.md).
 
-**Black Ops III.** The rules are on its [own page](BO3.md#how-the-mod-works). One text scene is not confirmed.
+**Black Ops III.** The rules are on its [own page](BO3.md#how-the-mod-works). One text scene is not confirmed. A private recording build is the only patcher in the game folder now. Its steps are under [private test 1](BO3.md#private-test-1).
 
 **Ghosts, Advanced Warfare and Infinite Warfare.** Bink 2 writes each frame into buffers that the game provides. Report a wider buffer, give Bink its own copy of the buffer table with shifted pointers, and fill the sides with black. With two Ghosts movies this worked outside the game. Advanced Warfare import slots: RVA `0xF7D40D8` to `0xF7D4170`. 69 of its 112 movies at 1920 x 1080 are menus or overlays, so choose by name. For Infinite Warfare any mod carries a [ban risk](IW.md#ban-risk-of-any-mod).

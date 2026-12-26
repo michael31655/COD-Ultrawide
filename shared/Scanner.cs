@@ -173,7 +173,7 @@ internal static partial class Game
             throw new IOException("Unrecognized single-player file or changed Steam layout. Verify the game files in Steam.");
         ProfileMessage = knownSize
 #if COD4
-            ? "Steam build " + SteamBuild + " verified. Use Auto or Wide 16:9. Applying the patch backs up iw3sp.exe in this folder."
+            ? "Steam build " + SteamBuild + " verified. Use Auto or Wide 16:9. The patch backs up iw3sp.exe and adds ddraw.dll for the movies. Restore before playing multiplayer."
 #else
             ? "Steam build " + SteamBuild + " found. Install adds one mod file, faultrep.dll, to this folder. The game EXE is not changed. Remove deletes the mod file."
 #endif
@@ -192,6 +192,8 @@ internal static partial class Game
         SteamMode = observedOriginal.Replace("-", "") == SteamHash;
         OldPatch = SteamMode && state.Index >= 0;
         if (SteamMode && !OldPatch) return RatioPreset();
+#else
+        DetectMovies(observedOriginal.Replace("-", "") == SteamHash);
 #endif
         return state.Index;
     }
@@ -226,12 +228,27 @@ internal static partial class Game
             throw new IOException("The game file changed. Reopen the patcher.");
         if (state.RestoreOnly && selection >= 0)
             throw new IOException("Only Restore original is available for this older, unverified patch.");
+#if COD4
+        bool steam = state.OriginalHash.Replace("-", "") == SteamHash;
+        // Remove the movie file first and add it last, so it is never there without the ratio.
+        DetectMovies(steam);
+        if (selection < 0 && MovieFile) SetMovieFile(false);
+        if (selection == expected)
+        {
+            if (selection >= 0 && steam) SetMovieFile(true);
+            return;
+        }
+#else
         if (selection == expected) return;
+#endif
         ChangeFromBackup(expected, state.OriginalHash, delegate(byte[] output)
         {
             if (selection >= 0)
                 Buffer.BlockCopy(BitConverter.GetBytes(Choices[selection].Ratio), 0, output, state.Offset, 4);
         }, () => Hash(Read(Target)) == state.CurrentHash);
         observed = Hash(Read(Target));
+#if COD4
+        if (selection >= 0 && steam) SetMovieFile(true);
+#endif
     }
 }

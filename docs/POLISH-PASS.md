@@ -19,14 +19,14 @@ Last checked on December 26, 2026, against what the player reported and what is 
 
 | Game | 1. World | 2. HUD | 3. Cutscenes | 4. Menus | Full campaign |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| [Call of Duty (2003)](COD1-UO-COD2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :x: | :white_large_square: |
-| [United Offensive (2004)](COD1-UO-COD2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :x: | :white_large_square: |
+| [Call of Duty (2003)](COD1-UO-COD2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
+| [United Offensive (2004)](COD1-UO-COD2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
 | [Call of Duty 2 (2005)](COD1-UO-COD2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
-| [Call of Duty 4 (2007)](COD4.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :white_large_square: |
-| [World at War (2008)](WaW.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :white_large_square: |
-| [Modern Warfare 2 (2009)](MW2.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :ballot_box_with_check: |
-| [Black Ops (2010)](BO1.md) | :white_check_mark: | :white_check_mark: | :x: | :white_large_square: | :ballot_box_with_check: |
-| [Modern Warfare 3 (2011)](MW3.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :ballot_box_with_check: |
+| [Call of Duty 4 (2007)](COD4.md) | :white_check_mark: | :white_large_square: | :x: | :white_large_square: | :white_large_square: |
+| [World at War (2008)](WaW.md) | :white_check_mark: | :white_large_square: | :x: | :white_large_square: | :white_large_square: |
+| [Modern Warfare 2 (2009)](MW2.md) | :white_check_mark: | :white_large_square: | :x: | :white_large_square: | :ballot_box_with_check: |
+| [Black Ops (2010)](BO1.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :x: | :ballot_box_with_check: |
+| [Modern Warfare 3 (2011)](MW3.md) | :white_check_mark: | :white_check_mark: | :x: | :white_large_square: | :ballot_box_with_check: |
 | [Black Ops II (2012)](BO2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_check_mark: | :white_large_square: |
 | [Ghosts (2013)](Ghosts.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :white_large_square: |
 | [Advanced Warfare (2014)](AW.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
@@ -39,12 +39,12 @@ Most marks come from short tests at 5120 x 1440. A mark can change when more of 
 
 | Game | Known so far | Left to check or fix |
 | --- | --- | --- |
-| Call of Duty (2003), United Offensive | View, HUD, text and crosshair confirmed. The mod leaves menu and loading backgrounds stretched. | Fix the backgrounds. Look at movies, which may stay black, and at scopes and mounted guns. A few rare messages may be stretched. |
-| Call of Duty 2 | Works, compass round, subtitles centered | Scopes, movies, main menu and pause menu |
-| Call of Duty 4, World at War | Picture confirmed. The player does not recall any HUD problems. | HUD, cutscenes and menus. From the files, movies likely stretch. |
-| Modern Warfare 2 | Full campaign finished with no issues reported. The HUD, cutscenes and menus were not reported on separately. | HUD and menus. From the code, movies fill the whole width, so they likely stretch. |
-| Black Ops | Full campaign finished, whole HUD good. Some cutscenes look right, a couple have very bright white sides. | Turn the white sides black. Look at the menus. |
-| Modern Warfare 3 | Full campaign finished, HUD confirmed | Menus. From the code, movies fill the whole width, so they likely stretch. |
+| Call of Duty (2003), United Offensive | View, HUD, text and crosshair confirmed. Intro movies confirmed with build 7: right shape, black sides. Main menu and loading screens confirmed with build 8. Both are in release 0.5.1. | Pause menu, mouse on the menu buttons, and the briefing, death and mission end pictures. Let the intro movies run to their end, and see the [later movies](CUTSCENES.md#findings-by-game). Look at scopes and mounted guns. A few rare messages may be stretched. |
+| Call of Duty 2 | Works, compass round, subtitles centered. Intro movies confirmed with build 5: right shape, black sides. | Let the intro movies run to their end, and see the later movies. Scopes, main menu and pause menu. |
+| Call of Duty 4, World at War | Picture confirmed. The player does not recall any HUD problems. | HUD and menus. The player saw stretched movies. A fix waits for a look, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
+| Modern Warfare 2 | Full campaign finished with no issues reported. The HUD, cutscenes and menus were not reported on separately. | HUD and menus. The player saw stretched movies. A fix waits for a look, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
+| Black Ops | Full campaign finished, whole HUD good. Some cutscenes look right, a couple have very bright white sides. | The player said on December 26, 2026 that the cutscenes seem fixed. The "Press Any Key" screen was very stretched, a fix waits for a look, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
+| Modern Warfare 3 | Full campaign finished, HUD confirmed | Menus. The player saw stretched movies. A fix waits for a look, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
 | Black Ops II | HUD and menus look good. Cutscenes between missions are right. | Cutscenes during a mission, and the mission title with the current build |
 | Ghosts | Picture confirmed. The player does not recall any HUD problems. | HUD, cutscenes and menus |
 | Advanced Warfare | Picture and HUD look right in gameplay | Cutscenes. Whether the menus are readable in borderless mode. |

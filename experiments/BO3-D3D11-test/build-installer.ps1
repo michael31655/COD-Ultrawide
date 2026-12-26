@@ -1,8 +1,10 @@
 # Builds BO3-Ultrawide-patcher.exe from the shared menu and bin\d3d11.dll. Run build.sh first if the layer changed.
 # The shared menu file is not changed.
+# -Test makes the private recording build from bin\clips\d3d11.dll instead. Never release that one.
+param([switch]$Test)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
-$out = Join-Path $PSScriptRoot 'bin'
+$out = Join-Path $PSScriptRoot $(if ($Test) { 'bin\clips' } else { 'bin' }); $name = if ($Test) { 'BO3-PRIVATE-TEST-patcher.exe' } else { 'BO3-Ultrawide-patcher.exe' }
 if (!(Test-Path "$out\d3d11.dll")) { throw 'bin\d3d11.dll is missing. Run build.sh first.' }
 
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
@@ -60,9 +62,11 @@ foreach ($e in $edits) {
   if (($menu.Length - $menu.Replace($old, '').Length) -ne $old.Length) { throw "Menu text not found exactly once: $old" }
   $menu = $menu.Replace($old, $new)
 }
+if ($Test) { foreach ($e in @('Text = "Black Ops III Ultrawide";', 'Text = "Black Ops III PRIVATE TEST";'), @('"BLACK OPS III   /   2015     \u2022     CAMPAIGN"', '"BLACK OPS III   /   PRIVATE TEST 4"'), @('"Install mod"', '"Install test"'), @('"Update mod"', '"Install test"'), @('click Update mod.', 'click Install test.')) {
+  if (!$menu.Contains($e[0])) { throw "Test text not found: $($e[0])" }; $menu = $menu.Replace($e[0], $e[1]) } }
 $generated = Join-Path $out 'Menu.generated.cs'
 [IO.File]::WriteAllText($generated, $menu, (New-Object Text.UTF8Encoding $true))
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:AW `
-  "/resource:$out\d3d11.dll,mod.dll" "/out:$out\BO3-Ultrawide-patcher.exe" $generated "$PSScriptRoot\BO3-D3D11-test.cs"
+  "/resource:$out\d3d11.dll,mod.dll" "/out:$out\$name" $generated "$PSScriptRoot\BO3-D3D11-test.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
-Get-FileHash "$out\BO3-Ultrawide-patcher.exe" | Select-Object Hash
+Get-FileHash "$out\$name" | Select-Object Hash

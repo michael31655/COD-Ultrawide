@@ -4,7 +4,7 @@
 param([Parameter(Mandatory)][string]$Stock, [Parameter(Mandatory)][string]$Work, [string]$Build1)
 $ErrorActionPreference = 'Stop'
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory $Work | Out-Null; $Work = (Resolve-Path $Work).Path
-Copy-Item "$PSScriptRoot\..\bin\UO-test-installer.exe" $Work
+Copy-Item "$PSScriptRoot\..\bin\UO-Ultrawide-patcher.exe" $Work
 $C = 'uo_cgamex86.dll'; $U = 'uo_uix86.dll'
 $others = 'CoDUOSP.exe','CoDSP.exe','uo_gamex86.dll','cgamex86.dll','uix86.dll','cgamex86.dll.bak','uix86.dll.bak'   # stand-ins, to see that nothing else changes
 foreach ($n in $others) { Set-Content "$Work\$n" "stand-in $n" }
@@ -13,11 +13,12 @@ $others += 'Main\config.cfg', 'uo\uoconfig_mp.cfg'; Set-Content "$Work\uo\uoconf
 $Cfg = "$Work\uo\uoconfig.cfg"; $Rec = "$Work\COD-Ultrawide-UO.settings"; $CfgBak = "$Cfg.before-ultrawide"
 $sc = [IO.File]::ReadAllBytes("$Stock\$C"); $su = [IO.File]::ReadAllBytes("$Stock\$U")
 $flags = [Reflection.BindingFlags]'NonPublic,Static,Public'; $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
-$asm = [Reflection.Assembly]::LoadFile("$Work\UO-test-installer.exe"); $G = $asm.GetType('Game'); $W = $asm.GetType('MenuWindow'); $S = $asm.GetType('Settings')
+$asm = [Reflection.Assembly]::LoadFile("$Work\UO-Ultrawide-patcher.exe"); $G = $asm.GetType('Game'); $W = $asm.GetType('MenuWindow'); $S = $asm.GetType('Settings')
 $script:layer = $null; $script:scaling = $true; $script:layerFails = $false; $script:asked = ''
 $S.GetField('ReadLayer', $flags).SetValue($null, [Func[string, string]] { param($e) $script:asked = $e; if ($null -eq $script:layer) { [NullString]::Value } else { $script:layer } })
 $S.GetField('WriteLayer', $flags).SetValue($null, [Action[string, string]] { param($e, $v) if ($script:layerFails) { throw [IO.IOException]'layer refused' }; $script:asked = $e; $script:layer = if ([string]::IsNullOrEmpty($v)) { $null } else { $v } })
 $S.GetField('ScalingInUse', $flags).SetValue($null, [Func[bool]] { $script:scaling })
+$script:desk = [int[]]@(5120, 1440); $G.GetField('Screen', $flags).SetValue($null, [Func[int[]]] { ,[int[]]$script:desk })
 function Call($m, $a = @()) { try { $G.GetMethod($m, $flags).Invoke($null, $a) } catch { 'ERR ' + $_.Exception.GetBaseException().Message } }
 function Prop($p) { $G.GetProperty($p, $flags).GetValue($null) }
 function Hash($f) { if (Test-Path -LiteralPath "$Work\$f") { (Get-FileHash -LiteralPath "$Work\$f").Hash } else { 'none' } }
@@ -123,6 +124,20 @@ if ($Build1) {
   Reset; OldInstall $last; $d = Call Detect; Call Change @([int]$d, [int]-1, $false) | Out-Null; Check 'build 1 can be removed directly' ((Original) -and (Cfg) -ceq $first)
 }
 Reset
+
+# A screen whose size is not in the list
+foreach ($t in @(2560,720,'32:9'), @(3440,968,'32:9'), @(5760,1620,'32:9'), @(3440,1080,'3.19:1'), @(3840,1620,'21:9')) {
+  $script:desk = [int[]]@($t[0], $t[1]); Reset; $i = Call Preferred; $all = $G.GetField('Choices', $flags).GetValue($null)
+  $r = Call Change @([int]-1, [int]$i, $false); $b = [IO.File]::ReadAllBytes("$Work\$U"); $at = $latin.GetString($b).IndexOf('COD-ULTRAWIDE-S') + 16
+  $good = $null -eq $r -and "$($all[$i])" -like "$($t[2]) *$($t[0]) x $($t[1])    (this screen)" -and (Cfg) -match "(?m)^seta r_customwidth ""$($t[0])""" -and (Cfg) -match "(?m)^seta r_customheight ""$($t[1])""" -and [BitConverter]::ToInt32($b, $at) -eq $t[0] -and [BitConverter]::ToInt32($b, $at + 4) -eq $t[1]
+  Copy-Item "$Work\UO-Ultrawide-patcher.exe" "$Work\again$i.exe"; $again = [Reflection.Assembly]::LoadFile("$Work\again$i.exe")   # the installer opened again, on another monitor
+  $again.GetType('Settings').GetField('ScalingInUse', $flags).SetValue($null, [Func[bool]] { $false }); $again = $again.GetType('Game'); $again.GetField('Screen', $flags).SetValue($null, [Func[int[]]] { ,[int[]]@(3440, 1440) })
+  $now = $again.GetMethod('Detect', $flags).Invoke($null, @()); $still = $again.GetField('Choices', $flags).GetValue($null)[$now]
+  $still = $still.Width -eq $t[0] -and $still.Height -eq $t[1] -and !$again.GetProperty('Outdated', $flags).GetValue($null) -and !$again.GetProperty('SettingsChanged', $flags).GetValue($null)
+  $r = Call Change @([int]$i, [int]-1, $false); Check "own size [$($all[$i])]: offered, installed, still known on another monitor, removed $r" ($good -and $still -and $null -eq $r -and (Original) -and (Cfg) -ceq $first) }
+foreach ($t in @(1920,1080), @(1920,1200), @(5760,1080), @(0,0)) { $script:desk = [int[]]$t; $was = $G.GetField('Choices', $flags).GetValue($null).Count; Call Detect | Out-Null
+  Check "a screen of $t adds nothing, 5120 x 1440 is offered" ($G.GetField('Choices', $flags).GetValue($null).Count -eq $was -and (Call Size @([int](Call Preferred))) -eq '5120 x 1440') }
+$script:desk = [int[]]@(5120, 1440)
 
 # Backups
 Reset; Set-Content "$Work\$C.bak" 'not ours'; $odd = Hash "$C.bak"

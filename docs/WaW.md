@@ -1,5 +1,7 @@
 # World at War (2008) campaign handoff
 
+**Released in 0.5.1, not yet seen in the game:** movies in 16:9 with black sides, inside `faultrep.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+
 **Confirmed working in game on Steam build 252004. The Steam version will not start with an edited EXE, so the tool installs a small mod file, `faultrep.dll`, instead.**
 
 [Game profile](../games/WaW/WaW-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
@@ -20,7 +22,7 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 | Still to run | The test suites on Windows. The source compiles there with `build.ps1`. |
 | In-game result | The player confirmed the patch in game on December 24, 2026. The logged run was about 1 minute and closed normally. They do not recall any HUD issues and will check again during a full playthrough at some point. They have also used it with ReShade, and both work. No separate notes on aiming. The patcher window still says Experimental until the next rebuild. |
 | Released | Yes. The download is this build. |
-| Player's PC | The game was not installed on December 25, 2026. After reinstalling it, click **Install mod** again. |
+| Player's PC | The game was reinstalled on December 26, 2026, with the original EXE. The current patcher is in its folder. The mod had not been installed when this was written: click **Install mod**. |
 
 ## Launch failure
 
@@ -58,7 +60,7 @@ Source is in [games/WaW/ratio](../games/WaW/ratio). [RatioFile.cs](../shared/Rat
 
 If the game starts but stays stretched, the write probably lands after the renderer reads the ratio. If it does not start, remove `faultrep.dll` and record the exact error.
 
-`build.ps1` embeds the committed `games/WaW/ratio/faultrep.dll`. After changing `faultrep.c`, rebuild it with MinGW-w64:
+`build.ps1` embeds the committed `games/WaW/ratio/faultrep.dll`. After changing `faultrep.c` or `shared/movies.h`, rebuild it with `games/WaW/ratio/build.ps1`. The older command was:
 
 ```
 i686-w64-mingw32-gcc -Os -s -shared -nostdlib -ffreestanding -fno-strict-aliasing faultrep.c faultrep.def -o faultrep.dll -Wl,-e,_DllEntry@12,--kill-at,--enable-stdcall-fixup,--dynamicbase,--nxcompat,--major-subsystem-version,5,--major-os-version,5 -lkernel32

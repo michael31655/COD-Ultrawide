@@ -62,12 +62,7 @@ internal static partial class Game
         return EnumDisplaySettingsW(null, -1, ref d) ? new[] { (int)d.Width, (int)d.Height, (int)d.Frequency } : new[] { 0, 0, 0 };
     }
 
-    static bool Fits(int width, int height, int preset)
-    {
-        return height > 0 && Math.Abs((float)width / height - Choices[preset].Ratio) < .02f;
-    }
-
-    // The desktop size if it has the preset's shape, else the largest listed size that does. Highest rate.
+    // The chosen size at its highest rate. Null if Windows does not list it for this display.
     static Mode Pick(int preset)
     {
         int[] desk = Desktop();
@@ -75,25 +70,42 @@ internal static partial class Game
         // With the monitor asleep or switched off, Windows lists only common sizes. The desktop's own mode is still valid.
         if (!modes.Any(m => m.Width == desk[0] && m.Height == desk[1]))
             modes.Add(new Mode { Width = desk[0], Height = desk[1], Rate = desk[2] });
-        return modes.Where(m => Fits(m.Width, m.Height, preset))
-            .OrderByDescending(m => m.Width == desk[0] && m.Height == desk[1])
-            .ThenBy(m => Math.Round(Math.Abs((double)m.Width / m.Height - Choices[preset].Ratio), 2))
-            .ThenByDescending(m => m.Width).ThenByDescending(m => m.Rate).FirstOrDefault();
+        return modes.Where(m => m.Width == Choices[preset].Width && m.Height == Choices[preset].Height)
+            .OrderByDescending(m => m.Rate).FirstOrDefault();
     }
 
-    internal static int Preferred()
+    internal static int Preferred() { return ScreenChoice(); }
+
+    // The file holds only the ratio. The size comes from the config, else from the screen, else the usual size.
+    static int SizeFor(float ratio)
     {
-        int[] desk = Desktop();
-        for (int i = 0; i < Choices.Length; i++) if (Choices[i].Ratio == (float)desk[0] / Math.Max(1, desk[1])) return i;
-        for (int i = 0; i < Choices.Length; i++) if (Fits(desk[0], desk[1], i)) return i;
-        return Choices.Length - 1;
+        foreach (string config in Configs())
+        {
+            string[] p = (Value(Bytes.GetString(File.ReadAllBytes(config)), "r_mode") ?? "").Split('x');
+            int w, h;
+            if (p.Length != 2 || !int.TryParse(p[0], out w) || !int.TryParse(p[1], out h) || h <= 0 || (float)w / h != ratio) continue;
+            int i = AddSize(w, h, "");
+            if (i >= 0) return i;
+        }
+        int screen = ScreenChoice(); // 5120 x 1440 if the screen has no wide size
+        return Choices[screen].Ratio == ratio ? screen : Array.FindIndex(Choices, c => c.Ratio == ratio);
     }
 
     // The game starts every subtitle line 120 units from the left edge of the screen, at any screen shape. A unit is
     // 1/480 of the screen height, so a 4:3 screen is 640 wide and the text sits near its middle. This is the same
-    // place on a wider screen: 120 units into a 4:3 area in the middle.
+    // place on a wider screen: 120 units into a 4:3 area in the middle. The game accepts 640 at most and changes a
+    // larger number to that, which at 32:9 is 13 units from the ideal place. Test build 3 wrote 653 there.
     const string Subtitles = "cg_subtitlePosX";
-    static string SubtitleX(double ratio) { return ((int)Math.Round(120 + (480 * ratio - 640) / 2)).ToString(); }
+    const int SubtitleLimit = 640;
+    static string SubtitleX(double ratio) { return Math.Min(SubtitleLimit, (int)Math.Round(120 + (480 * ratio - 640) / 2)).ToString(); }
+
+    // Is this the value we set? For the subtitles also after the game has cut it to its limit.
+    static bool Same(string name, string value, string ours)
+    {
+        int a, b;
+        return value == ours || (name == Subtitles && int.TryParse(value, out a) && int.TryParse(ours, out b) &&
+            Math.Min(a, SubtitleLimit) == Math.Min(b, SubtitleLimit));
+    }
 
     static Dictionary<string, string> Wanted(Mode mode, int preset)
     {
@@ -213,9 +225,9 @@ internal static partial class Game
             {
                 string now = Value(text, w.Key);
                 Entry known = record.Find(e => e.Profile == profile && e.Name == w.Key);
-                if (now == w.Value) continue; // already right: keep what is recorded, if anything
+                if (Same(w.Key, now, w.Value)) continue; // already right: keep what is recorded, if anything
                 if (known == null) record.Add(known = new Entry { Profile = profile, Name = w.Key, Was = now });
-                else if (now != known.Now) known.Was = now; // the player changed it since
+                else if (!Same(w.Key, now, known.Now)) known.Was = now; // the player changed it since
                 known.Now = w.Value;
                 text = SetValue(text, w.Key, w.Value);
             }
@@ -236,7 +248,7 @@ internal static partial class Game
         Report = configs.Count == 0
             ? "File patched. The game has no settings yet: start it once, create your profile and close it. Then reopen this window and click Set resolution."
             : mode == null
-                ? "File patched, but Windows lists no such resolution for this display. Pick the preset that matches your screen."
+                ? "File patched, but Windows lists no such resolution for this display. Pick the size of your screen."
                 : "Done. The game will start at " + mode.Width + " x " + mode.Height + ", " + mode.Rate + " Hz, fullscreen. Start the campaign from Steam. If the game offers Safe Mode or optimal settings, choose No.";
     }
 
@@ -251,7 +263,7 @@ internal static partial class Game
             {
                 string now = Value(text, e.Name);
                 if (now == null) continue;
-                if (now != e.Now) { if (now != e.Was) kept++; continue; } // changed since, so it is the player's own choice
+                if (!Same(e.Name, now, e.Now)) { if (now != e.Was) kept++; continue; } // changed since, so it is the player's own choice
                 text = e.Was == null ? RemoveLine(text, e.Name) : SetValue(text, e.Name, e.Was);
             }
             if (text != before) Named("config.cfg of profile " + profile, delegate { Swap(config, Bytes.GetBytes(text)); });
@@ -270,14 +282,14 @@ internal static partial class Game
         List<string> configs = Configs();
         if (configs.Count == 0) return "";
         Dictionary<string, string> want = Wanted(Pick(preset), preset);
-        foreach (KeyValuePair<string, string> w in want.Where(x => x.Key != "logfile" && x.Key != Subtitles))
+        foreach (KeyValuePair<string, string> w in want.Where(x => x.Key != "logfile" && x.Key != "r_displayRefresh" && x.Key != Subtitles)) // the rate can be chosen in the game
             foreach (string config in configs)
                 if (Value(Bytes.GetString(File.ReadAllBytes(config)), w.Key) != w.Value) return "Set resolution";
         // Test build 2 did not set the subtitles. Once set, a different number is the player's choice, or the game's.
         List<Entry> record = ReadRecord();
         foreach (string config in configs)
-            if (Value(Bytes.GetString(File.ReadAllBytes(config)), Subtitles) != want[Subtitles] &&
-                !record.Exists(e => e.Profile == Profile(config) && e.Name == Subtitles && e.Now == want[Subtitles])) return "Update patch";
+            if (!Same(Subtitles, Value(Bytes.GetString(File.ReadAllBytes(config)), Subtitles), want[Subtitles]) &&
+                !record.Exists(e => e.Profile == Profile(config) && e.Name == Subtitles && Same(Subtitles, e.Now, want[Subtitles]))) return "Update patch";
         return "";
     }
 }

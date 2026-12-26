@@ -4,7 +4,7 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9.
 
 **64-bit Windows, campaign only.** No support for multiplayer or Zombies.
 
-**Current version: 0.5.0.** Every game below has a fix that was confirmed in the game. Full playthroughs are still going on.
+**Current version: 0.5.1.** Every game below has an ultrawide fix that was confirmed in the game. Some of the newest fixes are still being tested, see the [release notes](https://github.com/michael31655/COD-Ultrawide/releases/latest). Full playthroughs are still going on.
 
 ## Choose your game
 
@@ -35,7 +35,7 @@ All tests in the games were done on one 5120 x 1440 screen.
 **Known issues:** cutscenes may look stretched or cropped in most games. The [release notes](https://github.com/michael31655/COD-Ultrawide/releases/latest) have the full list.
 
 > [!WARNING]
-> **Remove the mod before you play online.** This goes for multiplayer in Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. The last two use one EXE for everything, so the mod would load online too and **could get you banned**.
+> **Remove the mod before you play online.** This goes for multiplayer in Call of Duty 4, Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. The last two use one EXE for everything, so the mod would load online too and **could get you banned**.
 
 ## Installation
 
@@ -49,7 +49,7 @@ All tests in the games were done on one 5120 x 1440 screen.
 | | EXE patcher | DLL mod |
 | --- | --- | --- |
 | Games | Call of Duty 4, Modern Warfare 2, Modern Warfare 3, Ghosts | World at War, Black Ops, Black Ops II, Advanced Warfare, Black Ops III, Infinite Warfare |
-| What it does | Edits the single-player EXE | Adds one DLL file. The game EXE stays original. |
+| What it does | Edits the single-player EXE. Call of Duty 4 also gets `ddraw.dll`. | Adds one DLL file. The game EXE stays original. |
 | To install | **Apply patch** | **Install mod** |
 | To switch ratio | Choose another preset and click **Apply patch** | Choose another preset and click **Change ratio**. Black Ops III and Infinite Warfare do it by themselves. |
 | To undo | **Restore original** | **Remove mod** |
@@ -69,13 +69,15 @@ If another mod already uses the DLL's filename, the patcher stops and changes no
 | Black Ops III | `d3d11.dll` | See [below](#black-ops-iii). |
 | Infinite Warfare | `dsound.dll` | Fixes only the HUD, because the game fills the screen by itself. Works next to ReShade if its file is named `dxgi.dll`. |
 
+**Call of Duty 4:** click **Restore original** before you play multiplayer, because it would load `ddraw.dll` too.
+
 **Modern Warfare 3** includes a HUD fix. If you have an older patch installed, click **Apply HUD fix**.
 
 ### Black Ops III
 
 - **Start the game once before you install.** The patcher sets **Field of View** to 120, which looks like about 74 with the mod. **Remove mod** puts your old value back.
 - **ReShade** works next to the mod if its file is named `dxgi.dll`, not `d3d11.dll`.
-- **Known bug:** objective icons can jump around, seen in the safehouse.
+- **Known bug:** objective icons could jump around. The newest fix for it is still being tested.
 
 ### First three games
 
@@ -87,17 +89,17 @@ These patchers edit the game's own DLL files and set the resolution for you. Lea
 | United Offensive | `CoDUOSP.exe`, in the same folder | **Install mod** | **Change preset** | **Remove mod** |
 | Call of Duty 2 | `CoD2SP_s.exe` | **Apply patch** | Choose another preset and click **Apply patch** | **Restore original** |
 
-If Call of Duty 2 offers **Safe Mode** or **optimal settings**, choose **No**. At 32:9, **Restore original** leaves its subtitles centered. You can [fix that by hand](docs/COD1-UO-COD2.md#known-limits).
+If Call of Duty 2 offers **Safe Mode** or **optimal settings**, choose **No**.
 
 ## What the patchers do to your PC
 
-- **Game files:** an EXE patcher saves a checked backup before its first change. A DLL mod adds one file and leaves the game's own files alone. The patchers for the first three games back up the DLL and settings files they edit.
+- **Game files:** an EXE patcher saves a checked backup before its first change. In Call of Duty 4 it also adds one file. A DLL mod adds one file and leaves the game's own files alone. The patchers for the first three games back up the DLL and settings files they edit.
 - **Settings:** the first three games get your resolution. Call of Duty (2003) and United Offensive also turn off Windows display scaling for their EXE if yours is above 100%. Black Ops III gets a new Field of View.
 - **Undo:** one button puts everything back, see [Switch or undo](#switch-or-undo).
 - **Internet:** nothing in the patchers or mods goes online.
 - **Log:** some mods write a small `COD-Ultrawide-...log` in the game folder. It holds no name, account or folder path and stays on your PC.
 - **Windows warning:** the patchers are not signed, so Windows may warn about an unknown publisher. Download only from this page. You can [compare the checksum](docs/CHECKSUMS.md), and all source code is here.
-- **"Test" or "Experimental" in the window:** the first three games, Black Ops II and World at War still say that. They are the right files.
+- **"Test" or "Experimental" in the window:** Black Ops II and World at War still say that. They are the right files.
 
 ## Presets
 
@@ -127,7 +129,7 @@ Close the game, open the patcher again and use the buttons listed above. Keep th
 | All DLL mods | None needed. The game EXE stays original. |
 
 - **Updating?** Open the new patcher and click its install or update button. Leave older backup files in place.
-- **Patcher won't open?** Close the game. If the table above names a backup, delete the edited file and take `.bak` off the backup's name. For a DLL mod, delete the added file. In Black Ops III, also set **Field of View** back in the game.
+- **Patcher won't open?** Close the game. If the table above names a backup, delete the edited file and take `.bak` off the backup's name. For a DLL mod, delete the added file. In Call of Duty 4, also delete `ddraw.dll`. In Black Ops III, also set **Field of View** back in the game.
 - **Backup missing or damaged?** Use Steam's **Verify integrity of game files**. This may replace other mods.
 - **Different game version?** The patchers are made for the Steam builds in the table. Call of Duty 4 and World at War may show a warning on other versions and then change the wrong value.
 

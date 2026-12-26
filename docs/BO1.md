@@ -1,5 +1,7 @@
 # Black Ops (2010) campaign handoff
 
+**Released in 0.5.1, not yet seen in the game:** the "Press Any Key" screen in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+
 **Confirmed working in game on Steam build 87954. The patcher installs a mod file and leaves `BlackOps.exe` original.**
 
 [Game profile](../games/BO1/BO1-Ultrawide.cs) / [Mod file source](../games/BO1/ratio) / [Prompt analysis](BO1-popups.md) / [Shared behavior and release steps](../HANDOFF.md)

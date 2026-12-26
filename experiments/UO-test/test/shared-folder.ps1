@@ -5,12 +5,12 @@
 param([Parameter(Mandatory)][string]$Stock, [Parameter(Mandatory)][string]$StockCod1, [Parameter(Mandatory)][string]$Work, [string]$Build1, [string]$Cod1Build1)
 $ErrorActionPreference = 'Stop'
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory $Work, "$Work\Main", "$Work\uo" | Out-Null; $Work = (Resolve-Path $Work).Path
-Copy-Item "$PSScriptRoot\..\bin\UO-test-installer.exe", "$PSScriptRoot\..\..\COD1-test\bin\COD1-test-installer.exe" $Work
+Copy-Item "$PSScriptRoot\..\bin\UO-Ultrawide-patcher.exe", "$PSScriptRoot\..\..\COD1-test\bin\COD1-Ultrawide-patcher.exe" $Work
 $flags = [Reflection.BindingFlags]'NonPublic,Static,Public'
 $layers = @{}
 $games = @{
-  U = @{ dll = 'uo_cgamex86.dll', 'uo_uix86.dll'; from = $Stock; cfg = 'uo\uoconfig.cfg'; exe = 'UO-test-installer.exe'; old = $Build1; game = 'CoDUOSP.exe'; rec = 'COD-Ultrawide-UO.settings' }
-  C = @{ dll = 'cgamex86.dll', 'uix86.dll'; from = $StockCod1; cfg = 'Main\config.cfg'; exe = 'COD1-test-installer.exe'; old = $Cod1Build1; game = 'CoDSP.exe'; rec = 'COD-Ultrawide-COD1.settings' } }
+  U = @{ dll = 'uo_cgamex86.dll', 'uo_uix86.dll'; from = $Stock; cfg = 'uo\uoconfig.cfg'; exe = 'UO-Ultrawide-patcher.exe'; old = $Build1; game = 'CoDUOSP.exe'; rec = 'COD-Ultrawide-UO.settings' }
+  C = @{ dll = 'cgamex86.dll', 'uix86.dll'; from = $StockCod1; cfg = 'Main\config.cfg'; exe = 'COD1-Ultrawide-patcher.exe'; old = $Cod1Build1; game = 'CoDSP.exe'; rec = 'COD-Ultrawide-COD1.settings' } }
 foreach ($g in $games.Values) {
   $a = [Reflection.Assembly]::LoadFile("$Work\$($g.exe)"); $g.type = $a.GetType('Game')
   $all = @($a.GetType('Settings'))

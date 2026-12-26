@@ -3,7 +3,7 @@
 #ifndef UI_H
 #define UI_H
 #define LOG_NAME "COD-Ultrawide-UO.log"
-#define LOG_TITLE "United Offensive ultrawide, test build 5"
+#define LOG_TITLE "United Offensive ultrawide, build 8"
 
 typedef int (*Sys)(int, ...);
 extern Sys g_sys; /* the engine */
@@ -17,6 +17,15 @@ extern void *(__stdcall *h_GetProcAddress)(void *, const char *);
 #define ITEM_CVAR 0x11c
 #define ITEM_DATA 0x258
 extern int h_float_list(void *item, int handle);
+
+/* Movies, see movie.c. The requests are the ones the game DLL itself uses for movies shown by a menu. */
+enum { UI_COLOR = 0x22, UI_PIC = 0x23, UI_MOVIE_DRAW = 0x4f, UI_MOVIE_PLACE = 0x50 };
+#define MOVIE_SLOT 0x00877558 /* the engine's data about the first movie; used only while a movie's name stands there */
+extern int h_white_image, h_other_image;
+extern int h_full_screen(void);
+extern int h_set_menu(int command, int menu);
+int movie_place(int handle, int x, int y, int w, int h);
+int movie_draw(int handle);
 
 int float_list(void *item, int handle);
 void log_open(void);

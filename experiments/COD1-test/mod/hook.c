@@ -3,6 +3,7 @@
    request through one pointer, so the requests can be corrected here without changing game code.
    No imports, no C runtime. Addresses of the game DLL come from cg.h or ui.h (-include). */
 
+#include "image.h"
 typedef int (*sys_t)(int, ...);
 
 /* Filled by the game DLL's dllEntry, whose store instruction is pointed here. */
@@ -24,6 +25,14 @@ void cross_end(void);
 int shot_skip(const char *command);
 void text_nums(int n_width, int n_pic, int n_color, int n_shader);
 
+#ifdef UI_H
+#define MENU 1
+#define WHITE h_white_image
+#else
+#define MENU 0
+#define WHITE WHITE_SHADER
+#endif
+
 static float f(int v) { union { int i; float f; } u; u.i = v; return u.f; }
 static int i(float v) { union { int i; float f; } u; u.f = v; return u.i; }
 
@@ -40,7 +49,7 @@ static void setup(int w, int h)
 static void squeeze(int *x, int *w)
 {
     float a = f(*x), b = f(*w);
-    if (a <= 0.5f && a + b >= g_w - 0.5f) return;      /* fades, overlays, backgrounds: keep full width */
+    if (a <= 0.5f && a + b >= g_w - 0.5f) return;      /* fades and overlays: keep full width */
     *x = i(a / g_k + g_bias + g_shift);
     *w = i(b / g_k);
 }
@@ -88,6 +97,12 @@ __attribute__((used)) int route(int *a)
 #endif
         return 1;
     }
+    if (a[0] == N_SHADER) {
+        g_ret = g_sys(a[0], a[1], a[2]);
+        image_name((const char *)a[1], g_ret, MENU);
+        return 1;
+    }
+    if (a[0] == N_COLOR) { image_color((const float *)a[1]); return 0; }
     if (a[0] == N_FONT) {
         g_ret = g_sys(a[0], a[1], a[2], a[3], a[4]);
         text_nums(N_WIDTH, N_PIC, N_COLOR, N_SHADER);
@@ -96,6 +111,8 @@ __attribute__((used)) int route(int *a)
     }
 #ifdef UI_H
     if (a[0] == N_PIC) window_later();
+    if (g_k > 1 && a[0] == UI_MOVIE_PLACE) { g_ret = movie_place(a[1], a[2], a[3], a[4], a[5]); return 1; }
+    if (g_k > 1 && a[0] == UI_MOVIE_DRAW) { g_ret = movie_draw(a[1]); return 1; }
 #endif
 #ifdef CGAME
     if (a[0] == N_COMMAND && shot_skip((const char *)a[2])) { g_ret = 0; return 1; }
@@ -104,7 +121,13 @@ __attribute__((used)) int route(int *a)
     x = a[1]; w = a[3];
     switch (a[0]) {
     case N_PIC:
-        if (!g_raw) squeeze(&x, &w);
+        if (!g_raw) {
+            squeeze(&x, &w);
+            if (x == a[1] && w == a[3] && f(x) <= 0.5f && f(x) + f(w) >= g_w - 0.5f && image_fits(a[9], WHITE, MENU)) {
+                image_sides(a[2], a[4], WHITE, N_PIC, N_COLOR, MENU);
+                x = i(g_bias); w = i(g_w / g_k);
+            }
+        }
 #ifdef WHITE_SHADER
         else if (a[9] == WHITE_SHADER) x = i(f(x) + g_bias);   /* bars given in 640x480 positions */
 #endif
@@ -146,9 +169,11 @@ __attribute__((used)) int route(int *a)
 #endif
     case N_TEXT:
         g_ret = 0;
+        image_color(0); /* text always ends with the engine's white */
         return text_draw(f(a[1]), f(a[2]), a[3], f(a[4]), (float *)a[5], (const char *)a[6], f(a[7]), a[8], a[9]);
     case N_TEXTCUR:
         g_ret = 0;
+        image_color(0);
         return text_draw_cursor(f(a[1]), f(a[2]), a[3], f(a[4]), (float *)a[5], (const char *)a[6], a[7], a[8], a[9], a[10], a[11]);
     }
     return 0;

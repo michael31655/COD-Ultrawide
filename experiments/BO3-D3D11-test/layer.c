@@ -14,8 +14,15 @@
 #include "exports.h"
 #include "hud.h"
 
+#ifdef CLIPS // the private recording build, see clips.h. Never release it
+#define TEST_NAME " PRIVATE TEST 4"
+#define CLIP(...) __VA_ARGS__
+#else
+#define TEST_NAME ""
+#define CLIP(...)
+#endif
 #define SLOT(type, name) (offsetof(type, name) / sizeof(void *))
-__attribute__((used)) static const char tag[] = "COD-ULTRAWIDE-B3-LAYER 1.1.0"; // the installer only replaces or removes a file with this text
+__attribute__((used)) static const char tag[] = "COD-ULTRAWIDE-B3-LAYER 1.4.0" TEST_NAME; // the installer only replaces or removes a file with this text
 static HMODULE self, real;
 #ifdef RECORDER // a build for finding problems: it records frames by itself, writes a trace file and has the keys F8, F9 and F10. Never release it
 #define AUTO 1
@@ -86,7 +93,7 @@ static void keep(void *res, const void *data, UINT n) {
 typedef struct { UINT magic, step, kind, slot, bytes, stride, at; } Part;
 static Part parts[8192]; static UINT part_tex[8192][32]; static int part_count; static UINT part_at; static ID3D11Buffer *parts_buffer; static __thread UINT at_index, at_first; static __thread INT at_base;
 #define PARTS_SIZE (16u << 20)
-typedef struct { UINT slot, w, h, format; } Tex; static int textures(ID3D11DeviceContext *c, Tex *t);
+typedef struct { UINT slot, w, h, format; void *id; } Tex; static int textures(ID3D11DeviceContext *c, Tex *t);
 static void copy_part(ID3D11DeviceContext *c, ID3D11Buffer *b, UINT kind, UINT slot, UINT from, UINT bytes, UINT stride) {
     D3D11_BUFFER_DESC d; ID3D11Buffer_GetDesc(b, &d); if (from >= d.ByteWidth) return; bytes = min(min(bytes, d.ByteWidth - from), 16384u);
     if (part_count >= 8192 || part_at + bytes > PARTS_SIZE || !bytes) return;
@@ -109,11 +116,11 @@ static void ui_details(ID3D11DeviceContext *c, UINT count, UINT instances) {
 static int textures(ID3D11DeviceContext *c, Tex *t) {
     ID3D11ShaderResourceView *v[8] = {0}; int n = 0; ID3D11DeviceContext_PSGetShaderResources(c, 0, 8, v);
     for (UINT i = 0; i < 8; i++) if (v[i]) { ID3D11Resource *q = NULL; ID3D11Texture2D *x = NULL; ID3D11ShaderResourceView_GetResource(v[i], &q);
-        if (q && SUCCEEDED(ID3D11Resource_QueryInterface(q, &IID_ID3D11Texture2D, (void **)&x))) { D3D11_TEXTURE2D_DESC d; ID3D11Texture2D_GetDesc(x, &d); t[n++] = (Tex){ i, d.Width, d.Height, d.Format }; ID3D11Texture2D_Release(x); }
+        if (q && SUCCEEDED(ID3D11Resource_QueryInterface(q, &IID_ID3D11Texture2D, (void **)&x))) { D3D11_TEXTURE2D_DESC d; ID3D11Texture2D_GetDesc(x, &d); t[n++] = (Tex){ i, d.Width, d.Height, d.Format, q }; ID3D11Texture2D_Release(x); }
         if (q) ID3D11Resource_Release(q); ID3D11ShaderResourceView_Release(v[i]); }
     return n;
 }
-static int last_steps, last_covers, on_black, many_covers; static float last_shape; static LONG frame_count, count_kept; // last_...: of the frame before
+static int last_steps, last_covers, on_black; static float last_shape; static LONG frame_count, count_kept; // last_...: of the frame before
 static int is_video(ID3D11DeviceContext *c) {
     Tex t[8]; int n = textures(c, t); for (int i = 0; i < n; i++) if ((t[i].format == DXGI_FORMAT_R8_UNORM || t[i].format == DXGI_FORMAT_R8_TYPELESS) && t[i].w >= 480 && fabs((double)t[i].w / t[i].h - 16.0 / 9) < 0.2) {
         int half = 0; for (int k = 0; k < n; k++) half += t[k].format == t[i].format && abs((int)t[k].w * 2 - (int)t[i].w) < 32 && abs((int)t[k].h * 2 - (int)t[i].h) < 32; if (half >= 2) return 1; }
@@ -179,6 +186,7 @@ static void find_cameras(void *c, void *res, const float *m, UINT size) {
 //   between:            hold the view at HIP, so nothing jumps while the game zooms
 // Cameras that already have the screen's shape go through the same rule, so a high Field of View does not make them too wide.
 #define IS_CAMERA_SIZE(n) ((n) == 3024 || (n) == 240)
+#define IS_VIEW_SIZE(n) (IS_CAMERA_SIZE(n) || (n) == 2016) // blocks that hold the view's scale as plain numbers
 // At setting 120 the game's own view is 113.7 wide, which is x = 0.653. Tests 3 to 5 showed 6% more than that, so things flickered at the very edges
 // while turning. Now the view stays 1% inside of what the game prepares.
 #define HIP max(2.1835 * narrow * 9 / 16, 0.6596)
@@ -193,13 +201,14 @@ static void box_or_not(double g) { // g: the camera's sideways scale at 16:9, on
     else { if (cut || menu) zooming = 0; if (boxed) { if (menu && ++boxed_for < 100) boxed = 0; } else if (!menu && !zooming && !main_menu) { boxed = 1; boxed_for = 0; say("A 16:9 scene, Field of View %.1f: black at the sides", 114.59156 * atan(1 / g)); } if (!menu) boxed_for++; }
     last_g = g;
 }
+CLIP(static void clip_camera(const float *m, UINT offset, UINT size, int what); static void clip_before(const float *m, UINT n); static void clip_after(void *r, UINT n);)
 static float seen_x, seen_shape, given_x; // the first camera of the frame, for the log
 static int widen(float *m, UINT size) {
     int n = size / 4, changed = 0; double aspect = 16.0 / 9 / narrow;
     for (int i = 0; i + 16 <= n; i += 4) {
         int t, what; double la, shape = 16.0 / 9; what = camera_at(m + i, shape, 0.004, &t, &la); if (!what) { shape = aspect; what = camera_at(m + i, shape, 0.008, &t, &la); } if (!what) continue;
         double x = what == 1 ? la : 1 / la, y = x * shape; if (x < 0.15 || x > 60) continue; // blur steps hold small numbers in the same pattern
-        double g = y * 9 / 16; if (!seen_shape) { if (shape < 1.8) box_or_not(g); else { boxed = 0; last_g = g; } }
+        CLIP(clip_camera(m + i, i * 4, size, what);) double g = y * 9 / 16; if (!seen_shape) { if (shape < 1.8) box_or_not(g); else { boxed = 0; last_g = g; } }
         if (boxed) { if (!seen_shape) { seen_x = given_x = (float)x; seen_shape = (float)shape; turn_x = narrow; turn_y = 1; } i += 12; continue; }
         double nx = max(g * narrow, min(g * INSIDE, HIP)), kx = nx / x, ky = nx * aspect / y;
         if (!seen_shape) { seen_x = (float)x; given_x = (float)nx; seen_shape = (float)shape; turn_x = kx; turn_y = ky; }
@@ -208,6 +217,17 @@ static int widen(float *m, UINT size) {
         changed++;
     }
     return changed;
+}
+// The view's scale also stands beside the matrices as plain numbers. Flat smoke, light beams and the like are placed with them, and are off if they keep the old view.
+// All recordings have them in these places only, always after the first camera of the frame and with its height scale y. Anything else in these places stays as it is.
+static LONG count_numbers; CLIP(static LONG frames_all;)
+static int view_numbers(float *m, UINT size) { // call after widen
+    static const struct { UINT size; int at, times; } places[] = { { 3024, 292, 2 }, { 3024, 294, 1 }, { 240, 56, 1 }, { 2016, 16, 1 }, { 2016, 62, 2 }, { 2016, 0, 0 } }; // times: they hold times / x and times / y, or x and y themselves for 0
+    int changed = 0; double aspect = 16.0 / 9 / narrow, y = seen_x * seen_shape, ny = y * turn_y; if (!seen_shape || boxed || (fabs(turn_x - 1) < 1e-4 && fabs(turn_y - 1) < 1e-4)) return 0;
+    for (int i = 0; i < (int)(sizeof places / sizeof *places); i++) { if (places[i].size != size) continue; float *a = m + places[i].at, *b = a + 1; int k = places[i].times;
+        double u = fabs(*a), v = fabs(*b); if (!(u > 1e-4 && v > 1e-4 && u < 1e4 && v < 1e4) || fabs((k ? k / v : v) / y - 1) > 1e-3) continue; double shape = k ? u / v : v / u; if (fabs(shape * 9 / 16 - 1) > 0.004 && fabs(shape / aspect - 1) > 0.004) continue;
+        *a = (float)copysign(k ? k * aspect / ny : ny / aspect, *a); *b = (float)copysign(k ? k / ny : ny, *b); changed++; }
+    if (changed) InterlockedIncrement(&count_numbers); return changed;
 }
 #define WIDENING (fix && wide && narrow < 0.99)
 static UINT cb_size(ID3D11Resource *r) {
@@ -283,6 +303,20 @@ static void move_names(float *t, UINT n) {
         float dx = (float)(((x0 + x1) / 2 - screen_w / 2) * (turn_x - 1)), dy = (float)(((y0 + y1) / 2 - screen_h / 2) * (turn_y - 1)); for (UINT i = a; i < e; i++) { t[i * 8] += dx; t[i * 8 + 1] += dy; }
     }
 }
+// Where the sheet's corner goes, in pixels, so that an icon keeps its normal shape on its target. Where the target is outside our view but inside the game's, it waits at the edge.
+// Outside the game's view too, it moves on from the edge without a hop.
+static double icon_edge(double g, double t, double e) { double a = fabs(g), k = a <= 1 ? min(fabs(t), e) : min(fabs(t), min(e, a > 0 ? fabs(t) / a : e) + fabs(t) * (1 - 1 / a)); return t < 0 ? -k : k; }
+static int icon_waits = 1; // set for each icon part before it is placed
+static void icon_place(HudPlace at, double *x, double *y) {
+    if (at.kind != HUD_MARKER) { *x = screen_w * (1 - narrow) / 2; *y = 0; return; }
+    double gx = at.ax / 960 - 1, gy = at.ay / 540 - 1, tx = gx * turn_x, ty = gy * turn_y, e = 0.92, ex = 1 - (1 - e) * narrow;
+    if (icon_waits) { tx = icon_edge(gx, tx, ex); ty = icon_edge(gy, ty, e); } // the icon of a room or a thing leaves the view, as it does in the game
+    *x = max(-16000.0, min(16000.0, screen_w * (tx + 1) / 2 - at.ax / 1920 * screen_w * narrow)); *y = max(-16000.0, min(16000.0, screen_h * (ty + 1) / 2 - at.ay / 1080 * screen_h));
+}
+static unsigned long long placed_look; static void *placed_picture; // of the current HUD step
+static int part_waits(HudPlace at, const float *v, UINT n) {
+    float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (UINT i = 0; i < n; i++) { x0 = fminf(x0, v[i * 8]); x1 = fmaxf(x1, v[i * 8]); y0 = fminf(y0, v[i * 8 + 1]); y1 = fmaxf(y1, v[i * 8 + 1]); }
+    return hud_waits(&hud, at.ax, at.ay, x1 - x0, y1 - y0, placed_look, n == 4 && hud_symbol(placed_look, x1 - x0, y1 - y0) ? placed_picture : NULL); }
 // Draws an icon from corners of our own, moved to their new place on the game's sheet. Moving the drawing area instead cuts off whatever lies outside the sheet.
 static int own_corners(ID3D11DeviceContext *c, Saved *o, double x, double y) { // x, y: where the sheet's corner goes, in pixels
     static ID3D11Buffer *b; static ID3D11Device *of; ID3D11Device *d; D3D11_MAPPED_SUBRESOURCE m; ID3D11DeviceContext_GetDevice(c, &d); ID3D11Device_Release(d);
@@ -290,7 +324,8 @@ static int own_corners(ID3D11DeviceContext *c, Saved *o, double x, double y) { /
     if (!b || !placed_v || placed_n > 4000 || FAILED(ID3D11DeviceContext_Map(c, (ID3D11Resource *)b, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) return 0;
     memcpy(m.pData, placed_v, placed_n * 32); float *t = m.pData;
     if (in_pixels) move_names(t, placed_n); else { double ox = x / screen_w * 1920, oy = y / screen_h * 1080;
-        for (UINT i = 0; i < placed_n; i++) { t[i * 8] = (float)(ox + placed_v[i * 8] * narrow); t[i * 8 + 1] = (float)(oy + placed_v[i * 8 + 1]); } }
+        for (UINT i = 0; i < placed_n; i++) { if (hud.batch && i % 4 == 0) { if (hud.each[i / 4].kind == HUD_MARKER) icon_waits = part_waits(hud.each[i / 4], placed_v + i * 8, 4); icon_place(hud.each[i / 4], &ox, &oy); ox *= 1920.0 / screen_w; oy *= 1080.0 / screen_h; } // the symbols of several icons, each on its own target
+            t[i * 8] = (float)(ox + placed_v[i * 8] * narrow); t[i * 8 + 1] = (float)(oy + placed_v[i * 8 + 1]); } }
     ID3D11DeviceContext_Unmap(c, (ID3D11Resource *)b, 0); ID3D11DeviceContext_IAGetVertexBuffers(c, 0, 1, &o->vb, &o->stride, &o->from); UINT stride = 32, zero = 0; ID3D11DeviceContext_IASetVertexBuffers(c, 0, 1, &b, &stride, &zero); return 1;
 }
 // Squeezes the finished 3D picture of a 16:9 scene into the middle, right after the game has drawn it.
@@ -308,17 +343,34 @@ static void box_picture(ID3D11DeviceContext *c) {
     ID3D11Device_Release(d);
 }
 // A trace of the wide HUD parts: the last frames before a menu opens or a scene starts, and the 60 after. Shows how things move into place.
-static char trace[8][8192]; static int trace_len[8], trace_now, trace_left, traces; static unsigned long long placed_look;
+static char trace[8][8192]; static int trace_len[8], trace_now, trace_left, traces;
 static void trace_step(ID3D11DeviceContext *c) {
     if (!placed_v) return; float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (UINT i = 0; i < placed_n; i++) { const float *v = placed_v + i * 8; x0 = fminf(x0, v[0]); x1 = fmaxf(x1, v[0]); y0 = fminf(y0, v[1]); y1 = fmaxf(y1, v[1]); }
     if (!(x1 - x0 >= 600) || trace_len[trace_now] > 7900) return; Tex t[8]; int n = textures(c, t), b = 0; for (int i = 1; i < n; i++) if (t[i].w > t[b].w) b = i; if (!n) t[0] = (Tex){0};
     trace_len[trace_now] += snprintf(trace[trace_now] + trace_len[trace_now], 8192 - trace_len[trace_now], "part,%ld,%u,%.1f,%.1f,%.1f,%.1f,%08x,%ux%u,%u,%d,%016llx\n", ui_steps, placed_n, x0, x1, y0, y1, *(unsigned *)(placed_v + 4), t[b].w, t[b].h, t[b].format, placed_as, placed_look);
 }
-static int black_run(LONG now) { static LONG at = -9; static int run; if (at != now) { run = now - at == 1 ? run + 1 : 1; at = now; } return run; } // frames in a row with a picture on black
+static HWND window; static WNDPROC game_proc; static HCURSOR blank; static volatile LONG hide_pointer;
+#ifdef CLIPS
+static volatile LONG mouse_seen[4]; // moves, raw inputs, presses, cursor questions
+#include "clips.h"
+#include "deep.h"
+#endif
+// Pictures of a story scene that keep their shape, such as the text before the first mission. Each one is remembered until it is gone, so it also keeps its shape while the black behind it fades.
+typedef struct { void *id; UINT w, h; LONG first, last; } Kept; static Kept kept[16];
+static int story_picture(const Tex *t, unsigned long long look, UINT corners_n) {
+    if ((unsigned)(look >> 32) == 0x61870663 && corners_n == 8) return 0; // a layer of the normal HUD, always there
+    Kept *k = NULL, *free_ = &kept[0]; LONG now = frame_count; float shape = seen_shape ? seen_shape : last_shape;
+    for (int i = 0; i < 16; i++) { if (kept[i].last < free_->last) free_ = &kept[i]; if (!kept[i].w || now - kept[i].last > 3) continue;
+        if (kept[i].id == t->id && (last_steps < 60 || kept[i].last - kept[i].first >= 10)) { k = &kept[i]; break; } // a picture that came with a menu is let go in the menu's second frame
+        if (kept[i].w == t->w && kept[i].h == t->h && last_steps < 60) k = &kept[i]; }
+    if (!k && !(last_steps < 60 && shape > 3 && (on_black || (last_covers >= 5 && t->w >= 1024)))) return 0; // new: only in missions, on solid black or among many wide layers
+    if (!k) { k = free_; *k = (Kept){ t->id, t->w, t->h, now, now }; if (t->format != 65) { static int said; if (said++ < 40) say("A picture of a story scene, %u x %u, %s: keeps its shape", t->w, t->h, on_black ? "on black" : "among wide layers"); } }
+    k->id = t->id; k->last = now; return 1;
+}
 static int ui_place(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed);
-static int ui_begin(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) { placed_v = NULL; int u = ui_place(c, o, count, indexed); if (AUTO && u != 3 && fix) trace_step(c); return u; }
+static int ui_begin(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) { placed_v = NULL; int u = ui_place(c, o, count, indexed); if (AUTO && u != 3 && fix) trace_step(c); CLIP(clip_step(c, o, count, u);) return u; }
 static int ui_place(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) {
-    o->vb = NULL; o->names = 0; int own = 0;    placed_as = 0; if (!fix || narrow >= 0.99 || !back_id) return 0;
+    o->vb = NULL; o->names = 0; int own = 0; CLIP(step_seen = 0;)    placed_as = 0; if (!fix || narrow >= 0.99 || !back_id) return 0;
     ID3D11RenderTargetView *rt = NULL; ID3D11Resource *res = NULL; ID3D11DeviceContext_OMGetRenderTargets(c, 1, &rt, NULL); if (!rt) return 0;
     ID3D11RenderTargetView_GetResource(rt, &res); int is_back = res == back_id; if (res) ID3D11Resource_Release(res); if (!is_back) { ID3D11RenderTargetView_Release(rt); return 0; }
     o->nv = 16; ID3D11DeviceContext_RSGetViewports(c, &o->nv, o->v); int full = o->nv && o->v[0].Width >= screen_w - 1 && o->v[0].Height >= screen_h - 1, video = 0; HudPlace at = { HUD_NARROW };
@@ -327,21 +379,19 @@ static int ui_place(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) {
         ID3D11BlendState *bs = NULL; float f[4]; UINT m; int on = 0; ID3D11DeviceContext_OMGetBlendState(c, &bs, f, &m);
         if (bs) { D3D11_BLEND_DESC d; ID3D11BlendState_GetDesc(bs, &d); on = d.RenderTarget[0].BlendEnable; ID3D11BlendState_Release(bs); }
         if (!on && full) InterlockedExchange(&ui_phase, 1);
-        if (on || !full || !(video = is_video(c))) { ID3D11RenderTargetView_Release(rt); return !on && full && boxed ? 3 : 0; } // the 3D picture itself stays as it is, a video drawn this way does not
+        if (on || !full || !(video = is_video(c))) { ID3D11RenderTargetView_Release(rt); return !on && full && boxed ? 3 : 0; } CLIP(step_seen = 1;) // the 3D picture itself stays as it is, a video drawn this way does not
     } else {
-        InterlockedIncrement(&ui_steps); if (in_pixels) { count_pixel++; placed_as = 4; ID3D11RenderTargetView_Release(rt);
+        InterlockedIncrement(&ui_steps); CLIP(step_seen = 1;) if (in_pixels) { count_pixel++; placed_as = 4; ID3D11RenderTargetView_Release(rt);
             if (indexed && count >= 12 && (fabs(turn_x - 1) > 0.002 || fabs(turn_y - 1) > 0.002)) { read_corners(c, count); if (has_names() && own_corners(c, o, 0, 0)) { placed_as = 5; o->names = 1; return 2; } } return 0; }
-        ID3D11PixelShader *ps = NULL; if (full) { ID3D11DeviceContext_PSGetShader(c, &ps, NULL, NULL); at = place(c, count, placed_look = shader_name(ps)); if (ps) ID3D11PixelShader_Release(ps); }
+        ID3D11PixelShader *ps = NULL; if (full) { ID3D11DeviceContext_PSGetShader(c, &ps, NULL, NULL); at = place(c, count, placed_look = shader_name(ps)); CLIP(placed_at = at;) if (ps) ID3D11PixelShader_Release(ps); }
         if (at.kind == HUD_MARKER && !icons_allowed) at.kind = HUD_NARROW;
         if (at.kind == HUD_COVER) { // a wide part that shows only through a small window, such as a list, is not a background
             ID3D11RasterizerState *rs = NULL; D3D11_RECT w[16]; UINT nw = 16; ID3D11DeviceContext_RSGetState(c, &rs); if (rs) { D3D11_RASTERIZER_DESC rd; ID3D11RasterizerState_GetDesc(rs, &rd); ID3D11RasterizerState_Release(rs); ID3D11DeviceContext_RSGetScissorRects(c, &nw, w); if (rd.ScissorEnable && nw && w[0].right - w[0].left < screen_w * 0.9) at.kind = HUD_NARROW; } }
-        if (at.kind == HUD_COVER && last_steps < 60) { // a picture on solid black, as in the text before the first mission, keeps its shape. It keeps it while the black fades too.
-            // Only in missions, and only after three frames in a row: a menu that opens looks the same for one frame.
-            static UINT kept_w, kept_h; static LONG kept_at; static LONG long_at; Tex t[8]; int n = textures(c, t), big = 0; for (int i = 1; i < n; i++) if (t[i].w > t[big].w) big = i;
+        if (at.kind == HUD_COVER) { // a picture in a story scene keeps its shape. The solid layers behind it stay full width
+            Tex t[8]; int n = textures(c, t), big = 0; if (n && t[0].slot) for (int i = 1; i < n; i++) if (t[i].w > t[big].w) big = i; // the picture is in slot 0. The game leaves old textures in the others
             const BYTE *k = (const BYTE *)(placed_v + 4); int solid = !n || t[big].w <= 16; float y0 = 1e9f, y1 = -1e9f; for (UINT i = 0; i < placed_n; i++) { y0 = fminf(y0, placed_v[i * 8 + 1]); y1 = fmaxf(y1, placed_v[i * 8 + 1]); }
-            if (last_covers >= 5 && last_shape > 3) { if (long_at != frame_count) { long_at = frame_count; many_covers++; } } 
             if (solid) { if (k[0] <= 8 && k[1] <= 8 && k[2] <= 8 && k[3] >= 0xf0 && y0 <= 4 && y1 >= 1076) on_black = 1; }
-            else if ((on_black && last_shape > 3 && black_run(frame_count) >= 3) || (kept_w == t[big].w && kept_h == t[big].h && frame_count - kept_at <= 1) || (many_covers > 30 && t[big].w >= 1024)) { at.kind = HUD_NARROW; kept_w = t[big].w; kept_h = t[big].h; kept_at = frame_count; count_kept++; placed_as = 6; }
+            else if (story_picture(&t[big], placed_look, placed_n)) { at.kind = HUD_NARROW; count_kept++; placed_as = 6; }
         }
         if (at.kind == HUD_COVER && !(video = is_video(c))) { count_cover++; placed_as = 1; ID3D11RenderTargetView_Release(rt); return 0; }
     }
@@ -350,10 +400,8 @@ static int ui_place(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) {
     if (video) { // keeps its shape, with black at the sides
         ID3D11DeviceContext1 *c1 = NULL; count_video++; placed_as = 3;
         if (SUCCEEDED(ID3D11DeviceContext_QueryInterface(c, &IID_ID3D11DeviceContext1, (void **)&c1))) { D3D11_RECT side[2] = { { 0, 0, (LONG)x, (LONG)screen_h }, { (LONG)(screen_w - x), 0, (LONG)screen_w, (LONG)screen_h } }; float black[4] = { 0, 0, 0, 1 }; ID3D11DeviceContext1_ClearView(c1, (ID3D11View *)rt, black, side, 2); ID3D11DeviceContext1_Release(c1); }
-    } else if (at.kind == HUD_MARKER) { // normal shape, on its target. Where the target is outside our view but inside the game's, it waits at the edge.
-        double gx = at.ax / 960 - 1, gy = at.ay / 540 - 1, tx = gx * turn_x, ty = gy * turn_y, e = 0.92, ex = 1 - (1 - e) * narrow; count_marker++; placed_as = 2;
-        if (fabs(gx) <= 1 && fabs(gy) <= 1) { tx = max(-ex, min(ex, tx)); ty = max(-e, min(e, ty)); }
-        x = (float)max(-16000.0, min(16000.0, screen_w * (tx + 1) / 2 - at.ax / 1920 * screen_w * narrow)); y = (float)max(-16000.0, min(16000.0, screen_h * (ty + 1) / 2 - at.ay / 1080 * screen_h)); own = indexed && own_corners(c, o, x, y);
+    } else if (at.kind == HUD_MARKER) { // normal shape, on its target
+        double px, py; count_marker++; placed_as = 2; Tex t[8]; int n = textures(c, t); placed_picture = n && !t[0].slot ? t[0].id : NULL; icon_waits = hud.batch || !placed_v ? 1 : part_waits(at, placed_v, placed_n); icon_place(at, &px, &py); x = (float)px; y = (float)py; own = indexed && own_corners(c, o, x, y);
     }
     ID3D11RenderTargetView_Release(rt);
     for (UINT i = 0; i < o->nv; i++) { v[i] = o->v[i]; if (own) continue; v[i].TopLeftX = x + v[i].TopLeftX * k; v[i].Width *= k; v[i].TopLeftY += y; }
@@ -364,7 +412,7 @@ static int ui_place(ID3D11DeviceContext *c, Saved *o, UINT count, int indexed) {
 }
 static void ui_end(ID3D11DeviceContext *c, Saved *o, int u) { if (u == 3) { box_picture(c); return; } if (!o->names) ID3D11DeviceContext_RSSetViewports(c, o->nv, o->v); if (o->ns && !o->names) ID3D11DeviceContext_RSSetScissorRects(c, o->ns, o->s);
     if (o->vb) { ID3D11DeviceContext_IASetVertexBuffers(c, 0, 1, &o->vb, &o->stride, &o->from); ID3D11Buffer_Release(o->vb); } }
-#define DRAWN(kind, n, inst, index, base, first, call) Saved o; at_index = index; at_base = base; at_first = first; draw_row(c, kind, n, inst); int u = ui_begin(c, &o, n, kind[2] == 'd'); if (capturing && placed_as) row("%ld,%p,placed,%d,,,,,,,,,,,,,,,,,\n", (long)sequence, c, placed_as); call; if (u) ui_end(c, &o, u)
+#define DRAWN(kind, n, inst, index, base, first, call) Saved o; at_index = index; at_base = base; at_first = first; draw_row(c, kind, n, inst); CLIP(deep_draw(c, kind, n, inst);) int u = ui_begin(c, &o, n, kind[2] == 'd'); if (capturing && placed_as) row("%ld,%p,placed,%d,,,,,,,,,,,,,,,,,\n", (long)sequence, c, placed_as); call; if (u) ui_end(c, &o, u)
 static void STDMETHODCALLTYPE my_DrawIndexed(ID3D11DeviceContext *c, UINT n, UINT s, INT b) { DRAWN("indexed", n, 1, s, b, 0, OLD(DrawIndexed, c)(c, n, s, u == 2 ? 0 : b)); }
 static void STDMETHODCALLTYPE my_Draw(ID3D11DeviceContext *c, UINT n, UINT s) { DRAWN("draw", n, 1, 0, s, 0, OLD(Draw, c)(c, n, s)); }
 static void STDMETHODCALLTYPE my_DrawIndexedInstanced(ID3D11DeviceContext *c, UINT n, UINT i, UINT s, INT b, UINT f) { DRAWN("indexed-inst", n, i, s, b, f, OLD(DrawIndexedInstanced, c)(c, n, i, s, u == 2 ? 0 : b, f)); }
@@ -373,10 +421,10 @@ static void STDMETHODCALLTYPE my_ExecuteCommandList(ID3D11DeviceContext *c, ID3D
 static void STDMETHODCALLTYPE my_CopyResource(ID3D11DeviceContext *c, ID3D11Resource *d, ID3D11Resource *s) { if (capturing) row("%ld,%p,copy,,,%p,,,,,,,,,,,,,,,\n", InterlockedIncrement(&sequence), c, d); OLD(CopyResource, c)(c, d, s); }
 // Looks at a constant buffer on its way to the graphics card. Returns new contents if they must change, else NULL.
 static float *constants(void *c, void *r, const void *p, UINT n) {
-    static __thread float m[16384]; if (n > sizeof m || !(capturing || (fix && narrow < 0.99 && IS_CAMERA_SIZE(n)))) return NULL;
+    static __thread float m[16384]; if (n > sizeof m || !(capturing || (fix && narrow < 0.99 && IS_VIEW_SIZE(n)))) return NULL;
     memcpy(m, p, n); if (capturing) { find_cameras(c, r, m, n); keep(r, m, n); }
     if (n == 3024) in_pixels = fabsf(m[32] * screen_w - 2) < 0.01f && fabsf(m[37] * screen_h + 2) < 0.01f;
-    if (!WIDENING || !IS_CAMERA_SIZE(n) || !widen(m, n)) return NULL;
+    if (!WIDENING || !IS_VIEW_SIZE(n)) return NULL; CLIP(clip_before(m, n);) int changed = n == 2016 ? 0 : widen(m, n); CLIP(clip_after(r, n);) changed += view_numbers(m, n); if (!changed) return NULL;
     InterlockedIncrement(&cameras_changed); return m; }
 static void corners_update(void *r, const D3D11_BOX *b, const void *p) { Corners *k = corners[0].b && p ? corners_of(r) : NULL; if (k) { UINT a = b ? b->left : 0, e = b ? b->right : k->size; if (a < e && e <= k->size) memcpy(k->copy + a, p, e - a); } }
 static void STDMETHODCALLTYPE my_UpdateSubresource(ID3D11DeviceContext *c, ID3D11Resource *r, UINT s, const D3D11_BOX *b, const void *p, UINT rp, UINT dp) {
@@ -384,11 +432,16 @@ static void STDMETHODCALLTYPE my_UpdateSubresource(ID3D11DeviceContext *c, ID3D1
 static void STDMETHODCALLTYPE my_UpdateSubresource1(ID3D11DeviceContext1 *c, ID3D11Resource *r, UINT s, const D3D11_BOX *b, const void *p, UINT rp, UINT dp, UINT f) {
     corners_update(r, b, p); UINT n = p ? cb_size(r) : 0; if (n && b) n = b->right > b->left && b->right - b->left < n ? b->right - b->left : n; float *m = n ? constants(c, r, p, n) : NULL;
     ((__typeof__(((ID3D11DeviceContext1Vtbl *)0)->UpdateSubresource1))context_old(c, SLOT(ID3D11DeviceContext1Vtbl, UpdateSubresource1)))(c, r, s, b, m ? m : p, rp, dp, f); }
+#include "sprites.h"
+CLIP(static void deep_compute(ID3D11DeviceContext *c, const char *kind, UINT x, UINT y, UINT z);)
+static void STDMETHODCALLTYPE my_Dispatch(ID3D11DeviceContext *c, UINT x, UINT y, UINT z) { ID3D11ShaderResourceView *was; CLIP(deep_compute(c, "compute", x, y, z);) int slot = sprites_before(c, &was); CLIP(if (slot >= 0) deep_compute(c, "compute-moved", x, y, z);) OLD(Dispatch, c)(c, x, y, z); sprites_after(c, slot, was); }
+static void STDMETHODCALLTYPE my_DispatchIndirect(ID3D11DeviceContext *c, ID3D11Buffer *b, UINT o) { ID3D11ShaderResourceView *was; CLIP(deep_compute(c, "compute-indirect", 0, 0, 0);) int slot = sprites_before(c, &was); CLIP(if (slot >= 0) deep_compute(c, "compute-moved", 0, 0, 0);) OLD(DispatchIndirect, c)(c, b, o); sprites_after(c, slot, was); }
+CLIP(static void STDMETHODCALLTYPE my_DrawIndexedInstancedIndirect(ID3D11DeviceContext *c, ID3D11Buffer *b, UINT o) { at_index = 0; at_base = 0; at_first = 0; deep_draw(c, "draw-indirect", 6, 0); OLD(DrawIndexedInstancedIndirect, c)(c, b, o); })
 typedef struct { void *c, *r, *p; UINT n; } Mapped; static __thread Mapped mapped[32];
 static HRESULT STDMETHODCALLTYPE my_Map(ID3D11DeviceContext *c, ID3D11Resource *r, UINT s, D3D11_MAP t, UINT f, D3D11_MAPPED_SUBRESOURCE *m) {
     HRESULT hr = OLD(Map, c)(c, r, s, t, f, m);
     Corners *k = corners[0].b ? corners_of(r) : NULL; if (k && SUCCEEDED(hr) && m && m->pData && t != D3D11_MAP_READ) { if (!corners_checked) corners_check(k, m->pData); if (t == D3D11_MAP_WRITE_DISCARD) corners_last = 0; k->real = m->pData; m->pData = k->copy; return hr; }
-    if (SUCCEEDED(hr) && m && m->pData && t != D3D11_MAP_READ) { UINT n = cb_size(r); if (n && (capturing || IS_CAMERA_SIZE(n))) { int k = -1; for (int i = 0; i < 32; i++) { if (mapped[i].p && mapped[i].r == r && mapped[i].c == c) { k = i; break; } if (k < 0 && !mapped[i].p) k = i; } if (k >= 0) mapped[k] = (Mapped){ c, r, m->pData, n }; } }
+    if (SUCCEEDED(hr) && m && m->pData && t != D3D11_MAP_READ) { UINT n = cb_size(r); if (n && (capturing || IS_VIEW_SIZE(n))) { int k = -1; for (int i = 0; i < 32; i++) { if (mapped[i].p && mapped[i].r == r && mapped[i].c == c) { k = i; break; } if (k < 0 && !mapped[i].p) k = i; } if (k >= 0) mapped[k] = (Mapped){ c, r, m->pData, n }; } }
     return hr; }
 static void STDMETHODCALLTYPE my_Unmap(ID3D11DeviceContext *c, ID3D11Resource *r, UINT s) {
     Corners *k = corners[0].b ? corners_of(r) : NULL; if (k && k->real) { corners_pass_on(k); OLD(Unmap, c)(c, r, s); return; }
@@ -397,6 +450,8 @@ static void STDMETHODCALLTYPE my_Unmap(ID3D11DeviceContext *c, ID3D11Resource *r
 static const struct { int slot; void *mine; } capture_hooks[] = {
     { CV(DrawIndexed), my_DrawIndexed }, { CV(Draw), my_Draw }, { CV(DrawIndexedInstanced), my_DrawIndexedInstanced }, { CV(DrawInstanced), my_DrawInstanced },
     { CV(ExecuteCommandList), my_ExecuteCommandList }, { CV(CopyResource), my_CopyResource }, { CV(UpdateSubresource), my_UpdateSubresource }, { CV(Map), my_Map }, { CV(Unmap), my_Unmap },
+    { CV(Dispatch), my_Dispatch }, { CV(DispatchIndirect), my_DispatchIndirect },
+    CLIP({ CV(DrawIndexedInstancedIndirect), my_DrawIndexedInstancedIndirect },)
     { SLOT(ID3D11DeviceContext1Vtbl, UpdateSubresource1), my_UpdateSubresource1 } };
 #define CAPTURE_HOOKS (sizeof capture_hooks / sizeof *capture_hooks)
 static void add_context(ID3D11DeviceContext *c) {
@@ -445,9 +500,13 @@ static void capture_stop(ID3D11DeviceContext *c) {
     say("Recording %d saved, %ld steps, %ld HUD or menu steps narrowed, %ld cameras widened, final picture %p", frame_no, sequence, ui_steps, cameras_changed, back_id);
 }
 
-// ---- the mouse pointer. The game's clicks are left alone. While menus are narrowed, the pointer is drawn where a click really lands.
-static HWND window; static WNDPROC game_proc; static HCURSOR blank; static volatile LONG hide_pointer;
+// ---- the mouse pointer. While menus are narrowed, Windows' own pointer is hidden and an arrow is drawn. See pointer.h for how the two go together.
+#include "pointer.h"
+static Pointer free_pointer; static volatile LONG clicks_off, moves_seen; // clicks_off: the arrow is beside the menu
 static LRESULT CALLBACK my_window(HWND w, UINT m, WPARAM a, LPARAM b) {
+    CLIP(int seen = m == WM_MOUSEMOVE ? 0 : m == WM_INPUT ? 1 : m == WM_LBUTTONDOWN ? 2 : m == WM_SETCURSOR ? 3 : -1; if (seen >= 0) mouse_seen[seen]++;)
+    if (m == WM_MOUSEMOVE) InterlockedIncrement(&moves_seen);
+    if (clicks_off && (m == WM_LBUTTONDOWN || m == WM_LBUTTONDBLCLK || m == WM_RBUTTONDOWN || m == WM_RBUTTONDBLCLK)) return 0; // beside the menu there is nothing to click. Letting go always reaches the game
     if (hide_pointer && m == WM_SETCURSOR && LOWORD(b) == HTCLIENT) { SetCursor(blank); return TRUE; }
     LRESULT r = CallWindowProcA(game_proc, w, m, a, b); if (hide_pointer && m == WM_MOUSEMOVE) SetCursor(blank); return r;
 }
@@ -456,6 +515,20 @@ static int pointer_position(double *x, double *y) {
     if (!window || GetForegroundWindow() != window || !GetCursorInfo(&i) || !(i.flags & CURSOR_SHOWING) || !i.hCursor || !GetClientRect(window, &r) || r.right < 1 || r.bottom < 1) return 0;
     if (!GetCursorPos(&p) || !ScreenToClient(window, &p)) return 0; static POINT rest; static DWORD moved; if (p.x != rest.x || p.y != rest.y || GetAsyncKeyState(VK_LBUTTON) < 0) { rest = p; moved = GetTickCount(); } if (GetTickCount() - moved > 3000) return 0; // rests out of sight
     *x = (double)p.x / r.right; *y = (double)p.y / r.bottom; return *x >= 0 && *x <= 1 && *y >= 0 && *y <= 1;
+}
+// In a menu the arrow goes anywhere on the screen. Returns 0 when that is not wanted now, and then the arrow follows the real pointer inside the menu as before.
+// If the pointer moves and the game's window hears nothing of it, something else has the mouse, such as Steam's overlay. Then the pointer is left alone.
+static int pointer_free(int menu, double *x, double *y) {
+    static int on, deaf; static LONG heard; static int said; CURSORINFO i = { sizeof i }; RECT r; POINT now, o = {0}; on = menu >= 2 || (on && menu);
+    if (!on || test_pointer || !window || GetForegroundWindow() != window || !GetCursorInfo(&i) || !(i.flags & CURSOR_SHOWING) || !i.hCursor || !GetClientRect(window, &r) || r.right < 1 || r.bottom < 1 || !GetCursorPos(&now) || !ScreenToClient(window, &now)
+        || now.x < 0 || now.y < 0 || now.x >= r.right || now.y >= r.bottom) { free_pointer.on = 0; InterlockedExchange(&clicks_off, 0); return 0; }
+    LONG h = moves_seen; if (h != heard) deaf = 0; else if (free_pointer.on && (now.x != free_pointer.rx || now.y != free_pointer.ry)) deaf++; heard = h;
+    if (deaf > 15) { if (deaf == 16) say("Something else has the mouse, the pointer is left alone"); free_pointer.on = 0; InterlockedExchange(&clicks_off, 0); deaf = 17; return 0; }
+    static DWORD moved; if (!free_pointer.on || now.x != free_pointer.rx || now.y != free_pointer.ry || GetAsyncKeyState(VK_LBUTTON) < 0) moved = GetTickCount();
+    pointer_step(&free_pointer, now.x, now.y, r.right, r.bottom, narrow); InterlockedExchange(&clicks_off, free_pointer.beside);
+    if (free_pointer.rx != now.x || free_pointer.ry != now.y) { ClientToScreen(window, &o); SetCursorPos(o.x + free_pointer.rx, o.y + free_pointer.ry); }
+    if (!said) { said = 1; say("The pointer moves over the whole screen in menus"); }
+    if (GetTickCount() - moved > 3000) return -1; *x = free_pointer.x / r.right; *y = free_pointer.y / r.bottom; return 1; // -1: rests out of sight
 }
 static void watch_window(IDXGISwapChain *sc) {
     DXGI_SWAP_CHAIN_DESC d; if (window || FAILED(IDXGISwapChain_GetDesc(sc, &d)) || !d.OutputWindow) return;
@@ -471,7 +544,7 @@ static void draw_pointer(ID3D11Device *d, ID3D11DeviceContext *c, ID3D11Texture2
         making_own = 0;
     }
     ID3D11RenderTargetView *rt = NULL; ID3D11CommandList *l = NULL; if (!own || !ps || !vs || FAILED(ID3D11Device_CreateRenderTargetView(d, (ID3D11Resource *)back, NULL, &rt))) return;
-    float size = screen_h / 45.f; D3D11_VIEWPORT v = { (float)(screen_w * ((1 - narrow) / 2 + x * narrow)), (float)(screen_h * y), size, size, 0, 1 };
+    float size = screen_h / 45.f; D3D11_VIEWPORT v = { (float)(screen_w * x), (float)(screen_h * y), size, size, 0, 1 };
     ID3D11DeviceContext_OMSetRenderTargets(own, 1, &rt, NULL); ID3D11DeviceContext_RSSetViewports(own, 1, &v); ID3D11DeviceContext_IASetPrimitiveTopology(own, D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     ID3D11DeviceContext_VSSetShader(own, vs, NULL, 0); ID3D11DeviceContext_PSSetShader(own, ps, NULL, 0); ID3D11DeviceContext_Draw(own, 3, 0);
     if (SUCCEEDED(ID3D11DeviceContext_FinishCommandList(own, FALSE, &l))) { ID3D11DeviceContext_ExecuteCommandList(c, l, TRUE); ID3D11CommandList_Release(l); } // TRUE puts the game's drawing state back
@@ -481,6 +554,7 @@ static void draw_pointer(ID3D11Device *d, ID3D11DeviceContext *c, ID3D11Texture2
 // ---- the end of each frame
 static int p10_next; static double spent; static LONG spent_maps;
 static void frame_end(IDXGISwapChain *sc) {
+    CLIP(static LONG numbers_said; if (count_numbers && frames_all % 6000 == 5999 && count_numbers != numbers_said) { say("View numbers corrected %ld times so far", numbers_said = count_numbers); } frames_all++;)
     static int first; static LONG said_ui = -1, said_cam = -1; static DWORD said_at; static float said_x, said_shape; static LONG frames; frames++; ID3D11Device *d = NULL; ID3D11DeviceContext *c = NULL; ID3D11Texture2D *back = NULL; D3D11_TEXTURE2D_DESC bd;
     int p8 = 0, p9 = 0, p10 = 0;
 #ifdef RECORDER
@@ -495,7 +569,7 @@ static void frame_end(IDXGISwapChain *sc) {
             narrow = min(1.0, 16.0 / 9 * bd.Height / bd.Width);
             if (!first) { first = 1; say("%s", tag); say("First frame, %u x %u, format %d, samples %u", bd.Width, bd.Height, bd.Format, bd.SampleDesc.Count); }
             if (capturing) capture_stop(c);
-            if (fix && GetTickCount() - said_at > (AUTO ? 1000 : 10000) && (labs(ui_steps - said_ui) > 10 || (cameras_changed > 0) != (said_cam > 0) || fabsf(seen_x - said_x) > 0.03f * said_x || seen_shape != said_shape)) {
+            if (fix && GetTickCount() - said_at > (AUTO CLIP(|| 1) ? 1000 : 10000) && (labs(ui_steps - said_ui) > 10 || (cameras_changed > 0) != (said_cam > 0) || fabsf(seen_x - said_x) > 0.03f * said_x || seen_shape != said_shape)) {
                 said_at = GetTickCount(); said_ui = ui_steps; said_cam = cameras_changed; said_x = seen_x; said_shape = seen_shape;
                 static double said_when; static LONG said_frame; double when = ms(), each = said_when && frames > said_frame ? (when - said_when) / (frames - said_frame) : 0; said_when = when; said_frame = frames;
                 say("%.1f ms a frame since the last line, %.2f ms of it for %ld HUD writes. HUD steps: %ld full width, %ld on targets, %ld in screen pixels, %ld video, %ld not read", each, spent, spent_maps, count_cover, count_marker, count_pixel, count_video, count_unread);
@@ -507,7 +581,9 @@ static void frame_end(IDXGISwapChain *sc) {
             if (AUTO && fix && wide && seen_shape && stage < 99 && own_records < 24 && now - scene_at > (stage ? 42000 + (stage - 1) * 60000 : 12000) / quick) { stage++; own_records++; p10 = 1; }
             if (AUTO && stage < 99 && count_pixel && count_marker + count_pixel > 1 && ++pixel_seen % 1200 == 200 && own_records < 24) { own_records++; p10 = 1; } // the crosshair or other parts in screen pixels are up
             if (AUTO && p10_next && !--p10_next) p10 = 1; if (p10) { capture_start(d); save_picture(d, c, back, bd); }
-            double x, y; int show = fix && narrow < 0.99 && ui_steps > 0; if (fix) watch_window(sc); InterlockedExchange(&hide_pointer, show); if (show && pointer_position(&x, &y)) draw_pointer(d, c, back, x, y);
+            CLIP(mouse_log(ui_steps >= 60);) CLIP(clip_frame(d, c, back, bd); if (deep_frame(d, c)) { int keep_no = frame_no; frame_no = 100 + deep_no; save_picture(d, c, back, bd); frame_no = keep_no; }) // before our pointer is drawn and the counters start again
+            double x, y; int show = fix && narrow < 0.99 && ui_steps > 0; if (fix) watch_window(sc); InterlockedExchange(&hide_pointer, show); int menu = !show ? 0 : ui_steps >= 60 && (count_cover >= 6 || !seen_shape || seen_x * seen_shape * 9 / 16 > 3) ? 2 : ui_steps >= 30;
+            int moved = pointer_free(menu, &x, &y); if (!moved && show && pointer_position(&x, &y)) { x = (1 - narrow) / 2 + x * narrow; moved = 1; } if (moved > 0) draw_pointer(d, c, back, x, y);
             hud_frame(&hud); if (!fix) { corners_forget(); corners_off = 0; }
             { static int over; static DWORD rest_at; if (corners_maps) { over = corners_ms > 4 ? over + 1 : 0; if (over > 200 && !corners_off) { say("Reading HUD positions takes %.1f ms a frame for %ld writes and %ld checks, resting for 20 seconds", corners_ms, corners_maps, corners_scans); corners_off = 1; over = 0; rest_at = GetTickCount(); } }
               if (corners_off) { corners_forget(); if (GetTickCount() - rest_at > 20000) corners_off = 0; } spent = corners_ms; spent_maps = corners_maps; corners_ms = 0; corners_maps = corners_scans = 0; corners_checked = 0; }
@@ -518,7 +594,7 @@ static void frame_end(IDXGISwapChain *sc) {
               if (AUTO && !trace_left && traces < 40 && frames > 60 && (ui_steps - low > 25 || boxed != was_boxed || (scene && GetTickCount() - scene_seen > 5000))) { traces++; trace_left = 68; } was_boxed = boxed; if (scene) scene_seen = GetTickCount();
               if (trace_left) { static FILE *f; wchar_t p[MAX_PATH + 60]; if (!f) { _snwprintf(p, MAX_PATH + 60, L"%lsCOD-Ultrawide-BO3-trace.csv", folder); f = _wfopen(p, L"wb"); } int from = trace_left == 68 ? 1 : 8; if (from == 1 && f) fprintf(f, "trace,%d\n", traces); for (int i = from; i <= 8; i++) { int k = (trace_now + i) % 8; if (f) fwrite(trace[k], 1, trace_len[k], f); } if (from == 1) trace_left = 61; if (!--trace_left && f) fflush(f); }
               trace_now = (trace_now + 1) % 8; trace_len[trace_now] = 0; }
-            last_steps = ui_steps; last_covers = count_cover + count_kept; last_shape = seen_shape; if (last_covers < 5 || last_steps >= 60 || last_shape < 3) many_covers = 0; on_black = 0; count_kept = 0; frame_count++; if (seen_shape) no_camera = 0; else if (++no_camera == 30) { normal_frames = 0; boxed = 0; last_g = 0; }
+            last_steps = ui_steps; last_covers = count_cover + count_kept; last_shape = seen_shape; on_black = 0; count_kept = 0; frame_count++; if (seen_shape) no_camera = 0; else if (++no_camera == 30) { normal_frames = 0; boxed = 0; last_g = 0; }
             count_cover = count_marker = count_pixel = count_video = count_unread = 0; turn_x = turn_y = 1; in_pixels = 0;
             InterlockedExchange(&ui_phase, 0); InterlockedExchange(&ui_steps, 0); InterlockedExchange(&cameras_changed, 0); seen_shape = 0; seen_x = 0;
             attach(fix || capturing); ID3D11DeviceContext_Release(c); ID3D11Texture2D_Release(back);
@@ -543,12 +619,14 @@ static HRESULT STDMETHODCALLTYPE my_CreateSwapChainForHwnd(IDXGIFactory2 *f, IUn
     HRESULT h = ((HRESULT(STDMETHODCALLTYPE *)(IDXGIFactory2 *, IUnknown *, HWND, const DXGI_SWAP_CHAIN_DESC1 *, const DXGI_SWAP_CHAIN_FULLSCREEN_DESC *, IDXGIOutput *, IDXGISwapChain1 **))old(f, SLOT(IDXGIFactory2Vtbl, CreateSwapChainForHwnd)))(f, d, w, s, fs, r, o); if (SUCCEEDED(h) && o) watch_chain((IUnknown *)*o); return h; }
 #define DV(m) SLOT(ID3D11DeviceVtbl, m)
 #define DOLD(m, c) ((__typeof__(((ID3D11DeviceVtbl *)0)->m))old(c, DV(m)))
-static HRESULT STDMETHODCALLTYPE my_CreateVertexShader(ID3D11Device *d, const void *c, SIZE_T n, ID3D11ClassLinkage *l, ID3D11VertexShader **o) { HRESULT h = DOLD(CreateVertexShader, d)(d, c, n, l, o); if (SUCCEEDED(h) && o) name_shader(*o, c, n); return h; }
-static HRESULT STDMETHODCALLTYPE my_CreatePixelShader(ID3D11Device *d, const void *c, SIZE_T n, ID3D11ClassLinkage *l, ID3D11PixelShader **o) { HRESULT h = DOLD(CreatePixelShader, d)(d, c, n, l, o); if (SUCCEEDED(h) && o) name_shader(*o, c, n); return h; }
+static HRESULT STDMETHODCALLTYPE my_CreateVertexShader(ID3D11Device *d, const void *c, SIZE_T n, ID3D11ClassLinkage *l, ID3D11VertexShader **o) { HRESULT h = DOLD(CreateVertexShader, d)(d, c, n, l, o); if (SUCCEEDED(h) && o) { name_shader(*o, c, n); CLIP(deep_keep(*o, c, n);) } return h; }
+static HRESULT STDMETHODCALLTYPE my_CreatePixelShader(ID3D11Device *d, const void *c, SIZE_T n, ID3D11ClassLinkage *l, ID3D11PixelShader **o) { HRESULT h = DOLD(CreatePixelShader, d)(d, c, n, l, o); if (SUCCEEDED(h) && o) { name_shader(*o, c, n); CLIP(deep_keep(*o, c, n);) } return h; }
+static HRESULT STDMETHODCALLTYPE my_CreateComputeShader(ID3D11Device *d, const void *c, SIZE_T n, ID3D11ClassLinkage *l, ID3D11ComputeShader **o) { HRESULT h = DOLD(CreateComputeShader, d)(d, c, n, l, o); if (SUCCEEDED(h) && o && !making_own) { name_shader(*o, c, n); sprite_mark(*o, c, n); CLIP(deep_keep(*o, c, n);) } return h; }
+CLIP(static HRESULT STDMETHODCALLTYPE my_CreateGeometryShader(ID3D11Device *d, const void *c, SIZE_T n, ID3D11ClassLinkage *l, ID3D11GeometryShader **o) { HRESULT h = DOLD(CreateGeometryShader, d)(d, c, n, l, o); if (SUCCEEDED(h) && o) { name_shader(*o, c, n); deep_keep(*o, c, n); } return h; })
 static HRESULT STDMETHODCALLTYPE my_CreateDeferredContext(ID3D11Device *d, UINT f, ID3D11DeviceContext **o) { HRESULT h = DOLD(CreateDeferredContext, d)(d, f, o); if (SUCCEEDED(h) && o && *o && !making_own) add_context(*o); return h; }
 static void watch_device(ID3D11Device *d) {
     IDXGIDevice *g = NULL; IDXGIAdapter *a = NULL; IDXGIFactory *f = NULL; IDXGIFactory2 *f2 = NULL;
-    hook(d, DV(CreateVertexShader), my_CreateVertexShader); hook(d, DV(CreatePixelShader), my_CreatePixelShader); hook(d, DV(CreateDeferredContext), my_CreateDeferredContext);
+    hook(d, DV(CreateVertexShader), my_CreateVertexShader); hook(d, DV(CreatePixelShader), my_CreatePixelShader); hook(d, DV(CreateDeferredContext), my_CreateDeferredContext); hook(d, DV(CreateComputeShader), my_CreateComputeShader); CLIP(hook(d, DV(CreateGeometryShader), my_CreateGeometryShader);)
     if (SUCCEEDED(ID3D11Device_QueryInterface(d, &IID_IDXGIDevice, (void **)&g)) && SUCCEEDED(IDXGIDevice_GetAdapter(g, &a)) && SUCCEEDED(IDXGIAdapter_GetParent(a, &IID_IDXGIFactory, (void **)&f))) {
         hook(f, SLOT(IDXGIFactoryVtbl, CreateSwapChain), my_CreateSwapChain);
         if (SUCCEEDED(IDXGIFactory_QueryInterface(f, &IID_IDXGIFactory2, (void **)&f2))) { hook(f2, SLOT(IDXGIFactory2Vtbl, CreateSwapChain), my_CreateSwapChain); hook(f2, SLOT(IDXGIFactory2Vtbl, CreateSwapChainForHwnd), my_CreateSwapChainForHwnd); IDXGIFactory2_Release(f2); }

@@ -17,6 +17,7 @@
 !/games/WaW/ratio/faultrep.dll
 !/games/AW/ratio/hid.dll
 !/games/BO1/ratio/xinput1_3.dll
+!/games/COD4/movies/ddraw.dll
 *.bak
 *.tmp
 *.log

@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 [assembly: System.Reflection.AssemblyTitle("Black Ops Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops (2010)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign mod installer. Steam build 87954. BlackOps.exe stays original.")]
-[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.1.0.0")]
 
 internal static partial class Game
 {

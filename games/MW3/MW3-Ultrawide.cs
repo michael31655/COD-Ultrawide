@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 [assembly: System.Reflection.AssemblyTitle("MW3 Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare 3")]
 [assembly: System.Reflection.AssemblyDescription("Campaign aspect ratio and HUD patcher for iw5sp.exe, Steam build 24615914.")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 
 internal static partial class Game
 {
@@ -87,19 +87,41 @@ internal static partial class Game
     const int ActiveDivisor = 0x64FE6C - 0x8DB13;
     internal static bool HudActive { get; private set; }
 
-    static int Inspect(out bool hud)
+    // The movie function at RVA 0x1A16F0.
+    // File offset, original bytes, new bytes.
+    static readonly string[] MovieEdits =
+    {
+        "1A0AFB 8b05776f6e01 8b057b6f6e01", // mov eax, dword ptr [rip + 0x16e6f7b]
+        "1A0B35 8b05416f6e01 8b053d6f6e01", // mov eax, dword ptr [rip + 0x16e6f3d]
+        "1A0B6D f30f59052b6f6e01 f30f590553672500", // mulss xmm0, dword ptr [rip + 0x256753]
+        "1A0B8E f30f5e0532672500 f30f5e050a6f6e01", // divss xmm0, dword ptr [rip + 0x16e6f0a]
+        "1A0B75 410f28d2 410f28da", // movaps xmm3, xmm10
+        "1A0BC2 410f28d9 410f28d1", // movaps xmm2, xmm9
+        "1A0BDC 410f28d9 410f28d1", // movaps xmm2, xmm9
+        "1A0BE5 410f28d2 410f28da", // movaps xmm3, xmm10
+        "1A0BEE 0f57c0 0f57c9", // xorps xmm1, xmm1
+        "1A0BFF 0f28ce 0f28c6", // movaps xmm0, xmm6
+        "1A0C1E 410f28db 410f28d3", // movaps xmm2, xmm11
+        "1A0C27 410f28d2 410f28da", // movaps xmm3, xmm10
+        "1A0C32 410f28c9 410f28c1", // movaps xmm0, xmm9
+        "1A0C3B 0f57c0 0f57c9", // xorps xmm1, xmm1
+    };
+
+    static int Inspect(out bool hud, out bool movies)
     {
         byte[] bytes = Read(Target);
         float value = BitConverter.ToSingle(bytes, OffsetExplicit);
         int index = Array.FindIndex(Choices, p => p.Ratio == value);
         int operand = BitConverter.ToInt32(bytes, HudOperand);
         hud = operand == ActiveDivisor;
+        movies = HasMovies(bytes);
         if (BitConverter.ToSingle(bytes, OffsetAuto) != value ||
-            (index < 0 && (value != 16f / 9f || hud)) ||
+            (index < 0 && (value != 16f / 9f || hud || movies)) ||
             (!hud && operand != StockDivisor))
             throw new IOException("Unknown version or incomplete MW3 patch. No changes made.");
         SetRatio(bytes, 16f / 9f);
         BitConverter.GetBytes(StockDivisor).CopyTo(bytes, HudOperand);
+        SetMovies(bytes, false);
         if (Hash(bytes) != Original)
             throw new IOException("Unknown version or modification. Only Steam build 24615914 is supported.");
         return index;
@@ -107,9 +129,10 @@ internal static partial class Game
 
     internal static int Detect()
     {
-        bool hud;
-        int index = Inspect(out hud);
+        bool hud, movies;
+        int index = Inspect(out hud, out movies);
         HudActive = hud;
+        MoviesActive = movies;
         return index;
     }
 
@@ -119,21 +142,24 @@ internal static partial class Game
             throw new ArgumentOutOfRangeException("selection");
         if (Process.GetProcessesByName("iw5sp").Length > 0)
             throw new IOException("Close MW3 before changing the game file.");
-        bool wasHud = HudActive;
+        bool wasHud = HudActive, hadMovies = MoviesActive;
         Func<bool> unchanged = delegate {
-            bool actual;
-            return Inspect(out actual) == expected && actual == wasHud;
+            bool actual, movies;
+            return Inspect(out actual, out movies) == expected && actual == wasHud && movies == hadMovies;
         };
         if (!unchanged()) throw new IOException("The game file changed. Reopen the patcher.");
         if (selection == -1 && expected == -1) return;
-        // At the active preset, only toggle HUD correction. New presets apply both edits.
-        bool enableHud = selection >= 0 && (selection != expected || !wasHud);
+        // At the active preset, only toggle HUD correction. A new preset, or a patch from
+        // before the movie fix, gets everything.
+        bool enableHud = selection >= 0 && (selection != expected || !hadMovies || !wasHud);
         ChangeFromBackup(expected, Original, delegate(byte[] output)
         {
             if (selection < 0) return;
             SetRatio(output, Choices[selection].Ratio);
+            SetMovies(output, true);
             if (enableHud) BitConverter.GetBytes(ActiveDivisor).CopyTo(output, HudOperand);
         }, unchanged);
         HudActive = enableHud;
+        MoviesActive = selection >= 0;
     }
 }

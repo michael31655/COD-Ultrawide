@@ -1,4 +1,5 @@
-// TEST BUILD 5, confirmed in game in short tests at 5120 x 1440. Changes two campaign files of Call of Duty (2003): cgamex86.dll (HUD and
+// Build 8, main menu and loading screens confirmed in game. It adds 4:3 menu backgrounds and loading pictures (mod/image.c) to build 7, whose
+// movies were confirmed in game at 5120 x 1440. Changes two campaign files of Call of Duty (2003): cgamex86.dll (HUD and
 // field of view) and uix86.dll (menus, video mode, log). Both are first copied to .bak. Settings.cs sets
 // the resolution in Main\config.cfg and turns off Windows scaling for CoDSP.exe. CoDSP.exe, multiplayer and
 // United Offensive files are never opened for writing. Compile with build.ps1 in this folder.
@@ -8,10 +9,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 
-[assembly: System.Reflection.AssemblyTitle("Call of Duty Ultrawide - test")]
-[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Call of Duty (2003, test build)")]
-[assembly: System.Reflection.AssemblyDescription("Test build for the Steam version, campaign only.")]
-[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyTitle("Call of Duty Ultrawide")]
+[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Call of Duty (2003)")]
+[assembly: System.Reflection.AssemblyDescription("Build 8 for the Steam version, campaign only.")]
+[assembly: System.Reflection.AssemblyVersion("0.8.0.0")]
 
 internal static partial class Game
 {
@@ -26,16 +27,10 @@ internal static partial class Game
     internal static bool SettingsChanged { get; private set; }
     internal static bool Borderless { get; private set; }
     static readonly Settings Setup = new Settings(Path.Combine(Folder, "Main\\config.cfg"), Path.Combine(Folder, "CoDSP.exe"), Path.Combine(Folder, "COD-Ultrawide-COD1.settings"));
-    // Our change is there, but incomplete, damaged or from another test build.
+    // Our change is there, but incomplete, damaged or from another build.
     internal static bool Outdated { get; private set; }
     internal static string BackupName { get { return "cgamex86.dll.bak, uix86.dll.bak"; } }
-    // The size of the main screen if it is in the list, otherwise 5120 x 1440.
-    internal static int Preferred()
-    {
-        int w, h, seen; Settings.Desktop(out w, out h, out seen);
-        int i = Array.FindIndex(Choices, delegate(Preset p) { return p.Width == w && p.Height == h; });
-        return i < 0 ? Choices.Length - 1 : i;
-    }
+    internal static int Preferred() { return ScreenChoice(); }
 
     internal static string Size(int i) { return Choices[i].Width + " x " + Choices[i].Height; }
 
@@ -110,13 +105,16 @@ internal static partial class Game
                 if (place >= 0)
                 {
                     int w = BitConverter.ToInt32(Bytes, place), h = BitConverter.ToInt32(Bytes, place + 4), b = BitConverter.ToInt32(Bytes, place + 8);
-                    int value = Array.FindIndex(Choices, delegate(Preset p) { return p.Width == w && p.Height == h; });
                     byte[] plain = (byte[])Bytes.Clone();
                     Array.Clear(plain, place, 12);
-                    if (value >= 0 && (b == 0 || b == 1) && Hash(plain) == patched) { Now = State.Ours; Preset = value; Borderless = b == 1; return; }
+                    if ((b == 0 || b == 1) && Hash(plain) == patched)
+                    {
+                        int value = AddSize(w, h, ""); // a size from another screen, for example
+                        if (value >= 0) { Now = State.Ours; Preset = value; Borderless = b == 1; return; }
+                    }
                 }
             }
-            // Our section name in the file header: another test build, or a damaged one.
+            // Our section name in the file header: another build, or a damaged one.
             string head = System.Text.Encoding.GetEncoding(28591).GetString(Bytes, 0, Math.Min(4096, Bytes.Length));
             if (head.Contains(".uwcode")) Now = State.Damaged;
         }
@@ -152,6 +150,7 @@ internal static partial class Game
     internal static int Detect()
     {
         RestoreOnly = Outdated = SettingsChanged = Borderless = false;
+        ScreenChoice(); // puts this screen's size in the list
         int ours = 0, stock = 0, preset = -1; bool same = true; string odd = null;
         foreach (GameFile f in Files)
         {
@@ -168,7 +167,7 @@ internal static partial class Game
         if (odd != null && ours == 0)
         {
             foreach (GameFile f in Files)
-                if (f.Now == State.Missing) throw new IOException("Place COD1-test-installer.exe in the Call of Duty folder, beside cgamex86.dll and uix86.dll, then reopen it.");
+                if (f.Now == State.Missing) throw new IOException("Place COD1-Ultrawide-patcher.exe in the Call of Duty folder, beside cgamex86.dll and uix86.dll, then reopen it.");
             throw new IOException("Unknown version or modification of " + odd + ". Only the current Steam version is supported. Nothing was changed.");
         }
         if (stock == Files.Length)

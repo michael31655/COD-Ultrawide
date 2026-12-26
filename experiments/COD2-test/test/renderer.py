@@ -58,12 +58,14 @@ fixups = {e.rva for blk in pe.DIRECTORY_ENTRY_BASERELOC for e in blk.entries if 
 check('new load address 0x40000000, away from the usual 0x10000000', new.OPTIONAL_HEADER.ImageBase == 0x40000000)
 new.relocate_image(BASE); back = bytearray(new.__data__); back[0x154:0x158] = a[0x154:0x158]
 diff = [i for i in range(len(a)) if a[i] != back[i]]
-check('moved back by pefile, only the two numbers differ (%d bytes)' % len(diff), len(a) == len(b) and diff and all(0x116F4 <= i < 0x116F8 or 0x19BF90 <= i < 0x19BF98 for i in diff))
-check('no relocation touches them', not any(r in fixups for s, n in ((0x116F4, 4), (0x19BF90, 8)) for r in range(s - 3, s + n)))
+check('moved back by pefile, only the two numbers and the movie part differ (%d bytes)' % len(diff), len(a) == len(b) and diff and all(0x116F4 <= i < 0x116F8 or 0x19BF90 <= i < 0x19BF98 or 0x2F682 <= i < 0x2F686 or 0x10B500 <= i < 0x10B59A for i in diff))
+check('no relocation touches them', not any(r in fixups for s, n in ((0x116F4, 4), (0x19BF90, 8), (0x2F682, 4), (0x10B500, 154)) for r in range(s - 3, s + n)))
+text = pe.sections[0]
+check('the movie part lies in unused zeros behind the code, inside its last page', not any(a[0x10B4F0:0x10C000]) and text.VirtualAddress + text.Misc_VirtualSize <= 0x10B500 and text.VirtualAddress + text.SizeOfRawData >= 0x10B59A)
 check('file offset equals address for both', pe.get_offset_from_rva(0x116F4) == 0x116F4 and pe.get_offset_from_rva(0x19BF90) == 0x19BF90)
 
 S, P, R = Renderer(stock), Renderer(patched), rw / rh
-for w, h in ((640, 480), (1920, 1080), (3440, 1440), (5120, 1440)):
+for w, h in ((640, 480), (1920, 1080), (3440, 1440), (5120, 1440), (3840, 1080), (7680, 2160), (2560, 720)):
     wide = 16 * h / w < 9.5
     s, p = S.aspect(w, h), P.aspect(w, h)
     want_s, want_p = (16 / 9, R) if wide else (4 / 3, 4 / 3)
@@ -79,4 +81,43 @@ for fov in (80, 65, 30):                                   # cg_fov, given for a
     s, p, u = S.detail(fx(16 / 9)), P.detail(fx(R)), S.detail(fx(R))
     check('view %d: detail scale stock 16:9 %.4f, patched %.4f, without the second number %.4f' % (fov, s, p, u),
           near(s, half * 16 / 9 / math.tan(math.radians(40)), 1e-5) and near(p, s, 1e-5) and near(u, s * R * 9 / 16, 1e-5))
+
+# The movie command, run through the renderer's own handler. Stand-ins: the flush, the copy and the graphics card.
+def movie(r, x, y, w, h, waiting):
+    u, m, log = r.u, r.move, []
+    u.mem_write(DATA + 0x3000, b"\xc3"); device, vt, screen = DATA + 0x1000, DATA + 0x1100, DATA + 0x1300
+    r.w32(m + 0x101D1BF8, device); r.w32(device, vt); r.w32(vt + 0x8C, DATA + 0x3000); r.w32(m + 0x101D4824, screen)
+    r.w32(m + 0x1070BFD0, waiting & 1); r.w32(m + 0x1070BFE0, waiting >> 1)
+    cmd, at = DATA + 0x2000, DATA + 0x2100
+    u.mem_write(cmd, struct.pack('<2H9i', 17, 0x28, x, y, w, h, 512, 256, 0x1234567, 0, 1)); r.w32(at, cmd)
+    def ret(n):
+        sp = u.reg_read(UC_X86_REG_ESP); to, = struct.unpack('<I', u.mem_read(sp, 4)); u.reg_write(UC_X86_REG_ESP, sp + 4 + n); u.reg_write(UC_X86_REG_EIP, to)
+    def args(n): return struct.unpack('<%di' % n, u.mem_read(u.reg_read(UC_X86_REG_ESP) + 4, 4 * n))
+    def hook(u, a, size, _):
+        if a == m + 0x1003AD10:
+            log.append(('flush',)); r.w32(m + 0x1070BFD0, 0); r.w32(m + 0x1070BFE0, 0)
+            for reg in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX): u.reg_write(reg, 0xDEAD)
+            ret(0)
+        elif a == DATA + 0x3000:
+            d, s, rect, color = args(4); log.append(('black', d == device and s == screen, color & 0xffffffff) + struct.unpack('<4i', u.mem_read(rect, 16)))
+            for reg in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX): u.reg_write(reg, 0xDEAD)
+            ret(16)
+        elif a == m + 0x1002F510: log.append(('copy',) + args(5) + (u.reg_read(UC_X86_REG_ECX), u.reg_read(UC_X86_REG_EAX))); ret(0)
+    hooks = [u.hook_add(UC_HOOK_CODE, hook, begin=b, end=b) for b in (m + 0x1003AD10, m + 0x1002F510, DATA + 0x3000)]
+    keep = {UC_X86_REG_EBX: 0x11, UC_X86_REG_ESI: 0x22, UC_X86_REG_EDI: 0x33, UC_X86_REG_EBP: 0x44}
+    for k, v in keep.items(): u.reg_write(k, v)
+    r.w32(STACK + 0x8004, at); r.run(m + 0x1002F660, API + 0x800)
+    for k in hooks: u.hook_del(k)
+    good = all(u.reg_read(k) == v for k, v in keep.items()) and u.reg_read(UC_X86_REG_ESP) == STACK + 0x8004 and struct.unpack('<I', u.mem_read(at, 4))[0] == cmd + 0x28
+    return log, good
+for w, h in ((5120, 1440), (3840, 1080), (7680, 2160), (3440, 1440), (2560, 1080), (3840, 1600), (3840, 1200), (1920, 1080), (1366, 768)):
+    for waiting in (0, 1, 2):
+        s, ok1 = movie(S, 0, 0, w, h, waiting); p, ok2 = movie(P, 0, 0, w, h, waiting)
+        check('%dx%d movie, original: stretched and no flush' % (w, h), ok1 and s == [('copy', 0, 0, w, h, 512, 256, 0x1234567)])
+        n = h * 4 // 3; side = (w - n) // 2
+        want = [('flush',)] * (waiting > 0) + [('black', True, 0xff000000, side + n, 0, w, h), ('black', True, 0xff000000, 0, 0, side, h)][::-1] + [('copy', side, 0, n, h, 512, 256, 0x1234567)]
+        check('%dx%d movie, patched: waiting pictures first (%d), %d wide, black %d' % (w, h, waiting, n, side), ok2 and p == want)
+for w, h in ((640, 480), (1600, 1200), (1280, 1024)):
+    p, ok = movie(P, 0, 0, w, h, 0); check('%dx%d movie: left alone' % (w, h), ok and p == [('copy', 0, 0, w, h, 512, 256, 0x1234567)])
+p, ok = movie(P, 100, 50, 1000, 300, 0); check('smaller movie: narrowed inside its own place', ok and p == [('black', True, 0xff000000, 100, 50, 400, 350), ('black', True, 0xff000000, 800, 50, 1100, 350), ('copy', 400, 50, 400, 300, 512, 256, 0x1234567)])
 print('%d checks, %d failed' % (count, fail)); sys.exit(1 if fail else 0)

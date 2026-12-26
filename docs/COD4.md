@@ -1,8 +1,10 @@
 # Call of Duty 4 Modern Warfare (2007) campaign handoff
 
+**Released in 0.5.1, not yet seen in the game:** movies in 16:9 with black sides, through a new `ddraw.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+
 **Confirmed working in game. The player did not specify the resolution or exact build.**
 
-**Still open:** a full playthrough, which the player plans to do at some point. They do not recall any HUD issues and will check again then. The game is not installed on their PC now. The logged run with the current patch was about 2 minutes and closed normally. The EXE patch stays the method for this game. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).
+**Still open:** a full playthrough, which the player plans to do at some point. They do not recall any HUD issues and will check again then. The game was reinstalled on December 26, 2026, with the original `iw3sp.exe`. The current patcher is in its folder and had not been applied when this was written. The logged run with the current patch was about 2 minutes and closed normally. The EXE patch stays the method for this game. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).
 
 [Game profile](../games/COD4/COD4-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
 

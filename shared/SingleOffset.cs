@@ -69,8 +69,17 @@ internal static partial class Game
         float value = BitConverter.ToSingle(bytes, Offset);
         int index = Array.FindIndex(Choices, p => p.Ratio == value);
         SetRatio(bytes, 16f / 9f);
+#if MW2
+        bool movies = HasMovies(bytes);
+        if (movies && index < 0)
+            throw new IOException("Unknown version or incomplete patch. No changes made.");
+        SetMovies(bytes, false);
+#endif
         if ((index < 0 && value != 16f / 9f) || Hash(bytes) != Original)
             throw new IOException("Unknown version or modification. Only Steam build " + SteamBuild + " is supported.");
+#if MW2
+        MoviesActive = movies;
+#endif
         return index;
     }
 
@@ -82,11 +91,23 @@ internal static partial class Game
             throw new IOException("Close " + GameTitle + " before changing the game file.");
         if (Detect() != expected)
             throw new IOException("The game file changed. Reopen the patcher.");
+#if MW2
+        // The same preset still has work to do on a patch from before the movie fix.
+        bool hadMovies = MoviesActive;
+        if (selection == expected && (selection < 0 || hadMovies)) return;
+#else
         if (selection == expected) return;
+#endif
 
         ChangeFromBackup(expected, Original, delegate(byte[] output)
         {
             if (selection >= 0) SetRatio(output, Choices[selection].Ratio);
+#if MW2
+            if (selection >= 0) SetMovies(output, true);
+        }, () => Detect() == expected && MoviesActive == hadMovies);
+        MoviesActive = selection >= 0;
+#else
         }, () => Detect() == expected);
+#endif
     }
 }

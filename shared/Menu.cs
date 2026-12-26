@@ -183,7 +183,18 @@ internal sealed class MenuWindow : Form
             apply.Text = Game.HudActive ? "Undo HUD fix" : "Apply HUD fix";
         }
 #endif
+#if MW2 || MW3 || COD4
+        if (current >= 0 && list.SelectedIndex == current && !Game.MoviesActive)
+        {
+            apply.Enabled = true;
+            apply.BackColor = Lime;
+            apply.Text = "Update patch";
+        }
+#endif
         restore.Enabled = current >= 0;
+#if COD4
+        if (current == -1 && Game.MovieFile) restore.Enabled = true;
+#endif
 #if WAW || AW || BO1
         // Steam installs a mod file. Restore wording is only for an EXE edited by an older patcher.
         if (Game.SteamMode)
@@ -192,8 +203,8 @@ internal sealed class MenuWindow : Form
             if (Game.OldPatch) { apply.Enabled = true; apply.BackColor = Lime; }
             apply.Text = !installed ? "Install mod" : list.SelectedIndex == current ? "Installed" : "Change ratio";
             restore.Text = Game.OldPatch ? "Restore original" : "Remove mod";
-#if BO1
-            if (Game.Outdated && !Game.RestoreOnly)
+#if BO1 || WAW
+            if (Game.Outdated && !Game.RestoreOnly && list.SelectedIndex == current)
             {
                 apply.Enabled = true;
                 apply.BackColor = Lime;
@@ -281,23 +292,31 @@ internal sealed class MenuWindow : Form
                     : "Original matches the saved backup. Patching is disabled for this unverified file.")
                 : result ?? (current >= 0
 #if COD4
-                    ? "Campaign patch active. Close COD4 before switching presets or restoring. Keep the backup in this folder."
+                    ? !Game.MoviesActive
+                        ? "This patch is from an older version. Click Update patch to show movies in 16:9 with black sides. It adds one file, ddraw.dll. Close COD4 first."
+                        : "Campaign patch active. Close COD4 before changes. Click Restore original before playing multiplayer: the movie file ddraw.dll would load there too."
 #else
                     ? Game.OldPatch
                         ? "An older patcher changed CoDWaW.exe, which stops the game from starting. Close the game and click Install mod to fix it."
                         : Game.SteamMode
-                            ? "Start the campaign from Steam as usual. Close the game before changing the ratio or removing the mod."
+                            ? Game.Outdated
+                            ? "The installed mod file is from an older version. Click Update mod to show movies in 16:9 with black sides. Close the game first."
+                            : "Start the campaign from Steam as usual. Close the game before changing the ratio or removing the mod."
                             : "Experimental patch detected. Close the game before switching presets or restoring. Keep the backup in this folder."
 #endif
                     : Game.ProfileMessage);
 #elif MW3
             message.Text = current < 0
-                ? (result ?? "Apply patch sets the aspect ratio and corrects the HUD. Use Auto or Wide 16:9. Your original iw5sp.exe is backed up before patching.")
+                ? (result ?? "Apply patch sets the aspect ratio, corrects the HUD and shows movies in 16:9. Use Auto or Wide 16:9. Your original iw5sp.exe is backed up before patching.")
+                : !Game.MoviesActive
+                    ? "This patch is from an older version. Click Update patch to show movies in 16:9 with black sides. Close MW3 first."
                 : Game.HudActive
-                    ? "HUD fix active. Undo HUD fix keeps your aspect ratio. Restore original removes both changes. Close MW3 first."
-                    : "Aspect ratio only. Apply HUD fix to correct the HUD without changing your ratio. Selecting a different preset applies both changes.";
+                    ? "HUD fix active. Undo HUD fix keeps the ratio and movie shape. Restore original removes everything. Close MW3 first."
+                    : "Aspect ratio and movie shape only. Apply HUD fix to correct the HUD without changing your ratio. Selecting a different preset applies everything.";
 #else
-            message.Text = result ?? (current >= 0
+            message.Text = result ?? (current >= 0 && !Game.MoviesActive
+                ? "This patch is from an older version. Click Update patch to show movies in 16:9 with black sides. Close MW2 first."
+                : current >= 0
                 ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto."
                 : "Choose your in-game resolution above. Keep aspect ratio on Auto. Patching backs up iw4sp.exe and invalidates its digital signature until restored.");
 #endif

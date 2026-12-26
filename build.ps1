@@ -9,11 +9,14 @@ foreach ($id in $Game) {
     $files = @('shared\Menu.cs',"games\$id\$id-Ultrawide.cs")
     if ($id -notin 'AW','BO1') { $files += 'shared\Backup.cs' }
     if ($id -in 'COD4','WaW') { $files += 'shared\Scanner.cs' }
+    if ($id -eq 'COD4') { $files += 'shared\MovieFile.cs' }
     if ($id -in 'WaW','AW') { $files += 'shared\RatioFile.cs' }
     if ($id -notin 'COD4','WaW','MW3','AW','BO1') { $files += 'shared\SingleOffset.cs' }
+    if ($id -in 'MW2','MW3') { $files += 'shared\Movies.cs' }
     $sources = $files | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $symbol = $id.ToUpperInvariant()
     $extra = @()
+    if ($id -eq 'COD4') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\COD4\movies\ddraw.dll') + ',movies.dll' }
     if ($id -eq 'WaW') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\WaW\ratio\faultrep.dll') + ',ratio.dll' }
     if ($id -eq 'AW') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\AW\ratio\hid.dll') + ',ratio.dll' }
     if ($id -eq 'BO1') { $extra += '/resource:' + (Join-Path $PSScriptRoot 'games\BO1\ratio\xinput1_3.dll') + ',ratio.dll' }

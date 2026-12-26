@@ -10,7 +10,7 @@ The player is about halfway through the Black Ops II campaign, with no problems 
 
 | Game | What the player does |
 | --- | --- |
-| [First three games](#first-three-games) | Tries the newer patchers, once the movie fix is in |
+| [First three games](#first-three-games) | Lets the intro movies run once without a key press, and looks at the briefing, death and mission end pictures |
 | [Advanced Warfare](#advanced-warfare) | Says whether borderless menus are readable |
 | [Infinite Warfare](#infinite-warfare) | Plays the campaign with the HUD fix and says when they finish |
 
@@ -24,7 +24,9 @@ The player is about halfway through the Black Ops II campaign, with no problems 
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any problems there and will check during the full playthroughs.
 - [ ] Finish a full playthrough of every game, see below. Look at the four goals along the way.
 - [ ] Check what the [polish pass table](POLISH-PASS.md#where-every-game-stands) shows as not checked, and fix what is not met.
-- [ ] First known menu fault: the stretched menu and loading backgrounds in Call of Duty (2003) and United Offensive.
+- [ ] The player looks at the new [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon): movies in Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War, and the "Press Any Key" screen in Black Ops. They are in the game folders and in release 0.5.1.
+- [ ] **F12 in Call of Duty 4 and World at War, Monday:** the in-game screenshot key needs 22 MB at 5120 x 1440, but the game has 10 MB for it, so Call of Duty 4 stops with an error. The player wants F12 to work without changing any key. A fix is built and tested outside the games only, version 1.2 in `experiments/f12-screenshot-fix`. It is not in the game folders and not released. Put it in once the movie fix is confirmed.
+- [x] First known menu fault: the stretched menu and loading backgrounds in Call of Duty (2003) and United Offensive. Confirmed fixed with build 8 on December 26, 2026.
 - [ ] Trim or remove the text logs once the playthroughs are done. Seven mods write a small one in the game folder: Call of Duty (2003), United Offensive, Black Ops, Black Ops II, Black Ops III, Advanced Warfare and Infinite Warfare. Until then they stay, because they help to find bugs. Nothing is sent anywhere.
 - [ ] **Last step:** ask the player, then publish release 1.0.0. See [Publishing](../HANDOFF.md#publishing).
 
@@ -36,7 +38,7 @@ Tick **Full campaign Tested** in the README, `release.ps1` and the release notes
 - [ ] Black Ops II. Being played, about halfway.
 - [ ] Black Ops III. Next.
 - [ ] Call of Duty (2003), United Offensive and Call of Duty 2.
-- [ ] Call of Duty 4 and World at War. Neither was installed on December 25, 2026, and the player is downloading them. Then apply the patch or click **Install mod** again.
+- [ ] Call of Duty 4 and World at War. Both were reinstalled on December 26, 2026. Apply the patch or click **Install mod** first.
 - [ ] Ghosts.
 - [ ] Advanced Warfare.
 - [ ] Infinite Warfare. The player will say when they finish.
@@ -54,7 +56,23 @@ Tick **Full campaign Tested** in the README, `release.ps1` and the release notes
 [Game page](BO3.md), with all [open points](BO3.md#open-points) and [what to do with a bug report](BO3.md#when-the-player-reports-a-bug)
 
 - [x] First start of version 1.2, on December 26, 2026: menus and safehouse, no crash.
-- [ ] **Jumping icons in the safehouse.** Known bug in the released version and all before it. Version 1.3 is in the player's game folder: click **Update mod**, turn around in the safehouse and watch the icons. After the player's yes, replace the download and take the known bug out of the README and the release text.
+- [ ] **The 14 points from private test 1**, December 26, 2026. Causes and plans are in [the results](BO3.md#results-of-private-test-1). All of these are also in the released version, except where a point says otherwise.
+  - [x] Test in the first mission with Field of View at 80. Result: [stay at 120](BO3.md#the-test-at-field-of-view-80). Draw distance is the same at both.
+  - [ ] Draw distance (points 10 and 12): compare once without the mod. See [draw distance](BO3.md#draw-distance).
+  - [ ] Smoke, fire and floor grid (points 9 and 13). The fix in private test 2 did not work. Cause found in test 3, new fix in private test 4, not played. See [the sprites](BO3.md#the-sprites).
+  - [ ] Icons: new rule. Keep the parts of an icon together, and never drop an icon for one frame (points 1, 2, 4, 7, 8 and 11).
+  - [ ] Objective markers at the edge: keep the small arrow with its hexagon.
+  - [ ] Pointer over the whole screen in the menus (point 3). Built into private test 3, not seen in the game.
+  - [ ] Text scene: right shape from the first frame to the last (point 6). The first frame is fixed in private test 3, not seen in the game.
+  - [ ] Faint outline above the gun sight (point 15): find out what the player means.
+  - [x] Recorder: count normal frames in missions too, so that clips are made there.
+  - [ ] Grenade and flashbang symbols: compare once without the mod.
+  - [ ] Hit marker: only watch it (point 14).
+- [ ] **Misplaced spare ammo count.** Our bug, in the released version too: the "240" stands near the right edge instead of in the ammo box. The cause is known, the fix is in private test 2 and looks right in its screenshots, but the player has not confirmed it. See [the misplaced ammo count](BO3.md#the-misplaced-ammo-count).
+- [x] Private test 2, played on December 26, 2026. See [its results](BO3.md#results-of-private-test-2).
+- [x] Private test 3, played on December 26, 2026. The menu pointer is confirmed. See [its results](BO3.md#results-of-private-test-3).
+- [ ] **Private test 4** is in the game folder, not installed yet. The same fixes are public as version 1.4 since release 0.5.1. Paused until Monday, December 28, 2026: [start here](BO3.md#next-session-start-here).
+- [ ] After the test, put a normal patcher back in the game folder. Never publish the private test build.
 - [ ] Check that scenes in which the player keeps control get no black bars. See [open point 5](BO3.md#open-points).
 - [ ] Player plays the campaign after Black Ops II and takes notes. Fix bugs as they come.
 - [ ] Confirm the scene with scrolling text at the start of the first mission.
@@ -65,8 +83,11 @@ Tick **Full campaign Tested** in the README, `release.ps1` and the release notes
 
 [Game page](COD1-UO-COD2.md)
 
-- [ ] Player tries the [next version](COD1-UO-COD2.md#next-version) of each patcher.
-- [ ] After that, and with the player's yes, replace the released files and push the new source and notes.
+- [x] Intro movies in all three, on December 26, 2026: right shape, black sides.
+- [x] Main menu and loading screens in the first two, on December 26, 2026, with build 8.
+- [ ] Mouse on the menu buttons, briefing, death and mission end pictures in the first two. See the [next version](COD1-UO-COD2.md#release-051).
+- [ ] Let the intro movies run to their end without a key press.
+- [x] Publish builds 8, 8 and 5. In release 0.5.1.
 
 ## Advanced Warfare
 

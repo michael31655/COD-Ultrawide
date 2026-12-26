@@ -1,14 +1,18 @@
-# Call of Duty 2 (2005) campaign: test build 3
+# Call of Duty 2 (2005) campaign: build 5
 
-Test build. The installer is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). It is not built by the project's `build.ps1` or `release.ps1`.
+The installer is on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). It is not built by the project's `build.ps1` or `release.ps1`.
 
 **Status, December 25, 2026:** build 1 was copied into the game folder but never applied. The first test was of the **unmodified** game: it crashed when the player applied 5120x1440 in the graphics options. **Build 3 is confirmed in game at 5120x1440:** the subtitles are centred and changing the graphics options no longer crashes. The game's log shows it loading the renderer twice in that run. Already with build 2, Moscow loaded from the config's resolution, the compass was round (270 x 270 pixels in a screenshot), text had its normal shape, and four checkpoints saved without errors. Not reported on separately: scopes, movies, a full playthrough.
 
-**Known fault in build 3:** at 32:9, **Restore original** leaves the subtitles in the middle, because the game changes the installed number from 653 to 640, its limit, and the installer then takes 640 for the player's own choice. To put them back by hand, set `cg_subtitlePosX` to `120` in `main\players\<profile>\config.cfg`. The next build corrects this.
+**Build 5 gives movies their 4:3 shape with black sides. The player confirmed the intro movies in game on December 26, 2026.** The DLL had the same fault that hides the movies of the first two games. Whether they were hidden before is not known. See [Movies](#movies).
+
+**Test for build 5:** click **Update patch**, start the game and press nothing. Activision, Infinity Ward and the intro should play in their 4:3 shape with black at both sides. Then load a mission, apply a graphics option and look at the subtitles once more.
+
+**Build 4 changed only the installer and was never used on the game.** The list now shows single sizes, and a screen with another wide size gets its own line, marked "this screen". It has to be wider than 16:9 and at most 32:9. **Restore original** also puts the subtitles back, which build 3 did not do at 32:9: the game changed the number 653 to its limit of 640, and the installer took that for the player's own choice.
 
 ## Player test
 
-1. Close the game. Put `COD2-Ultrawide-patcher.exe` in the Call of Duty 2 folder, open it, keep **32:9** and click **Apply patch**. The window says which resolution it set.
+1. Close the game. Put `COD2-Ultrawide-patcher.exe` in the Call of Duty 2 folder, open it, check that it shows the size of your screen and click **Apply patch**. The window says which resolution it set.
 2. Start the campaign from Steam and load a mission. If the game offers **Safe Mode** or **optimal settings**, choose **No**.
 3. Look:
 
@@ -49,10 +53,11 @@ Players have reported this crash since 2013, at ordinary resolutions too.
 
 ## What it changes
 
-| In `gfx_d3d_x86_s.dll` | Place | Stock | Build 2, at 32:9 |
+| In `gfx_d3d_x86_s.dll` | Place | Stock | At 32:9 |
 | --- | --- | --- | --- |
 | Picture ratio for Auto and Wide 16:9 | File `0x116F4` | 16:9 | 32:9 |
 | Half angle that model detail is scaled against | File `0x19BF90` | 40 degrees | 59.2 degrees |
+| Movies | Call at file `0x2F682`, 154 new bytes at `0x10B500` | Stretched | 4:3, black sides |
 | Preferred load address | File `0x154` and the 38,464 places in the relocation table | `0x10000000` | `0x40000000` |
 
 - **Ratio:** `R_SetVidAspect`, `0x10011670`, also derives the shape of one pixel from it. That is 0.5 at 5120x1440 in the stock game and 1.0 with the patch.
@@ -61,10 +66,10 @@ Players have reported this crash since 2013, at ordinary resolutions too.
 
 | In `main\players\<profile>\config.cfg` | Set to |
 | --- | --- |
-| `r_mode` | Desktop resolution, if it has the chosen ratio |
+| `r_mode` | The chosen size, if Windows lists it for the display or the desktop uses it |
 | `r_displayRefresh` | Highest rate Windows lists for it |
 | `r_fullscreen`, `r_aspectRatio` | `1`, `auto` |
-| `cg_subtitlePosX` | The place 4:3 has: 369 or 373 at 21:9, 376 at 24:10, 568 at 32:10, 653 at 32:9 (the game makes it 640) |
+| `cg_subtitlePosX` | The place 4:3 has: 369 or 373 at 21:9, 376 at 24:10, 568 at 32:10, 640 at 32:9 |
 | `logfile` | `2`, so the game writes its own log |
 
 - Every campaign profile is set. Nothing else in the file changes.
@@ -87,7 +92,18 @@ In game the compass is round and sits at the left edge at 5120x1440. The HUD is 
 
 They sit at the far left at 32:9. That is the original layout, not the patch: `cg_subtitlePosX "120"` and `cg_subtitlePosY "400"` are the game's own values, in units of 1/480 of the screen height, counted from the left edge of the screen. In a 5120x1440 screenshot the text starts at pixel 360, which is 120 x 3. The block is about 365 units wide, so it is nearly centred at 4:3, left of the middle at 16:9 and far left at 32:9.
 
-To put it where 4:3 has it, `cg_subtitlePosX` is 120 + (screen width in units - 640) / 2, or 653 at 32:9. Build 3 sets this from the resolution it picks. The game limits it to 640, so at 32:9 the text sits 13 units left of that place, 39 pixels at 1440 lines. The player sees it as centred. A number changed later by the player or the game is left alone. If the player picks a narrower screen shape in the game, the number no longer fits: choose the matching preset, or **Restore original**.
+To put it where 4:3 has it, `cg_subtitlePosX` is 120 + (screen width in units - 640) / 2, or 653 at 32:9. Since build 4 the installer sets this from the chosen size, at most 640. The game limits it to 640, so at 32:9 the text sits 13 units left of that place, 39 pixels at 1440 lines. The player sees it as centred. A number changed later by the player or the game is left alone. If the player picks a narrower screen shape in the game, the number no longer fits: choose the matching size in the installer, or **Restore original**.
+
+## Movies
+
+The movies are 512 x 512 squares made for a 4:3 screen. The DLL copies each picture into the place the EXE names (`0x1002F510`, called at `0x1002F681` for drawing command 17). Two things are wrong with that on a wide screen:
+
+- The copy happens at once, while pictures handed over earlier may still be waiting. If the game fills the wide screen with black first, as the first two games do, that black lands on top of the movie.
+- The copy fills the whole place, so a full-screen movie is stretched.
+
+The call now goes to `mod/movie.s`, placed in unused zeros behind the DLL's code. It draws the waiting pictures first (`0x1003AD10`), narrows the place to 4:3 around its middle and fills the rest with black. Places that are 4:3 already are left alone. Rebuild the bytes with `mod/movie.py`.
+
+Not proven: which place the EXE names, and whether movies end early on a fast PC as in the first game. Both are decided in the EXE, which is not read.
 
 ## Borderless
 
@@ -95,9 +111,9 @@ Not included. Fullscreen has to work first. The window style is one number in th
 
 ## Checked
 
-- **Installer:** 82 checks on copies, 0 failed. All presets, subtitle position at seven resolutions, updates from builds 1 and 2, undo, several profiles, no profile, read-only and locked files, foreign files and every screen's text. No window was shown. It also refused to run beside a harmless process named `CoD2SP_s`.
-- **Reload:** 5 checks for each of 5 presets, 25 in total, 0 failed. With `0x10000000` occupied, the original landed at 5 different addresses in 5 loads and the patched file at `0x40000000` every time. The result equals Windows' own relocation of the original.
-- **Renderer code:** 20 checks for each of 5 presets, 100 in total, 0 failed. The ratio and detail functions ran in an emulator at the new address.
+- **Installer:** 118 checks on copies, 0 failed. All nine sizes, six screens' own sizes, four screens that are not supported, updates from builds 1 to 3, undo, several profiles, no profile, read-only and locked files, foreign files and every screen's text. No window was shown. It also refused to run beside a harmless process named `CoD2SP_s`.
+- **Reload, with build 3:** 5 checks for each of 5 presets, 25 in total, 0 failed. With `0x10000000` occupied, the original landed at 5 different addresses in 5 loads and the patched file at `0x40000000` every time. The result equals Windows' own relocation of the original.
+- **Renderer code:** 85 checks for each of nine sizes, 765 in total, 0 failed. The ratio, detail and movie functions ran in an emulator at the new address.
 
 ## Only the game can show
 
@@ -120,7 +136,8 @@ Read for research. No code was copied and nothing was downloaded.
 
 ## Files
 
-- `COD2-test.cs`, `Settings.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`, and `shared/Backup.cs` as it is.
-- `test/installer.ps1 -Stock <original DLL> -Work <empty folder> [-Build1 <installer>] [-Build2 <installer>]`: leaves `patched-0.bin` to `patched-4.bin` for the next two.
+- `COD2-test.cs`, `Settings.cs`, `Sizes.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`, and `shared/Backup.cs` as it is.
+- `mod/movie.s`, `mod/movie.py`: the movie part.
+- `test/installer.ps1 -Stock <original DLL> -Work <empty folder> [-Build1 <installer>] [-Build2 <installer>] [-Build3 <installer>]`: leaves `patched-0.bin` to `patched-8.bin` for the next two.
 - `test/reload.cs`: compile with `csc /platform:x86`. Run with the original DLL and a patched copy.
 - `test/renderer.py <original DLL> <patched copy> <width> <height>`: needs `pip install unicorn pefile`.

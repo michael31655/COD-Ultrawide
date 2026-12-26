@@ -1,4 +1,4 @@
-// The settings half of the COD1 and UO test installers: the resolution lines in the game's own settings
+// The settings half of the COD1 and UO installers: the resolution lines in the game's own settings
 // file and the per-user Windows entry that turns off display scaling for one EXE. Every old value is
 // written to a small record file first. Undo puts back only values that are still ours, so key binds
 // and other settings changed since then are kept. Shared by both games; nothing here names a game.
@@ -210,7 +210,7 @@ internal sealed class Settings
 
     void WriteRecord(List<Item> items)
     {
-        StringBuilder text = new StringBuilder("Settings changed by the COD Ultrawide test installer. Keep this file: Remove mod needs it.\r\n");
+        StringBuilder text = new StringBuilder("Settings changed by the COD Ultrawide installer. Keep this file: Remove mod needs it.\r\n");
         foreach (Item i in items) text.Append(i.Name + "\t" + (i.Old == null ? "none" : "=" + i.Old) + "\t" + i.Ours + "\r\n");
         Write(record, new UTF8Encoding(false).GetBytes(text.ToString()));
     }

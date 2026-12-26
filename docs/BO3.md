@@ -1,8 +1,8 @@
 # Black Ops III (2015) campaign handoff
 
-**The first version was released on December 25, 2026.** The download is `BO3-Ultrawide-patcher.exe` on the [release page](https://github.com/michael31655/COD-Ultrawide/releases/latest). The current download is version 1.2. **Known bug: icons in the safehouse jump.** Version 1.3 should fix it and waits for a test in the game. The released versions are confirmed at 5120 x 1440 in the main menu, the safehouse and part of the first mission.
+**The first version was released on December 25, 2026.** The download is `BO3-Ultrawide-patcher.exe` on the [release page](https://github.com/michael31655/COD-Ultrawide/releases/latest). The current download is version 1.4, since release 0.5.1. It is the code of private test 4 without its recorder. **Its fixes for the jumping icons and for fire, smoke and dust have not been seen in the game yet.** The released versions are confirmed at 5120 x 1440 in the main menu, the safehouse and part of the first mission.
 
-Last updated December 26, 2026, about 2 AM Eastern. This is the only page about this game's mod: the current state and next steps first, then how it works, what each build showed and what was ruled out.
+Last updated December 26, 2026, in the afternoon. **Paused until Monday, December 28: [start here](#next-session-start-here).** This is the only page about this game's mod: the current state and next steps first, then how it works, what each build showed and what was ruled out.
 
 | Section | What it answers |
 | --- | --- |
@@ -25,8 +25,13 @@ Last updated December 26, 2026, about 2 AM Eastern. This is the only page about 
 - The player ran the first released version's picture code, the same as picture test 7, at 5120 x 1440 with **Field of View** at 120 in the game.
 - **Confirmed by the player:** 3D picture, crosshair, HUD, menus, pause menu, no seam, no cut icons, the 16:9 scene before the first mission, and ally names.
 - **Played so far:** main menu, safehouse and part of the first mission. No crash with any of the seven test builds.
-- **In the player's game folder:** the installer of version 1.3, the mod file of version 1.2 until they click **Update mod**, and the player's own ReShade.
-- **Version 1.3, December 26, not released:** new rule for floating icons, against the [jumping icons](#the-jumping-icons). Checked outside the game only.
+- **In the player's game folder:** `BO3-PRIVATE-TEST-patcher.exe` as the only patcher, as the player asked, now private test 4, not installed (there is no mod file in the folder), and the player's own ReShade. The 1.3 installer is in the local `archive/version-1.3`.
+- **Private test 1, December 26, never to be released:** version 1.3 with the same picture, plus a recorder that works by itself. The player ran it in the safehouse and the first mission without a crash and reported 14 points. See [results of private test 1](#results-of-private-test-1).
+- **Private test 2, December 26, never to be released:** fixes for most of the 14 points. Played the same day: icons better, smoke, fire and grid not fixed. See [its results](#results-of-private-test-2).
+- **Private test 3, December 26, never to be released:** played the same day. The free pointer is confirmed. See [its results](#results-of-private-test-3).
+- **Private test 4, December 26, never to be released:** fixes for sprites and safehouse icons. Not played. See [private test 4](#private-test-4).
+- **Version 1.4, December 26, released in 0.5.1:** everything from private tests 1 to 4 without the recorder. Installer `48EB7B95...`. Checked outside the game: 732 drawing checks, 12 sprite checks and 45 installer checks. The player asked for it in the release before its first start.
+- **Version 1.3, December 26, never released:** new rule for floating icons, against the [jumping icons](#the-jumping-icons). Checked outside the game only.
 - **Version 1.2, December 26:** no hotkeys, as the player asked, and a fix for menu backgrounds that narrowed for one frame when a menu opened. Released before its first start, as the player asked. It then ran in the menus and the safehouse without a crash.
 - **Installer 1.1, December 25:** it sets Field of View to 120 and puts the old value back on **Remove mod**. The player confirmed it. See [Field of View from the installer](#field-of-view-from-the-installer).
 
@@ -34,9 +39,11 @@ Last updated December 26, 2026, about 2 AM Eastern. This is the only page about 
 
 | | Point | State |
 | --- | --- | --- |
-| 0 | Icons in the safehouse jump | In every version up to 1.2. Version 1.3 is ready for a test in the game. See [the jumping icons](#the-jumping-icons). |
-| 1 | Text scrolling on black at the start of the first mission was stretched in test 6 | The release has a rule for it. The scene did not play in the test 7 run, so nobody has seen the result. The player will watch for it. |
-| 2 | In menus the pointer stays in the middle 16:9 part | Left as it is. All known buttons are there. It is worth changing only if a button cannot be reached. |
+| 0 | Icons jump, in the safehouse and in missions | Cause of the safehouse bounce found, fix in private test 4, not played. See [why the icons bounced](#why-the-icons-bounced). |
+| 0a | Smoke, fire and the floor grid do not follow the camera | Very likely our bug. Correcting the view numbers did not help. Private test 3 records where they get their places. See [the sprites](#the-sprites). |
+| 0b | The spare ammo count is drawn near the right edge instead of beside the loaded rounds | Found on December 26 in the recordings of picture tests 6 and 7. Our bug, also in versions 1.2 and 1.3. The fix in private test 2 looks right in its screenshots, and the player has not confirmed it yet. See [the misplaced ammo count](#the-misplaced-ammo-count). |
+| 1 | Text scrolling on black at the start of the first mission was stretched in test 6 | The release has a rule for it. The scene did not play in the test 7 run, so nobody saw the result then. On December 26 the player saw it start stretched for a split second and then correct itself. Private test 2 still had one stretched frame. Private test 3 has a fix, not seen in the game. |
+| 2 | In menus the pointer stays in the middle 16:9 part | The player asked on December 26 for free movement over the whole screen, among other things to click Steam's notifications. Built into private test 3, not seen in the game. See [the pointer](#the-pointer). |
 | 3 | Other missions, aiming, other screen sizes, saves and progress over a full campaign | Not checked |
 | 4 | Nexus Mods | Not uploaded. Ask the player first. See the [checks](#checks). |
 | 5 | No black bars while the player is in control | The player set this rule on December 26. The mod only sees the camera: it adds bars when the view cuts to 74 degrees or less, and not when it zooms step by step. A turret, vehicle or drone with such a view of its own could get bars by mistake. None has been seen yet. |
@@ -143,6 +150,216 @@ The game keeps the setting as one text line in `players/config.ini`: `FOV = "80"
 | **Installer 1.1**, December 25 | Same mod file. The installer now sets Field of View and restores it. Confirmed by the player. |
 | **Version 1.2**, December 26 | F9 and F10 are out. The rule for a picture on black works only in missions and after three frames in a row, which should end the one-frame flicker of menu backgrounds. Released without a start in the game. |
 | **Version 1.3**, December 26, not released | New rule for floating icons, against the jumping in the safehouse. |
+| **Version 1.4**, December 26, released in 0.5.1 | The fixes of private tests 1 to 4, without the recorder. Not started in the game yet. |
+| **Private test 1**, December 26, never to be released | Version 1.3 plus the recorder. Played twice, 14 points and one later. See [results](#results-of-private-test-1). |
+| **Private test 2**, December 26, never to be released | Fixes for icons, ammo count, view numbers and text scene, and a recorder that also works in missions. Played December 26. See [its results](#results-of-private-test-2). |
+| **Private test 3**, December 26, never to be released | Text scene, icons and free pointer, and a recorder for the sprites. Played. See [its results](#results-of-private-test-3). |
+| **Private test 4**, December 26, never to be released | Sprites and safehouse icons. **Not played.** See [below](#private-test-4). |
+
+## Private test 1
+
+Made to collect what a cleaner HUD and camera method needs. The picture is that of version 1.3: without the recorder the source gives the same file as 1.3 apart from its build date. It has no keys.
+
+- **Where the files go:** `COD-Ultrawide-BO3-recordings` in the game folder, one folder for each start. Copy them to the local `archive` after the test.
+- **`cameras.bin`:** every camera matrix of every frame, before our change. This gives the zoom while aiming, which no older recording has.
+- **`clip-NN-why.bin`:** 120 frames in a row, 10 of them from before the event, with every HUD step: all 32 bytes of each corner, textures, shaders, blending, cutout and what our rules decided. A clip starts when a menu opens or closes, the view zooms or turns, a 16:9 scene starts or ends, or 10 seconds have passed.
+- **`clip-NN-why.bmp`:** the picture of the 60th frame of that clip. It belongs to the same frame as its list, unlike in the older recorder.
+- **Limits:** 60 clips a session, 30 of them in 16:9 views such as the safehouse, 500 MB a session and 1 GB in all.
+- **Checked** with a made-up session at 5120 x 1440: pictures and lists match, no frame lost, about 0.02 ms a frame. In the game the cost can be higher. The log shows it.
+- **Make and read it:** `build.sh clips`, `build-installer.ps1 -Test`, `test/clips.sh` and `test/read_clip.py`.
+
+## Results of private test 1
+
+The player's 14 points from December 26, 2026, at 5120 x 1440 with Field of View at 120. Screenshots, clips, cameras and the log are in the local `archive/private-test-1`. "Cause" says what is measured and what is a guess.
+
+| | Report | Cause | Next |
+| --- | --- | --- | --- |
+| 1 | Icons in the safehouse still jump around, less than before | Ours. In the clips, an icon is taken for normal HUD for one frame and lands about 1,000 pixels away, then returns (clip 1, frames 4638 and 4673). At the screen's edge, icons also hop about 150 pixels when their target leaves the game's own view (clips 2, 19, 20 and 21), because the edge rule stops at once there. | [Icon plan](#icons-placed-by-the-game) |
+| 2 | "Crazy shit that just happens randomly" next to a wall | Screenshot 3 shows icons split over the screen. Probably the same as point 1. No clip of that moment. | Icon plan |
+| 3 | The pointer should move over the whole screen in the pause menu and main menu | Ours, by design until now | [The pointer](#the-pointer) |
+| 4 | Icons jump away and back at the same spot each time | Ours, same as point 1. It depends on the icon's exact position, which fits "the same spot". | Icon plan |
+| 5 | Walking past icons is fine. When it works, turning is fine too | Nothing to fix | |
+| 6 | The text scene starts stretched for a split second, and stretches again right before the next scene | Start: ours, our rule waits for three frames with a picture on black, so that a menu that opens is not narrowed for one frame. End: probably ours. The rule remembers only one picture, so it can lose the others once the black fades. No recording of it exists. | Decide by the picture itself, remember every picture, and keep it until it is gone |
+| 7 | The earpiece icon floats from far away, and its "F" key is split off up close | Ours: parts of one icon get different places (screenshots 4 and 5) | Icon plan |
+| 8 | Could the game place its icons itself? | See [below](#icons-placed-by-the-game) | |
+| 9 | Smoke in the tunnel moves with the camera | Very likely ours, see [the missed view numbers](#the-missed-view-numbers) | Correct the numbers, then compare |
+| 10 | Lights on a power box vanish a few steps back | Open. The player saw the same at Field of View 80 and 120, so the setting is not the cause. Either the game does it by itself, or something else in our mod. See [draw distance](#draw-distance). | Compare once without the mod |
+| 11 | "Camera Control" icon moves in the scene | Ours, same family as 7 (screenshots 10 and 11) | Icon plan |
+| 12 | Some characters look bad until close | Open, same question as point 10 | Same comparison |
+| 13 | Smoke and the floor grid grow while aiming | Flat smoke: ours, measured, see [the test at 80](#the-test-at-field-of-view-80). The player saw that volumetric smoke does not do it. Floor grid: very likely the same. | Same fix as point 9 |
+| 14 | The hit marker looks off centre | Noted only. In screenshot 17 it is centred on the red dot. In 15 the gun itself has swung away. | Watch |
+| 15 | Faint outline above the gun sight, in front of a door | Not identified. The screenshot has a dark bar in the glass of the sight, and a patch of smoke above it with a straight edge. | Ask the player which one |
+
+**Also seen in the screenshots:** the small arrow of an objective marker at the edge of the screen is drawn far from its hexagon (6, 13, 16 and 17). The spare ammo count moves between two wrong places when aiming, see [the misplaced ammo count](#the-misplaced-ammo-count).
+
+**Recorder fault:** no clips of the first mission exist. A clip needs 100 normal frames, and only 16:9 views count them. A loading screen sets the count back to 0, so a mission never reaches it. `cameras.bin` covers the mission.
+
+### Private test 2
+
+Built December 26, 2026. Same patcher name as test 1, tag `1.3.0 PRIVATE TEST 2`. The build and patcher of test 1 are in `archive/private-test-1/build`, the source before the changes in `archive/before-private-test-2`.
+
+- **Icons (`hud.h`):** what a part was in the last frames now counts more than one odd frame, so an icon stays one and the fixed HUD stays fixed for up to two odd frames. Hands and keys that pulse, single letters and turned arrows follow the icon they stand in. Rings of the fixed HUD that pulse are no longer taken for icons. The target of a room's box and label is known from the first frame. Icons slide to the edge of the screen without a hop (`icon_edge` in `layer.c`).
+- **Measured** by replaying the safehouse clips with `test/replay.py`: 73 jumping parts and 2 left behind with the old rule, 4 and 0 with the new one. Three of the 4 are in the menu that closes, one is an icon that appears. The clips hold no mission, so the earpiece and the Camera Control icon are not covered by this.
+- **Ammo count, smoke, beams and grid:** see the sections below.
+- **Text scene (`story_picture`):** a picture keeps its shape from its first frame on solid black, or from the second among five or more wide layers. Before, it took 3 and 30 frames. Up to 16 pictures are remembered until they are gone, so they keep their shape while the black fades. Only in missions.
+- **Recorder:** also records missions, with clips when a story picture comes and goes. At most 15 clips in the safehouse.
+- **Not in it:** the free pointer.
+
+**What to look for was:** smoke, beams and grid while walking and aiming, the earpiece icon, "240" in the ammo box, the first and last moment of the text scene, and anything new that looks wrong with light, reflections or shadows, as many effects read the corrected numbers.
+
+**Then once without the mod:** the power box from a few steps back, and a distant character.
+
+### Results of private test 2
+
+Played December 26, 2026, from 1:06 PM. Files are in the local `archive/private-test-2`.
+
+| Report | Cause | State |
+| --- | --- | --- |
+| Icons in the safehouse still bounce, less than before | Ours. The game lets the symbols of rooms and things leave the screen. Only objectives wait at its edge. Our edge rule held both, so room symbols slid along the top and bottom. | Fixed in test 3 |
+| The first frame of the text scene is still stretched | Ours. Its black layer uses the picture in slot 0, but the game leaves an unused 388 x 24 texture in slot 7, and our check looked at the largest one. The end of the scene was right in the recording. | Fixed in test 3 |
+| Fire moves with the camera. Smoke and grid grow while aiming. Hendricks' footsteps smoke far from his feet. | The fix with the view numbers **did not work**: they were corrected 3.39 million times, and the sprites do not use them. See [the sprites](#the-sprites). | Open, test 3 records the data |
+| A guard's details pop in at very short range | Open. Nothing in the mod writes the game's choice of detail. | Needs one look without the mod |
+| Grenade and flashbang symbols look wrong | Not new in test 2: same place and look in every build since test 1. The game sends each one as five shifted copies plus one part. Whether that is its normal look is open. | Same look without the mod |
+
+Also found: the arrow of an objective is a turned square with 27-unit sides, and corners of the conversation box were taken for icons. Both have rules in test 3. The ammo count and the earpiece look right in the screenshots. The player has not said so yet.
+
+### The sprites
+
+- **Cause, from the shaders saved in test 3:** the game's processor works out where each flat sprite (fire, smoke, dust, sparks) lands on the screen, with its own old view. It sends the finished places in a buffer called `spritePos`. Calculation steps (`943e43a3`, `4ac4b46a`, `28e5e309`, `dd39bfb4`, `5c74d8c3`, `57438e50`) paint them without any camera, so our corrected cameras never reach them. **Not yet proven in the game,** as test 3 recorded no values from that buffer.
+- **An entry** is 32 bytes: a, b, c, d, x, y, depth and one more number. Pixel p stands at (a p.x + b p.y + x, c p.x + d p.y + y) in the sprite, which reaches from 0 to 1.
+- **Fix (`sprites.h`, in private test 4):** before such a step, a small calculation of ours writes a corrected copy, and the step reads that. The shader is found by the name of the buffer. The game's own data is not changed.
+- **For checking:** the first three numbers of each 48-byte `spriteExtra` entry are the sprite's place in the world.
+- **Were right already:** the draws `998cc3c4`, `7f3c15d2` and `f01fb438`, which use the corrected camera.
+
+### Private test 3
+
+Built December 26, 2026, tag `1.3.0 PRIVATE TEST 3`. The build of test 2 is in `archive/private-test-2/build`, the source before the changes in `archive/before-private-test-3`.
+
+- **Text scene:** the black layer is judged by the picture in slot 0. Replayed over all clips, the one stretched frame is gone and no menu changes.
+- **Icons:** `hud_waits` in `hud.h` learns from the game which symbols wait at the edge. In the replayed clips of test 2, symbols wrongly held at the top or bottom went from 552 to 0.
+- **Pointer:** free in menus, see [the pointer](#the-pointer).
+- **Deep recorder (`deep.h`):** up to 4 frames with the normal view and 4 while aiming, only in missions with at least 20 small pictures on screen, 15 seconds apart. It saves what those draws and all calculation steps read, and their shaders. Expect a short hitch at each. `test/read_deep.py` reads them. **The shaders are the game's. Never share or publish them.**
+- **Checked** in the stand-in only: 732 drawing checks, `test/clips.sh`, `test/deep.sh` with known answers, `test/pointer.c`, and 40 patcher checks including the update from test 2. **Nothing in it has been seen in the game.**
+- **Not in it:** a fix for the sprites, the draw distance or the grenade symbols.
+
+**Look for:** the arrow and clicks in the menus and over the sides of the screen, safehouse icons at the screen's edge, the first moment of the text scene. For the recorder: stand near fire or smoke for a few seconds, then aim for a few seconds.
+
+### Results of private test 3
+
+Played December 26, 2026, from 2:11 PM. Files are in the local `archive/private-test-3`.
+
+| Report | Cause | State |
+| --- | --- | --- |
+| The pointer works in menus | | **Confirmed by the player** |
+| The text scene looks basically fixed, perhaps one odd frame at the start | The picture has its right shape from its first frame in the recording. For four frames before it, a faint pattern (832 x 540, a quarter visible) lies across the whole screen. That may be what they saw. Not proven. | Leave it unless they see it again |
+| Icons in the safehouse still bounce | Ours, not the game's. See [why the icons bounced](#why-the-icons-bounced). | Fixed in test 4, not played |
+| Fire, footstep dust and a yellowish plume travel with the camera | Ours. See [the sprites](#the-sprites). | Fixed in test 4, not played |
+| Characters and the power box lights appear very late | Open. In the screenshots of 2:23:49 and 2:23:52 PM, one small step switches on a light panel and the red signs on the left. | Needs a look without the mod |
+
+### Why the icons bounced
+
+- **The player asked if the game does it by itself.** No: around their screenshots (clip 4, frames 9976 to 10012) no symbol in view moved more than 1 pixel per frame before our change. In that same clip, our rule dropped three hand symbols at frame 9984 and took them back at 10005.
+- **Cause:** the game draws the symbols of several rooms in one step. When one of those rooms is behind the camera, its symbol stands millions of pixels away. The rule then gave up on the whole step, so the symbols in view were treated as fixed HUD.
+- **Why the replay missed it:** when the rule gave up on a step, the replay treated the whole step as one shape and could no longer match it to the symbols of the frame before. It now also counts every symbol in view that is taken for the HUD.
+- **Fix (`hud_place` in `hud.h`):** a symbol far outside is skipped, and the others are judged without it. Symbols taken for the HUD: test 1 from 2,599 to 0, test 3 from 63 to 0, test 2 from 638 to 489, Field of View 80 from 234 to 28. Samples of what is left, from five clips of test 2 and from the test at 80, are a pair that always stands at 612, 656, black in test 2. That is real HUD. Not every one was looked at.
+
+### Private test 4
+
+Built December 26, 2026, tag `1.3.0 PRIVATE TEST 4`. Layer `FDAA16F3...`, patcher `B1123435...`. It is the only patcher in the game folder and is **not installed yet**: the player removed the mod after test 3. The build of test 3 is in `archive/private-test-3/build`, the source before the changes in `archive/before-private-test-4`.
+
+- **In it:** the sprite fix (`sprites.h`), the icon fix, and everything from test 3.
+- **Recorder:** `deep.h` now saves only the places of the sprites, before and after the fix, in up to 16 frames (3 in the safehouse, 13 in missions). Pause menus no longer use up the space for clips.
+- **Checked** in the stand-in only: 732 drawing checks, `test/clips.sh`, `test/sprites.sh` (12 checks, private and normal build), `test/hud_batch.c`, and 41 patcher checks. `test/pointer.c` was not run again, its code is unchanged. **Nothing new in it has been seen in the game.**
+- **Read it with** `test/read_deep.py <session folder> sprites`. "Corrected" should be near 0, and clearly smaller than "as the game sent them".
+- **Not in it:** anything for draw distance or the grenade symbols.
+
+### Next session: start here
+
+The player comes back to this game on Monday, December 28, 2026.
+
+1. **First, without the mod** (it is removed now). Press F12 at each: the power box from the same two spots, the guard in the guard post with the gun HUD and grenades visible, and a look around the safehouse. This settles draw distance and the grenade symbols. The safehouse look is only a cross-check.
+2. **Then install private test 4.** State the ban risk first. Look at fire, footstep dust and the yellow plume while turning, smoke and grid while aiming, and safehouse icons while turning.
+3. **Read the recording** before changing anything. If sprites are still wrong, check in the log for "Sprites are moved into the corrected view".
+
+**Dead ends, do not try again:** correcting the view numbers to fix sprites (test 2), Field of View 80, looking for sprites in the draw steps, and judging icons only by the old replay count.
+
+### The missed view numbers
+
+The mod corrects camera matrices. The game also sends the size of its view as plain numbers, and those still go through unchanged. Found by searching the mission frames 6, 7 and 8 of test 6 for the view's own scale (x 0.3267, y 1.1614):
+
+| Block | Where | Holds |
+| --- | --- | --- |
+| 3024 bytes | byte 1168 | 2/x, -2/y, 1/x, -1/y, with the screen's shape even where the camera is 16:9 |
+| 240 bytes | byte 224 | 1/x, 1/y |
+| 2016 bytes | byte 64, after the camera's axes and place | 1/x, 1/y. The mod does not touch this block at all. Other layouts of the same block hold x and y at byte 0 and 2/x, 2/y at byte 248. |
+
+Such numbers normally turn a point on the screen and its depth into a place in the world. About 15 full-screen lighting and effect steps a frame run while the 3024 block holds them, and the 2016 block belongs to steps at a quarter of the screen size. With the old numbers, such a step puts things about two times too far from the middle whenever our correction is on. **Proven:** the numbers are there and are not corrected. **Not proven:** that the flat smoke, the beams and the grid use them. The smoke does miss our correction, but its data could also come from buffers the recorder does not read.
+
+**Fix, in private test 2 (`view_numbers` in `layer.c`):** the numbers get the new view. In 53 recorded frames they stand only in these places, always after the frame's first camera, and always fit it. The mod changes them only when shape and size both fit that camera to 0.1%, and leaves everything else in those places alone. **Result in the game:** it does not fix the smoke, fire or grid. See [the sprites](#the-sprites).
+
+### Icons placed by the game
+
+**Short answer: the game can give the place, but the mod still has to know what is an icon.** That second part is what fails now.
+
+- The game computes each icon's place with its own camera. In missions that camera already has the shape of the screen. Its places are only wrong because we enlarge the picture about two times, which we do because Field of View is at 120.
+- While aiming, our camera change is 1.00, and the game's own places are right.
+- In missions, with Field of View at 80, the change is 1.07.
+- **What the mod must still do:** the game draws its HUD on a 16:9 sheet stretched over the whole screen, so icons are two times too wide. They have to be made narrow around their own middle. That still needs to know what is an icon, and its parts must stay together.
+- **What stays difficult:** the safehouse and main menu have a 16:9 camera. At 80 its sides would be empty, which is why 120 was chosen after test 2. One setting serves both.
+
+**The earlier research stands:** keep the mod and follow icons over time, as "once an icon, always an icon until it is gone".
+
+**Correction after the test at 80:** the icons were just as bad there. While aiming our camera change was exactly 1.00, and an objective marker's arrow still stood far from its hexagon. So the enlarged picture is not the main cause. The rule that decides what is an icon is. It needs a new design with or without the enlargement.
+
+### The test at Field of View 80
+
+December 26, 2026, first mission. Files are in the local `archive/private-test-1/fov80`. The game's own view was 78.3 degrees (16:9), and the mod showed 74.3, a change of 7% instead of 102%.
+
+| | At 120 | At 80 |
+| --- | --- | --- |
+| World shown in missions, not aiming | 74.3 degrees | 74.3 degrees |
+| World shown while aiming | 61.7 | 61.7 |
+| Size of the gun on screen | Same | Same |
+| Light beams in the tunnel | Cut into boxes with hard edges | Look right |
+| Power box lights | Late | Late, the same to the player |
+| Sides of the safehouse | Complete | Missing |
+| Icons | Bad | Bad |
+
+- **Draw distance:** no difference, says the player. See [draw distance](#draw-distance).
+- **Flat smoke:** from standing to aiming at 80, the walls grew 1.27 times and the smoke about 1.4 times. The game's own zoom is 1.36, ours is 1.27. So this smoke is drawn with the game's view and misses our correction. Smoke also moves by itself between two screenshots, so its number is rough.
+- **The player hates how 80 looks.** By these numbers the mission view is the same. What they saw is most likely the safehouse. Not asked yet.
+
+**The setting is one value for the whole game.** At 120 the safehouse is complete. At 80 it loses its sides, and missions gain only a smaller correction. The mod cannot switch it per place without writing to the game's values, which is ruled out.
+
+**Decided:** stay at 120, correct the smoke, beams and grid in the mod, and redesign the icon rule.
+
+### Draw distance
+
+An earlier note here said that lights come on about two times closer at 120 than at 80. **That was wrong.** It compared screenshots from different spots. The player saw no difference between the two settings.
+
+- **What our mod can reach:** it changes numbers on their way to the graphics card. The game chooses detail in its own code, from its own camera, and the mod does not write to that.
+- **What stays possible:** the graphics card can also decide what to draw, from numbers like the ones in [the missed view numbers](#the-missed-view-numbers), and report back what was hidden. No recording shows that yet.
+- **To settle it:** look at the power box and a distant character once without the mod. Still to do, see [next session](#next-session-start-here).
+
+### The pointer
+
+The real pointer already moves over the whole screen, hidden. The mod draws an arrow where a click lands in the narrowed menu, so the arrow covers only the middle half. Steam's notifications react to the hidden pointer, not to the arrow.
+
+**Measured in private test 2:** in menus the game gets mouse messages and no raw input, the pointer is not held inside an area, and it jumps to the middle whenever a menu opens. The game very likely asks Windows where the pointer is, so converted messages alone would not be enough.
+
+**Solution, in private test 3 (`pointer.h`), not seen in the game:** the hidden Windows pointer is put where the game has to read it, with the normal function `SetCursorPos`, and the arrow is drawn where the player moves it. The game's code and values are not touched.
+
+- Over the menu, the hidden pointer stands at the matching spot of the full screen, so a click lands where the arrow points.
+- Beside the menu, it waits near the edge, and our window handler keeps presses from the game.
+- In the lower right corner, it stands at the arrow itself, so that Steam's notifications can be clicked.
+- If the pointer moves and the game's window hears nothing, something else has the mouse, such as Steam's overlay, and the mod leaves it alone.
+- It only runs in menus, with the game in front and its pointer showing.
+
+## The misplaced ammo count
+
+In the gun view, the spare ammo count ("240") stands near the right edge, and its place in the ammo box is empty. Its numbers look like those of an icon that follows something in the world, so our icon rule moves it.
+
+**Fix, in private test 2, right in its screenshots but not confirmed by the player:** the pixel shaders `40b47c19`, `057a6559` and `430c04e8` draw parts of the gun HUD from one large texture. A step with one of them never starts or joins an icon. `40b47c19` draws the "240". In the 42 recorded frames, no real icon uses any of the three. Whether the gun HUD sways while turning is not in the older recordings: its parts are in the same place in both gun frames.
 
 ## The jumping icons
 
@@ -151,7 +368,7 @@ The player reported on December 26 that icons in the safehouse "jump and glitch 
 1. **Several symbols in one step.** Rooms away from the middle of the view shrink to one square symbol, and the game draws the symbols of several rooms together. In a recording from test 5 there were four. The old rule did not see them as icons and narrowed them with the HUD, so they were off target and jumped when a room opened or shrank.
 2. **Neighbours mixed up.** The old rule joined parts that were close and had the same fraction of y. Two icons near each other could match for a frame, and one was then drawn in the other's place.
 
-Version 1.3 gives every symbol its own target, and knows an icon by the exact distances between its parts. Its source goes on GitHub together with its installer, so the source there is still version 1.2. A new test, `icons.c`, moves icons like a turning camera. With the old rule almost every frame had a part out of place, with the new one at most 0.11%, at the highest speed. In the stand-in, two symbols in one step land on their targets, and the old build fails that case.
+Version 1.3 gives every symbol its own target, and knows an icon by the exact distances between its parts. A new test, `icons.c`, moves icons like a turning camera. With the old rule almost every frame had a part out of place, with the new one at most 0.11%, at the highest speed. In the stand-in, two symbols in one step land on their targets, and the old build fails that case.
 
 ## What the tests taught
 
@@ -220,7 +437,7 @@ The `archive` and `bin` folders exist only on the player's PC. They hold builds,
 
 | Item | Place |
 | --- | --- |
-| Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, version 1.2, SHA-256 `9E071B8C...`. The mod file inside is `DAF42E1F...`. |
+| Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, version 1.4, SHA-256 `48EB7B95...`. The mod file inside is `C3D2C341...`. Version 1.2, `9E071B8C...`, is in release 0.5.0. |
 | Version 1.3, not released | `experiments/BO3-D3D11-test/bin`, SHA-256 `3CD40C51...`, mod file `2452B996...` |
 | Source of version 1.2 | `experiments/BO3-D3D11-test/archive/release-3`, with the log of its first run |
 | Version 1.1 | `9B5F0608...`, mod file `69017FA6...`, with its source in `experiments/BO3-D3D11-test/archive/release-2` |

@@ -6,7 +6,7 @@ import math, struct, sys
 from emu import *
 
 STOCK, PATCHED, FONTS = sys.argv[1:4]
-SIZES = [(640, 480), (1280, 1024), (1920, 1080), (2560, 1080), (3440, 1440), (3840, 1600), (3840, 1080), (5120, 1440), (7680, 2160)]
+SIZES = [(640, 480), (1280, 1024), (1920, 1080), (2560, 1080), (3440, 1440), (3840, 1600), (3840, 1080), (5120, 1440), (7680, 2160), (2560, 720)]
 CONFIG, WHITE, VIEW, PS, SNAP = 0x3024B6A0, 0x3024E4B0, 0x30275EB0, 0x3026D9E4, 0x30259548
 NAMES = {'fonts/normalFont': 16, 'fonts/smallFont': 12, 'fonts/bigFont': 24, 'fonts/extraBigFont': 32, 'fonts/boldFont': 30, 'fonts/consoleFont': 18}
 DATA = {n: open(f'{FONTS}/fontimage_{n}.dat', 'rb').read() for n in NAMES.values()}
@@ -358,6 +358,9 @@ def menus(w, h, base):
             g.reset(); sx, sy = g.w / 640, h / 480
             g.call(g.a(0x40018A50), x * sx, y * sy, ww * sx, hh * sy, 0.0, 0.0, 1.0, 1.0, 33); got.append(list(g.events))
         want = expected(p, o, got[0], side)
+        if side and x <= 0 and x + ww >= 640:  # a background: 4:3 in the middle, black at the sides
+            bar = lambda left: ('pic', left, y * sy, side, hh * sy, 0.0, 0.0, 1.0, 1.0, 4242)
+            want = [('color', 0.0, 0.0, 0.0, 1.0), bar(0.0), bar(w - side), ('color',), ('pic', side, y * sy, w - 2 * side, hh * sy, 0.0, 0.0, 1.0, 1.0, 33)]
         check('menu picture', same(got[1], want, tol), tag, first(got[1], want, tol))
     for sx in (1.0, 2.0):  # thin frame lines, a width given in real pixels
         p.reset(); p.call(p.a(0x40018A50), 100.0, 10.0, sx, 50.0, 0.0, 0.0, 1.0, 1.0, 33)

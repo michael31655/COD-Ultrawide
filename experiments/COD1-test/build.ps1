@@ -1,4 +1,4 @@
-# Builds the Call of Duty (2003) test installer. Not part of build.ps1 or release.ps1 in the project root.
+# Builds the Call of Duty (2003) installer. Not part of build.ps1 or release.ps1 in the project root.
 # -Stock <folder with the original cgamex86.dll and uix86.dll> also rebuilds the patch data (needs Python and MSYS2 GCC).
 param([string]$Stock)
 $ErrorActionPreference = 'Stop'
@@ -15,6 +15,11 @@ if ($Stock) {
 # Use the shared menu in its mod-file form with this build's wording. The shared file is not changed.
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
 $edits = @(
+  @('internal static readonly Preset[] Choices', 'internal static Preset[] Choices'),
+  @('            current = Game.Detect();', '            current = Game.Detect();
+            while (list.Items.Count < Game.Choices.Length) list.Items.Add(Game.Choices[list.Items.Count]);'),
+  @('            current = -2;', '            current = -2;
+            while (list.Items.Count < Game.Choices.Length) list.Items.Add(Game.Choices[list.Items.Count]);'),
   @('    public readonly float Ratio;
 ', '    public readonly float Ratio;
     public readonly int Width, Height;
@@ -40,8 +45,8 @@ $edits = @(
   @('            Game.Change(current, selection);', '            Game.Change(current, selection, borderless.Checked);'),
   @('            list.SelectedIndex = current >= 0 ? current : Game.Preferred();', '            list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             borderless.Checked = Game.Borderless;'),
-  @('Text = "Advanced Warfare Ultrawide";', 'Text = "Call of Duty Ultrawide - TEST BUILD 5";'),
-  @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"CALL OF DUTY   /   2003     \u2022     CAMPAIGN     \u2022     TEST BUILD 5"'),
+  @('Text = "Advanced Warfare Ultrawide";', 'Text = "Call of Duty Ultrawide";'),
+  @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"CALL OF DUTY   /   2003     \u2022     CAMPAIGN"'),
   @('            backupStatus.ForeColor = current >= 0 ? Lime : Color.White;
             backupStatus.Text = current >= 0
                 ? "Mod installed    /    hid.dll" : "Mod not installed    /    s1_sp64_ship.exe is never changed";
@@ -51,7 +56,7 @@ $edits = @(
   @('"The game EXE has changed since this mod was made, so the mod does nothing. Click Remove mod."', '"One game file is missing or not the version this was made for. Click Remove mod."'),
   @('                    ? "Keep the in-game aspect ratio on Auto. Close the game before changing or removing the mod. Remove the mod before playing multiplayer."
                     : "Install adds one file, hid.dll, to this folder. Keep the in-game aspect ratio on Auto. Remove the mod before playing multiplayer.");',
-    '                    ? Game.Outdated ? "The installed files are from another test build, incomplete or damaged. Click Update mod."
+    '                    ? Game.Outdated ? "The installed files are from another version, incomplete or damaged. Click Update mod."
                         : Game.SettingsChanged ? "The game is now set to another size or window mode. That is fine if you chose it. To go back, click Set size again."
                         : "Ready: " + Game.Size(current) + (Game.Borderless ? ", borderless window" : ", fullscreen") + ". Start the game normally. There is nothing to set in the game or in Steam."
                     : "Installs the HUD and view fix (cgamex86.dll, uix86.dll), sets the resolution in Main\\config.cfg and turns off Windows display scaling for CoDSP.exe if it is in use. Old files and settings are saved.");'),
@@ -67,6 +72,6 @@ foreach ($e in $edits) {
 $generated = Join-Path $out 'Menu.generated.cs'
 [IO.File]::WriteAllText($generated, $menu, (New-Object Text.UTF8Encoding $true))
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:AW `
-  "/resource:$PSScriptRoot\mod\cgamex86.patch,cgamex86.patch" "/resource:$PSScriptRoot\mod\uix86.patch,uix86.patch" "/out:$out\COD1-test-installer.exe" $generated "$PSScriptRoot\COD1-test.cs" "$PSScriptRoot\Settings.cs"
+  "/resource:$PSScriptRoot\mod\cgamex86.patch,cgamex86.patch" "/resource:$PSScriptRoot\mod\uix86.patch,uix86.patch" "/out:$out\COD1-Ultrawide-patcher.exe" $generated "$PSScriptRoot\COD1-test.cs" "$PSScriptRoot\Settings.cs" "$PSScriptRoot\Sizes.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
-Get-FileHash "$out\COD1-test-installer.exe" | Select-Object Hash
+Get-FileHash "$out\COD1-Ultrawide-patcher.exe" | Select-Object Hash

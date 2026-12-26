@@ -16,6 +16,8 @@ internal static partial class Game
     // The known Steam build uses the ratio file. OldPatch means its EXE still has the file edit.
     internal static bool SteamMode { get; private set; }
     internal static bool OldPatch { get; private set; }
+    // The installed mod file is from another version of this patcher.
+    internal static bool Outdated { get; private set; }
 
     static byte[] EmbeddedRatioFile()
     {
@@ -36,6 +38,7 @@ internal static partial class Game
     // Only a file carrying our tag is ever replaced or removed.
     static int RatioPreset()
     {
+        Outdated = false;
         if (!File.Exists(RatioPath) && !Directory.Exists(RatioPath)) return -1;
         byte[] library = Directory.Exists(RatioPath) || new FileInfo(RatioPath).Length > 1048576
             ? new byte[0] : File.ReadAllBytes(RatioPath);
@@ -43,6 +46,9 @@ internal static partial class Game
         int index = position < 0 ? -1 : Array.FindIndex(Choices, p => p.Ratio == BitConverter.ToSingle(library, position));
         if (index < 0)
             throw new IOException("Another mod is using " + RatioName + " in this folder. Move that file, then reopen the patcher.");
+        byte[] current = EmbeddedRatioFile();
+        BitConverter.GetBytes(Choices[index].Ratio).CopyTo(current, RatioPosition(current));
+        Outdated = Hash(library) != Hash(current);
         return index;
     }
 
