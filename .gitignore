@@ -33,6 +33,7 @@ reshade-shaders/
 
 # Internal notes
 /docs/UPDATE-POLICY.md
+/docs/NEXT-RELEASE.md
 
 # Machine-specific prototype and local builds
 MW2-32x9.*

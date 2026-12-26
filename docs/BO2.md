@@ -1,6 +1,6 @@
 # Black Ops II (2012) campaign handoff
 
-**Released and confirmed in game at 5120 x 1440. The player is playing the full campaign now.** The download is test build 4, since December 25, 2026.
+**Released and confirmed in game at 5120 x 1440. The player is playing the full campaign now.** The download is build 4, since December 25, 2026.
 
 This page holds the state. How the mod works, its log and every test build are in the [test build notes](../experiments/BO2-DLL-test/README.md).
 

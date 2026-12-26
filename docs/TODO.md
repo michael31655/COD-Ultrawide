@@ -2,17 +2,9 @@
 
 The only task list of this project, last checked on December 26, 2026, about 3 AM Eastern. It holds open work. What is finished, and how, is on each game's page. For the state of every game see the [maintainer handoff](../HANDOFF.md#where-every-game-stands).
 
-## Plan for the next session
+## Now
 
-Made with the player in the night to December 26, 2026, about 3 AM Eastern. In this order:
-
-1. **Black Ops III:** the player clicks **Update mod** for version 1.3 and looks at the icons in the safehouse. See [Black Ops III](#black-ops-iii-mod).
-2. **Call of Duty (2003), United Offensive and Call of Duty 2:** the player tries the new builds, once the movie fix is in them. They will be told when that is, so wait until then. See [first three games](#first-three-games).
-3. **Black Ops:** find the white sides beside some cutscenes. Look in "Executive Order" and "Vorkuta" first. See the [cutscene method](CUTSCENES.md#findings-by-game).
-4. **Modern Warfare 2, World at War, Call of Duty 4 and Modern Warfare 3:** the player is downloading them. First check the files, then the player does one start without the mod and one with it.
-5. **Release 0.5.1** with everything the player has confirmed. See [Publishing](../HANDOFF.md#publishing).
-
-**Alongside:** the player is about halfway through the Black Ops II campaign, with no problems so far. Black Ops III comes after it.
+The player is about halfway through the Black Ops II campaign, with no problems so far. Black Ops III comes after it.
 
 **Waiting for the player, in no fixed order:**
 

@@ -61,7 +61,7 @@ Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the 
 - Stay on the requested game and task. Get the exact error message before designing a fix.
 - Ask before changing how a tool is used. Games that edit their EXE keep **Apply patch**, the automatic `.bak` backup and **Restore original**. Games that add a mod file use **Install mod** and **Remove mod** and make no backup, as the player requested.
 - Only the player's own report makes something "confirmed in game". Mark **Full campaign Tested** only when they say they finished without issues.
-- Push, publish or change the release page only when the player asks. They prefer few, larger updates. See [Publishing](#publishing).
+- Push, publish or change the release page only when the player asks. See [Publishing](#publishing).
 - Build and test on Windows, in a session that runs directly on the player's PC. An earlier cloud session had no Windows shell and no write access to GitHub.
 
 **Already decided. Do not raise these again unless the player does:**
@@ -111,7 +111,7 @@ Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the 
 
 ## Project layout
 
-- `games/<ID>/` holds the profile, standalone `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. AW and BO3 have guides for comparing screenshots with [compare_view.py](shared/compare_view.py). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
+- `games/<ID>/` holds the profile, standalone `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. [compare_view.py](shared/compare_view.py) compares screenshots, see the [Black Ops III page](docs/BO3.md#comparing-screenshots). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
 - [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all thirteen released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
 - [SingleOffset.cs](shared/SingleOffset.cs) handles MW2 and Ghosts, and the retired BO2 EXE patcher. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [RatioFile.cs](shared/RatioFile.cs) adds and removes the `faultrep.dll` used by the Steam version of WaW and the `hid.dll` used by AW. [BO1](games/BO1/BO1-Ultrawide.cs) does the same for its `XINPUT1_3.dll` and also undoes older EXE patches. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
 - [Backup.cs](shared/Backup.cs) handles recovery. Change only the sibling campaign file. Leave multiplayer, separate Zombies executables and settings alone.
@@ -179,13 +179,11 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 ## Publishing
 
-**Read the local release note first:** `docs/UPDATE-POLICY.md`, on the player's PC only. This part is about how to do it.
-
-**The current release:** [v0.5.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.0), with 13 downloads, one per game confirmed in game. It was called v1.0.0 until December 26, 2026. The old tag `v1.0.0` pointed to commit `ed3e53f9e6114567fa1d8ba558069b26ad5a8b88`, the first Modern Warfare 2 version. It was removed so that the name is free for the real 1.0.
+**The current release:** [v0.5.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.0), with 13 downloads, one per game confirmed in game.
 
 - **Collect changes** in the local folder and list them under [Only on the player's PC](#only-on-the-players-pc). Documentation goes up together with a release.
 - **One download per game.** The player set this on December 25, 2026: "we should only have 1 mod release for each game with the working up to date version there." Name each file `<ID>-Ultrawide-patcher.exe`, without "test". Keep a copy of a replaced file on the player's PC under `bin/archive`. Games not confirmed in game get no download.
-- **Tables:** the README and the release notes have the same game table, in original release order with the year in each row. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. The marks for in testing and broken are not in the legend while no game has them. Add them back if one does. **Full campaign Tested** and **Cutscenes fixed** follow the player's report. The player asked for the second one on December 26, 2026, with no game marked until they finish Black Ops II.
+- **Table:** the game table is only in the README, and release pages link to it. It is in original release order with the year in each row. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. The marks for in testing and broken are not in the legend while no game has them. Add them back if one does. **Full campaign Tested** and **Cutscenes fixed** follow the player's report. The player asked for the second one on December 26, 2026, with no game marked until they finish Black Ops II.
 - **Older installers for a repair:** `bin/archive/BO3-Ultrawide-patcher-1.1.exe` (`9B5F0608...`) and `IW-Ultrawide-patcher-1.0.exe` (`A29DBBA5...`), on the player's PC. Both have hotkeys. Files from 0.5.0 on are on their own release page.
 - **Checksums must match the published files.** Whenever a download changes, update its line in [docs/CHECKSUMS.md](docs/CHECKSUMS.md) and the short hash in the [table above](#files-and-methods) in the same push. `release.ps1` refuses to publish if they differ. To check it yourself, run this in the project folder. It has to print nothing:
 
@@ -194,7 +192,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
   ```
 
   Afterwards compare the table with the values GitHub shows next to each file on the release page.
-- **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the tables stay. Test history, technical detail and the plan for 1.0 belong in `docs/`.
+- **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the README table stays. Test history, technical detail and the plan for 1.0 belong in `docs/`.
 - **Release notes:** the text in [release.ps1](release.ps1) is the exact text of the newest release page. For each release, rewrite **What's new** and go through **Known issues**. The README names the most important ones, so keep them in step. If the player edited the newest page, take their wording over.
 - **Source of the released files:** first three games `48d79e1`, Black Ops II `58366d6`, Black Ops III and Infinite Warfare the commit "Remove hotkeys and update the documentation" of December 26, 2026, right after `805ca7d`, the other seven `a1c9e15`.
 
@@ -219,7 +217,6 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 Add a line for each local change that is not on GitHub.
 
-- **The release note:** `docs/UPDATE-POLICY.md`. It stays on the PC, as the player asked on December 26, 2026, and is in `.gitignore`.
 - **Black Ops III 1.3:** the fix for the jumping icons, installer SHA-256 `3CD40C51...`. Its source is the local `experiments/BO3-D3D11-test`: `layer.c`, `hud.h`, `BO3-D3D11-test.cs`, `README.md`, `test/standin.c`, `test/run.sh` and `test/icons.c`. Do not push them before the player has confirmed it.
 - **First three games, next version:** build 6 of Call of Duty (2003), SHA-256 `1AFE9A1C...`, and United Offensive, `C1AC2BCF...`, and build 4 of Call of Duty 2, `096E48D7...`. Source and new notes are in the local `experiments/COD1-test`, `UO-test` and `COD2-test`. **Do not push them before the player has confirmed them in game.** The released source is in commit `e1c1b6d`. See [what is new in them](docs/COD1-UO-COD2.md#next-version).
 

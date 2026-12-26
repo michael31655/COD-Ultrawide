@@ -260,4 +260,15 @@ Steam reported all download and staging bytes complete. The installation had one
 
 ## Comparing screenshots
 
-[compare_view.py](../shared/compare_view.py) checks from two screenshots whether the 3D view keeps its shape and only gains scenery at the sides. The steps are in the [game folder's guide](../games/BO3/README.md). For the HUD, measure something round, such as a scope: its width and height must match.
+[compare_view.py](../shared/compare_view.py) checks from two screenshots whether the 3D view keeps its shape and only gains scenery at the sides.
+
+1. In the solo campaign, stand still and capture a detailed scene at 2560 x 1440 and at 5120 x 1440. Keep the same aim, field of view and zoom, and use full frames.
+2. With Python, NumPy and Pillow installed, run this in the project folder:
+
+```powershell
+python shared/compare_view.py reference.png wide.png
+```
+
+3. If both scales are near 1 and the sides show more scenery, the view is likely right. If X is near 2 and Y near 1, it is probably stretched. If both grow, check for lost height.
+
+The tool leaves out much of the HUD and cannot judge menus or movies. For the HUD, measure something round, such as a scope: its width and height must match.

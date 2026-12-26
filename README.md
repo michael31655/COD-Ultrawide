@@ -4,17 +4,11 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9.
 
 **64-bit Windows, campaign only.** No support for multiplayer or Zombies.
 
-**Project status, December 2026: full playthrough testing.** Every game below has a fix that was confirmed in the game. Now each campaign is being played from start to finish, to verify that it runs without issues and is a good experience throughout.
-
-- **Finished:** Modern Warfare 2, Black Ops, Modern Warfare 3
-- **Being played:** Black Ops II
-- **Still to come:** all the others
-
-**Current version: 0.5.0**
+**Current version: 0.5.0.** Every game below has a fix that was confirmed in the game. Full playthroughs are still going on.
 
 ## Choose your game
 
-Each download is one EXE. There is nothing to unpack.
+Each download is one EXE. Nothing to unpack.
 
 | Game | Download | Single-player EXE | Tested in the game | Full campaign Tested | Works | Cutscenes fixed |
 | --- | --- | --- | --- | :---: | :---: | :---: |
@@ -32,24 +26,22 @@ Each download is one EXE. There is nothing to unpack.
 | Black Ops III (2015) | [BO3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | `BlackOps3.exe` (shared) | Menus, safehouse and part of the first mission at 5120 x 1440, Steam build 24784313. **Ban risk online** | :white_large_square: | :white_check_mark: | :white_large_square: |
 | Infinite Warfare (2016) | [IW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | `iw7_ship.exe` (shared) | HUD fix, short test at 5120 x 1440, Steam build 2715288. **Ban risk online** | :white_large_square: | :white_check_mark: | :white_large_square: |
 
-**What the marks mean:**
+- **Works:** the fix was confirmed in the game, mostly in short tests. Later missions may still have problems.
+- **Full campaign Tested:** the whole campaign was also played from start to finish without issues.
+- **Cutscenes fixed:** every cutscene plays in its original shape.
 
-- **Works** :white_check_mark: The fix was confirmed in the game, in most cases in a short test. Later missions may still have problems.
-- **Full campaign Tested** :ballot_box_with_check: The campaign was also played from start to finish without issues. :white_large_square: Not yet.
-- **Cutscenes fixed** :ballot_box_with_check: Every cutscene plays in its original shape, confirmed in the game. :white_large_square: Not yet. No game has this mark so far.
+All tests in the games were done on one 5120 x 1440 screen.
 
-One player did all the testing in the games, on a 5120 x 1440 screen. Other sizes were only checked outside the games.
-
-**Known issues:** cutscenes may still look stretched or cropped in most games. The [release notes](https://github.com/michael31655/COD-Ultrawide/releases/latest) have the full list.
+**Known issues:** cutscenes may look stretched or cropped in most games. The [release notes](https://github.com/michael31655/COD-Ultrawide/releases/latest) have the full list.
 
 > [!WARNING]
-> **Remove the mod before you play online.** This goes for multiplayer in Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. Black Ops III and Infinite Warfare are the riskiest. Each uses one EXE for everything, so the mod would load online too and **could get you banned**.
+> **Remove the mod before you play online.** This goes for multiplayer in Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. The last two use one EXE for everything, so the mod would load online too and **could get you banned**.
 
 ## Installation
 
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
-2. Put the patcher in that folder, beside the single-player EXE from the table, and run it.
-3. Select your [resolution](#presets) and click **Apply patch** or **Install mod**. The window shows the right button for your game.
+2. Put the patcher in that folder, beside the EXE named in the table, and run it.
+3. Select your [resolution](#presets) and click **Apply patch** or **Install mod**.
 4. Start the campaign at your monitor's native resolution, with the aspect ratio on **Auto**. If the picture looks stretched, try **16:9**.
 
 ## EXE patchers and DLL mods
@@ -66,13 +58,13 @@ One player did all the testing in the games, on a 5120 x 1440 screen. Other size
 | --- | --- |
 | ![Modern Warfare 2 patcher with 32:9 applied, the backup verified and a Restore original button](games/MW2/MW2-Ultrawide.png) | ![Black Ops patcher with 32:9 selected, XINPUT1_3.dll installed and a Remove mod button](games/BO1/BO1-Ultrawide.png) |
 
-The patcher adds the DLL for you. If another mod already uses that filename, it stops and changes nothing.
+If another mod already uses the DLL's filename, the patcher stops and changes nothing.
 
 | Game | File added | Good to know |
 | --- | --- | --- |
 | World at War | `faultrep.dll` | Works with ReShade. |
 | Black Ops | `XINPUT1_3.dll` | Also moves the HUD in slightly from the screen edges. |
-| Black Ops II | `faultrep.dll` | Cutscenes between missions play whole, with black sides. Cutscenes during a mission have a similar fix that nobody has seen working yet. |
+| Black Ops II | `faultrep.dll` | Cutscenes between missions play whole, with black sides. |
 | Advanced Warfare | `hid.dll` | Keep the aspect ratio on **Auto**. The menu has no 32:9 option. |
 | Black Ops III | `d3d11.dll` | See [below](#black-ops-iii). |
 | Infinite Warfare | `dsound.dll` | Fixes only the HUD, because the game fills the screen by itself. Works next to ReShade if its file is named `dxgi.dll`. |
@@ -83,9 +75,7 @@ The patcher adds the DLL for you. If another mod already uses that filename, it 
 
 - **Start the game once before you install.** The patcher sets **Field of View** to 120, which looks like about 74 with the mod. **Remove mod** puts your old value back.
 - **ReShade** works next to the mod if its file is named `dxgi.dll`, not `d3d11.dll`.
-- **Known bug:** objective icons can jump around, seen in the safehouse. A fix is being tested.
-- **Not confirmed yet:** the scrolling text at the start of the first mission may still look stretched.
-- **In menus** the pointer stays in the middle 16:9 part of the screen, where the buttons are.
+- **Known bug:** objective icons can jump around, seen in the safehouse.
 
 ### First three games
 
@@ -103,13 +93,11 @@ If Call of Duty 2 offers **Safe Mode** or **optimal settings**, choose **No**. A
 
 - **Game files:** an EXE patcher saves a checked backup before its first change. A DLL mod adds one file and leaves the game's own files alone. The patchers for the first three games back up the DLL and settings files they edit.
 - **Settings:** the first three games get your resolution. Call of Duty (2003) and United Offensive also turn off Windows display scaling for their EXE if yours is above 100%. Black Ops III gets a new Field of View.
-- **Undo:** one button, see [Switch or undo](#switch-or-undo).
-- **Internet:** neither the patchers nor the mods contain any code that goes online.
-- **Log:** seven of the mods write a small text file named `COD-Ultrawide-...log` in the game folder, with things like the start time, your screen size and what was changed. It holds no name, account or folder path and stays on your PC. These are Call of Duty (2003), United Offensive, Black Ops, Black Ops II, Black Ops III, Advanced Warfare and Infinite Warfare.
-- **Windows warning:** the patchers are not signed, so Windows may warn about an unknown publisher. Download only from this page and [compare the checksum](docs/CHECKSUMS.md) if you want to be sure. All source code is in this repository.
-- **Old wording:** the windows of the first three games and Black Ops II still say "test", and World at War says "Experimental". These are the confirmed files. The wording goes away with their next version.
-
-An edited game EXE loses its own signature until you restore it.
+- **Undo:** one button puts everything back, see [Switch or undo](#switch-or-undo).
+- **Internet:** nothing in the patchers or mods goes online.
+- **Log:** some mods write a small `COD-Ultrawide-...log` in the game folder. It holds no name, account or folder path and stays on your PC.
+- **Windows warning:** the patchers are not signed, so Windows may warn about an unknown publisher. Download only from this page. You can [compare the checksum](docs/CHECKSUMS.md), and all source code is here.
+- **"Test" or "Experimental" in the window:** the first three games, Black Ops II and World at War still say that. They are the right files.
 
 ## Presets
 
@@ -138,11 +126,11 @@ Close the game, open the patcher again and use the buttons listed above. Keep th
 | Ghosts | `iw6sp64_ship.exe.bak` |
 | All DLL mods | None needed. The game EXE stays original. |
 
-- **Coming from an older version?** Open the new patcher and click its install or update button. In World at War, Black Ops and Black Ops II it puts your original EXE back first. Leave older backup files in place.
-- **Patcher won't open?** Follow the [manual restore steps](HANDOFF.md#manual-recovery).
+- **Updating?** Open the new patcher and click its install or update button. Leave older backup files in place.
+- **Patcher won't open?** Close the game. If the table above names a backup, delete the edited file and take `.bak` off the backup's name. For a DLL mod, delete the added file. In Black Ops III, also set **Field of View** back in the game.
 - **Backup missing or damaged?** Use Steam's **Verify integrity of game files**. This may replace other mods.
 - **Different game version?** The patchers are made for the Steam builds in the table. Call of Duty 4 and World at War may show a warning on other versions and then change the wrong value.
 
-## Build and test
+## For developers
 
-See the [maintainer guide](HANDOFF.md#verification) or browse the [game notes](docs).
+How each fix works is in the [game notes](docs). To build and test, see the [maintainer guide](HANDOFF.md).
