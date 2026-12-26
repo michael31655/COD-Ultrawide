@@ -31,6 +31,9 @@ main/
 zone/
 reshade-shaders/
 
+# Internal notes
+/docs/UPDATE-POLICY.md
+
 # Machine-specific prototype and local builds
 MW2-32x9.*
 bin/

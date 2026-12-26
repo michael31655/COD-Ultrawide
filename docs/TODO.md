@@ -10,7 +10,7 @@ Made with the player in the night to December 26, 2026, about 3 AM Eastern. In t
 2. **Call of Duty (2003), United Offensive and Call of Duty 2:** the player tries the new builds, once the movie fix is in them. They will be told when that is, so wait until then. See [first three games](#first-three-games).
 3. **Black Ops:** find the white sides beside some cutscenes. Look in "Executive Order" and "Vorkuta" first. See the [cutscene method](CUTSCENES.md#findings-by-game).
 4. **Modern Warfare 2, World at War, Call of Duty 4 and Modern Warfare 3:** the player is downloading them. First check the files, then the player does one start without the mod and one with it.
-5. **At night:** release 0.5.1 with everything the player has confirmed, by the [update policy](UPDATE-POLICY.md). Nothing confirmed means no release.
+5. **Release 0.5.1** with everything the player has confirmed. See [Publishing](../HANDOFF.md#publishing).
 
 **Alongside:** the player is about halfway through the Black Ops II campaign, with no problems so far. Black Ops III comes after it.
 
@@ -34,7 +34,7 @@ Made with the player in the night to December 26, 2026, about 3 AM Eastern. In t
 - [ ] Check what the [polish pass table](POLISH-PASS.md#where-every-game-stands) shows as not checked, and fix what is not met.
 - [ ] First known menu fault: the stretched menu and loading backgrounds in Call of Duty (2003) and United Offensive.
 - [ ] Trim or remove the text logs once the playthroughs are done. Seven mods write a small one in the game folder: Call of Duty (2003), United Offensive, Black Ops, Black Ops II, Black Ops III, Advanced Warfare and Infinite Warfare. Until then they stay, because they help to find bugs. Nothing is sent anywhere.
-- [ ] **Last step:** ask the player, then publish release 1.0.0. See the [update policy](UPDATE-POLICY.md).
+- [ ] **Last step:** ask the player, then publish release 1.0.0. See [Publishing](../HANDOFF.md#publishing).
 
 ### Full playthroughs
 

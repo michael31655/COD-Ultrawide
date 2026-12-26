@@ -1,11 +1,10 @@
 # Prepares and publishes a release. The default run is local only.
-# Every publish makes a new release with all patchers and never changes an old one. See docs/UPDATE-POLICY.md.
+# Every publish makes a new release with all patchers and never changes an old one.
 # Before each release, update "What's new" and "Known issues" in the notes below.
 param(
     [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+$')][string]$Tag,
     [switch]$Publish,
-    [switch]$DryRun, # with -Publish: every check, but no release
-    [switch]$Repair  # replaces a bad release, so it may follow the last one on the same night
+    [switch]$DryRun # with -Publish: every check, but no release
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'michael31655/COD-Ultrawide'
@@ -58,11 +57,10 @@ try {
     foreach ($asset in $assets) {
         if ((Get-FileHash -LiteralPath $asset).Hash -ne $listed[(Split-Path $asset -Leaf)]) { throw "docs/CHECKSUMS.md is wrong for $asset" }
     }
-    # Always a new and higher number, and at most one release a night.
+    # Always a new and higher number.
     $old = gh api "repos/$repo/releases/latest" | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw 'Cannot read the latest release.' }
     if ([version]$Tag.TrimStart('v') -le [version]$old.tag_name.TrimStart('v')) { throw "$Tag is not higher than $($old.tag_name)." }
-    if (!$Repair -and ([DateTimeOffset]::UtcNow - [DateTimeOffset]$old.published_at).TotalHours -lt 12) { throw 'The last release is less than 12 hours old. There is at most one a night.' }
     # The exact text of the release page.
     $notes = @'
 Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. Download one file for your game. **64-bit Windows, campaign only.**
@@ -71,7 +69,6 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. Dow
 
 - **New version number.** This release was called 1.0.0 before. The files are the same. 1.0 is now kept for the finished project.
 - **Newest games:** Black Ops III and Infinite Warfare. Their mods no longer have hotkeys.
-- **New versions** come at most once a night, each as its own release. See the [update policy](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/UPDATE-POLICY.md).
 
 ### Downloads
 

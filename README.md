@@ -10,7 +10,7 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9.
 - **Being played:** Black Ops II
 - **Still to come:** all the others
 
-**Current version: 0.5.0.** New versions come at most once a night and hold only fixes that were confirmed in the game. See the [update policy](docs/UPDATE-POLICY.md).
+**Current version: 0.5.0**
 
 ## Choose your game
 
