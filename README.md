@@ -1,4 +1,4 @@
-# COD Ultrawide
+# Call of Duty Ultrawide Fixes | 21:9 & 32:9 | COD4, MW2, MW3, Black Ops & More
 
 Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9.
 
