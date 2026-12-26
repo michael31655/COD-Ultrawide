@@ -4,6 +4,12 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9.
 
 **64-bit Windows, campaign only.** No support for multiplayer or Zombies.
 
+**Project status, December 2026: full playthrough testing.** Every game below has a fix that was confirmed in the game. Now each campaign is being played from start to finish, to verify that it runs without issues and is a good experience throughout.
+
+- **Finished:** Modern Warfare 2, Black Ops, Modern Warfare 3
+- **Being played:** Black Ops II
+- **Still to come:** all the others
+
 ## Choose your game
 
 Each download is one EXE. There is nothing to unpack.

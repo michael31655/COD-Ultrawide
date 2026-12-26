@@ -185,7 +185,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 - **Tables:** the README and the release notes have the same game table, in original release order with the year in each row. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. **Full campaign Tested** follows the player's report.
 - **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the tables stay. Test history and technical detail belong in `docs/`.
 - **Release notes:** the text in [release.ps1](release.ps1) is the exact text of the live page. Change both together. The player edits the live notes directly, so read them before changing anything.
-- **Source of the released files:** first three games `48d79e1`, Black Ops II `58366d6`, Black Ops III `fdd03a1`, Infinite Warfare the commit that added `games/IW`, the other seven `a1c9e15`.
+- **Source of the released files:** first three games `48d79e1`, Black Ops II `58366d6`, Black Ops III `fdd03a1`, Infinite Warfare `681cf47`, the other seven `a1c9e15`.
 - **Leave the `v1.0.0` tag alone until 1.0 is finished**, then ask the player before moving it. GitHub makes the two "Source code" files on the release page from the tag, so they hold only the first Modern Warfare 2 version. The downloads must stay the same when the tag moves.
 
 **How to push.** The project folder on the player's PC is not a Git checkout.

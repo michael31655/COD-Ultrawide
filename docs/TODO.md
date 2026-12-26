@@ -28,7 +28,7 @@ The only task list of this project, last checked on December 26, 2026, about 1 A
 
 ### Full playthroughs
 
-Tick **Full campaign Tested** in the README, `release.ps1` and the release notes when the player finishes a game without issues.
+Tick **Full campaign Tested** in the README, `release.ps1` and the release notes when the player finishes a game without issues. Update the project status at the top of the README too.
 
 - [x] Modern Warfare 2, Black Ops and Modern Warfare 3.
 - [ ] Black Ops II. Being played.
