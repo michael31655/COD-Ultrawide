@@ -1,17 +1,24 @@
 # To do
 
-The only task list of this project, last checked on December 26, 2026, about 1 AM Eastern. It holds open work. What is finished, and how, is on each game's page. For the state of every game see the [maintainer handoff](../HANDOFF.md#where-every-game-stands).
+The only task list of this project, last checked on December 26, 2026, about 3 AM Eastern. It holds open work. What is finished, and how, is on each game's page. For the state of every game see the [maintainer handoff](../HANDOFF.md#where-every-game-stands).
 
-## Now
+## Plan for the next session
 
-1. **Black Ops II:** the player is playing the campaign and will say when they finish. Fix what they report. See [Black Ops II](#black-ops-ii).
-2. **Black Ops III:** its campaign comes next. The player takes notes. See [Black Ops III](#black-ops-iii-mod).
+Made with the player in the night to December 26, 2026, about 3 AM Eastern. In this order:
+
+1. **Black Ops III:** the player clicks **Update mod** for version 1.3 and looks at the icons in the safehouse. See [Black Ops III](#black-ops-iii-mod).
+2. **Call of Duty (2003), United Offensive and Call of Duty 2:** the player tries the new builds, once the movie fix is in them. They will be told when that is, so wait until then. See [first three games](#first-three-games).
+3. **Black Ops:** find the white sides beside some cutscenes. Look in "Executive Order" and "Vorkuta" first. See the [cutscene method](CUTSCENES.md#findings-by-game).
+4. **Modern Warfare 2, World at War, Call of Duty 4 and Modern Warfare 3:** the player is downloading them. First check the files, then the player does one start without the mod and one with it.
+5. **At night:** release 0.5.1 with everything the player has confirmed, by the [update policy](UPDATE-POLICY.md). Nothing confirmed means no release.
+
+**Alongside:** the player is about halfway through the Black Ops II campaign, with no problems so far. Black Ops III comes after it.
 
 **Waiting for the player, in no fixed order:**
 
 | Game | What the player does |
 | --- | --- |
-| [First three games](#first-three-games) | Tries the newer patchers in the game folders |
+| [First three games](#first-three-games) | Tries the newer patchers, once the movie fix is in |
 | [Advanced Warfare](#advanced-warfare) | Says whether borderless menus are readable |
 | [Infinite Warfare](#infinite-warfare) | Plays the campaign with the HUD fix and says when they finish |
 
@@ -27,17 +34,17 @@ The only task list of this project, last checked on December 26, 2026, about 1 A
 - [ ] Check what the [polish pass table](POLISH-PASS.md#where-every-game-stands) shows as not checked, and fix what is not met.
 - [ ] First known menu fault: the stretched menu and loading backgrounds in Call of Duty (2003) and United Offensive.
 - [ ] Trim or remove the text logs once the playthroughs are done. Seven mods write a small one in the game folder: Call of Duty (2003), United Offensive, Black Ops, Black Ops II, Black Ops III, Advanced Warfare and Infinite Warfare. Until then they stay, because they help to find bugs. Nothing is sent anywhere.
-- [ ] **Last step:** ask the player, then move the `v1.0.0` tag to the current code. Do not touch the tag before that. See [Publishing](../HANDOFF.md#publishing).
+- [ ] **Last step:** ask the player, then publish release 1.0.0. See the [update policy](UPDATE-POLICY.md).
 
 ### Full playthroughs
 
-Tick **Full campaign Tested** in the README, `release.ps1` and the release notes when the player finishes a game without issues. Update the project status at the top of the README too.
+Tick **Full campaign Tested** in the README, `release.ps1` and the release notes when the player finishes a game without issues. Update the project status at the top of the README too. **Cutscenes fixed** is a mark of its own, see [when a game gets it](CUTSCENES.md#routine-for-each-game). Black Ops II is the first in line, once the player has finished it.
 
 - [x] Modern Warfare 2, Black Ops and Modern Warfare 3.
-- [ ] Black Ops II. Being played.
+- [ ] Black Ops II. Being played, about halfway.
 - [ ] Black Ops III. Next.
 - [ ] Call of Duty (2003), United Offensive and Call of Duty 2.
-- [ ] Call of Duty 4 and World at War. Neither was installed on December 25, 2026. Reinstall them first, then apply the patch or click **Install mod** again.
+- [ ] Call of Duty 4 and World at War. Neither was installed on December 25, 2026, and the player is downloading them. Then apply the patch or click **Install mod** again.
 - [ ] Ghosts.
 - [ ] Advanced Warfare.
 - [ ] Infinite Warfare. The player will say when they finish.

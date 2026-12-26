@@ -10,34 +10,37 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9.
 - **Being played:** Black Ops II
 - **Still to come:** all the others
 
+**Current version: 0.5.0.** New versions come at most once a night and hold only fixes that were confirmed in the game. See the [update policy](docs/UPDATE-POLICY.md).
+
 ## Choose your game
 
 Each download is one EXE. There is nothing to unpack.
 
-| Game | Download | Single-player EXE | Tested in the game | Full campaign Tested | Works |
-| --- | --- | --- | --- | :---: | :---: |
-| Call of Duty (2003) | [COD1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | `CoDSP.exe` | Short tests at 5120 x 1440, Steam build 60145 | :white_large_square: | :white_check_mark: |
-| Call of Duty: United Offensive (2004) | [UO-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | `CoDUOSP.exe` | Short tests at 5120 x 1440, Steam build 1024 | :white_large_square: | :white_check_mark: |
-| Call of Duty 2 (2005) | [COD2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | `CoD2SP_s.exe` | Short tests at 5120 x 1440, Steam build 76657 | :white_large_square: | :white_check_mark: |
-| Call of Duty 4: Modern Warfare (2007) | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Short test, Steam build 2737681 | :white_large_square: | :white_check_mark: |
-| World at War (2008) | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | Short test, Steam build 252004 | :white_large_square: | :white_check_mark: |
-| Modern Warfare 2 (2009) | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Full campaign, Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: |
-| Black Ops (2010) | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | Full campaign, Steam build 87954 | :ballot_box_with_check: | :white_check_mark: |
-| Modern Warfare 3 (2011) | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Full campaign, Steam build 24615914 | :ballot_box_with_check: | :white_check_mark: |
-| Black Ops II (2012) | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | Short tests at 5120 x 1440, Steam build 26246181 | :white_large_square: | :white_check_mark: |
-| Ghosts (2013) | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Short test, Steam build 24723416 | :white_large_square: | :white_check_mark: |
-| Advanced Warfare (2014) | [AW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | `s1_sp64_ship.exe` | Short test at 5120 x 1440, Steam build 24781812 | :white_large_square: | :white_check_mark: |
-| Black Ops III (2015) | [BO3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | `BlackOps3.exe` (shared) | Menus, safehouse and part of the first mission at 5120 x 1440, Steam build 24784313. **Ban risk online** | :white_large_square: | :white_check_mark: |
-| Infinite Warfare (2016) | [IW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | `iw7_ship.exe` (shared) | HUD fix, short test at 5120 x 1440, Steam build 2715288. **Ban risk online** | :white_large_square: | :white_check_mark: |
+| Game | Download | Single-player EXE | Tested in the game | Full campaign Tested | Works | Cutscenes fixed |
+| --- | --- | --- | --- | :---: | :---: | :---: |
+| Call of Duty (2003) | [COD1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | `CoDSP.exe` | Short tests at 5120 x 1440, Steam build 60145 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Call of Duty: United Offensive (2004) | [UO-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | `CoDUOSP.exe` | Short tests at 5120 x 1440, Steam build 1024 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Call of Duty 2 (2005) | [COD2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | `CoD2SP_s.exe` | Short tests at 5120 x 1440, Steam build 76657 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Call of Duty 4: Modern Warfare (2007) | [COD4-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | `iw3sp.exe` | Short test, Steam build 2737681 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| World at War (2008) | [WaW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | `CoDWaW.exe` | Short test, Steam build 252004 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Modern Warfare 2 (2009) | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Full campaign, Steam build 25374375 | :ballot_box_with_check: | :white_check_mark: | :white_large_square: |
+| Black Ops (2010) | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | Full campaign, Steam build 87954 | :ballot_box_with_check: | :white_check_mark: | :white_large_square: |
+| Modern Warfare 3 (2011) | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Full campaign, Steam build 24615914 | :ballot_box_with_check: | :white_check_mark: | :white_large_square: |
+| Black Ops II (2012) | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | Short tests at 5120 x 1440, Steam build 26246181 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Ghosts (2013) | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Short test, Steam build 24723416 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Advanced Warfare (2014) | [AW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | `s1_sp64_ship.exe` | Short test at 5120 x 1440, Steam build 24781812 | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Black Ops III (2015) | [BO3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | `BlackOps3.exe` (shared) | Menus, safehouse and part of the first mission at 5120 x 1440, Steam build 24784313. **Ban risk online** | :white_large_square: | :white_check_mark: | :white_large_square: |
+| Infinite Warfare (2016) | [IW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | `iw7_ship.exe` (shared) | HUD fix, short test at 5120 x 1440, Steam build 2715288. **Ban risk online** | :white_large_square: | :white_check_mark: | :white_large_square: |
 
 **What the marks mean:**
 
 - **Works** :white_check_mark: The fix was confirmed in the game, in most cases in a short test. Later missions may still have problems.
 - **Full campaign Tested** :ballot_box_with_check: The campaign was also played from start to finish without issues. :white_large_square: Not yet.
+- **Cutscenes fixed** :ballot_box_with_check: Every cutscene plays in its original shape, confirmed in the game. :white_large_square: Not yet. No game has this mark so far.
 
 One player did all the testing in the games, on a 5120 x 1440 screen. Other sizes were only checked outside the games.
 
-**Cutscenes** may still look stretched or cropped in most games.
+**Known issues:** cutscenes may still look stretched or cropped in most games. The [release notes](https://github.com/michael31655/COD-Ultrawide/releases/latest) have the full list.
 
 > [!WARNING]
 > **Remove the mod before you play online.** This goes for multiplayer in Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. Black Ops III and Infinite Warfare are the riskiest. Each uses one EXE for everything, so the mod would load online too and **could get you banned**.
@@ -80,7 +83,7 @@ The patcher adds the DLL for you. If another mod already uses that filename, it 
 
 - **Start the game once before you install.** The patcher sets **Field of View** to 120, which looks like about 74 with the mod. **Remove mod** puts your old value back.
 - **ReShade** works next to the mod if its file is named `dxgi.dll`, not `d3d11.dll`.
-- **Known bug:** icons in the safehouse can jump around. A fix is being tested.
+- **Known bug:** objective icons can jump around, seen in the safehouse. A fix is being tested.
 - **Not confirmed yet:** the scrolling text at the start of the first mission may still look stretched.
 - **In menus** the pointer stays in the middle 16:9 part of the screen, where the buttons are.
 

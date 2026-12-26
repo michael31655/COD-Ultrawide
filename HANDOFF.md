@@ -30,7 +30,7 @@ Last checked on December 26, 2026, about 1 AM Eastern. **The player is playing t
 | [Black Ops III (2015)](docs/BO3.md) | Released, version 1.2. Confirmed in the menus, the safehouse and part of the first mission. **Known bug, in every version so far: icons in the safehouse jump.** Version 1.3 fixes it outside the game and waits for the player | After Black Ops II | Player tries 1.3 in the safehouse. Then replace the download, after their yes |
 | [Infinite Warfare (2016)](docs/IW.md) | Released, version 1.1. The player confirmed that it starts and looks normal. The game does the 32:9 picture itself | Not yet | Player plays the campaign and says when they finish |
 
-**Version 1.0** means that every game meets the four goals of the [polish pass](docs/POLISH-PASS.md) and the player has finished a full playthrough of it. The goals cover the world, the HUD, cutscenes and menus. Cutscenes count since December 26, 2026. It is still in progress, although a v1.0.0 release page exists. See the [1.0 tasks](docs/TODO.md#version-10).
+**Version 1.0** means that every game meets the four goals of the [polish pass](docs/POLISH-PASS.md) and the player has finished a full playthrough of it. The goals cover the world, the HUD, cutscenes and menus. Cutscenes count since December 26, 2026. It is still in progress. The current release is 0.5.0. See the [1.0 tasks](docs/TODO.md#version-10).
 
 ### Files and methods
 
@@ -52,7 +52,7 @@ Last checked on December 26, 2026, about 1 AM Eastern. **The player is playing t
 
 "Shared" means that the campaign, multiplayer and Zombies use the same EXE, so a mod file also loads online.
 
-Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the [checksums](docs/CHECKSUMS.md) of all downloads, [cutscenes in every game](docs/CUTSCENES.md), [HUD scaling](docs/HUD-STRETCH-METHOD.md) and the [Black Ops prompts](docs/BO1-popups.md).
+Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the [update policy](docs/UPDATE-POLICY.md), the [checksums](docs/CHECKSUMS.md) of all downloads, [cutscenes in every game](docs/CUTSCENES.md), [HUD scaling](docs/HUD-STRETCH-METHOD.md) and the [Black Ops prompts](docs/BO1-popups.md).
 
 ## Working with the player
 
@@ -179,13 +179,15 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 ## Publishing
 
-**The release page:** [v1.0.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v1.0.0) has 13 downloads, one per game confirmed in game.
+**The rules are in the [update policy](docs/UPDATE-POLICY.md):** at most one new release a night, only with what the player has confirmed in the game, and old releases are never changed. This part is about how to do it.
 
-- **One download per game.** The player set this on December 25, 2026: "we should only have 1 mod release for each game with the working up to date version there." Name each file `<ID>-Ultrawide-patcher.exe`, without "test". When a newer version is confirmed in game, replace the old file and keep a copy of it on the player's PC under `bin/archive`. Games not confirmed in game get no download.
-- **Few, larger updates.** On December 25, 2026 the player asked to avoid frequent small commits. Collect changes in the local folder, list them under [Only on the player's PC](#only-on-the-players-pc) and wait for their yes. One yes covers one update.
-- **Tables:** the README and the release notes have the same game table, in original release order with the year in each row. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. The marks for in testing and broken are not in the legend while no game has them. Add them back if one does. **Full campaign Tested** follows the player's report.
-- **If Black Ops III 1.2 or Infinite Warfare 1.1 turns out to be faulty,** put the previous installer back: `bin/archive/BO3-Ultrawide-patcher-1.1.exe` (`9B5F0608...`) or `IW-Ultrawide-patcher-1.0.exe` (`A29DBBA5...`), on the player's PC. Change the checksum page with it. The player asked on December 26, 2026 to publish both before that start.
-- **Checksums must match the published files.** Whenever a download changes, update its line in [docs/CHECKSUMS.md](docs/CHECKSUMS.md) and the short hash in the [table above](#files-and-methods) in the same push, then replace the download right away. Run this in the project folder first. It has to print nothing:
+**The current release:** [v0.5.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.0), with 13 downloads, one per game confirmed in game. It was called v1.0.0 until December 26, 2026. The old tag `v1.0.0` pointed to commit `ed3e53f9e6114567fa1d8ba558069b26ad5a8b88`, the first Modern Warfare 2 version. It was removed so that the name is free for the real 1.0.
+
+- **When to publish:** collect during the day in the local folder, and list it under [Only on the player's PC](#only-on-the-players-pc). Publish when the player says they are done for the night. Documentation goes up with the same push.
+- **One download per game.** The player set this on December 25, 2026: "we should only have 1 mod release for each game with the working up to date version there." Name each file `<ID>-Ultrawide-patcher.exe`, without "test". Keep a copy of a replaced file on the player's PC under `bin/archive`. Games not confirmed in game get no download.
+- **Tables:** the README and the release notes have the same game table, in original release order with the year in each row. **Works** shows confirmed, in testing or known to be broken. A test build without a download counts as in testing. The marks for in testing and broken are not in the legend while no game has them. Add them back if one does. **Full campaign Tested** and **Cutscenes fixed** follow the player's report. The player asked for the second one on December 26, 2026, with no game marked until they finish Black Ops II.
+- **Older installers for a repair:** `bin/archive/BO3-Ultrawide-patcher-1.1.exe` (`9B5F0608...`) and `IW-Ultrawide-patcher-1.0.exe` (`A29DBBA5...`), on the player's PC. Both have hotkeys. Files from 0.5.0 on are on their own release page.
+- **Checksums must match the published files.** Whenever a download changes, update its line in [docs/CHECKSUMS.md](docs/CHECKSUMS.md) and the short hash in the [table above](#files-and-methods) in the same push. `release.ps1` refuses to publish if they differ. To check it yourself, run this in the project folder. It has to print nothing:
 
   ```powershell
   Select-String '`(\w+)-Ultrawide-patcher.exe` \| `(\w{64})`' docs\CHECKSUMS.md | % { $m = $_.Matches[0].Groups; $f = "games\$($m[1])\$($m[1])-Ultrawide-patcher.exe"; if ((Get-FileHash $f).Hash -ne $m[2].Value) { "$f does not match" } }
@@ -193,9 +195,8 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
   Afterwards compare the table with the values GitHub shows next to each file on the release page.
 - **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the tables stay. Test history, technical detail and the plan for 1.0 belong in `docs/`.
-- **Release notes:** the text in [release.ps1](release.ps1) is the exact text of the live page. Change both together. The player edits the live notes directly, so read them before changing anything.
+- **Release notes:** the text in [release.ps1](release.ps1) is the exact text of the newest release page. For each release, rewrite **What's new** and go through **Known issues**. The README names the most important ones, so keep them in step. If the player edited the newest page, take their wording over.
 - **Source of the released files:** first three games `48d79e1`, Black Ops II `58366d6`, Black Ops III and Infinite Warfare the commit "Remove hotkeys and update the documentation" of December 26, 2026, right after `805ca7d`, the other seven `a1c9e15`.
-- **Leave the `v1.0.0` tag alone until 1.0 is finished**, then ask the player before moving it. GitHub makes the two "Source code" files on the release page from the tag, so they hold only the first Modern Warfare 2 version. The downloads must stay the same when the tag moves.
 
 **How to push.** The project folder on the player's PC is not a Git checkout.
 
@@ -204,16 +205,21 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 3. Compare each committed patcher with the tested file by SHA-256.
 4. Push. Git on the player's PC is signed in to GitHub.
 
-**How to change the release.** GitHub CLI and PowerShell 7 are not installed on the player's PC. Push a one-time GitHub Actions workflow on a temporary branch, let it change the notes or files, then delete the branch. Afterwards compare every public download with its SHA-256. The public API can show the old text for about a minute.
+**How to publish.** GitHub CLI and PowerShell 7 are not installed on the player's PC, so GitHub does it:
+
+1. Push the changes to `main`, with the new notes in `release.ps1`.
+2. On a temporary branch `publish-temp`, push a workflow that checks out `main` and runs `./release.ps1 -Publish -Tag v0.5.1` in `pwsh`, with the next number. It needs `contents: write` and `GH_TOKEN`. Add `-DryRun` first to run every check without publishing.
+3. Delete the branch. Compare every public download with its SHA-256, through the `releases/latest/download` links. The public API can show old text for about a minute.
+
+`release.ps1` publishes the committed patchers without rebuilding them. It stops if the number is not new, the notes or checksums do not fit, or the last release is less than 12 hours old. `-Repair` skips only that last check.
 
 **For a new game,** update [build.ps1](build.ps1) if it is built there, [release.ps1](release.ps1), the tests, `.gitignore`, the README, this page and the to-do list.
-
-**For a new tag only,** once the player approves it, `.\release.ps1 -Publish -Tag vX.Y.Z` needs a signed-in GitHub CLI and a clean checkout synced to `main`. It publishes the committed patchers without rebuilding them.
 
 ### Only on the player's PC
 
 Add a line for each local change that is not on GitHub.
 
+- **Black Ops III 1.3:** the fix for the jumping icons, installer SHA-256 `3CD40C51...`. Its source is the local `experiments/BO3-D3D11-test`: `layer.c`, `hud.h`, `BO3-D3D11-test.cs`, `README.md`, `test/standin.c`, `test/run.sh` and `test/icons.c`. Do not push them before the player has confirmed it.
 - **First three games, next version:** build 6 of Call of Duty (2003), SHA-256 `1AFE9A1C...`, and United Offensive, `C1AC2BCF...`, and build 4 of Call of Duty 2, `096E48D7...`. Source and new notes are in the local `experiments/COD1-test`, `UO-test` and `COD2-test`. **Do not push them before the player has confirmed them in game.** The released source is in commit `e1c1b6d`. See [what is new in them](docs/COD1-UO-COD2.md#next-version).
 
 **Never push:** `bin` and `archive` folders, which hold builds, logs, recordings and a save; `experiments/BO3-mod-test/build.ps1`, which contains a few lines of the game's own script; `experiments/BO1-HUD-test`, the retired test that closes the game; `experiments/WWII-DLL-test`, for a game that needs no work; and `experiments-next`, a leftover copy.

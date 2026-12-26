@@ -52,7 +52,7 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 
 **4. The player, second look: one start.** The same spot, plus a short bit of play to see that the HUD and picture are unchanged.
 
-**5. Playthrough.** The rest of the list is ticked off while playing.
+**5. Playthrough.** The rest of the list is ticked off while playing. If the campaign is already finished, jump to the missions on the list instead of playing it all again.
 
 **A game is done when**
 
@@ -62,9 +62,13 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 - [ ] scenes with control are still full width
 - [ ] the player has confirmed it, and the [polish pass table](POLISH-PASS.md#where-every-game-stands) is updated
 
+**The mark on the download page:** a game gets **Cutscenes fixed** in the README and the release notes only after the player has confirmed its cutscenes in the game. Tests outside the game do not count. No game has the mark yet. Black Ops II gets the first one, once the player has finished it and confirms its cutscenes.
+
 ## Order
 
-**First pass: the games up to Black Ops.** Installed games come first, so work can start while the others download. Modern Warfare 2, World at War and Call of Duty 4 were not in the Steam folders on December 26, 2026.
+**A finished playthrough does not exempt a game.** Modern Warfare 2, Black Ops and Modern Warfare 3 get the same cutscene check as the rest. The player asked for this on December 26, 2026.
+
+**First pass: the games up to Black Ops, then Modern Warfare 3.** Installed games come first, so work can start while the others download. Modern Warfare 2, World at War, Call of Duty 4 and Modern Warfare 3 were not in the Steam folders on December 26, 2026.
 
 | | Game | Why here | Likely fix | Difficulty | Quick spot |
 | --- | --- | --- | --- | --- | --- |
@@ -75,12 +79,12 @@ Choose movies by name or by how they are drawn, never "all movies", because of k
 | 5 | Modern Warfare 2 | Surest method. **Install first.** | About 23 bytes in the draw function | Low to medium | Loading the first mission: `trainer_load` |
 | 6 | World at War | **Install first.** | Black sides added to the movie picture | High | Launch: `Treyarch`, then the first mission: `intro_pac_load` |
 | 7 | Call of Duty 4 | **Install first.** Learns from the two before it. | As Modern Warfare 2 or World at War | Unknown | Launch, then the first loading movie |
+| 8 | Modern Warfare 3 | **Install first.** Same function as Modern Warfare 2. | Rewrite of the draw function | Low to medium | Launch: `startup`, `opening` |
 
 **Second pass**
 
 | | Game | Why here | Difficulty | Quick spot |
 | --- | --- | --- | --- | --- |
-| 8 | Modern Warfare 3 | Same function as Modern Warfare 2. Not installed. | Low to medium | Launch: `startup`, `opening` |
 | 9 | Black Ops II | Fix released. Confirm along the current playthrough. | Low | Any movie during a mission |
 | 10 | Black Ops III | Fix released. Confirm along the playthrough. | Low | Start of the first mission |
 | 11 | Ghosts | Its method is shared by the next two | High | Launch: `startup`, then `prologue_load` |
