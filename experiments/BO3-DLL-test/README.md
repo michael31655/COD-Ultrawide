@@ -1,6 +1,10 @@
 # Black Ops III (2015) campaign DLL test build
 
-Test build, source only. Not released, not part of the project's `build.ps1` or `release.ps1`, and not yet run in the game. Do not offer it as a download until the player has tested it.
+Test build, source only. Not released, and not part of the project's `build.ps1` or `release.ps1`. **It crashed the game in its first test.** Do not offer it as a download.
+
+**Result, December 25, 2026:** with 32:9 installed, the first run crashed after the intro movies, before the main menu. The log shows the value at `0x02F28C90` changed 3 seconds in and the window at 5120 x 1440. About 25 seconds later the game jumped to an address outside every loaded file (exit code `0xC0000005`). The next run, without the mod, lasted two minutes, updated the campaign save and exited normally. So the mod is almost certainly the cause. The crash dump fits a reaction by the game's protection, which is likely but not proven. This build is dropped: leave the mod off, skip **Check only** and do not work around the protection.
+
+**Without the mod at 5120 x 1440**, measured from the player's screenshots the same day: one mission scene is correct, with more view at the sides. Menus, on-screen icons, the main menu character and a hangar-like room are stretched to twice their width. A later test showed that the room is the safehouse, `cp_sh_mobile`. What makes some scenes stretch is unknown. No mission HUD was visible in the shots. The game has no aspect ratio setting. The player turned down black bars and wants a real fix. That is now [a different mod of our own](../../docs/TODO.md#black-ops-iii-mod).
 
 ## Ban risk
 
@@ -14,6 +18,8 @@ Campaign, multiplayer and Zombies share one EXE, so the mod cannot tell them apa
 ## Why a DLL
 
 `BlackOps3.exe` is encrypted on disk and holds no readable 16:9 value, like Advanced Warfare. This build uses the method the player confirmed there: a DLL the game already loads by name changes one stored number after the game has unpacked itself. No game code is changed, in the file or in memory, and `BlackOps3.exe` stays original.
+
+The installer was moved from the game folder to `archive/` on December 25, 2026.
 
 If the game rejects the DLL or closes itself, stop there. Do not look for ways around the protection.
 

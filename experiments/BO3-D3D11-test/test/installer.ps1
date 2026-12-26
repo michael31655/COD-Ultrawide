@@ -1,0 +1,48 @@
+# Tests the installer on a made-up game folder. No game files are used and no window is shown.
+param([string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'bo3-layer-installer'))
+$ErrorActionPreference = 'Stop'
+if (Get-Process BlackOps3 -ErrorAction SilentlyContinue) { throw 'Close the game first. The installer refuses to work while it runs.' }
+if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory "$Work\players" | Out-Null
+Set-Content "$Work\BlackOps3.exe" 'stand-in, never run'; Set-Content "$Work\players\save.cgp" 'save'
+Copy-Item "$PSScriptRoot\..\bin\BO3-Ultrawide-patcher.exe" $Work
+$dll = (Get-FileHash "$PSScriptRoot\..\bin\d3d11.dll").Hash; $mod = "$Work\d3d11.dll"
+$flags = [Reflection.BindingFlags]'NonPublic,Static,Public'; $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
+$N = [Reflection.Assembly]::LoadFile("$Work\BO3-Ultrawide-patcher.exe").GetType('Game')
+function Call($m, $a = @()) { try { $N.GetMethod($m, $flags).Invoke($null, $a) } catch { 'ERR ' + $_.Exception.GetBaseException().Message } }
+function Prop($p) { $N.GetProperty($p, $flags).GetValue($null) }
+function Hash($f) { if (Test-Path $f) { (Get-FileHash $f).Hash } else { 'none' } }
+$script:fail = 0; $script:count = 0
+function Check($name, $ok) { $script:count++; if (!$ok) { $script:fail++ }; "{0}  {1}" -f $(if ($ok) { 'ok  ' } else { 'FAIL' }), $name }
+$others = (Hash "$Work\BlackOps3.exe") + (Hash "$Work\players\save.cgp")
+Check 'clean game, no mod' ((Call Detect) -eq -1)
+Call Change @([int]-1,[int]0) | Out-Null; Check 'install' ((Hash $mod) -eq $dll -and (Call Detect) -eq 0 -and !(Prop Outdated))
+Check 'one file added' (@(Get-ChildItem $Work -File).Count -eq 3)
+$b = [IO.File]::ReadAllBytes($mod); $b[0x700] = $b[0x700] -bxor 1; [IO.File]::WriteAllBytes($mod, $b)
+Check 'another build is noticed' ((Call Detect) -eq 0 -and (Prop Outdated))
+Call Change @([int]0,[int]0) | Out-Null; Check 'and updated' ((Hash $mod) -eq $dll)
+$lock = [IO.File]::Open($mod, 'Open', 'Read', 'Read'); $e = "$(Call Change @([int]0,[int]-1))"; $lock.Close(); Check "locked file: $e" ($e -like 'ERR Windows would not change d3d11.dll*' -and (Hash $mod) -eq $dll)
+Call Change @([int]0,[int]-1) | Out-Null; Check 'remove' ((Hash $mod) -eq 'none')
+Copy-Item "$env:WINDIR\System32\d3d11.dll" $mod; $f = Hash $mod
+Check 'Remove refuses it too' ("$(Call Change @([int]0,[int]-1))" -like 'ERR Another mod*' -and (Hash $mod) -eq $f)
+Check 'a foreign d3d11.dll is refused and kept' ("$(Call Detect)" -like 'ERR Another mod*' -and "$(Call Change @([int]-1,[int]0))" -like 'ERR Another mod*' -and (Hash $mod) -eq $f); Remove-Item $mod
+New-Item -ItemType Directory "$Work\run" | Out-Null; Copy-Item "$env:WINDIR\System32\PING.EXE" "$Work\run\BlackOps3.exe"
+$p = Start-Process "$Work\run\BlackOps3.exe" '-n 20 127.0.0.1' -WindowStyle Hidden -PassThru; Start-Sleep -Milliseconds 500
+Check 'refuses while the game runs' ("$(Call Change @([int]-1,[int]0))" -like 'ERR Close Black Ops III*' -and (Hash $mod) -eq 'none'); $p.Kill(); $p.WaitForExit()
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$W = $N.Assembly.GetType('MenuWindow')
+function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
+function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
+function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
+function Screen($o, $label, $leftOn, $right, $rightOn, $msg) {
+  $a = Field $o apply; $r = Field $o restore; $s = Field $o state; $m = Field $o message; $b = Field $o backupStatus; $fits = $true
+  foreach ($l in $s, $b) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
+  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
+  Check "screen, $label [$($s.Text)] [$($b.Text)] [$($a.Text)]" ($fits -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
+$o = Window; Screen $o 'first opened' $false 'Install mod' $true 'Install adds one file*'
+Click $o 0; Screen $o 'after Install mod' $true 'Installed' $false 'Mod installed. Start*'
+$o = Window; Screen $o 'reopened' $true 'Installed' $false 'Set Field of View*'
+[IO.File]::WriteAllBytes($mod, $b); $o = Window; Screen $o 'another build' $true 'Update mod' $true '*'
+Click $o 0; Screen $o 'after Update mod' $true 'Installed' $false 'Mod installed*'
+Click $o -1; Screen $o 'after Remove mod' $false 'Install mod' $true 'Mod removed.*'
+Check 'EXE and saves unchanged, no temporary files' ($others -eq (Hash "$Work\BlackOps3.exe") + (Hash "$Work\players\save.cgp") -and !(Get-ChildItem $Work -Filter *.tmp))
+"$script:count checks, $script:fail failed"

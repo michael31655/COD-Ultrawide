@@ -2,7 +2,7 @@
 
 Work agreed with the player, last checked on December 25, 2026.
 
-**Next:** the player finished the Black Ops campaign with the released mod on December 25, 2026. Call of Duty (2003), United Offensive and Call of Duty 2 passed short in-game tests the same day. The player has started [Black Ops II](#black-ops-ii) with the DLL test build, and it works in game. The player also asked to look at [Modern Warfare 2 Campaign Remastered](#modern-warfare-2-campaign-remastered) after Black Ops. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The Black Ops III test is no longer on hold and can go ahead when the player wants to play it. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
+**Next:** the player finished the Black Ops campaign with the released mod on December 25, 2026. Call of Duty (2003), United Offensive and Call of Duty 2 passed short in-game tests the same day. The player has started [Black Ops II](#black-ops-ii) with the DLL test build, and it works in game. The player also asked to look at [Modern Warfare 2 Campaign Remastered](#modern-warfare-2-campaign-remastered) after Black Ops. They finished the Modern Warfare 3 campaign without issues on December 24, 2026. The player wants [Black Ops III](#black-ops-iii-mod) working before going on with Black Ops II. For the other released games, see the [next steps in the maintainer handoff](../HANDOFF.md#next-steps).
 
 | Game | Decision | Next step |
 | --- | --- | --- |
@@ -13,17 +13,16 @@ Work agreed with the player, last checked on December 25, 2026.
 | [Modern Warfare 3 (2011)](#modern-warfare-3) | Released. Full campaign completed | None |
 | [Black Ops II (2012)](#black-ops-ii) | DLL version confirmed in a short test, released | Full playthrough |
 | [Advanced Warfare (2014)](#advanced-warfare) | Released | Check borderless menus |
-| [Black Ops III (2015)](#black-ops-iii) | DLL version in testing, campaign only | Player tests the game without the mod, then with it |
+| [Black Ops III (2015)](#black-ops-iii) | First DLL version and Workshop mod dropped. Our own [picture-correcting mod](#black-ops-iii-mod) is in a trial stage | Pick up from [BO3-RESUME.md](BO3-RESUME.md) |
 | [Infinite Warfare (2016)](#infinite-warfare) | DLL version in testing | Player tests the game without the mod, then with it |
 | [Modern Warfare Remastered (2017)](#modern-warfare-remastered) | Test build ready, not yet run in game | Player tries the game without the mod |
 | [Modern Warfare (2019)](#modern-warfare-2019) | Left out for now | None |
 | [Modern Warfare 2 Campaign Remastered (2020)](#modern-warfare-2-campaign-remastered) | Test build ready, not yet run in game | Player tries the high DPI override, then the test build |
 | [Cutscenes in every game](#cutscenes-in-every-game) | Future release, not 1.0 | Wait until 1.0 is finished |
-| [Black Ops III Workshop mod](#black-ops-iii-workshop-mod) | Idea to revisit after 1.0 | Wait until 1.0 is finished |
 
 ## Version 1.0
 
-**Target:** each game runs at the right aspect ratio and its HUD works correctly. The player set this on December 24, 2026. The work goes one game at a time, and 1.0 is still in progress even though a v1.0.0 release page already exists.
+**Target:** each game runs at the right aspect ratio, its HUD works correctly and the player has finished a full playthrough. They set the first two on December 24, 2026. On December 25 they described 1.0 as the point where we "finish all our games and confirm our 1.0 target of all games working and having a full playthrough". The work goes one game at a time, and 1.0 is still in progress even though a v1.0.0 release page already exists.
 
 **The first three games are in 1.0:** the player decided on December 25, 2026 that Call of Duty (2003), United Offensive and Call of Duty 2 are part of it. All three have passed short [in-game tests](#first-three-games) at 5120 x 1440 and are on the release page.
 
@@ -32,6 +31,8 @@ Work agreed with the player, last checked on December 25, 2026.
 - [ ] Confirm the ratio and HUD in the games not yet confirmed: Black Ops III and Infinite Warfare. Black Ops II was confirmed on December 25, 2026.
 - [x] Confirm how the Black Ops HUD looks with the mod file. The player reported on December 25, 2026 that the whole HUD works well so far. They finished the campaign later that day with no mod problems.
 - [ ] Check the HUD again in Call of Duty 4, World at War and Ghosts. The player does not recall any HUD issues in them and will check during full playthroughs at some point.
+- [ ] Full playthrough of every game. Done: Modern Warfare 2, Black Ops and Modern Warfare 3. See [what is left](#full-playthroughs-still-to-come).
+- [ ] **Final step:** when all of that is done, ask the player, then move the `v1.0.0` tag to the current code. The "Source code" files on the release page come from that tag and hold only the first Modern Warfare 2 version. The player decided on December 25, 2026 to wait until 1.0 is finished. Do not change the tag before then.
 
 ## First three games
 
@@ -81,8 +82,9 @@ The player asked on December 25, 2026 to add Call of Duty (2003), United Offensi
 - [x] Player decides where the Call of Duty 2 subtitles go. They sit near the middle since build 3, confirmed by the player.
 - [x] In Call of Duty 2, change a graphics option and apply it. This crashed the unmodified game. The player reported no crash with build 3.
 - [ ] Player plays Call of Duty (2003), United Offensive and Call of Duty 2 from start to finish at some point, then mark **Full campaign Tested** for each.
-- [ ] Make **Restore original** put the Call of Duty 2 subtitles back. Build 3 leaves them in the middle at 32:9.
-- [ ] Improve the three installers for other screen sizes. Started on December 25, 2026. A new build needs its own in-game test before it replaces the released one.
+- [x] Make **Restore original** put the Call of Duty 2 subtitles back. Build 3 leaves them in the middle at 32:9. Build 4 corrects it, not yet tried in the game.
+- [x] Improve the three installers for other screen sizes. Build 6 of Call of Duty (2003) and United Offensive and build 4 of Call of Duty 2 are in the game folders, named `<ID>-Ultrawide-patcher.exe`.
+- [ ] Player tries those newer installers in the games. They have not been used yet. A new build needs its own in-game test before it replaces the released one.
 - [x] Ask the player whether these three games should get downloads. On December 25, 2026 they asked for installers in the release for every fix confirmed in game.
 - [x] Publish the source. The player asked for it on December 25, 2026.
 - [x] Decide with the player whether these games are part of 1.0. All three are.
@@ -94,11 +96,15 @@ The player asked on December 25, 2026 to add Call of Duty (2003), United Offensi
 
 ## Full playthroughs still to come
 
-The player plans to play these from start to finish at some point. The logged runs so far are short, 7 minutes at most. Mark **Full campaign Tested** for each one they finish without issues.
+Every game needs a full playthrough for [version 1.0](#version-10). Most logged runs so far are short. Mark **Full campaign Tested** for each one they finish without issues.
 
 - [ ] Call of Duty 4. It is not installed on the player's PC, so it has to be reinstalled first.
 - [ ] World at War. It was not installed on December 25, 2026, so reinstall it and click **Install mod** again.
 - [ ] Ghosts.
+- [ ] Call of Duty (2003), United Offensive and Call of Duty 2.
+- [ ] Black Ops II. The player has started it.
+- [ ] Advanced Warfare.
+- [ ] The games still in testing, once their builds work in game.
 
 Call of Duty 4 and Ghosts keep the EXE patch. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).
 
@@ -151,12 +157,15 @@ The mod file version replaced the EXE patch as the download on December 24, 2026
 
 ## Black Ops III
 
-- [ ] Get screenshots at 5120 x 1440 of a mission with the HUD, a hub area, the pause menu and a cutscene. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Black_Ops_3) reports that the HUD, menus and hub areas stretch but missions look fine.
-- [ ] Decide whether the fault can be fixed by changing a value. A HUD fix may need changes to protected code, which this project does not attempt.
-- [x] Build a DLL test version. The player approved it on December 24, 2026, before the screenshots. See [experiments/BO3-DLL-test](../experiments/BO3-DLL-test/README.md).
-- [ ] Have the player test it: without the mod, then **Check only**, then 32:9.
+The open work is under [Black Ops III mod](#black-ops-iii-mod).
 
-**Method:** a DLL, not an EXE edit. The code and most of `.rdata` in `BlackOps3.exe` are encrypted on disk. Another DLL mod setup [started only about half the time](https://github.com/Callum-Bell/BO3-Mod-Check-Patch/issues/4) after an October 2026 game update, so test launches repeatedly.
+- [x] Build a DLL test version. The player approved it on December 24, 2026, before the screenshots. See [experiments/BO3-DLL-test](../experiments/BO3-DLL-test/README.md).
+- [x] First test on December 25, 2026: the game crashed before the main menu with 32:9 installed, and ran normally without the mod.
+- [x] Measure the unmodded game at 5120 x 1440 on December 25, 2026: one mission scene is correct; menus, icons, the main menu character and a hangar-like room are stretched to exactly twice their width. A later test showed that the room is the safehouse, `cp_sh_mobile`.
+- [x] Drop the DLL build. The crash looks like the game's protection reacting. Do not work around it.
+- [x] The player turned down playing it stretched or with black bars and wants a real fix. See [our own mod](#black-ops-iii-mod).
+
+**Method of the dropped DLL build:** a DLL, not an EXE edit. The code and most of `.rdata` in `BlackOps3.exe` are encrypted on disk. Another DLL mod setup [started only about half the time](https://github.com/Callum-Bell/BO3-Mod-Check-Patch/issues/4) after an October 2026 game update, so test launches repeatedly.
 
 **Ban risk:** the campaign, multiplayer and Zombies share one EXE, so a DLL would also load online. The player plans to block the game's internet access and play only the campaign. That protects only their own setup. Any public Black Ops III download needs a clear ban warning for everyone else.
 
@@ -214,16 +223,35 @@ The player asked on December 25, 2026 to add this 2020 remaster after checking i
 - [ ] Black Ops: turn the white bars black. Some of its cutscenes already play at their native shape with the mod, but a couple so far have extremely bright white bars instead of black ones. The player reported this on December 25, 2026. The player does not remember which missions, so find those first. See the [Black Ops notes](BO1.md#cutscenes-notes-for-a-future-release).
 - [ ] Discuss the method with the player before writing code. Do not convert the movie files in bulk.
 
-## Black Ops III Workshop mod
+## Black Ops III mod
 
-**An idea to revisit after 1.0. Do not start it before then.** The player asked about a Steam Workshop version on December 25, 2026 and chose to note it for later.
+**The plan since the evening of December 25, 2026:** one mod of our own that corrects the picture as the game draws it, a Direct3D 11 layer. It has to cover the mission HUD, all the menus, the main menu, the safehouse and every other stretched scene. Saves and progress have to work normally. The player wants it done now, before going on with Black Ops II, so it no longer waits for 1.0. It is in a trial stage. The 3D picture works at 32:9 in the main menu, safehouse and first mission. The crosshair is right too. Still open: the seam at the edges of the HUD, the sides of menus and cutscenes, and the pause menu. **Pick up from [BO3-RESUME.md](BO3-RESUME.md).** The [Black Ops III page](BO3.md) has the full findings and every build.
 
-- **Uploading the current DLL would not avoid the ban risk.** [Activision's Black Ops III policy](https://support.activision.com/call-of-duty--black-ops-iii/articles/call-of-duty-black-ops-iii-security-enforcement-policy) covers software that changes game data on disk or in memory. No exception for the Workshop was found.
-- **A mod made with the official Mod Tools** should be much safer, but it would be a new mod from scratch. Whether such mods load in the campaign is not confirmed. Nothing found shows that they can change the aspect ratio, so a HUD fix looks more likely than a picture fix.
+**Where it goes when it is ready:** GitHub and Nexus Mods, both with our shared installer. **Publish nothing until the player says so.** State the ban risk plainly for other players.
 
-- [ ] Finish 1.0 first.
-- [ ] See how the campaign looks without any mod.
-- [ ] Check whether a Workshop HUD mod works in the campaign.
+- [x] Take the Workshop test mod, its save folder and its installer out of the game. Copies are in `experiments/BO3-mod-test/archive`.
+- [x] Build and run the first trial, picture test 1. On December 25, 2026 the game accepted it for a full session and closed normally. It was a check, not the fix.
+- [x] Build and run picture test 2. On December 25, 2026 the main menu and safehouse had normal shapes and no black bars. In the safehouse, objects were missing at the sides, because the game leaves out what its own 16:9 view cannot see.
+- [x] Build and run picture test 3, which needs the game's Field of View setting at 120. On December 25, 2026 the 3D picture worked in the main menu, safehouse and first mission. The player saw nothing vanish at the edges and no slowdown.
+- [x] Build [picture test 4](../experiments/BO3-D3D11-test/README.md) for the side lines, the world showing beside cutscenes, floating icons and objective markers, and the crosshair.
+- [x] Run picture test 4. On December 25, 2026 the full-width 3D picture and the crosshair worked.
+- [ ] Read test 4's log and recordings, then correct the seam at the edges of the HUD, the sides of menus and cutscenes, and the pause menu. If the game's protection reacts, stop and do not work around it.
+- [ ] Correct the menus and the main menu.
+- [x] Correct the 3D picture in the safehouse without spoiling the first mission.
+- [ ] Check the 3D picture in the other missions and safehouses, when aiming, and in scenes with a view of their own, which can still lose objects at the sides.
+- [ ] Put floating icons and objective markers on their targets. The seam still cut off icons in picture test 4.
+- [ ] Correct the rest of the mission HUD without squeezing the 3D picture behind it.
+- [ ] Show video cutscenes at their normal shape. Picture test 4 has a rule for them, but it is a guess, because none has been recorded.
+- [ ] Check that saves and progress work normally, then a full playthrough.
+- [ ] Get the player's yes, then publish on GitHub and Nexus Mods.
+
+**Dropped: a Steam Workshop mod made with the official Mod Tools.** It would not fix everything. Such mods also reportedly may block campaign progress, and the player does not want to risk a full playthrough on that. The Mod Tools are now used only to learn how the game works. Do not offer this route again. What it showed:
+
+- A [test mod](../experiments/BO3-mod-test/README.md) loaded in the campaign from a plain folder on December 25, 2026, with its own save. It fixed nothing.
+- Test 2 stopped with a script error when loading a mission, because our script called `PrintLn`, a developer-only function. Test 3 was never run.
+- Whether campaign progress is blocked is still not confirmed. With test 1 on, the mission checkpoint saved in the mod's own folder, but the player stats file stayed almost empty: 10 bytes in use, against 26 in the normal one. No mission was finished with the mod on.
+- The stretched room is the safehouse, `cp_sh_mobile`. The first mission, `cp_mi_eth_prologue`, is correct. The test read the same picture shape and field of view in both, so what makes the safehouse stretch is still unknown.
+- The HUD and menus are Lua files, which the official linker refuses. Changing them would have needed L3akMod, an unofficial add-on. The player never had to decide on it.
 
 ## Rules for all of these
 

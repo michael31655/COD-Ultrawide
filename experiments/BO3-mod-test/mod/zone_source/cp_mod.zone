@@ -1,0 +1,14 @@
+>mode,cp
+>type,common
+
+#include "cp_mod.class"
+
+rawfile,dummy.cfg
+
+// Stock scripts with one line added, so the game loads ours. build.ps1 makes them from the Mod Tools.
+scriptparsetree,scripts/shared/clientids_shared.gsc
+scriptparsetree,scripts/shared/load_shared.csc
+
+scriptparsetree,scripts/shared/cod_uw_names.gsc
+scriptparsetree,scripts/shared/cod_uw_test.gsc
+scriptparsetree,scripts/shared/cod_uw_test.csc
