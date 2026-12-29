@@ -10,6 +10,9 @@ Play classic Call of Duty campaigns on ultrawide monitors. The fixes are built f
 
 Each download is one EXE. Nothing to unpack.
 
+> [!WARNING]
+> **Remove the mod before you play online.** This goes for multiplayer in Call of Duty 4, Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. The last two use one EXE for everything, so the mod would load online too and **could get you banned**.
+
 | Game | Download | Single-player EXE | Tested in the game | Full campaign Tested | Cutscenes |
 | --- | --- | --- | --- | :---: | --- |
 | Call of Duty (2003) | [COD1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | `CoDSP.exe` | Short tests, Steam build 60145 | :white_large_square: | Intro movies right, later ones not checked |
@@ -41,9 +44,6 @@ Each download is one EXE. Nothing to unpack.
 - **Black Ops III:** objective icons may jump around, and fire, smoke and dust may not stay in place. Fixes for both are included but not confirmed in the game. Some lights and details only appear up close.
 
 No entry means that nothing has been reported, not that the game is free of bugs. Found something? [Open an issue](https://github.com/michael31655/COD-Ultrawide/issues).
-
-> [!WARNING]
-> **Remove the mod before you play online.** This goes for multiplayer in Call of Duty 4, Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. The last two use one EXE for everything, so the mod would load online too and **could get you banned**.
 
 ## Installation
 
