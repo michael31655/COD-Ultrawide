@@ -1,6 +1,6 @@
 # Modern Warfare 2 (2009) campaign handoff
 
-**In release 0.5.2, December 29, 2026:** `38DCB9A4`. No new fixes. The new installer window, without the FOV slider: that one is only in the build in the player's game folder and nobody has confirmed it in this game.
+**In release 0.5.2, December 29, 2026,** installer replaced the same day to add the [FOV slider](FOV.md), which is not confirmed in this game. The player's copy is set to 105 since 3:18 PM Eastern, not started since. Installer 1.2, `36E9099B`. No new fixes. The new installer window.
 
 **Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 

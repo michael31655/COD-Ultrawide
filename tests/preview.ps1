@@ -1,10 +1,10 @@
-param([string[]]$Game, [double[]]$Scale = @(1, 1.5), [switch]$FovTest, [string]$Common = 'R:\SteamLibrary\steamapps\common', [string]$Out, [string]$Work)
+param([string[]]$Game, [double[]]$Scale = @(1, 1.5), [string]$Common = 'R:\SteamLibrary\steamapps\common', [string]$Out, [string]$Work)
 $ErrorActionPreference = 'Stop'
 if (!$Work) {
     foreach ($one in $Game) {
         $temp = Join-Path ([IO.Path]::GetTempPath()) ('look-' + [guid]::NewGuid().ToString('N'))
         [void][IO.Directory]::CreateDirectory($temp)
-        $call = "& '$PSCommandPath' -Game $one -Scale $($Scale -join ',') -Common '$Common' -Work '$temp'" + $(if ($FovTest) { ' -FovTest' }) + $(if ($Out) { " -Out '$Out'" })
+        $call = "& '$PSCommandPath' -Game $one -Scale $($Scale -join ',') -Common '$Common' -Work '$temp'" + $(if ($Out) { " -Out '$Out'" })
         powershell -NoProfile -ExecutionPolicy Bypass -Command $call
         Remove-Item -LiteralPath $temp -Recurse -Force
     }
@@ -36,8 +36,8 @@ function Save-State([string]$Id, [string]$Folder, $Assembly, [string]$State, $Re
     } finally { $form.Dispose() }
 }
 foreach ($id in $Game) {
-    $exe = if ($FovTest) { "$root\bin\$id\fov-test\$id-Ultrawide-FOV-test.exe" } else { "$root\bin\$id\$id-Ultrawide-patcher.exe" }
-    $name = if ($FovTest) { "$id-fov-test" } else { $id }
+    $exe = "$root\bin\$id\$id-Ultrawide-patcher.exe"
+    $name = $id
     $folder = $Work
     $file = Join-Path $folder (Split-Path $exe -Leaf)
     Copy-Item -LiteralPath $exe -Destination $file

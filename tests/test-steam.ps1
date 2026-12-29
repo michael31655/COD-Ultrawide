@@ -123,7 +123,7 @@ try {
     foreach ($i in 0..4) {
         $expected = $bytes.Clone()
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected,$offset)
-        if ($Game -eq 'Ghosts' -and !$UseRelease) { [BitConverter]::GetBytes([uint64]2097152).CopyTo($expected,0x1D0) }
+        if ($Game -eq 'Ghosts') { [BitConverter]::GetBytes([uint64]2097152).CopyTo($expected,0x1D0) }
         if ($Game -eq 'COD4') { $expected[0x10E] = $expected[0x10E] -bor 0x20 }
         if ($Game -eq 'WaW') {
             [IO.File]::WriteAllBytes($target,$expected)

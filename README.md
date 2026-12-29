@@ -48,12 +48,12 @@ All tests in the games were done by one person at 5120 x 1440.
 | Call of Duty 2 | [FOV slider](#fov-slider) | | Yes |
 | Call of Duty 4 | Missions load without the "Ran out of memory" crash, the smoke in the main menu covers the screen, [FOV slider](#fov-slider) | | Yes |
 | World at War | [FOV slider](#fov-slider) | | Yes |
-| Modern Warfare 2 | No new fixes | | Yes |
-| Black Ops | "Press Any Key" screen in 16:9 with black sides | | **No** |
-| Modern Warfare 3 | | The HUD fix is part of the patch, without its own button | **No** |
+| Modern Warfare 2 | No new fixes | [FOV slider](#fov-slider) | Yes |
+| Black Ops | "Press Any Key" screen in 16:9 with black sides | [FOV slider](#fov-slider) | **No** |
+| Modern Warfare 3 | | The HUD fix is part of the patch, without its own button. [FOV slider](#fov-slider) | **No** |
 | Black Ops II | Black sides on the start screen | Black sides beside all movies, HUD of modern-day missions out to the edges, credits in 16:9 | Yes |
-| Ghosts | Movies in 16:9 with black sides, water effect over the whole screen. The setting that ReShade needs, tried by hand and now done by the patcher | Main menu picture, space helmet, ending on the beach | Yes |
-| Advanced Warfare | Cutscenes centered, in 16:9 | Menu backgrounds, pop-up messages, turret HUD, upgrade screen, homing launcher, green healing edge, Fullscreen size, the button for high vram GPUs | Yes |
+| Ghosts | Movies in 16:9 with black sides, water effect over the whole screen. The setting that ReShade needs, tried by hand and now done by the patcher | Main menu picture, space helmet, ending on the beach, [FOV slider](#fov-slider) | Yes |
+| Advanced Warfare | Cutscenes centered, in 16:9 | Menu backgrounds, pop-up messages, turret HUD, upgrade screen, homing launcher, green healing edge, Fullscreen size, the button for high vram GPUs, [FOV slider](#fov-slider) | Yes |
 | Black Ops III | No new fixes | The icon, fire and smoke fixes from 0.5.1 are still not seen in the game | **No** |
 | Infinite Warfare | No new fixes | | **No** |
 
@@ -78,17 +78,21 @@ No entry means that nothing has been reported, not that the game is free of bugs
 
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
 2. Put the patcher in that folder, beside the EXE named in the table, and run it.
-3. Select your [resolution](#presets) and click **Apply patch** or **Install mod**. Five games also have an [FOV slider](#fov-slider).
+3. Select your [resolution](#presets) and click **Apply patch** or **Install mod**. Ten games also have an [FOV slider](#fov-slider).
 4. Start the campaign at your monitor's native resolution, with the aspect ratio on **Auto**. If the picture looks stretched, try **16:9**.
 
 ## FOV slider
 
-In **Call of Duty (2003), United Offensive, Call of Duty 2, Call of Duty 4 and World at War** the installer can change the field of view of the campaign, from 65 to 105. It starts at the game's own value and changes nothing until you move it. Your number stays when you update the mod.
+In ten games the installer can change the field of view of the campaign, from 65 to 105. It starts at the game's own value and changes nothing until you move it. Your number stays when you update the mod.
 
-- **Tested:** the wider view was seen in each of these five games in a short test. Aiming, scopes, vehicles and cutscenes were not checked.
+- **Seen in the game:** Call of Duty (2003), United Offensive, Call of Duty 2, Call of Duty 4 and World at War, each in a short test.
+- **Not confirmed in the game:** Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare. It may not work, or something may look wrong. In Advanced Warfare the mod's log shows that the game took the new value, but nobody has checked the picture. In the other four it was only tested outside the game.
+- **Not checked in any game:** aiming, scopes, vehicles and cutscenes.
+- **If it causes trouble:** move the slider back to the game's own value and apply it.
+- **Modern Warfare 2 and 3:** a new value should count from the next mission, and a saved game keeps its own.
 - **Call of Duty (2003) and United Offensive:** start a mission once before you use the slider. The last scene of United Offensive sets FOV back to 80 by itself.
 
-Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare have no slider yet, because nobody has confirmed it in them.
+Black Ops II, Black Ops III and Infinite Warfare have no slider.
 
 ## EXE patchers and DLL mods
 

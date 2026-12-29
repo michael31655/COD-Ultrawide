@@ -9,15 +9,15 @@ use core::sync::atomic::{AtomicUsize, Ordering::*};
 type H = *mut c_void;
 
 #[repr(C)]
-pub struct Config { tag: [u8; 28], ratio: f32, #[cfg(fov)] fov: f32 }
+pub struct Config { tag: [u8; 28], ratio: f32, fov: f32 }
 #[used]
-static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-GHOSTS-MOVIES\0", ratio: 16.0 / 9.0, #[cfg(fov)] fov: 0.0 };
+static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-GHOSTS-MOVIES\0", ratio: 16.0 / 9.0, fov: 0.0 };
 
 const BASE: usize = 0x1_4000_0000;
 const STAMP: u32 = 0x6A7D_BBD5;
 const IMAGE: u32 = 0x0794_3600;
-#[cfg(fov)] const RDATA: (usize, usize) = (BASE + 0x6B_0000, 0x12_3400);
-#[cfg(fov)] const DATA: (usize, usize) = (BASE + 0x7D_4000, 0x6F2_4FC0);
+const RDATA: (usize, usize) = (BASE + 0x6B_0000, 0x12_3400);
+const DATA: (usize, usize) = (BASE + 0x7D_4000, 0x6F2_4FC0);
 const STORED: [(usize, [u32; 4]); 5] = [
     (0x080000, [0xF2C94F1F, 0x41901017, 0x7F520FEC, 0x0564BFCB]),
     (0x100000, [0x7D36BFF9, 0x2B907C2E, 0x7DC1E7A5, 0x3059B5C0]),
@@ -78,8 +78,8 @@ unsafe extern "C" {
 include!("../../../shared/hid_forward.rs");
 include!("../../../shared/movies.rs");
 include!("../../../shared/scene.rs");
-#[cfg(fov)] include!("fov.rs");
-#[cfg(not(fov))] unsafe fn near_scale() -> f32 { 1.0 }
+include!("fov.rs");
+
 
 const PART: usize = 0x138;
 const SAMPLE: usize = 80;
@@ -195,7 +195,7 @@ unsafe extern "system" fn work(own: H) -> u32 {
             Sleep(1);
         }
         Sleep(20);
-        #[cfg(fov)] watch_fov();
+        watch_fov();
         watch_movies(BINK_SLOTS);
         if wider() > 1.01 { watch_scene(own) }
         0

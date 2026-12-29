@@ -11,12 +11,10 @@ internal sealed class Choice
 internal abstract class Title
 {
     internal const string Gap = "    /    ";
-#if FOVTEST
-    internal static readonly bool FovReady = true, FovSeen = false;
-#elif FOV
-    internal static readonly bool FovReady = true, FovSeen = true;
+#if FOV
+    internal static readonly bool FovReady = true;
 #else
-    internal static readonly bool FovReady = false, FovSeen = false;
+    internal static readonly bool FovReady = false;
 #endif
     internal const int FovLow = 65, FovHigh = 105;
 
@@ -25,12 +23,10 @@ internal abstract class Title
     internal string Window { get { return Name + " Ultrawide" + Suffix; } }
     internal int FovStock;
     internal bool HasFov { get { return FovStock != 0; } }
-    internal string FovTitle { get { return FovReady && !FovSeen ? "Field of view (test build, not confirmed yet)" : "Field of view"; } }
 
     protected void ModFov(int stock)
     {
         if (!FovReady) return;
-        if (!FovSeen) Suffix = " - FOV test";
         FovStock = stock;
     }
 

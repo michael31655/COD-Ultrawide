@@ -9,9 +9,9 @@ use core::sync::atomic::{AtomicUsize, Ordering::*};
 type H = *mut c_void;
 
 #[repr(C)]
-pub struct Config { tag: [u8; 20], ratio: f32, #[cfg(fov)] fov: f32 }
+pub struct Config { tag: [u8; 20], ratio: f32, fov: f32 }
 #[used]
-static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-AW\0\0\0\0", ratio: 16.0 / 9.0, #[cfg(fov)] fov: 0.0 };
+static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-AW\0\0\0\0", ratio: 16.0 / 9.0, fov: 0.0 };
 
 const BASE: usize = 0x1_4000_0000;
 const STAMP: u32 = 0x6A7F_341E;
@@ -97,7 +97,7 @@ unsafe extern "C" {
 include!("../../../shared/hid_forward.rs");
 include!("../../../shared/movies.rs");
 include!("../../../shared/scene.rs");
-#[cfg(fov)] include!("fov.rs");
+include!("fov.rs");
 unsafe fn near_scale() -> f32 { 1.0 }
 
 const PART: usize = 0x140;
@@ -343,7 +343,7 @@ unsafe extern "system" fn work(own: H) -> u32 {
             begin(); put(b"16:9 values found: "); num(main.total as u64); put(b". Nothing was changed."); end();
         }
 
-        #[cfg(fov)] if ready { watch_fov(); }
+        if ready { watch_fov(); }
         if ready { watch_movies(BINK_SLOTS); }
 
         if ready && wider() > 1.01 { watch_scene(own) }

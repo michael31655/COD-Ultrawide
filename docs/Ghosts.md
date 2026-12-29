@@ -1,6 +1,6 @@
 # Ghosts (2013) campaign handoff
 
-**In release 0.5.2, December 29, 2026:** `050CF294`. Patcher 1.4. Movies and the water effect were confirmed with 1.3. 1.4 only adds the quit fix. With the [quit fix](../HANDOFF.md#notes-on-the-shared-code) the player started and closed the game once on December 29, 2026 at 3:47 PM Eastern, exit code 0. The FOV slider is only in the build in the player's game folder and is not confirmed.
+**In release 0.5.2, December 29, 2026,** installer replaced the same day to add the [FOV slider](FOV.md), which is not confirmed in this game. Installer `7C1D5F87`. Patcher 1.5. Movies and the water effect were confirmed with 1.3. 1.4 only adds the quit fix. With the [quit fix](../HANDOFF.md#notes-on-the-shared-code) the player started and closed the game once on December 29, 2026 at 3:47 PM Eastern, exit code 0.
 
 **Confirmed in game at 5120 x 1440. The player finished the full campaign on December 27, 2026 with patcher 1.1, and the movie fix works.** Some bugs remain, see [known issues](#known-issues).
 

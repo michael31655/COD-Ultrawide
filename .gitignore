@@ -18,8 +18,6 @@
 !/games/BO1/ratio/xinput1_3.dll
 !/games/COD4/movies/ddraw.dll
 !/games/Ghosts/movies/hid.dll
-!/games/*/ratio/fov/*.dll
-!/games/*/movies/fov/*.dll
 *.bak
 *.tmp
 *.log

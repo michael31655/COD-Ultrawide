@@ -22,4 +22,5 @@ jobs:
         run: |
           if ($env:GITHUB_REF_TYPE -eq 'tag') { ./release.ps1 -Publish -Tag $env:GITHUB_REF_NAME; return }
           $number = [regex]::Match((Get-Content release.ps1 -Raw), "What's new in ([0-9.]+)").Groups[1].Value
-          ./release.ps1 -Publish -Tag "v$number" -DryRun
+          $newest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+          if ("v$number" -eq $newest) { ./release.ps1 -Update -Tag $newest -DryRun } else { ./release.ps1 -Publish -Tag "v$number" -DryRun }

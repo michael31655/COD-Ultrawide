@@ -1,6 +1,6 @@
 # Black Ops (2010) campaign handoff
 
-**In release 0.5.2, December 29, 2026:** `AFE4B018`. Mod 1.3, installer 2.3. The "Press Any Key" screen is confirmed. The FOV slider is only in the build in the player's game folder and is not confirmed. A couple of movies have very bright white sides.
+**In release 0.5.2, December 29, 2026,** installer replaced the same day to add the [FOV slider](FOV.md), which is not confirmed in this game. Installer `A1AF3B77`. Mod 1.4, installer 2.4. The "Press Any Key" screen is confirmed. A couple of movies have very bright white sides.
 
 **Mod 1.3, confirmed by the player on December 29, 2026 (1.2 from release 0.5.1 did not work):** the "Press Any Key" screen in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 

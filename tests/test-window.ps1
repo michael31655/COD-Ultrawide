@@ -1,11 +1,10 @@
-param([Parameter(Mandatory)][string]$Game, [switch]$FovTest, [string]$Common = 'R:\SteamLibrary\steamapps\common', [Parameter(Mandatory)][string]$Work)
+param([Parameter(Mandatory)][string]$Game, [string]$Old, [string]$Common = 'R:\SteamLibrary\steamapps\common', [Parameter(Mandatory)][string]$Work)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\window.ps1"
 . "$PSScriptRoot\originals.ps1"
 . "$PSScriptRoot\list.ps1"
 $root = Split-Path $PSScriptRoot
-$normal = 'COD1', 'UO', 'COD2', 'COD4', 'WaW'; $testable = 'MW2', 'MW3', 'BO1', 'Ghosts', 'AW'
-$slider = $FovTest -or $Game -in $normal
+$slider = $Game -notin 'BO2', 'BO3', 'IW'
 $own = if ($Game -in 'COD1', 'UO', 'COD2') { 80 } else { 65 }
 $names = @{ COD1 = 'Call of Duty'; UO = 'United Offensive'; COD2 = 'Call of Duty 2'; COD4 = 'Call of Duty 4'; WaW = 'World at War'; MW2 = 'Modern Warfare 2'; BO1 = 'Black Ops'; MW3 = 'Modern Warfare 3'; BO2 = 'Black Ops II'; Ghosts = 'Ghosts'; AW = 'Advanced Warfare'; BO3 = 'Black Ops III'; IW = 'Infinite Warfare' }
 $kept = @{ COD2 = 'gfx_d3d_x86_s.dll'; COD4 = 'ddraw.dll'; WaW = 'faultrep.dll'; BO1 = 'XINPUT1_3.dll'; Ghosts = 'hid.dll'; AW = 'hid.dll'; MW2 = 'iw4sp.exe'; MW3 = 'iw5sp.exe' }
@@ -14,15 +13,14 @@ if (Test-Path -LiteralPath $Work) { throw 'Use a new work folder.' }
 $script:count = 0; $script:fail = 0
 function Check([string]$Name, $Ok) { $script:count++; if (!$Ok) { $script:fail++; "FAIL $Game $Name" } else { "PASS $Game $Name" } }
 $free = [Func[string, bool]] { param($n) $false }
-function Open-Installer([bool]$Test) {
-    $file = if ($Test) { "$root\bin\$Game\fov-test\$Game-Ultrawide-FOV-test.exe" } else { "$root\bin\$Game\$Game-Ultrawide-patcher.exe" }
-    $copy = Join-Path $Work (Split-Path $file -Leaf); Copy-Item -LiteralPath $file -Destination $copy -Force
-    $made = [Reflection.Assembly]::LoadFile($copy)
+function Open-Installer([string]$File = "$root\bin\$Game\$Game-Ultrawide-patcher.exe") {
+    $copy = Join-Path $Work $(if ($File -eq $Old) { 'old.exe' } elseif ($script:made) { 'again.exe' } else { Split-Path $File -Leaf }); Copy-Item -LiteralPath $file -Destination $copy -Force
+    $script:made = $made = [Reflection.Assembly]::LoadFile($copy)
     $settings = $made.GetType('Settings'); if ($settings -and $settings.GetField('ScalingInUse', $windowFlags)) { $settings.GetField('ScalingInUse', $windowFlags).SetValue($null, [Func[bool]] { $false }) }
     $made.GetType('Running').GetField('Named', $windowFlags).SetValue($null, $free)
     return $made
 }
-$assembly = Open-Installer $FovTest
+$assembly = Open-Installer
 function Get-Window { $f = New-InstallerWindow $assembly; [OffScreen]::Show($f); return $f }
 function Get-Fov { (Get-Part $form fov).GetType().GetProperty('Value', $windowFlags).GetValue((Get-Part $form fov), $null) }
 function Set-Fov([int]$Value) { (Get-Part $form fov).GetType().GetProperty('Value', $windowFlags).SetValue((Get-Part $form fov), $Value, $null) }
@@ -64,7 +62,7 @@ if ($config) { [void][IO.Directory]::CreateDirectory((Split-Path $config)); [IO.
 $start = Get-Tree
 $form = Get-Window
 Test-Look 'not installed'
-Check 'title follows the one pattern' ($form.Text -eq "$($names[$Game]) Ultrawide$(if ($FovTest) { ' - FOV test' })")
+Check 'title follows the one pattern' ($form.Text -eq "$($names[$Game]) Ultrawide")
 $focus = @($form.Controls | Where-Object { $_.TabStop -and $_.CanSelect } | Sort-Object TabIndex)
 $expected = @('DropList'); if ($Game -in 'BO3', 'IW') { $expected = @() }; if ($Game -in 'COD1', 'UO') { $expected += 'TickBox' }; if ($slider) { $expected += 'FovSlider' }; $expected += 'ActionButton'; if ($Game -eq 'AW') { $expected += 'ActionButton' }
 Check "tab order: $(@($focus | ForEach-Object { $_.GetType().Name }) -join ', ')" ((@($focus | ForEach-Object { $_.GetType().Name }) -join ',') -eq ($expected -join ','))
@@ -128,12 +126,15 @@ if (!$slider) {
     Click restore; $form.Dispose(); $form = Get-Window; Check "removed: back at $own" ((Get-Fov) -eq $own -and !(Get-ChildItem $Work -Filter 'COD-Ultrawide-FOV-*.txt')); $form.Dispose()
     if ($config) { Check 'removing puts the former FOV back' ([IO.File]::ReadAllText($config) -match 'seta cg_fov "80"') }
     Check 'removing gives back the original files' (@($start -split "`n" | Where-Object { (Get-Tree) -notlike "*$_*" }).Count -eq 0)
-    if ($FovTest -and $Game -notin 'MW2', 'MW3') {
-        $form = Get-Window; Click apply; $form.Dispose()
-        $assembly = Open-Installer $false; $form = Get-Window
-        Check "the normal installer offers an update over the test build [$((Get-Part $form apply).Text)]" ((Get-Part $form apply).Enabled -and (Get-Part $form apply).Text -like 'Update*' -and $null -eq (Get-Part $form fov))
-        Click apply; $after = (Get-FileHash -LiteralPath $target).Hash; $form.Dispose(); $form = Get-Window; Click restore; Click apply
-        Check 'and leaves the same file as a fresh install' ($after -eq (Get-FileHash -LiteralPath $target).Hash); $form.Dispose()
+    if ($Old) {
+        $assembly = Open-Installer $Old; $form = Get-Window; Click apply; $form.Dispose()
+        $assembly = Open-Installer; $form = Get-Window
+        Check "over the older public installer FOV starts at $own" ((Get-Fov) -eq $own)
+        Set-Fov 91; Check "and the change is offered [$((Get-Part $form apply).Text)]" (Get-Part $form apply).Enabled
+        Click apply; $form.Dispose(); $form = Get-Window; Check '91 is installed' ((Get-Fov) -eq 91 -and !(Get-Part $form apply).Enabled)
+        $after = (Get-FileHash -LiteralPath $target).Hash; Click restore
+        Check 'removing gives back the original files again' (@($start -split "`n" | Where-Object { (Get-Tree) -notlike "*$_*" }).Count -eq 0)
+        $form.Dispose(); $form = Get-Window; Click apply; Check 'and leaves the same file as a fresh install' ($after -eq (Get-FileHash -LiteralPath $target).Hash); $form.Dispose()
     }
 }
 "$($script:count) checks, $($script:fail) failed"

@@ -61,7 +61,7 @@ internal sealed class MenuWindow : Form
         }
         if (title.HasFov)
         {
-            fovTitle.Text = title.FovTitle;
+            fovTitle.Text = "Field of view";
             fov = new FovSlider(title.FovStock);
             fov.ValueChanged += delegate { Touched(); };
             fovReset = new TextButton();

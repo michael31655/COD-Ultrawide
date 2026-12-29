@@ -14,7 +14,7 @@ This page is for whoever continues the work, with no memory of earlier sessions.
 
 ## Where every game stands
 
-Last checked on December 29, 2026, about 3:50 PM Eastern, with release 0.5.2. The player looks at what is not confirmed with a [checklist](docs/TODO.md#combined-test) when they have time. They skip Black Ops III for now. Every game's page has a "Known issues" section. **The public files of Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare have no FOV slider, the ones in the player's game folders do.** See the [FOV page](docs/FOV.md).
+Last checked on December 29, 2026, about 3:50 PM Eastern, with release 0.5.2. The player looks at what is not confirmed with a [checklist](docs/TODO.md#combined-test) when they have time. They skip Black Ops III for now. Every game's page has a "Known issues" section. **Ten public installers have the FOV slider. In Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare nobody has confirmed it yet.** See the [FOV page](docs/FOV.md).
 
 | Game | State | Full campaign | Next |
 | --- | --- | --- | --- |
@@ -23,12 +23,12 @@ Last checked on December 29, 2026, about 3:50 PM Eastern, with release 0.5.2. Th
 | [Call of Duty 2 (2005)](docs/COD1-UO-COD2.md) | Released, build 5 with the FOV slider. Confirmed in short tests | Not yet | Play the campaign |
 | [Call of Duty 4 (2007)](docs/COD4.md) | Released, 1.4 with the FOV slider. Missions load, the menu smoke and FOV are confirmed. F12 in a mission is open | Not yet | F12, see [COD4-2](docs/COD4.md#known-issues) |
 | [World at War (2008)](docs/WaW.md) | Released, 1.3 with the FOV slider. Confirmed with this exact file | Not yet | Play the campaign |
-| [Modern Warfare 2 (2009)](docs/MW2.md) | Released, confirmed | **Done** | FOV slider, only in the test build in the player's game folder |
-| [Black Ops (2010)](docs/BO1.md) | Released, 2.3. "Press Any Key" screen confirmed | **Done** | FOV slider, only in the test build in the player's game folder. Bright white sides on a couple of movies |
-| [Modern Warfare 3 (2011)](docs/MW3.md) | Released, 1.2. The HUD fix without its own button was tested outside the game only | **Done** | One start with 1.2. FOV slider, only in the test build in the player's game folder |
+| [Modern Warfare 2 (2009)](docs/MW2.md) | Released, 1.2, confirmed except for the FOV slider | **Done** | FOV slider |
+| [Black Ops (2010)](docs/BO1.md) | Released, 2.4 with the FOV slider, not confirmed. "Press Any Key" screen confirmed | **Done** | FOV slider. Bright white sides on a couple of movies |
+| [Modern Warfare 3 (2011)](docs/MW3.md) | Released, 1.3 with the FOV slider, not confirmed. The HUD fix without its own button was tested outside the game only | **Done** | One start with 1.3, FOV slider |
 | [Black Ops II (2012)](docs/BO2.md) | Released, 1.2 (build 6). Start screen confirmed with build 5. Build 6 adds the [quit fix](#notes-on-the-shared-code), which worked once | **Done**, bugs left | BO2-2 to BO2-4, see [known issues](docs/BO2.md#known-issues) |
-| [Ghosts (2013)](docs/Ghosts.md) | Released, 1.4. Movies and water confirmed with 1.3. 1.4 adds the [quit fix](#notes-on-the-shared-code), which worked once | **Done**, bugs left | Menu picture, helmet, beach, FOV. A save at the ending is kept, see [save points](docs/TODO.md#save-points) |
-| [Advanced Warfare (2014)](docs/AW.md) | Released, 1.4. Centered cutscenes confirmed with 1.3, which **crashed once while quitting**. 1.4 adds the [quit fix](#notes-on-the-shared-code), which worked once | **Being played** | AW-2 to AW-8 and FOV, see [what it does](docs/AW.md#what-patcher-13-does) |
+| [Ghosts (2013)](docs/Ghosts.md) | Released, 1.5 with the FOV slider, not confirmed. Movies and water confirmed with 1.3. 1.4 adds the [quit fix](#notes-on-the-shared-code), which worked once | **Done**, bugs left | Menu picture, helmet, beach, FOV. A save at the ending is kept, see [save points](docs/TODO.md#save-points) |
+| [Advanced Warfare (2014)](docs/AW.md) | Released, 1.5 with the FOV slider, not confirmed. Centered cutscenes confirmed with 1.3, which **crashed once while quitting**. 1.4 adds the [quit fix](#notes-on-the-shared-code), which worked once | **Being played** | AW-2 to AW-8 and FOV, see [what it does](docs/AW.md#what-patcher-13-does) |
 | [Black Ops III (2015)](docs/BO3.md) | Released, version 1.4, made from the code of private test 4 without its recorder. The menu pointer is confirmed. **The fixes for the safehouse icons and for fire, smoke and dust have not been seen in the game** | Paused until Monday, December 28, 2026 | [Start here](docs/BO3.md#next-session-start-here). |
 | [Infinite Warfare (2016)](docs/IW.md) | Released, version 1.1. The player confirmed that it starts and looks normal. The game does the 32:9 picture itself | Not yet | Player plays the campaign and says when they finish |
 
@@ -43,12 +43,12 @@ Last checked on December 29, 2026, about 3:50 PM Eastern, with release 0.5.2. Th
 | Call of Duty 2 | `CoD2SP_s.exe` | Edits `gfx_d3d_x86_s.dll` and settings | `F20FFF68...` | `main\console.log` |
 | Call of Duty 4 | `iw3sp.exe` | Edits the EXE and adds `ddraw.dll` | `A6142497...` | `COD-Ultrawide-COD4.log` |
 | World at War | `CoDWaW.exe` | Adds `faultrep.dll` | `0D55BFE5...` | `COD-Ultrawide-WaW.log` |
-| Modern Warfare 2 | `iw4sp.exe` | Edits the EXE | `38DCB9A4...` | None |
-| Black Ops | `BlackOps.exe` | Adds `XINPUT1_3.dll` | `AFE4B018...` | `COD-Ultrawide-BO1.log` |
-| Modern Warfare 3 | `iw5sp.exe` | Edits the EXE | `B0A0BFC4...` | None |
+| Modern Warfare 2 | `iw4sp.exe` | Edits the EXE | `36E9099B...` | None |
+| Black Ops | `BlackOps.exe` | Adds `XINPUT1_3.dll` | `A1AF3B77...` | `COD-Ultrawide-BO1.log` |
+| Modern Warfare 3 | `iw5sp.exe` | Edits the EXE | `BE796FCE...` | None |
 | Black Ops II | `t6sp.exe` | Adds `faultrep.dll` | `55076082...` | `COD-Ultrawide-BO2.log` |
-| Ghosts | `iw6sp64_ship.exe` | Edits the EXE and adds `hid.dll` | `050CF294...` | `COD-Ultrawide-Ghosts.log` |
-| Advanced Warfare | `s1_sp64_ship.exe` | Adds `hid.dll` | `8D93AF25...` | `COD-Ultrawide-AW.log` |
+| Ghosts | `iw6sp64_ship.exe` | Edits the EXE and adds `hid.dll` | `7C1D5F87...` | `COD-Ultrawide-Ghosts.log` |
+| Advanced Warfare | `s1_sp64_ship.exe` | Adds `hid.dll` | `06D99B89...` | `COD-Ultrawide-AW.log` |
 | Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `94FD4A76...` | `COD-Ultrawide-BO3-layer.log` |
 | Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll`. **Never use test build 1**, it broke the main menu | `3DD10B09...` | `COD-Ultrawide-IW.log` |
 
@@ -203,7 +203,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
   Afterwards compare the table with the values GitHub shows next to each file on the release page.
 - **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the README table stays. Test history, technical detail and the plan for 1.0 belong in `docs/`.
 - **Release notes:** the text in [release.ps1](release.ps1) is the exact text of the newest release page. For each release, rewrite **What's new** and go through **Known issues**. The README names the most important ones, so keep them in step. If the player edited the newest page, take their wording over.
-- **Source of the released files:** the commit that the tag `v0.5.2` points to, for all thirteen.
+- **Source of the released files:** the commit that the tag `v0.5.2` points to. Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare were replaced later the same day to add the FOV slider, at the player's request. Their source is the commit "Add the FOV slider to five more games", and the tag was not moved.
 
 **How to push.** The project folder on the player's PC is not a Git checkout.
 
@@ -215,7 +215,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 **How to publish.** GitHub CLI and PowerShell 7 are not installed on the player's PC, so GitHub does it:
 
 1. Push the changes to `main`, with the new notes in `release.ps1`.
-2. **Never make a helper branch.** The repository has only `main`, at the player's request. The workflow [release.yml](.github/workflows/release.yml) does a dry run whenever `release.ps1` changes on `main`, and publishes when a tag such as `v0.5.2` is pushed. Push the tag only after the dry run has passed, and only on the newest commit of `main`.
+2. **Never make a helper branch.** The repository has only `main`, at the player's request. The workflow [release.yml](.github/workflows/release.yml) does a dry run whenever `release.ps1` changes on `main`, and publishes when a tag such as `v0.5.2` is pushed. Push the tag only after the dry run has passed, and only on the newest commit of `main`. Only when the player asks for a change to a published release: `release.ps1 -Update -Tag <newest>` replaces the changed files and the text, started by a workflow that is removed afterwards. **Read the player\'s newest messages right before every push or release.**
 3. Compare every public download with its SHA-256, through the `releases/latest/download` links. The public API can show old text for about a minute.
 
 `release.ps1` publishes the committed patchers without rebuilding them. It stops if the number is not new, or the notes or checksums do not fit.

@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 [assembly: System.Reflection.AssemblyTitle("Modern Warfare 3 Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare 3 (2011)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign aspect ratio and HUD patcher for iw5sp.exe, Steam build 24615914.")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.3.0.0")]
 
 internal static partial class Game
 {

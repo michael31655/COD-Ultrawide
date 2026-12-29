@@ -1,13 +1,8 @@
 #include <windows.h>
 #include <stddef.h>
 
-#ifndef WITH_FOV
-__declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawide =
-    { "COD-ULTRAWIDE-BO1", 16.0f / 9.0f };
-#else
 __declspec(dllexport) volatile struct { char tag[20]; float ratio; float fov; } CodUltrawide =
     { "COD-ULTRAWIDE-BO1", 16.0f / 9.0f, 0.0f };
-#endif
 
 #define BASE   0x400000
 #define STAMP  0x4E601011
@@ -251,7 +246,6 @@ static void fix_start_screen(void)
     }
 }
 
-#ifdef WITH_FOV
 typedef struct Setting
 {
     const char *name, *text;
@@ -390,14 +384,11 @@ static void adjust_fov(void)
     InterlockedExchange(&fov_busy, 0);
 }
 
-#endif
 DWORD WINAPI XInputGetState(DWORD index, void *state)
 {
     if (!frames) { frames = 1; say("First controller check by the game."); }
     adjust_hud("frame");
-#ifdef WITH_FOV
     adjust_fov();
-#endif
     return pass_get_state(index, state);
 }
 
@@ -430,7 +421,6 @@ static DWORD WINAPI watch(void *unused)
     return 0;
 }
 
-#ifdef WITH_FOV
 static DWORD WINAPI follow_fov(void *unused)
 {
     (void)unused;
@@ -442,7 +432,6 @@ static DWORD WINAPI follow_fov(void *unused)
     return 0;
 }
 
-#endif
 static BOOL supported(void)
 {
     BYTE *base = (BYTE *)GetModuleHandleA(0);
@@ -471,11 +460,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *process_exit)
         DisableThreadLibraryCalls(self);
         if (!supported()) return TRUE;
         open_log();
-#ifndef WITH_FOV
-        say("Black Ops ultrawide, version 1.3. Ratio x 1000 = %d", (int)(CodUltrawide.ratio * 1000.0f));
-#else
         say("Black Ops ultrawide, version 1.4. Ratio x 1000 = %d, FOV %d", (int)(CodUltrawide.ratio * 1000.0f), (int)(wanted_fov() + 0.5f));
-#endif
         if (*RATIO != STOCK)
             say("BlackOps.exe is already edited (0x%08lX). Nothing was changed. Reopen the installer.", *RATIO);
         else if (!set_ratio(wanted))
@@ -488,10 +473,8 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *process_exit)
             thread = CreateThread(0, 0, watch, 0, 0, 0);
             if (thread) CloseHandle(thread);
             else say("No watcher thread. The HUD is still checked every frame.");
-#ifdef WITH_FOV
             thread = wanted_fov() ? CreateThread(0, 0, follow_fov, 0, 0, 0) : 0;
             if (thread) CloseHandle(thread);
-#endif
         }
     }
     else if (reason == DLL_PROCESS_DETACH && process_exit) say("The game closed.");

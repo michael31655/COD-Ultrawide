@@ -1,6 +1,7 @@
 param(
     [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+$')][string]$Tag,
     [switch]$Publish,
+    [switch]$Update,
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
@@ -8,6 +9,7 @@ $repo = 'michael31655/COD-Ultrawide'
 $games = @('COD4','WaW','MW2','BO1','MW3','Ghosts','AW')
 $assets = @()
 $assetRoot = Join-Path $PSScriptRoot 'games'
+if ($Update) { $Publish = $true }
 if (!$Publish) {
     & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
     $assetRoot = Join-Path $PSScriptRoot 'bin'
@@ -56,7 +58,8 @@ try {
     }
     $old = gh api "repos/$repo/releases/latest" | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw 'Cannot read the latest release.' }
-    if ([version]$Tag.TrimStart('v') -le [version]$old.tag_name.TrimStart('v')) { throw "$Tag is not higher than $($old.tag_name)." }
+    if ($Update) { if ($Tag -ne $old.tag_name) { throw "Only the newest release, $($old.tag_name), can be updated." } }
+    elseif ([version]$Tag.TrimStart('v') -le [version]$old.tag_name.TrimStart('v')) { throw "$Tag is not higher than $($old.tag_name)." }
     $notes = @'
 Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **64-bit Windows, campaign only.** Tested in the games by one person at 5120 x 1440 only.
 
@@ -78,18 +81,19 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **6
 
 **Included, but only tested outside the games. Nobody has seen these in a game yet, so they may not work:**
 
+- **FOV slider** in Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare. In Advanced Warfare the mod's log shows that the game took the new value, but nobody has checked the picture. These five installers were replaced after this release first went up, to add the slider.
 - **Modern Warfare 3:** the HUD fix is part of the patch, without its own button.
 - **Black Ops II:** black sides beside all movies, HUD of modern-day missions out to the edges, credits in 16:9.
 - **Ghosts:** main menu picture, space helmet, and the ending on the beach.
 - **Advanced Warfare:** menu backgrounds, pop-up messages, turret HUD, upgrade screen, homing launcher, green healing edge, the size in Fullscreen, and an optional button against stutter on high vram GPUs.
 
-**Black Ops II, Ghosts and Advanced Warfare:** Advanced Warfare crashed once while quitting, because of the mod. All three have a fix for that, but it was only tested outside the games. Their mod files changed after they were last seen in a game.
+**Black Ops II, Ghosts and Advanced Warfare:** Advanced Warfare crashed once while quitting, because of the mod. All three have a fix for that. With it, each of them was started and closed once without a crash. Longer play was not tested.
 
 **New installer window in every game.**
 
-- **Used in real game folders:** Call of Duty (2003), United Offensive, Call of Duty 2, Call of Duty 4, World at War, Modern Warfare 2 and Advanced Warfare.
-- **Only tested on copies of the games:** Modern Warfare 3, Black Ops, Black Ops II, Ghosts, Black Ops III and Infinite Warfare.
-- All of them except World at War were changed once more after that, for the resolution list and the slider. Those exact files were only tested on copies.
+- **Used in real game folders:** Call of Duty (2003), United Offensive, Call of Duty 2, Call of Duty 4, World at War, Modern Warfare 2, Black Ops II, Ghosts and Advanced Warfare.
+- **Only tested on copies of the games:** Modern Warfare 3, Black Ops, Black Ops III and Infinite Warfare.
+- All of them except World at War and Black Ops II were changed once more after that, for the resolution list and the slider. Those exact files were only tested on copies.
 
 ### Install
 
@@ -104,7 +108,7 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **6
 ### Known issues
 
 - **All games:** cutscenes that nobody has checked may look stretched or cropped, and some campaigns have not been played to the end with the mod yet.
-- **FOV slider:** aiming, scopes, vehicles and cutscenes were not checked. The last scene of United Offensive sets FOV back to 80.
+- **FOV slider:** not confirmed in five games, see above. Aiming, scopes, vehicles and cutscenes were not checked in any game. In Modern Warfare 2 and 3 a new value should count from the next mission. The last scene of United Offensive sets FOV back to 80.
 - **Call of Duty (2003) and United Offensive:** a few rare messages may be stretched.
 - **Call of Duty 4:** crashed during missions in earlier tests, and only short tests were made since. Pressing F12, the Steam screenshot key, in a mission can still crash it.
 - **Black Ops:** a couple of movies have very bright white sides.
@@ -116,6 +120,20 @@ Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **6
 The patchers are not signed, so Windows may show a warning. You can [compare the checksum](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/CHECKSUMS.md) of your download, and see [what they change on your PC](https://github.com/michael31655/COD-Ultrawide#what-the-patchers-do-to-your-pc). Every change can be undone.
 '@
     if (!$notes.Contains("What's new in $($Tag.TrimStart('v'))`n") -and !$notes.Contains("What's new in $($Tag.TrimStart('v'))`r`n")) { throw "The notes have no What's new for $Tag." }
+    if ($Update) {
+        $changed = @($assets | Where-Object {
+            $leaf = Split-Path $_ -Leaf; $digest = 'sha256:' + (Get-FileHash -LiteralPath $_).Hash.ToLowerInvariant()
+            !($old.assets | Where-Object { $_.name -eq $leaf -and $_.digest -eq $digest }) })
+        "Update of $Tag, changed files: $(($changed | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')"
+        if ($DryRun) { return }
+        if ($changed) {
+            & gh release upload $Tag @changed --repo $repo --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'Check the files of the release on GitHub.' }
+        }
+        & gh release edit $Tag --repo $repo --notes $notes
+        if ($LASTEXITCODE -ne 0) { throw 'The files are updated, the text is not.' }
+        return
+    }
     if ($DryRun) { "Ready to publish $Tag with $($assets.Count) patchers."; return }
     & gh release create $Tag @assets --repo $repo --target $head --title "COD Ultrawide $Tag" --notes $notes --latest
     if ($LASTEXITCODE -ne 0) { throw 'Check the release on GitHub before retrying.' }

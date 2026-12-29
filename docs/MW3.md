@@ -1,6 +1,6 @@
 # Modern Warfare 3 (2011) campaign handoff
 
-**In release 0.5.2, December 29, 2026:** `B0A0BFC4`. The HUD correction is part of the patch now and has no button of its own. Only tested outside the game. The FOV slider is only in the build in the player's game folder and is not confirmed.
+**In release 0.5.2, December 29, 2026,** installer replaced the same day to add the [FOV slider](FOV.md), which is not confirmed in this game. Installer 1.3, `BE796FCE`. The HUD correction is part of the patch now and has no button of its own. Only tested outside the game.
 
 **Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 

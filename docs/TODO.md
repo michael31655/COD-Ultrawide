@@ -22,7 +22,7 @@ Black Ops III is skipped by the player until it gives a better experience.
 
 ### Requests for all games
 
-- [ ] **FOV slider and new installer window.** Public in five games since 0.5.2 and confirmed there. Open: Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare. Everything about it is on the [FOV page](FOV.md). Black Ops also needs to know whether its own slider holds.
+- [ ] **FOV slider and new installer window.** Public in ten games since 0.5.2. Confirmed in the first five. Not confirmed: Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare. Everything about it is on the [FOV page](FOV.md). Black Ops also needs to know whether its own slider holds.
 - [x] **Save points and screenshot log.** `save-points/COD-save-points.exe`, for tests on the player's PC, not part of a release. See [save points](#save-points).
 - [ ] **Display modes.** Checked in the code, settings and logs, see [display modes](#display-modes). Only Advanced Warfare needed a change, in 1.3.
 - [ ] **HUD boxes.** Fixed in the builds above wherever the player reported one. Other games: none reported.

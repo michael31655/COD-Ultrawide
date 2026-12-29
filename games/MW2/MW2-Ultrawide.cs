@@ -1,7 +1,7 @@
 [assembly: System.Reflection.AssemblyTitle("Modern Warfare 2 Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare 2 (2009)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign patcher for iw4sp.exe, Steam build 25374375.")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 internal static partial class Game
 {
