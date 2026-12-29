@@ -87,3 +87,14 @@ powershell -NoProfile -File games/BO1/test/test-mod.ps1 -Stock $stock
 - [test-bo1.ps1](../tests/test-bo1.ps1) runs 51 checks of the patcher: all five presets, switching from older patches, removal, unknown EXEs, foreign or damaged mod files, locked files and every screen.
 - [test-mod.ps1](../games/BO1/test/test-mod.ps1) runs the DLL in a stand-in program with the game's memory layout and its real HUD function. No game startup, Steam or graphics code runs. It needs MSYS2 `mingw64` GCC and Python. All 39 checks passed.
 - [ratio/build.ps1](../games/BO1/ratio/build.ps1) rebuilds the DLL with the same compiler. Repeat builds are identical. A changed DLL needs a new test in the game.
+
+## Notes on the code
+
+- **Never release the HUD patch in `tests/test-bo1.ps1`.** `Set-OldPatch -Hud` rebuilds the old edit of `BlackOps.exe` that made the game close itself. It exists only to test that the installer can undo it.
+- **HUD record at `0xC78DA0`, 30 floats:** 6 to 13 are the edges in HUD units and 20 to 27 the edges in pixels, each as left, top, right, bottom, twice. The game never fills 18 and 19.
+- **`0x481F70`** is the game's own function that fills the record, at startup, on level load and after a display change. It reads the renderer flag `0x2B10C98`, width and height `0x2EE7514` and `0x2EE7518`, the ratio `0x2EE752C` and the pixel shape `0x2EE7530`. `test/standin.c` calls it.
+- **Precision:** Direct3D 9 sets floating point to 24 bits. Test any change to the HUD arithmetic in that mode too, as `standin.c` does.
+- **`ratio/forward.h`:** every wrapper needs the function's real argument list. With a wrong one the stack breaks when Windows has no copy of the DLL.
+- **Placement record (`HUD`, `FULL`), more fields:** 4 and 5 are HUD units per pixel, 16 and 17 the picture size in pixels. The game puts the edges exactly on the screen border and lays the compass out 10 units past the right one, which is why it was cut off without the margin.
+- **`XInputGetState`** is called once a frame only while a controller answers. Without one the game counts down a long time between two calls. Nothing may depend on this call alone, which is why `watch` runs every 8 ms.
+- **`xinput1_3.def`:** the numbers must match the Windows file, because the game imports by number. Number 1 there is Windows' own `DllMain`, so `Unused1` fills that place.

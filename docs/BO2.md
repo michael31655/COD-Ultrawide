@@ -49,7 +49,7 @@ The numbers right after 16:9 are 16:10 and 4:3. Leave the binary profiles, `t6mp
 Do not use or offer it. An older patcher with the same file name, SHA-256 `CAEEA585...`, edited the value above in `t6sp.exe`. It was never tested in the game and left the release page on December 25, 2026. Steam is likely to refuse its edited EXE, because the file has the same protected layout as [World at War](WaW.md#launch-failure).
 
 - **People who used it:** **Install mod** in the current patcher puts the original EXE back first. The backup is `t6sp.exe.bak`, or `t6sp.exe.original-26246181.bak` from older versions. An EXE edited to 32:9 has SHA-256 `5FF916B773EA91255ADD2D21B0F9BCB2A69A8219DD7D6C2B8B331FD96818D291`.
-- **Its source** is the [game profile](../games/BO2/BO2-Ultrawide.cs) with [SingleOffset.cs](../shared/SingleOffset.cs). `build.ps1 -Game BO2` still builds it, not the released mod.
+- **Its source** is the [game profile](../experiments/BO2-EXE-patcher/BO2-Ultrawide.cs) with [SingleOffset.cs](../shared/SingleOffset.cs). `build.ps1 -Game BO2` still builds it, not the released mod.
 - **Its tests**, on copies, in PowerShell 7. Do not add `-UseRelease`, because the released file is the mod.
 
 ```powershell
@@ -58,3 +58,11 @@ $stock = 'C:\path\to\t6sp.exe'
 pwsh -NoProfile -File tests/test-steam.ps1 -Game BO2 -OriginalFile $stock
 pwsh -NoProfile -File tests/test-backup.ps1 -Game BO2 -OriginalFile $stock -Preview
 ```
+
+## Notes on the code
+
+- **`work`:** write the ratio first and log afterwards. The renderer reads it soon after unpacking. `timeBeginPeriod(1)` is needed, or `Sleep(1)` can take 16 ms.
+- **How `look` knows things:** the start screen by its fog, -1440, -360, 1440, 360. The credits as the last part of the HUD, next to its black background. A movie with color or alpha 0 is hidden, because Strike Force shows its own screen.
+- **Keep searching for mission movies:** the scripts set the size of some a second time, and the ending keeps one loading screen open for minutes and plays one movie after another in it.
+- **`ReportCoreHang`** has undocumented arguments, so the stub hands the stack over untouched. Do not turn it into a normal function.
+- **`build.ps1`** embeds `mod/faultrep.dll`, so run `mod/build.ps1` first after a change. It also replaces exact texts from `shared/Menu.cs` and stops if one of them has changed there.

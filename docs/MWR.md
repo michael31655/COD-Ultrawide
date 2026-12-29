@@ -57,3 +57,24 @@ The full log of the first start is in `experiments/MWR-DLL-test/archive/2026-12-
 7. If a fix is made, put the game back in the README, the to-do list, the status table and the release text.
 
 The source of the test build is kept in [experiments/MWR-DLL-test](../experiments/MWR-DLL-test/README.md), with build steps and tests. Two other test builds use its notes or its `profile.py`, so leave the folder where it is.
+
+## Notes on the code
+
+These cover `experiments/MWR-DLL-test`. Everything except the `CAMPAIGN` point also holds for `experiments/MW2CR-DLL-test`, which started as a copy.
+
+- **`CAMPAIGN` in `mod/hid.rs`:** must stay in lower case and must not move into `profile.rs`. Multiplayer (`h1_mp64_ship.exe`) sits in the same folder and loads the same `hid.dll`, so this name is what keeps the mod idle there.
+- **`CONFIG` in `mod/hid.rs`:** the installer finds the 20-byte tag (`COD-ULTRAWIDE-H1`, padded with zeros) and writes the ratio as a float directly after it. The tests do the same. A ratio of 64:27 or less, or of 8 or more, means check only.
+- **`resolve()`:** Windows' own `hid.dll` is loaded at the first call of a function, not in `DllEntry`, because of the loader lock.
+- **`pass_on()`:** `eax` holds the function number. All argument registers and the stack must be preserved.
+- **`read()`:** uses `ReadProcessMemory` on the game's own process, because that fails cleanly on unreadable memory where a direct read would crash.
+- **`references()`:** also counts a match one byte further on, for instructions with one more byte after the address. `walk()` reads 16 bytes past each 64 KB block, so a reference across the edge is not missed.
+- **`ENOUGH`:** 9 of 12 code samples, because a few may never change. Do not wait for all 12.
+- **`samples()` in `profile.py`:** padding and some code are plain in the encrypted `.text`. The 256 bytes around a sample must therefore all look encrypted, and a sample must not hold an address that Windows relocates.
+- **`show_ratios()` in `profile.py`:** four-byte ratio values also turn up by chance in tens of megabytes. Hits marked "(unaligned)" are not real constants.
+- **Installer, `Running()` and `PathOf()`:** while a program starts or closes, Windows cannot say where it runs from, and .NET can return an empty module. That is why it asks again for up to a second and then assumes the game's folder.
+- **Installer, `Publish()`:** `File.Replace` can fail after it has already taken the old file away. The temporary file is then the only complete copy and must not be deleted.
+- **`build.ps1`:** makes its menu by replacing exact texts from `shared/Menu.cs`. A change to one of those texts there stops this build with "Menu text not found exactly once".
+- **Build tools:** `mod/build.ps1` needs Rust for `x86_64-pc-windows-msvc`, but no Visual Studio or Windows SDK. The tests also need Python and the MSYS2 mingw64 tools. `-Tools` in `test/prepare.ps1` names their folder.
+- **`test/all.ps1`:** starts its parts with `-EncodedCommand`, because `-File` passes a list of cases as one text.
+- **`test/make-standin.py`:** the empty relocation block at the end is needed. It lets Windows load the stand-in at a random address, which tests `BASE`.
+- **Cases in `test/run.ps1`:** `n` normal, `c` check only, `u` no code reads the value, `z` no 64:27, `d` two of them, `w` wrong address, `l` read only by the code that unpacks last, `h` two samples never change, `x` other time stamp, `i` other image size, `o` other program name, `p` multiplayer's name (the launcher's in MW2CR), `e` no profile, `t` code never unpacks.

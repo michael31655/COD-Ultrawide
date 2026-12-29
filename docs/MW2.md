@@ -44,3 +44,9 @@ $stock = 'C:\path\to\iw4sp.exe'
 pwsh -NoProfile -File tests/test-single.ps1 -OriginalFile $stock -UseRelease
 pwsh -NoProfile -File tests/test-backup.ps1 -Game MW2 -OriginalFile $stock -UseRelease -Preview
 ```
+
+## Notes on the code
+
+- **`MovieEdits`:** each line is file offset, original bytes, new bytes. In this code section the address in memory is file offset + `0xC00` + `0x140000000`.
+- **Why the movie edits use `0x140367BD0`:** the movie function divided by the same 16:9 number that the ratio patch changes. The edits use the second, untouched copy instead. It is the one at file offset `0x3661D0`, so changing that copy would also break the movies.
+- **Where the lines come from:** `experiments/movie-fix-tests/mv.py` builds and prints them for Modern Warfare 2 and 3, with the instruction behind each one. It also runs the edited functions on a copy in memory.

@@ -85,6 +85,7 @@ Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the 
 - Do not unpack the EXEs of the first three games. They contain a Steam ownership check.
 - Do not name a mod file `dxgi.dll`. Other mods on the player's PC, such as ReShade, use that name.
 - **Released builds never have hotkeys.** The player decided this on December 26, 2026, after hitting F9 by accident. The fix is simply always on. Keys for finding bugs belong only in private builds.
+- **No code comments,** a rule of the player since December 29, 2026. What matters goes in this handoff or on the game's page.
 - State the ban risk plainly for every game whose mod could load online: Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare.
 - Keep game files, scripts from the games and official mod tool files out of the repository.
 
@@ -224,3 +225,25 @@ Add a line for each local change that is not on GitHub.
 - **F12 in Call of Duty 4 and World at War:** `experiments/f12-screenshot-fix`, not seen in the game. See the [to-do list](docs/TODO.md#version-10).
 
 **Never push:** `bin` and `archive` folders, which hold builds, logs, recordings and a save; `experiments/BO3-mod-test/build.ps1`, which contains a few lines of the game's own script; `experiments/BO1-HUD-test`, the retired test that closes the game; `experiments/WWII-DLL-test`, for a game that needs no work; and `experiments-next`, a leftover copy.
+
+## Notes on the shared code
+
+- **Proxy DLLs:** load the Windows copy on first use, never in `DllEntry`. Loading a DLL there can hang on Windows' loader lock.
+- **Mod file tag:** the installers find `COD-ULTRAWIDE-<game>` in the DLL and write the ratio right after it. The tag is 20 bytes long. Only a file with this tag may be replaced or removed.
+- **`File.Replace`** can fail after Windows has already taken the old file away. The temporary file is then the only complete copy, so do not delete it. See `Publish` in `IW-Ultrawide.cs`.
+- **`shared/Movies.cs`:** each edit must keep its instruction length, and all edits go in or none.
+- **`shared/movies.h`, Call of Duty 4 and World at War:**
+  - `MOVIE_GAP` is 11 for Call of Duty 4 and 12 for World at War, because their Bink versions differ in the movie structure.
+  - Call `watch_movies` only after Steam has decrypted the game's code. `BinkOpen` must be hooked last, because it starts the rest.
+  - `Buffers` lists the planes as Y, cR, cB, A. Black is 0 in Y and 128 in cR and cB. The side width in cR and cB must be a multiple of 16.
+  - The game may move its buffers between frames, so `place` runs before every frame.
+  - With flag `0x04000000` the first argument of `BinkOpen` is the movie's data, not a name. Do not print it.
+  - Only 16:9 movies at least 640 wide get black sides. The screens inside missions are 180 wide or less.
+- **`tests/movies.c`:** build with `-DMOVIE_GAP=12` for World at War. Run `t.exe "#binkw32.dll|movie|ratio x 1000|frames|output"`. The `#` is needed. See `experiments/movie-fix-tests/tb.sh`.
+- **Stand-in programs (`make-standin.py`)** must never run the game's startup or Steam code. The Black Ops II one blanks the `.bind` section for that reason.
+- **`Sizes.cs`** is the same file in COD1, UO and COD2. Change all three together.
+- **Tag length:** the ratio follows the tag after 20 bytes in most mod files, but after 28 in Ghosts. The Call of Duty 4 file has a tag and no ratio.
+- **`CHANGED`** holds a checksum of the numbers written. Loading a level again brings the old numbers back, so an address alone does not show that the work is done.
+- **No C runtime in the Rust mod files:** large arrays must be `static`, as `PAGE` and `MODULES` are, not on the stack.
+- **`shared/Backup.cs`:** `Backup` and `LegacyBackup` must stay properties. As static fields they could be set before `Target`, which is in another file.
+- **Order in `Change`** for Call of Duty 4 and Ghosts: remove the movie file first and add it last, so that it is never there without the ratio.

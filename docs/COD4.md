@@ -37,3 +37,11 @@ pwsh -NoProfile -File tests/test-backup.ps1 -Game COD4 -OriginalFile $stock -Use
 # Synthetic input only
 pwsh -NoProfile -File tests/test-scanner.ps1 -COD4 -Menu -UseRelease
 ```
+
+## Notes on the code
+
+- **`first` and `last` in `movies/ddraw.c`** are encrypted code bytes as stored in the EXE, at `0x401000` and `0x65C000`. Both must have changed before anything is written, because Steam's startup makes its own checks first.
+- **`RATIO`** is only read here. The patcher sets it in the EXE, unlike in World at War, where the mod file does it.
+- **`CodUltrawide` in `ddraw.c`** holds no ratio. The patcher only uses it to recognize its own file.
+- **`movies/forward.h`:** each stub jumps to Windows with the caller's stack untouched, so no argument lists are needed. The numbers in `STUB` must follow the order of `names`.
+- **`IsRatioTable` in `COD4-Ultrawide.cs`:** a table of closely spaced ratios can hold 4:3, 16:10 and 16:9 without controlling the picture. Such a table is refused even when it is the only match.

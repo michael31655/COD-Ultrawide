@@ -112,3 +112,10 @@ The mission map and cutscenes are the likeliest places for more problems.
 5. Along the way, check hints, subtitles, the mission map, cutscenes and the gun.
 
 The source, build steps and tests are in [games/IW](../games/IW/NOTES.md).
+
+## Notes on the code
+
+- **Export numbers:** the game imports `dsound.dll` by number. The list in `forward!` in `mod/dsound.rs`, `$names` in `mod/build.ps1` and the numbers of the Windows file must all have the same order.
+- **Layout at `LAYOUTS`, 28 numbers each:** 0 and 1 are the scale across and down, 4 and 5 are 1 divided by those, 8 and 9 the screen size, 12 and 20 the screen width in HUD units, 26 the left edge of the 640-unit area in pixels. `plan` changes 0, 4, 12, 20 and 26.
+- **`VIDCONFIG`, `0x08B9D7A8`,** holds the renderer's scene size, window size and ratios. It is only logged.
+- **`Logged` in `IW-Ultrawide.cs`** is always 32:9, on any screen. The mod only logs it. It stays fixed so that every install is the exact file that was tested in the game.

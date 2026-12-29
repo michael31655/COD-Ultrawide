@@ -64,3 +64,8 @@ $stock = 'C:\path\to\iw5sp.exe'
 pwsh -NoProfile -File games/MW3/test-mw3.ps1 -OriginalFile $stock -UseRelease
 pwsh -NoProfile -File tests/test-backup.ps1 -Game MW3 -OriginalFile $stock -UseRelease -Preview
 ```
+
+## Notes on the code
+
+- **Keep the form of these lines.** `test-mw3.ps1` reads them out of `MW3-Ultrawide.cs` with a search pattern: six capital hex digits, then two groups of small hex digits, in one pair of quotes.
+- **`SetRatio`** must not change `0x3F7EC8`. The movie function needs the original 16:9 there.

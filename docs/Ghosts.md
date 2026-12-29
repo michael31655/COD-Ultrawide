@@ -39,3 +39,7 @@ pwsh -NoProfile -File tests/test-backup.ps1 -Game Ghosts -OriginalFile $stock -U
 # Synthetic input only
 pwsh -NoProfile -File games/Ghosts/test-ghosts.ps1
 ```
+
+## Notes on the code
+
+- **`EXTRA`, the space helmet:** the 8 bytes at `+8` of the model record are bone counts 1 and 1, two surfaces and the scale 1.0. The pointer at `+88` leads to the root bone: four floats of rotation, three of place, one of weight. The mod writes the second place number, at `+20`, as a negative value.

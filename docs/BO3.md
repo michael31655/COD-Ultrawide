@@ -489,3 +489,58 @@ python shared/compare_view.py reference.png wide.png
 3. If both scales are near 1 and the sides show more scenery, the view is likely right. If X is near 2 and Y near 1, it is probably stretched. If both grow, check for lost height.
 
 The tool leaves out much of the HUD and cannot judge menus or movies. For the HUD, measure something round, such as a scope: its width and height must match.
+
+## Notes on the code
+
+**Building**
+
+- **`build.sh` writes every variant to `bin/d3d11.dll`.** After `build.sh recorder` or `build.sh clips`, that file is a private build, and `build-installer.ps1` without `-Test` would pack it as the release without a warning. Always run plain `build.sh` last, then `test/run.sh`, which fails if a build made with `recorder` makes recordings.
+- `build-installer.ps1 -Test` reads `bin/clips/d3d11.dll`. `build.sh` does not put it there, so copy it by hand.
+- `build-installer.ps1` replaces exact pieces of text in a copy of `shared/Menu.cs`. If one of them changes in the shared menu, even a line break, the build stops with `Menu text not found exactly once`.
+- Keep the text `COD-ULTRAWIDE-B3-LAYER` in `tag` (`layer.c`). The installer only updates or removes a `d3d11.dll` that contains it.
+
+**Camera (`layer.c`)**
+
+- `HIP` 0.6596 is 0.653 (the game's view at Field of View 120) times `INSIDE` 1.01. Change them together. Showing more than the game prepares makes things flicker at the edges while turning.
+- `view_numbers` does not fix smoke, fire or the grid, although it was written for that. `sprites.h` is the fix for flat sprites.
+
+**HUD positions (`corners_*` in `layer.c`)**
+
+- The game writes to the HUD buffer hundreds of times a frame, and asking Windows about the whole buffer costs about 10 microseconds. That is why `corners_pass_on` asks only about the part around the last write, and about everything when that part is empty or changed up to its end.
+- Asking also resets Windows' list of changed pages. Never call `corners_send` inside `max()` or another macro that can run it twice: the second call finds nothing.
+
+**HUD rules (`hud.h`)**
+
+- Shaders are known by the first 8 hex digits of a 64-bit FNV-1a hash of their code (`name_shader`). If a game update changes a shader, its rule stops working without an error.
+
+| Shader | What it draws |
+| --- | --- |
+| `31282676` | Symbol of a room or objective, 58.5 square. Box of a room, 109.5 high. Arrow of an objective, a turned square of 27. A 30 x 9 part that only icons with a distance have. |
+| `787385cf` | Label of a room, 39 high |
+| `26b85ead` | Part of the distance under an objective. Only objectives have one, and only they wait at the edge of the view. |
+| `61870663` | With 8 corners, a layer of the normal HUD that is always there. Never a story picture. |
+
+- A room's symbol is drawn after its box and label, but always at the same place in them. `hud_target` therefore uses fixed offsets: 79.395, 45 from the box and 3, 19.5 from the label.
+- An odd fraction in the position does not find every icon. At the edge of the view the game holds a symbol at a tidy position, so `hud_symbol` also goes by shader and size.
+- Text sits on whole numbers, and pulsing hands and keys, single letters and turned arrows never have a tidy size. They can only be placed through the icon they stand in.
+- Rings of the fixed HUD can look like the start of an icon for one frame. Their middle stands still while their size changes, which no icon's first part does.
+- Menu buttons look like icons to these rules. `icons_allowed` turns icons off from 6 full-width parts: a menu has 10 or more, normal play 2.
+
+**Sprites (`sprites.h`, shader in `make.py`)**
+
+- With the camera change k and the middle of the picture m, pixel p shows what stood at m + (p - m) / k.
+- The correction shader reads the picture size from `a[44].xy` in constant buffer slot 1 (`b1`), the same place as the game's own shader. It uses slots `t127`, `b13` and `u0`, and `sprites_before` has to put the game's own contents back.
+
+**Pointer (`pointer.h`, `my_window` in `layer.c`)**
+
+- Beside the menu the hidden pointer waits `POINTER_ROOM` (48 pixels) from the edge. Right at the edge, a move towards it could not be seen.
+- Only presses are kept from the game. Releases must always reach it.
+
+**Installer (`BO3-Ultrawide.cs`)**
+
+- `config.ini` is read and written as code page 28591, so every other byte stays as it is.
+- `File.Replace` can fail after Windows has already taken the old file away. `Publish` then holds the only complete copy in its `.tmp` file, and must not delete it.
+
+**Dropped DLL test (`hid.rs`)**
+
+- Windows' own `hid.dll` is loaded at the first call and not in `DllEntry`, because of the loader lock.

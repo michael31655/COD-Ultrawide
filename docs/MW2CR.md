@@ -64,3 +64,27 @@ It has one 32:9 setting for 3840 x 1080, 5120 x 1440 and 7680 x 2160, as the pla
 4. If a mod is needed, start with test build 3. Its README has the test plan and explains the log. First compare the EXE with the SHA-256 above. After a game update, run `profile.py` again.
 5. **HUD stretched:** see the [HUD scaling notes](HUD-STRETCH-METHOD.md). **Cutscene stretched:** see the [cutscene notes](CUTSCENES.md).
 6. If a fix is made, put the game back in the README, the to-do list, the status table and the release text.
+
+## Notes on the code
+
+These cover `experiments/MW2CR-DLL-test`. The shared parts (passing calls on, reading memory, profile, installer, tests) are explained in the [Modern Warfare Remastered notes](MWR.md#notes-on-the-code). The settings tag here is `COD-ULTRAWIDE-H2`.
+
+- **Check only still hooks:** it leaves the 64:27 value, display scaling and the resolution list alone, but `graphics()` still replaces entries in the DXGI method tables, because measuring needs them.
+- **Order at start:** display scaling is turned off in `DllEntry`, because it has to happen before the game's first window. `graphics()` runs first in `work()`, before the log is opened, so that the game's first look at the display already gets the short list.
+- **Threads:** the functions in `mod/graphics.rs` that replace Windows' own run on the game's threads. They may only leave a `note()`. The worker thread writes the log in `flush()`, because the log's line buffer is not shared safely.
+- **`original()`:** another mod may have copied a method table. If the table is not known, any saved entry for the same slot is used.
+- **Method table slots:**
+
+| Object | Slots used |
+| --- | --- |
+| Factory | 7 `EnumAdapters`, 10 `CreateSwapChain` |
+| Adapter | 7 `EnumOutputs` |
+| Output | 7 `GetDesc`, 8 `GetDisplayModeList` |
+| Swap chain | 8 `Present`, 9 `GetBuffer`, 10 `SetFullscreenState`, 13 `ResizeBuffers`, 14 `ResizeTarget` |
+| Device | 5 `CreateTexture2D`, 40 `GetImmediateContext` |
+| Context | 14 `Map`, 15 `Unmap`, 46 `CopySubresourceRegion` |
+| Texture | 3 `GetDevice`, 10 `GetDesc` |
+
+- **`desktop()`:** the array is a `DEVMODEW` of 220 bytes. The size field is at byte 68, the picture size at 172 and 176, the refresh rate at 184.
+- **`look()`:** `Map` is called with `0x100000` (do not wait), so the game is never held up. `0x887A000A` means "still drawing", and the next frame tries again.
+- **Extra cases in `test/run.ps1`:** `a` 3840 x 1080, `b` 7680 x 2160, `g` the graphics part, `k` the graphics part with check only.

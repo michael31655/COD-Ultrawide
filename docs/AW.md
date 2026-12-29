@@ -63,3 +63,7 @@ Run `python shared/compare_view.py reference.png wide.png` with NumPy and Pillow
 - If the scene matches and only HUD, menus or videos are distorted, isolate the affected layer. A 16:9 movie fits 5120 x 1440 at 2560 x 1440 with 1280-pixel bars on either side.
 
 For a rectilinear camera, preserve vertical framing with `2 * atan(tan(horizontal_reference / 2) * wide_aspect / reference_aspect)`. Use radians internally. A genuine 90-degree horizontal reference at 16:9 would give about 126.87 degrees at 32:9. This is an example, not a proposed game setting. Confirm which convention any engine value uses first.
+
+## Notes on the code
+
+- **`STORED` in `ratio/hid.rs`:** encrypted samples of `.rdata` as they are in the EXE. The first bytes of `.rdata` are plain on disk, so a sample there would never change and the mod would wait until its timeout.
