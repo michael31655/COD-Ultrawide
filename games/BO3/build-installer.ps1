@@ -67,6 +67,6 @@ if ($Test) { foreach ($e in @('Text = "Black Ops III Ultrawide";', 'Text = "Blac
 $generated = Join-Path $out 'Menu.generated.cs'
 [IO.File]::WriteAllText($generated, $menu, (New-Object Text.UTF8Encoding $true))
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:AW `
-  "/resource:$out\d3d11.dll,mod.dll" "/out:$out\$name" $generated "$PSScriptRoot\BO3-D3D11-test.cs"
+  "/resource:$out\d3d11.dll,mod.dll" "/out:$out\$name" $generated "$PSScriptRoot\BO3-Ultrawide.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
 Get-FileHash "$out\$name" | Select-Object Hash

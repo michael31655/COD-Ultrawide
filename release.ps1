@@ -27,7 +27,7 @@ foreach ($id in $games) {
     $assets += $asset
     Get-FileHash -LiteralPath $asset
 }
-# Built in experiments/. build.ps1 does not build these, so both modes use the committed copies.
+# Built with the script in their own games/<ID> folder, not by build.ps1, so both modes use the committed copies.
 foreach ($name in 'COD1/COD1-Ultrawide-patcher.exe','UO/UO-Ultrawide-patcher.exe','COD2/COD2-Ultrawide-patcher.exe','BO2/BO2-Ultrawide-patcher.exe','BO3/BO3-Ultrawide-patcher.exe','IW/IW-Ultrawide-patcher.exe') {
     $asset = Join-Path $PSScriptRoot "games/$name"
     if (!(Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing release asset $name" }

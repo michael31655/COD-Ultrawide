@@ -139,8 +139,8 @@ The game keeps the setting as one text line in `players/config.ini`: `FOV = "80"
 | Mod Tools test 1, December 25 | **Loaded in the campaign** from a plain folder, without the Workshop and without a crash. Fixed nothing. Gave the readings above. [Notes](../experiments/BO3-mod-test/README.md). |
 | Mod Tools test 2, December 25 | **Stopped with an error when loading a mission.** Our script called `PrintLn`, which only works in developer mode. Our mistake, not the game's. |
 | Mod Tools test 3, December 25 | The call was removed and the build now rejects such calls. **Never run**, because the route was dropped. |
-| Direct3D 11 layer, picture test 1, December 25 | **Accepted by the game.** Squeeze correct, clicks out of line, 11 frames recorded. [Notes](../experiments/BO3-D3D11-test/README.md). |
-| Direct3D 11 layer, picture test 2, December 25 | **Works in the main menu and safehouse.** Full width, normal shapes, no bars. Objects are missing at the sides. [Notes](../experiments/BO3-D3D11-test/README.md). |
+| Direct3D 11 layer, picture test 1, December 25 | **Accepted by the game.** Squeeze correct, clicks out of line, 11 frames recorded. [Notes](../games/BO3/NOTES.md). |
+| Direct3D 11 layer, picture test 2, December 25 | **Works in the main menu and safehouse.** Full width, normal shapes, no bars. Objects are missing at the sides. [Notes](../games/BO3/NOTES.md). |
 | Direct3D 11 layer, picture test 3, December 25 | **The 3D picture works in the main menu, safehouse and first mission.** Nothing vanished at the sides at Field of View 120, and the player noticed no slowdown. HUD problems: see below. |
 | Direct3D 11 layer, picture test 4, December 25 | Crosshair fixed. Seams, cut icons and open sides remained, because reading the HUD positions switched itself off after 24 seconds. |
 | Direct3D 11 layer, picture test 5, December 25 | HUD reading stayed on. Menus full width and icons on target in the recordings. Left: icons cut near the edges, a light seam, and short distortion at the edges while turning. |
@@ -438,12 +438,12 @@ The `archive` and `bin` folders exist only on the player's PC. They hold builds,
 | Item | Place |
 | --- | --- |
 | Released installer | `games/BO3/BO3-Ultrawide-patcher.exe`, version 1.4, SHA-256 `48EB7B95...`. The mod file inside is `C3D2C341...`. Version 1.2, `9E071B8C...`, is in release 0.5.0. |
-| Version 1.3, not released | `experiments/BO3-D3D11-test/bin`, SHA-256 `3CD40C51...`, mod file `2452B996...` |
-| Source of version 1.2 | `experiments/BO3-D3D11-test/archive/release-3`, with the log of its first run |
-| Version 1.1 | `9B5F0608...`, mod file `69017FA6...`, with its source in `experiments/BO3-D3D11-test/archive/release-2` |
-| First release | `5FBA9EE8...`, with its source in `experiments/BO3-D3D11-test/archive/release-1` |
-| Source and tests | [experiments/BO3-D3D11-test](../experiments/BO3-D3D11-test/README.md) |
-| Picture tests 1 to 7 | `experiments/BO3-D3D11-test/archive/test1` to `test7`: source, both files, and recordings and logs in `first-run`. Test 6 also has a `second-run`. |
+| Version 1.3, not released | `games/BO3/bin`, SHA-256 `3CD40C51...`, mod file `2452B996...` |
+| Source of version 1.2 | `games/BO3/archive/release-3`, with the log of its first run |
+| Version 1.1 | `9B5F0608...`, mod file `69017FA6...`, with its source in `games/BO3/archive/release-2` |
+| First release | `5FBA9EE8...`, with its source in `games/BO3/archive/release-1` |
+| Source and tests | [games/BO3](../games/BO3/NOTES.md) |
+| Picture tests 1 to 7 | `games/BO3/archive/test1` to `test7`: source, both files, and recordings and logs in `first-run`. Test 6 also has a `second-run`. |
 | Mod Tools tests | `experiments/BO3-mod-test`. What was taken out of the game is in its `archive`. |
 | Dropped DLL build | `experiments/BO3-DLL-test`, installer in `archive`, SHA-256 `2FF5AA21...`. Its crash log is `COD-Ultrawide-BO3.log` in the game folder. |
 | Game folder | `steamapps\common\Call of Duty Black Ops III` in the Steam library |

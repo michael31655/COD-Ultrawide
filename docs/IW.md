@@ -62,7 +62,7 @@ The player felt that the world was stretched too. **Measured in the picture itse
 - **What the player probably feels:** at such a width every flat picture stretches things toward the sides, by calculation about 1.4 times halfway to the edge and 2.2 times at the edge. A lower Field of View makes it a little smaller.
 - **The gun and hands:** no separate, stretched view was found in the game's numbers. They have not been measured in a picture.
 
-The scripts are in `experiments/IW-DLL-test/archive/measure`, on the player's PC only.
+The scripts are in `games/IW/archive/measure`, on the player's PC only.
 
 ## What went wrong with build 1
 
@@ -74,7 +74,7 @@ The scripts are in `experiments/IW-DLL-test/archive/measure`, on the player's PC
 
 ## Evidence from the log
 
-From the second start with build 1. The log and the screenshot are in `experiments/IW-DLL-test/archive/build1`, on the player's PC only. Addresses are offsets from the start of the EXE in memory.
+From the second start with build 1. The log and the screenshot are in `games/IW/archive/build1`, on the player's PC only. Addresses are offsets from the start of the EXE in memory.
 
 | What the log shows | What it means |
 | --- | --- |
@@ -111,4 +111,4 @@ The mission map and cutscenes are the likeliest places for more problems.
 4. **Marker or crosshair flickers:** read `COD-Ultrawide-IW.log`. `The game overwrites its layouts` means that the correction must run at a fixed point in the frame, as in [Black Ops](BO1.md).
 5. Along the way, check hints, subtitles, the mission map, cutscenes and the gun.
 
-The source, build steps and tests are in [experiments/IW-DLL-test](../experiments/IW-DLL-test/README.md).
+The source, build steps and tests are in [games/IW](../games/IW/NOTES.md).

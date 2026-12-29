@@ -2,7 +2,7 @@
 
 **Released and confirmed in game at 5120 x 1440. The player is playing the full campaign now.** The download is build 4, since December 25, 2026.
 
-This page holds the state. How the mod works, its log and every test build are in the [test build notes](../experiments/BO2-DLL-test/README.md).
+This page holds the state. How the mod works, its log and every test build are in the [test build notes](../games/BO2/NOTES.md).
 
 ## Current state
 
@@ -12,7 +12,7 @@ This page holds the state. How the mod works, its log and every test build are i
 | Method | Adds `faultrep.dll` beside `t6sp.exe`, which stays original. It changes stored numbers only, no game code. |
 | Player's PC | Build 4 installed since about 10:15 PM Eastern on December 25, 2026. ReShade is there as `dxgi.dll` and loads together with the mod. |
 | Log | `COD-Ultrawide-BO2.log` in the game folder, overwritten at each start |
-| Source | [experiments/BO2-DLL-test](../experiments/BO2-DLL-test) |
+| Source | [games/BO2](../games/BO2) |
 
 **Confirmed by the player on December 25, 2026:** the game works, loading a save works, the checkpoint reloads after a death without a crash, the HUD and menus look good, and "cutscenes are fixed and playing in their original aspect ratio".
 
@@ -26,11 +26,11 @@ This page holds the state. How the mod works, its log and every test build are i
 
 ## If something goes wrong
 
-1. Read the log and the exit code in Steam's `logs/gameprocess_log.txt`. See [reading the log](../experiments/BO2-DLL-test/README.md#reading-the-log).
+1. Read the log and the exit code in Steam's `logs/gameprocess_log.txt`. See [reading the log](../games/BO2/NOTES.md#reading-the-log).
 2. If the game refuses to start or closes itself, stop there. Do not work around the protection.
 3. To go back, click **Remove mod**, or close the game and delete `faultrep.dll`.
 
-Older builds are in `bin/archive/BO2-DLL-build2` and `experiments/BO2-DLL-test/archive` on the player's PC.
+Older builds are in `bin/archive/BO2-DLL-build2` and `games/BO2/archive` on the player's PC.
 
 ## Steam reference
 

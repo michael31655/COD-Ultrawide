@@ -8,4 +8,4 @@ The game fills an ultrawide screen by itself, but stretches part of the HUD. The
 
 **Remove the mod before playing multiplayer or Zombies.** They use the same EXE, so it could get you banned.
 
-How it works and what is still open: [Infinite Warfare page](../../docs/IW.md). Source: [experiments/IW-DLL-test](../../experiments/IW-DLL-test/README.md).
+How it works and what is still open: [Infinite Warfare page](../../docs/IW.md). Source, build steps and tests: [notes](NOTES.md).

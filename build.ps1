@@ -1,12 +1,13 @@
-# Build selected tools or the seven released ones built here. BO2 is the retired EXE patcher and builds only when named. Outputs stay under bin until explicitly promoted.
+# Build selected tools or the seven released ones built here. BO2 is the retired EXE patcher in experiments\BO2-EXE-patcher and builds only when named. The other six released ones have their own build script in games\<ID>. Outputs stay under bin until explicitly promoted.
 param([ValidateSet('MW2','MW3','BO1','BO2','Ghosts','WaW','COD4','AW')][string[]]$Game = @('MW2','MW3','BO1','Ghosts','WaW','COD4','AW'))
 $ErrorActionPreference = 'Stop'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (!(Test-Path -LiteralPath $compiler)) { throw 'Install .NET Framework 4.x on 64-bit Windows.' }
 foreach ($id in $Game) {
+    $source = if ($id -eq 'BO2') { 'experiments\BO2-EXE-patcher\BO2-Ultrawide.cs' } else { "games\$id\$id-Ultrawide.cs" }
     $bin = [IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot "bin\$id")).FullName
     $output = Join-Path $bin "$id-Ultrawide-patcher.exe"
-    $files = @('shared\Menu.cs',"games\$id\$id-Ultrawide.cs")
+    $files = @('shared\Menu.cs',$source)
     if ($id -notin 'AW','BO1') { $files += 'shared\Backup.cs' }
     if ($id -in 'COD4','WaW') { $files += 'shared\Scanner.cs' }
     if ($id -eq 'COD4') { $files += 'shared\MovieFile.cs' }

@@ -30,7 +30,7 @@
 ## Files
 
 - `mod/`: DLL source and build script. Uses Rust, like `games/AW/ratio`.
-- `IW-DLL-test.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`. The shared file is unchanged.
+- `IW-Ultrawide.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`. The shared file is unchanged.
 - `test/run.ps1 -Stock <original EXE>`: runs the DLL in a stand-in program with the game's memory layout. None of the game's code runs.
 - `test/installer.ps1 -Stock <original EXE>`: tests the installer on copies. No window is shown. The game must be closed, and do not run it together with `run.ps1`: the stand-in has the game's process name, so the installer refuses to work.
 - `archive/`: builds 1 to 3, screenshots and the scripts that measured one, on the player's PC only.

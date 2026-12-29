@@ -1,7 +1,7 @@
 # Call of Duty 2, renderer: drawing a movie. Runs in place of the call at 0x1002F681 to the function at 0x1002F510,
 # which copies the movie's picture into the rectangle x, y, w, h. Placed in the zero bytes after the DLL's code.
 # Holds no fixed addresses, so the DLL's relocation table does not have to know about it.
-#   python movie.py     prints the bytes for COD2-test.cs
+#   python movie.py     prints the bytes for COD2-Ultrawide.cs
 .intel_syntax noprefix
 .set HERE,      0x1010B500        # file offset 0x10B500
 .set DRAW,      0x1002F510        # eax = picture, ecx = rows; stack: x, y, w, h, columns

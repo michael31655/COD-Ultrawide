@@ -38,6 +38,6 @@ foreach ($e in $edits) {
 $generated = Join-Path $out 'Menu.generated.cs'
 [IO.File]::WriteAllText($generated, $menu, (New-Object Text.UTF8Encoding $true))
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Core.dll /define:COD2TEST `
-  "/out:$out\COD2-Ultrawide-patcher.exe" $generated "$root\shared\Backup.cs" "$PSScriptRoot\COD2-test.cs" "$PSScriptRoot\Settings.cs" "$PSScriptRoot\Sizes.cs"
+  "/out:$out\COD2-Ultrawide-patcher.exe" $generated "$root\shared\Backup.cs" "$PSScriptRoot\COD2-Ultrawide.cs" "$PSScriptRoot\Settings.cs" "$PSScriptRoot\Sizes.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
 Get-FileHash "$out\COD2-Ultrawide-patcher.exe" | Select-Object Hash

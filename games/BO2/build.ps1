@@ -48,6 +48,6 @@ foreach ($e in $edits) {
 $generated = Join-Path $out 'Menu.generated.cs'
 [IO.File]::WriteAllText($generated, $menu, (New-Object Text.UTF8Encoding $true))
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:AW `
-  "/resource:$PSScriptRoot\mod\faultrep.dll,mod.dll" "/out:$out\BO2-DLL-test-installer.exe" $generated "$PSScriptRoot\BO2-DLL-test.cs"
+  "/resource:$PSScriptRoot\mod\faultrep.dll,mod.dll" "/out:$out\BO2-DLL-test-installer.exe" $generated "$PSScriptRoot\BO2-Ultrawide.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
 Get-FileHash "$out\BO2-DLL-test-installer.exe" | Select-Object Hash

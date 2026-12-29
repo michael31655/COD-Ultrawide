@@ -1,5 +1,5 @@
 // The sizes in the installer's list. The usual ones are in the shared menu. A screen with another wide size gets
-// its own line, and so does an installed size that is not in the list. Same file in COD1-test, UO-test and COD2-test.
+// its own line, and so does an installed size that is not in the list. Same file in games/COD1, games/UO and games/COD2.
 using System;
 using System.Runtime.InteropServices;
 

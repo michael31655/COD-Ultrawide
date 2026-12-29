@@ -1,15 +1,16 @@
-# Builds the United Offensive installer. Not part of build.ps1 or release.ps1 in the project root.
-# -Stock <folder with the original uo_cgamex86.dll and uo_uix86.dll> also rebuilds the patch data (needs Python and MSYS2 GCC).
-param([string]$Stock, [string]$Gcc = 'C:\msys64\mingw64\bin')
+# Builds the Call of Duty (2003) installer. Not part of build.ps1 or release.ps1 in the project root.
+# -Stock <folder with the original cgamex86.dll and uix86.dll> also rebuilds the patch data (needs Python and MSYS2 GCC).
+param([string]$Stock)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $out = Join-Path $PSScriptRoot 'bin'
 New-Item -ItemType Directory -Force $out | Out-Null
 if ($Stock) {
-  $work = Join-Path ([IO.Path]::GetTempPath()) ('uo-' + [guid]::NewGuid().ToString('N'))
-  python "$PSScriptRoot\mod\build.py" $Stock $Gcc $work
+  $work = Join-Path ([IO.Path]::GetTempPath()) ('cod1-' + [guid]::NewGuid().ToString('N'))
+  python "$PSScriptRoot\mod\build.py" $Stock $work
   if ($LASTEXITCODE) { throw 'Patch data failed' }
-  Remove-Item -Recurse -Force $work   # it held patched DLLs, and those contain game code
+  Copy-Item "$work\*.patch" "$PSScriptRoot\mod"   # the patched DLLs hold game code and stay out of the project
+  Remove-Item -Recurse -Force $work
 }
 # Use the shared menu in its mod-file form with this build's wording. The shared file is not changed.
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
@@ -36,7 +37,7 @@ $edits = @(
   @('        restore.Click += delegate { RunChange(-1); };', '        restore.Click += delegate { RunChange(-1); };
         borderless.Text = "Borderless window"; borderless.ForeColor = Color.White; borderless.BackColor = Color.Transparent;
         borderless.Font = new Font("Segoe UI", 14, FontStyle.Regular, GraphicsUnit.Pixel);
-        borderless.SetBounds(358, 225, 160, 23);
+        borderless.SetBounds(358, 223, 158, 25);
         borderless.CheckedChanged += delegate { RefreshButtons(); };
         Controls.Add(borderless); borderless.BringToFront();'),
   @('    readonly Button apply, restore;', '    readonly Button apply, restore;
@@ -44,8 +45,8 @@ $edits = @(
   @('            Game.Change(current, selection);', '            Game.Change(current, selection, borderless.Checked);'),
   @('            list.SelectedIndex = current >= 0 ? current : Game.Preferred();', '            list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             borderless.Checked = Game.Borderless;'),
-  @('Text = "Advanced Warfare Ultrawide";', 'Text = "United Offensive Ultrawide";'),
-  @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"UNITED OFFENSIVE   /   2004     \u2022     CAMPAIGN"'),
+  @('Text = "Advanced Warfare Ultrawide";', 'Text = "Call of Duty Ultrawide";'),
+  @('"ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN"', '"CALL OF DUTY   /   2003     \u2022     CAMPAIGN"'),
   @('            backupStatus.ForeColor = current >= 0 ? Lime : Color.White;
             backupStatus.Text = current >= 0
                 ? "Mod installed    /    hid.dll" : "Mod not installed    /    s1_sp64_ship.exe is never changed";
@@ -58,8 +59,8 @@ $edits = @(
     '                    ? Game.Outdated ? "The installed files are from another version, incomplete or damaged. Click Update mod."
                         : Game.SettingsChanged ? "The game is now set to another size or window mode. That is fine if you chose it. To go back, click Set size again."
                         : "Ready: " + Game.Size(current) + (Game.Borderless ? ", borderless window" : ", fullscreen") + ". Start the game normally. There is nothing to set in the game or in Steam."
-                    : "Installs the HUD and view fix (uo_cgamex86.dll, uo_uix86.dll), sets the resolution in uo\\uoconfig.cfg and turns off Windows display scaling for CoDUOSP.exe if it is in use. Old files and settings are saved.");'),
-  @('backupStatus.Text = "Mod file    /    hid.dll"', 'backupStatus.Text = "Game files    /    uo_cgamex86.dll, uo_uix86.dll"'),
+                    : "Installs the HUD and view fix (cgamex86.dll, uix86.dll), sets the resolution in Main\\config.cfg and turns off Windows display scaling for CoDSP.exe if it is in use. Old files and settings are saved.");'),
+  @('backupStatus.Text = "Mod file    /    hid.dll"', 'backupStatus.Text = "Game files    /    cgamex86.dll, uix86.dll"'),
   @('"Mod removed. The game is back to how it was. You can delete COD-Ultrawide-AW.log too."', '"Mod removed. The original files and your former video settings are back. Key binds and other settings were kept."'),
   @('"Mod installed. Start the campaign from Steam and keep the aspect ratio on Auto. To undo, close the game and click Remove mod."', '"Mod installed: " + Game.Size(selection) + (borderless.Checked ? ", borderless window" : ", fullscreen") + ". Start the game normally from Steam." + (Game.ConfigExists ? "" : " The first start restarts the picture once.")')
 )
@@ -71,6 +72,6 @@ foreach ($e in $edits) {
 $generated = Join-Path $out 'Menu.generated.cs'
 [IO.File]::WriteAllText($generated, $menu, (New-Object Text.UTF8Encoding $true))
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /define:AW `
-  "/resource:$PSScriptRoot\mod\uo_cgamex86.patch,uo_cgamex86.patch" "/resource:$PSScriptRoot\mod\uo_uix86.patch,uo_uix86.patch" "/out:$out\UO-Ultrawide-patcher.exe" $generated "$PSScriptRoot\UO-test.cs" "$PSScriptRoot\Settings.cs" "$PSScriptRoot\Sizes.cs"
+  "/resource:$PSScriptRoot\mod\cgamex86.patch,cgamex86.patch" "/resource:$PSScriptRoot\mod\uix86.patch,uix86.patch" "/out:$out\COD1-Ultrawide-patcher.exe" $generated "$PSScriptRoot\COD1-Ultrawide.cs" "$PSScriptRoot\Settings.cs" "$PSScriptRoot\Sizes.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
-Get-FileHash "$out\UO-Ultrawide-patcher.exe" | Select-Object Hash
+Get-FileHash "$out\COD1-Ultrawide-patcher.exe" | Select-Object Hash

@@ -52,7 +52,7 @@ After a game update, run all of this again. The mod does nothing in an EXE it do
 The profiler's report lists the names the game imports that Windows would load from the game folder. This game does not import `dsound.dll`, so the usual second choice is not available. DirectX, `dxgi.dll` and XInput names are left out, because other mods use them. Then change:
 
 - `mod/hid.rs`: `COUNT`, the DLL name in `resolve()` and the function list in `forward!`. List every function that Windows exports from it.
-- `mod/build.ps1`: the crate name. If the game imports by number, also set the numbers, as in `experiments/IW-DLL-test/mod/build.ps1`.
+- `mod/build.ps1`: the crate name. If the game imports by number, also set the numbers, as in `games/IW/mod/build.ps1`.
 - `MWR-DLL-test.cs` (`ModName`), the texts in `build.ps1`, the `hid.dll` check in `profile.py`, and the tests.
 
 ## Reading the log
@@ -83,7 +83,7 @@ Also read the exit code in Steam's `logs/gameprocess_log.txt`.
 | Game | Result |
 |---|---|
 | Modern Warfare Remastered | Reproduces every constant in `mod/profile.rs` |
-| Infinite Warfare | Reproduces every constant in `experiments/IW-DLL-test/mod/dsound.rs` |
+| Infinite Warfare | Reproduces every constant in `games/IW/mod/dsound.rs` |
 | Black Ops III | Reproduces every constant in `experiments/BO3-DLL-test/mod/hid.rs` |
 | Advanced Warfare | Same time stamp, image size and areas as `games/AW/ratio/hid.rs`. The sample list differs, because that source has 5 samples picked by hand and the profiler picks 12. All 5 match the EXE. |
 | Ghosts | Same layout as this game: readable data, encrypted code. Finds the single 16:9 value at `0x6C43C0` in the original EXE. It has no 64:27, so this DLL would not fit it. |

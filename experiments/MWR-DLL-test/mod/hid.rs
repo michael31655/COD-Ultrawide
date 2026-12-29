@@ -86,7 +86,7 @@ unsafe extern "C" {
 
 // ---- Pass hid.dll through to Windows -------------------------------------------------
 // If the game does not import hid.dll, this part changes: COUNT, the DLL name in resolve() and the
-// list in forward!. For imports by number, experiments/IW-DLL-test/mod has a version that sets them.
+// list in forward!. For imports by number, games/IW/mod has a version that sets them.
 
 const COUNT: usize = 47;
 static REAL: [AtomicUsize; COUNT] = [const { AtomicUsize::new(0) }; COUNT];

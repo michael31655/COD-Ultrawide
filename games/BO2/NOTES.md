@@ -81,6 +81,6 @@ Multiplayer and Zombies are separate Steam apps, 202990 and 212910, that install
 ## Files
 
 - `mod/`: DLL source and build script. Uses MSYS2 `mingw64` GCC with `-m32`. Repeat builds are identical.
-- `BO2-DLL-test.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`. The shared file is unchanged.
+- `BO2-Ultrawide.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`. The shared file is unchanged.
 - `test/run.ps1 -Stock <original EXE>`: runs the DLL in a stand-in program with the game's memory layout. None of the game's or Steam's code runs. `-Timeout` adds the two-minute case.
 - `test/installer.ps1 -Stock <original EXE>`: tests the installer on copies. No window is shown.

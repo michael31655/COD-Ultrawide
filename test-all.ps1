@@ -6,7 +6,7 @@ param(
     [switch]$AllowMissing
 )
 $ErrorActionPreference = 'Stop'
-# BO2 is not listed: its download is built and tested in experiments/BO2-DLL-test.
+# BO2 is not listed: its download is built and tested in games/BO2.
 $games = @('MW2','MW3','BO1','Ghosts','COD4','WaW','AW')
 $paths = @{}
 foreach ($game in $games) {

@@ -5,7 +5,7 @@
 //!
 //! After the game has unpacked its data, this looks for the stored 16:9 ratio, logs what it
 //! finds and changes that one value. With "check only" selected it changes nothing. Based on
-//! games/AW/ratio and experiments/IW-DLL-test.
+//! games/AW/ratio and games/IW.
 #![no_std]
 #![allow(non_snake_case, static_mut_refs, dead_code)]
 

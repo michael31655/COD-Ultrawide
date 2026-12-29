@@ -136,7 +136,7 @@ Read for research. No code was copied and nothing was downloaded.
 
 ## Files
 
-- `COD2-test.cs`, `Settings.cs`, `Sizes.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`, and `shared/Backup.cs` as it is.
+- `COD2-Ultrawide.cs`, `Settings.cs`, `Sizes.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`, and `shared/Backup.cs` as it is.
 - `mod/movie.s`, `mod/movie.py`: the movie part.
 - `test/installer.ps1 -Stock <original DLL> -Work <empty folder> [-Build1 <installer>] [-Build2 <installer>] [-Build3 <installer>]`: leaves `patched-0.bin` to `patched-8.bin` for the next two.
 - `test/reload.cs`: compile with `csc /platform:x86`. Run with the original DLL and a patched copy.

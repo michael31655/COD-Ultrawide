@@ -1,4 +1,4 @@
-# Turns movie.s into the bytes in COD2-test.cs. Needs MSYS2 GCC's as, ld and objcopy on the path.
+# Turns movie.s into the bytes in COD2-Ultrawide.cs. Needs MSYS2 GCC's as, ld and objcopy on the path.
 import os, subprocess, tempfile
 here = os.path.dirname(os.path.abspath(__file__))
 def build():

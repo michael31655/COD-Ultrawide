@@ -111,11 +111,12 @@ Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the 
 
 ## Project layout
 
-- `games/<ID>/` holds the profile, standalone `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. [compare_view.py](shared/compare_view.py) compares screenshots, see the [Black Ops III page](docs/BO3.md#comparing-screenshots). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
+- `games/<ID>/` holds the source of every released patcher, the released `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. `build.ps1` in the project root builds seven of them. **COD1, UO, COD2, BO2, BO3 and IW have their own build script, tests and `NOTES.md` in their folder.** [compare_view.py](shared/compare_view.py) compares screenshots, see the [Black Ops III page](docs/BO3.md#comparing-screenshots). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
 - [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all thirteen released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
 - [SingleOffset.cs](shared/SingleOffset.cs) handles MW2 and Ghosts, and the retired BO2 EXE patcher. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [RatioFile.cs](shared/RatioFile.cs) adds and removes the `faultrep.dll` used by the Steam version of WaW and the `hid.dll` used by AW. [BO1](games/BO1/BO1-Ultrawide.cs) does the same for its `XINPUT1_3.dll` and also undoes older EXE patches. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
 - [Backup.cs](shared/Backup.cs) handles recovery. Change only the sibling campaign file. Leave multiplayer, separate Zombies executables and settings alone.
-- `experiments/` holds the source of builds that `build.ps1` does not make, each with its own build script, tests and notes. **The released patchers of COD1, UO, COD2, BO2, BO3 and IW come from here.** Once a build is confirmed in game, its exact file is copied to `games/<ID>/` under the normal download name, and `release.ps1` publishes that copy. The window of BO2 still says "test", because that file was not rebuilt. Its next build should drop that.
+- `experiments/` holds only what is not released: dropped builds, the two remasters, test tools and the retired Black Ops II EXE patcher. When an experiment becomes a release, move its source to `games/<ID>/`.
+- A build goes to a `bin` folder first. Once it is confirmed in game, its exact file is copied to `games/<ID>/` under the normal download name, and `release.ps1` publishes that copy. The window of BO2 still says "test", because that file was not rebuilt. Its next build should drop that.
 - `docs/` holds one page per game or group of games and the to-do list.
 - `tests/` contains shared suites and paths. `bin/<ID>/` contains local builds and previews. Keep older builds, retired prototypes, game files, backups and private paths out of Git.
 
@@ -167,7 +168,7 @@ $originals = @{
 
 `-Preview` saves menu images in `bin/<ID>/` without launching a game. Add `-AllowMissing` for partial checks. This skips missing originals and uses simulated files for any missing COD4 or World at War menu tests.
 
-The last full run passed 364 checks with six Steam originals and made-up files. It is older than the mod files for World at War, Black Ops and Advanced Warfare, so record the new number after the next full Windows run. `iw3sp.exe` was not available then, so Call of Duty 4 was tested with made-up files only. Black Ops alone has 51 checks and Advanced Warfare 24. The builds in `experiments/` have their own tests, described in their notes. File tests cannot show whether a game starts or looks right.
+The last full run passed 364 checks with six Steam originals and made-up files. It is older than the mod files for World at War, Black Ops and Advanced Warfare, so record the new number after the next full Windows run. `iw3sp.exe` was not available then, so Call of Duty 4 was tested with made-up files only. Black Ops alone has 51 checks and Advanced Warfare 24. The six patchers with their own build script also have their own tests, described in their `NOTES.md`. File tests cannot show whether a game starts or looks right.
 
 The [backup suite](tests/test-backup.ps1) checks controls, presets, apply, reopen, switch, restore and reapply. It covers legacy backups, conflicting or corrupt files, missing backups, blocked paths and locked targets. A rejected operation must leave existing files intact and clear temporary files. Preserve the backup timestamp. Never create a new backup from patched bytes.
 
@@ -218,7 +219,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 Add a line for each local change that is not on GitHub.
 
-- **The recorders of Black Ops III:** `clips.h`, `deep.h`, `test/clips.c`, `test/clips.sh`, `test/read_clip.py`, `test/read_deep.py`, `test/replay.c`, `test/replay.py` and `test/story.py` in `experiments/BO3-D3D11-test`, with every private test build. They are never published. `layer.c` names two of them, only for the private build.
+- **The recorders of Black Ops III:** `clips.h`, `deep.h`, `test/clips.c`, `test/clips.sh`, `test/read_clip.py`, `test/read_deep.py`, `test/replay.c`, `test/replay.py` and `test/story.py` in `games/BO3`, with every private test build. They are never published. `layer.c` names two of them, only for the private build.
 - **F12 in Call of Duty 4 and World at War:** `experiments/f12-screenshot-fix`, not seen in the game. See the [to-do list](docs/TODO.md#version-10).
 
 **Never push:** `bin` and `archive` folders, which hold builds, logs, recordings and a save; `experiments/BO3-mod-test/build.ps1`, which contains a few lines of the game's own script; `experiments/BO1-HUD-test`, the retired test that closes the game; `experiments/WWII-DLL-test`, for a game that needs no work; and `experiments-next`, a leftover copy.

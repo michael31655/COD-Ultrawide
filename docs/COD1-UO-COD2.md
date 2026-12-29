@@ -6,9 +6,9 @@ This page holds the state and history of all three. How each patcher works, its 
 
 | Game | Single-player EXE | Steam app / build | Files edited | Newest file, SHA-256 | Full notes |
 | --- | --- | --- | --- | --- | --- |
-| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll`, settings | Build 8, `24C1F93B...` | [COD1-test](../experiments/COD1-test/README.md) |
-| United Offensive | `CoDUOSP.exe`, in the same folder | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll`, settings | Build 8, `716735AA...` | [UO-test](../experiments/UO-test/README.md) |
-| Call of Duty 2 | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll`, settings | Build 5, `6972EAB5...` | [COD2-test](../experiments/COD2-test/README.md) |
+| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll`, settings | Build 8, `24C1F93B...` | [games/COD1](../games/COD1/NOTES.md) |
+| United Offensive | `CoDUOSP.exe`, in the same folder | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll`, settings | Build 8, `716735AA...` | [games/UO](../games/UO/NOTES.md) |
+| Call of Duty 2 | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll`, settings | Build 5, `6972EAB5...` | [games/COD2](../games/COD2/NOTES.md) |
 
 ## How they work
 

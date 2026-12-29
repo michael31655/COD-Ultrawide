@@ -49,4 +49,4 @@ Desktop.ini
 
 __pycache__/
 *.pyc
-/games/MW2/archive/
+archive/

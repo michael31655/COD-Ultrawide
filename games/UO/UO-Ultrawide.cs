@@ -3,7 +3,7 @@
 // uo_cgamex86.dll (HUD and field of view) and uo_uix86.dll (menus, video mode, log). Both are first copied
 // to .bak. Settings.cs sets the resolution in uo\uoconfig.cfg and turns off Windows scaling for CoDUOSP.exe.
 // CoDUOSP.exe, multiplayer and the files of the original game are never opened for writing.
-// Compile with build.ps1 in this folder. Based on experiments/COD1-test.
+// Compile with build.ps1 in this folder. Based on games/COD1.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
