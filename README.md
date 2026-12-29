@@ -136,3 +136,7 @@ Close the game, open the patcher again and use the buttons listed above. Keep th
 ## For developers
 
 How each fix works is in the [game notes](docs). To build and test, see the [maintainer guide](HANDOFF.md).
+
+## License
+
+This project's code is under the [GNU General Public License v3.0](LICENSE). The games and their files belong to Activision and are not part of it.
