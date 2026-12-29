@@ -32,6 +32,7 @@ static class Reload
         return seen;
     }
     static string Text(List<uint> list) { return string.Join(" ", list.ConvertAll(x => "0x" + x.ToString("X8")).ToArray()); }
+    static bool Ours(int i) { return (i >= 0x2F682 && i < 0x2F686) || (i >= 0x10B500 && i < 0x10B59A) || (i >= 0x1366C && i < 0x13670) || (i >= 0x10B600 && i < 0x10B66F); }
     static byte[] Image(IntPtr m) { byte[] b = new byte[Sections]; Marshal.Copy(m, b, 0, b.Length); return b; }
 
     static int Main(string[] a)
@@ -61,8 +62,8 @@ static class Reload
         Check("stack-check cookie at 0x" + cookie.ToString("X") + ", stock value 0xBB40E64E in the file", BitConverter.ToUInt32(file, cookie) == 0xBB40E64E);
         int other = 0;
         for (int i = 0; i < was.Length; i++)
-            if (was[i] != now[i] && !(i >= Aspect && i < Aspect + 4) && !(i >= Detail && i < Detail + 8) && !(i >= Header && i < Header + 4) && !(i >= cookie && i < cookie + 4)) other++;
-        Check("same image as Windows' own relocation (" + places + " places), apart from the two numbers and that cookie. Other differences: " + other, other == 0);
+            if (was[i] != now[i] && !(i >= Aspect && i < Aspect + 4) && !(i >= Detail && i < Detail + 8) && !(i >= Header && i < Header + 4) && !(i >= cookie && i < cookie + 4) && !Ours(i)) other++;
+        Check("same image as Windows' own relocation (" + places + " places), apart from the two numbers, the movie and FOV parts and that cookie. Other differences: " + other, other == 0);
 
         FreeLibrary(p); FreeLibrary(s);
         VirtualAlloc((IntPtr)0x40000000, (UIntPtr)0x10000, 0x2000, 1);

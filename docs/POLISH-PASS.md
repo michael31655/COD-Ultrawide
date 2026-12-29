@@ -13,7 +13,7 @@
 
 ## Where every game stands
 
-Last checked on December 26, 2026, against what the player reported and what is written on each game's page.
+Black Ops II, Ghosts and Advanced Warfare last checked on December 28, 2026, the others on December 26, 2026, against what the player reported and what is written on each game's page.
 
 :white_check_mark: **Met** in everything the player has seen so far. :x: **Not met**, a problem is known. :white_large_square: **Not checked**, or only partly.
 
@@ -27,9 +27,9 @@ Last checked on December 26, 2026, against what the player reported and what is 
 | [Modern Warfare 2 (2009)](MW2.md) | :white_check_mark: | :white_large_square: | :x: | :white_large_square: | :ballot_box_with_check: |
 | [Black Ops (2010)](BO1.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :x: | :ballot_box_with_check: |
 | [Modern Warfare 3 (2011)](MW3.md) | :white_check_mark: | :white_check_mark: | :x: | :white_large_square: | :ballot_box_with_check: |
-| [Black Ops II (2012)](BO2.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_check_mark: | :white_large_square: |
-| [Ghosts (2013)](Ghosts.md) | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: | :white_large_square: |
-| [Advanced Warfare (2014)](AW.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
+| [Black Ops II (2012)](BO2.md) | :white_check_mark: | :x: | :x: | :x: | :ballot_box_with_check: |
+| [Ghosts (2013)](Ghosts.md) | :white_check_mark: | :x: | :white_check_mark: | :x: | :ballot_box_with_check: |
+| [Advanced Warfare (2014)](AW.md) | :white_check_mark: | :x: | :x: | :x: | :white_large_square: |
 | [Black Ops III (2015)](BO3.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_check_mark: | :white_large_square: |
 | [Infinite Warfare (2016)](IW.md) | :white_check_mark: | :white_check_mark: | :white_large_square: | :white_large_square: | :white_large_square: |
 
@@ -43,11 +43,11 @@ Most marks come from short tests at 5120 x 1440. A mark can change when more of 
 | Call of Duty 2 | Works, compass round, subtitles centered. Intro movies confirmed with build 5: right shape, black sides. | Let the intro movies run to their end, and see the later movies. Scopes, main menu and pause menu. |
 | Call of Duty 4, World at War | Picture confirmed. The player does not recall any HUD problems. | HUD and menus. The movie fix is confirmed since December 26, 2026, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
 | Modern Warfare 2 | Full campaign finished with no issues reported. The HUD, cutscenes and menus were not reported on separately. | HUD and menus. The movie fix is confirmed since December 26, 2026, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
-| Black Ops | Full campaign finished, whole HUD good. Some cutscenes look right, a couple have very bright white sides. | The player said on December 26, 2026 that the cutscenes seem fixed. The "Press Any Key" screen was very stretched, a fix waits for a look, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
+| Black Ops | Full campaign finished, whole HUD good. Some cutscenes look right, a couple have very bright white sides. | The player said on December 26, 2026 that the cutscenes seem fixed. The "Press Any Key" screen was very stretched, the fix in patcher 2.3 is confirmed by the player on December 29, 2026, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
 | Modern Warfare 3 | Full campaign finished, HUD confirmed | Menus. The movie fix is confirmed since December 26, 2026, see [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon). |
-| Black Ops II | HUD and menus look good. Cutscenes between missions are right. | Cutscenes during a mission, and the mission title with the current build |
-| Ghosts | Picture confirmed. The player does not recall any HUD problems. | HUD, cutscenes and menus |
-| Advanced Warfare | Picture and HUD look right in gameplay | Cutscenes. Whether the menus are readable in borderless mode. |
+| Black Ops II | Full campaign finished on December 27, 2026. Cutscenes between missions are right. | The [known issues](BO2.md#known-issues): start screen, 16:9 HUD box in modern missions, white sides, credits |
+| Ghosts | Full campaign finished on December 27, 2026. Intro and loading movies are right. | The [known issues](Ghosts.md#known-issues): menu background, helmet, vignette, ReShade. Patcher 1.3 should fix them, not seen in the game. The water box is fixed, confirmed by the player on December 29, 2026 |
+| Advanced Warfare | The world looks right. The campaign is being played. | The [known issues](AW.md#known-issues): menus, upgrade screen, HUD. Patcher 1.3 should fix them, not seen in the game. Cutscenes are centered again, confirmed by the player on December 29, 2026 |
 | Black Ops III | Picture, HUD, main menu, pause menu and the 16:9 scene before the first mission confirmed | The scrolling text at the start of the first mission, videos and all later missions |
 | Infinite Warfare | Crosshair and objective marker fixed. Without the mod the menus were right. | Menus with the mod, hints, subtitles, the mission map and cutscenes |
 

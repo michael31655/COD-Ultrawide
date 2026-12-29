@@ -66,13 +66,16 @@ static void open_log(HINSTANCE own)
     logfile = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
+#include "screen.h"
+
 #define D(a) ((volatile DWORD *)(a))
 #define V(a) ((volatile float *)(a))
 #define ROOT     0x03077B18
 #define SIZE     0x148
 #define ELEMENTS 2048
 #define LOADING_HASH 0x752B8F54
-enum { WINDOW = 4, LEFT, TOP, RIGHT, BOTTOM, VECTORS, PARENT = 50, NEXT = 52, CHILD = 53, PIXELS = 68 };
+enum { WINDOW = 4, LEFT, TOP, RIGHT, BOTTOM, VECTORS, PARENT = 50, NEXT = 52, CHILD = 53, DRAW = 56, PIXELS = 68, RED = 18 };
+#define DRAW_IMAGE 0x00847AC0
 
 static float aspect, unit;
 static float movie_top, movie_low;
@@ -109,6 +112,17 @@ static void follow_up(void)
     for (i = 0; i < 8; i++)
         if (follow[i].left && (LONG)(GetTickCount() - follow[i].next) >= 0)
         { follow[i].left--; follow[i].next += 2500; dump("later", follow[i].at); }
+}
+
+static void set_sides(DWORD at, float left, float right)
+{
+    volatile float *e = V(at), *p = e + PIXELS;
+    if (p[2] > p[0]) { p[0] += (left - e[LEFT]) * unit; p[2] += (right - e[RIGHT]) * unit; }
+    e[LEFT] = left; e[RIGHT] = right;
+}
+static BOOL sits(volatile float *e, float left, float top, float right, float bottom)
+{
+    return same_place(e[LEFT], left) && same_place(e[TOP], top) && same_place(e[RIGHT], right) && same_place(e[BOTTOM], bottom);
 }
 
 static void fix_movie(DWORD at)
@@ -183,11 +197,18 @@ static void fix_hud(DWORD at, int size)
     V(at)[0] = (float)(LONG)(640 - w) / 2; V(at)[1] = 0;
     if (size > 0) D(at)[size] = w | 480 << 16; else { D(at)[-size] = w; D(at)[-size + 1] = 480; }
 }
+static BOOL hud_showing(DWORD at, int size)
+{
+    DWORD w = (DWORD)(LONG)(640.0f * 16 / 9 / aspect + 0.5f);
+    if (V(at)[1] != 0 || V(at)[0] != (float)(LONG)(640 - w) / 2) return FALSE;
+    return size > 0 ? D(at)[size] == (w | 480 << 16) : D(at)[-size] == w && D(at)[-size + 1] == 480;
+}
 static void find_huds(void)
 {
     DWORD p, last = (DATA + DATA_SIZE) & ~3u, from;
     float high = (480.0f - (float)(LONG)(tall - 1)) / 2 + 0.01f, low = high - 1.02f;
-    int size;
+    static int oldest;
+    int size, i;
     for (p = DATA; p + 8 < last; p += 4)
     {
         float y;
@@ -195,10 +216,12 @@ static void find_huds(void)
         y = V(p)[1];
         if (!(y < high && y > low) || !(size = hud_size(p, last))) continue;
         from = p;
+        for (i = 0; i < hud_count && huds[i].at != p; i++) { }
         if (dumps++ < 100) { say("  Mission movie found."); numbers("before", from, 41); }
         fix_hud(p, size);
         if (dumps < 100) numbers("after", from, 41);
-        if (hud_count < 8) { huds[hud_count].at = p; huds[hud_count++].size = size; }
+        if (i == hud_count) i = hud_count < 8 ? hud_count++ : (oldest++ & 7);
+        huds[i].at = p; huds[i].size = size;
         movie_seen = TRUE;
     }
 }
@@ -209,6 +232,65 @@ static void find_loading(void)
     for (p = DATA; p < DATA + DATA_SIZE - 32 && !loading; p += 4)
         if (D(p)[2] == LOADING_HASH && D(p)[1] > 0x9EF000 && D(p)[1] < DATA && D(p)[4] < 16) loading = p;
     if (loading) numbers("r_loadingScreen", loading, 12);
+}
+
+static BOOL named(DWORD material, const char *name)
+{
+    char text[24]; int i;
+    if (material < DATA || material >= DATA + DATA_SIZE - 4 || material & 3 || !read(D(material)[0], text, sizeof text)) return FALSE;
+    for (i = 0; i < 24 && text[i] == name[i]; i++) if (!name[i]) return TRUE;
+    return FALSE;
+}
+static void fix_visor(DWORD at)
+{
+    static int logged;
+    volatile float *e = V(at);
+    const float half = 360 * aspect;
+    BOOL top = e[LEFT] == -660 && e[RIGHT] == 660 && (sits(e, -660, -20, 660, 159) || sits(e, -660, -159, 660, 20));
+    BOOL full = e[LEFT] == -640 && e[RIGHT] == 640 && (sits(e, -640, 0, 640, 0) || sits(e, -640, -360, 640, 360));
+    int i;
+    if (full && !named(D(at)[0], "visor_hexagon") && !named(D(at)[0], "hud_sam_glow")) full = FALSE;
+    if (!top && !full) return;
+    for (i = 58; i <= 59; i++)
+    {
+        DWORD state = D(at)[i];
+        if (state >= DATA && state < DATA + DATA_SIZE - SIZE && !(state & 3) && V(state)[LEFT] == e[LEFT] && V(state)[RIGHT] == e[RIGHT])
+        { V(state)[LEFT] = top ? -half - 20 : -half; V(state)[RIGHT] = top ? half + 20 : half; }
+    }
+    set_sides(at, top ? -half - 20 : -half, top ? half + 20 : half);
+    if (logged++ < 6) { dump(top ? "visor after" : "overlay after", at); remember(at); }
+}
+
+static BOOL fix_credits(DWORD at)
+{
+    static DWORD logged;
+    volatile float *e = V(at);
+    const float side = (720 * aspect - 1280) / 2;
+    DWORD parent = D(at)[PARENT], first;
+    if (D(at)[NEXT] || !D(at)[NEXT - 1] || D(at)[CHILD] || !D(at)[DRAW] || D(at)[DRAW] == DRAW_IMAGE || !element(parent)) return FALSE;
+    if (!sits(V(parent), 0, 0, 0, 0) || !element(first = D(parent)[CHILD])) return FALSE;
+    if (D(first)[DRAW] != DRAW_IMAGE || !sits(V(first), 0, 0, 0, 0) || D(first)[RED] || D(first)[RED + 1] || D(first)[RED + 2]) return FALSE;
+    if (sits(e, side, 0, -side, 0)) return TRUE;
+    if (!sits(e, 0, 0, 0, 0)) return FALSE;
+    if (logged != at) { logged = at; say("  Credits found."); dump("before", at); remember(at); }
+    set_sides(at, side, -side);
+    return TRUE;
+}
+
+static void fix_skip(DWORD at)
+{
+    static int logged;
+    volatile float *e = V(at);
+    int i;
+    if (!(e[LEFT] < -1280.5f) || !same_place(e[RIGHT], -e[LEFT] / 2 - 15) || !element(D(at)[PARENT])) return;
+    for (i = 58; i <= 59; i++)
+    {
+        DWORD state = D(at)[i];
+        if (state >= DATA && state < DATA + DATA_SIZE - SIZE && !(state & 3) && V(state)[LEFT] == e[LEFT] && V(state)[RIGHT] == e[RIGHT])
+        { V(state)[LEFT] = -1280; V(state)[RIGHT] = 625; }
+    }
+    set_sides(at, -1280, 625);
+    if (logged++ < 2) { dump("skip line after", at); remember(at); }
 }
 
 static void explain_movie(void)
@@ -228,8 +310,12 @@ static void look(void)
     static int tried, title_dumps;
     static DWORD title_since;
     static BOOL explained;
+    static DWORD searched;
+    static LONG shown;
     DWORD at, now = GetTickCount(), child, container = 0, title = 0;
     BOOL on = loading && *(volatile BYTE *)(loading + 0x18);
+    const float side = (720 * aspect - 1280) / 2;
+    BOOL movie = FALSE, start = FALSE, credits = FALSE;
     int i;
     for (at = ROOT; at < ROOT + ELEMENTS * SIZE; at += SIZE)
     {
@@ -237,6 +323,14 @@ static void look(void)
         if (movie_top < -2 && e[TOP] > movie_top - 0.05f && e[TOP] < movie_low + 0.05f && same_place(e[BOTTOM], -e[TOP]) && e[LEFT] == 0 && e[RIGHT] == 0
             && element(D(at)[PARENT])) fix_movie(at);
         if (aspect > 2.01f && e[LEFT] == 25 && (same_place(e[RIGHT], 25 + 1024) || same_place(e[RIGHT], 25 + 480 * aspect))) { title = at; fix_title(at); }
+        if (side > 2)
+        {
+            if (e[LEFT] == -1440 && sits(e, -1440, -360, 1440, 360) && element(D(at)[PARENT]) && element(D(D(at)[PARENT])[PARENT])) start = TRUE;
+            if (e[LEFT] <= -640) { fix_visor(at); if (on) fix_skip(at); }
+            if (on && sits(e, side, 0, -side, 0) && element(D(at)[PARENT]) && D(at)[DRAW] == DRAW_IMAGE
+                && D(at)[RED] && D(at)[RED + 1] && D(at)[RED + 2] && D(at)[RED + 3]) movie = TRUE;
+            if (on && !movie && !D(at)[NEXT] && D(at)[NEXT - 1] && fix_credits(at)) credits = TRUE;
+        }
         if (D(at)[WINDOW] == 4 && element(child = D(at)[NEXT]) && V(child)[TOP] == -250) container = child;
     }
     if (title || !container || !element(child = D(container)[CHILD])) title_since = 0;
@@ -248,10 +342,22 @@ static void look(void)
         for (i = 0; i < 5 && element(child); i++, child = D(child)[NEXT]) dump("title", child);
     }
     follow_up();
+    for (i = 0; on && !movie && i < hud_count; i++)
+        if (hud_showing(huds[i].at, huds[i].size)) movie = TRUE;
+    sides = movie || start;
+    if (sides != shown)
+    {
+        shown = sides;
+        begin(); add(shown ? "Black sides on (%s)." : "Black sides off, painted on %ld frames.", shown ? (LONG)(start ? "start screen" : "movie") : painted);
+        if (paint_error) add(" Error 0x%08lX.", paint_error);
+        end();
+        painted = paint_error = 0;
+    }
     if (!on && loading_since) { begin(); add("Closed again. The movie was put in place %d times.", movie_writes); end(); }
     if (!on) { loading_since = 0; movie_writes = 0; tried = 0; hud_count = 0; movie_seen = explained = FALSE; return; }
     if (!loading_since) { loading_since = now ? now : 1; say("Loading screen or movie opened."); }
     if (movie_top >= -2) return;
+    if (tried == 7 && (credits || !movie) && now - searched > (credits ? 250u : 1000u)) { searched = now; find_huds(); }
     if (tried < 7 && now - loading_since >= (DWORD)tries[tried] && (hud_count || !movie_seen)) { tried++; find_huds(); }
     for (i = 0; i < hud_count; i++)
         if (hud_size(huds[i].at, DATA + DATA_SIZE) == huds[i].size) fix_hud(huds[i].at, huds[i].size);
@@ -293,6 +399,7 @@ static void watch(DWORD wanted)
         EnumWindows(each_window, (LPARAM)&now);
         if (!same(&now, &pending)) { pending = now; continue; }
         if (now.w < 640 || now.h < 400) continue;
+        watch_screen();
         if (!loading && searches < 30) { searches++; find_loading(); }
         width = (float)now.w; height = (float)now.h; unit = height / 720.0f;
         if (same(&now, &logged) || changes >= 12) continue;
@@ -338,7 +445,7 @@ static DWORD WINAPI work(void *own)
     DWORD wanted = *(volatile DWORD *)&CodUltrawide.ratio;
     BOOL ready;
     (void)own;
-    begin(); add("Black Ops II ultrawide, DLL test build 4. Selected ratio"); add_value(wanted); end();
+    begin(); add("Black Ops II ultrawide, build 6. Selected ratio"); add_value(wanted); end();
     timeBeginPeriod(1);
     while (!(ready = unpacked()) && GetTickCount() - started <= 120000) Sleep(1);
     if (!ready) { timeEndPeriod(1); say("The game did not finish starting within two minutes. Nothing was changed."); return 0; }

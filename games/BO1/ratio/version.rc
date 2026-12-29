@@ -1,7 +1,14 @@
+#ifdef WITH_FOV
+#define VERSION 1,4,0,0
+#define VERSION_TEXT "1.4.0.0"
+#else
+#define VERSION 1,3,0,0
+#define VERSION_TEXT "1.3.0.0"
+#endif
 #include <winver.h>
 1 VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION VERSION
+PRODUCTVERSION VERSION
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_DLL
 {
@@ -11,10 +18,10 @@ FILETYPE VFT_DLL
     {
       VALUE "CompanyName", "COD Ultrawide (unofficial mod)"
       VALUE "FileDescription", "Black Ops (2010) campaign ultrawide mod"
-      VALUE "FileVersion", "1.1.0.0"
+      VALUE "FileVersion", VERSION_TEXT
       VALUE "OriginalFilename", "XINPUT1_3.dll"
       VALUE "ProductName", "COD Ultrawide"
-      VALUE "ProductVersion", "1.1.0.0"
+      VALUE "ProductVersion", VERSION_TEXT
     }
   }
   BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }

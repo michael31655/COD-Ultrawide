@@ -53,7 +53,7 @@ function Confirm-Refusal([scriptblock]$action, $reason) {
 }
 function Get-Detected { $detect.Invoke($null,$null) }
 function Set-WawPreset([int]$from,[int]$to) { $change.Invoke($null,[object[]]@($from,$to)) }
-function Get-Digest([byte[]]$data) { [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($data)) }
+function Get-Digest([byte[]]$data) { [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($data)).Replace('-', '') }
 try {
     Copy-Item -LiteralPath $name -Destination $tool
     $asm = [Reflection.Assembly]::LoadFrom($tool)
@@ -151,7 +151,7 @@ try {
         $opts = @('-Game',$id,'-OriginalFile',$target)
         if ($UseRelease) { $opts += '-UseRelease' }
         if ($Preview) { $opts += '-Preview' }
-        & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -File (Join-Path $PSScriptRoot 'test-backup.ps1') @opts
+        & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'test-backup.ps1') @opts
         if ($LASTEXITCODE) { throw "$id simulated menu checks failed." }
     }
 } finally {

@@ -1,13 +1,12 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
-[assembly: System.Reflection.AssemblyTitle("MW3 Ultrawide")]
-[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare 3")]
+[assembly: System.Reflection.AssemblyTitle("Modern Warfare 3 Ultrawide")]
+[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare 3 (2011)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign aspect ratio and HUD patcher for iw5sp.exe, Steam build 24615914.")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 internal static partial class Game
 {
@@ -49,7 +48,7 @@ internal static partial class Game
     {
         FileInfo info = new FileInfo(file);
         if (!info.Exists)
-            throw new IOException("Place the MW3 patcher in the same folder as iw5sp.exe, then reopen it.");
+            throw new IOException("Put the MW3 patcher in the same folder as iw5sp.exe and reopen it.");
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
         if (info.Length != Size)
@@ -68,6 +67,7 @@ internal static partial class Game
     const int StockDivisor = 0x3F7EC8 - 0x8DB13;
     const int ActiveDivisor = 0x64FE6C - 0x8DB13;
     internal static bool HudActive { get; private set; }
+    internal static int FovActive { get; private set; }
 
     static readonly string[] MovieEdits =
     {
@@ -87,7 +87,7 @@ internal static partial class Game
         "1A0C3B 0f57c0 0f57c9",
     };
 
-    static int Inspect(out bool hud, out bool movies)
+    static int Inspect(out bool hud, out bool movies, out int fov)
     {
         byte[] bytes = Read(Target);
         float value = BitConverter.ToSingle(bytes, OffsetExplicit);
@@ -95,13 +95,15 @@ internal static partial class Game
         int operand = BitConverter.ToInt32(bytes, HudOperand);
         hud = operand == ActiveDivisor;
         movies = HasMovies(bytes);
+        fov = ReadFov(bytes);
         if (BitConverter.ToSingle(bytes, OffsetAuto) != value ||
-            (index < 0 && (value != 16f / 9f || hud || movies)) ||
+            (index < 0 && (value != 16f / 9f || hud || movies || fov != 0)) ||
             (!hud && operand != StockDivisor))
             throw new IOException("Unknown version or incomplete MW3 patch. No changes made.");
         SetRatio(bytes, 16f / 9f);
         BitConverter.GetBytes(StockDivisor).CopyTo(bytes, HudOperand);
         SetMovies(bytes, false);
+        SetFov(bytes, 0);
         if (Hash(bytes) != Original)
             throw new IOException("Unknown version or modification. Only Steam build 24615914 is supported.");
         return index;
@@ -110,34 +112,45 @@ internal static partial class Game
     internal static int Detect()
     {
         bool hud, movies;
-        int index = Inspect(out hud, out movies);
+        int fov;
+        int index = Inspect(out hud, out movies, out fov);
         HudActive = hud;
         MoviesActive = movies;
+        FovActive = fov;
         return index;
     }
 
     internal static void Change(int expected, int selection)
     {
+        ChangeWithFov(expected, selection, selection < 0 ? 0 : FovActive);
+    }
+
+    internal static void ChangeWithFov(int expected, int selection, int fov)
+    {
         if (selection < -1 || selection >= Choices.Length)
             throw new ArgumentOutOfRangeException("selection");
-        if (Process.GetProcessesByName("iw5sp").Length > 0)
+        if (fov != 0 && (selection < 0 || fov < FovMinimum || fov > FovMaximum))
+            throw new ArgumentOutOfRangeException("fov");
+        if (Running.Named("iw5sp"))
             throw new IOException("Close MW3 before changing the game file.");
         bool wasHud = HudActive, hadMovies = MoviesActive;
+        int hadFov = FovActive;
         Func<bool> unchanged = delegate {
             bool actual, movies;
-            return Inspect(out actual, out movies) == expected && actual == wasHud && movies == hadMovies;
+            int number;
+            return Inspect(out actual, out movies, out number) == expected && actual == wasHud && movies == hadMovies && number == hadFov;
         };
         if (!unchanged()) throw new IOException("The game file changed. Reopen the patcher.");
         if (selection == -1 && expected == -1) return;
-        bool enableHud = selection >= 0 && (selection != expected || !hadMovies || !wasHud);
         ChangeFromBackup(expected, Original, delegate(byte[] output)
         {
             if (selection < 0) return;
             SetRatio(output, Choices[selection].Ratio);
             SetMovies(output, true);
-            if (enableHud) BitConverter.GetBytes(ActiveDivisor).CopyTo(output, HudOperand);
+            SetFov(output, fov);
+            BitConverter.GetBytes(ActiveDivisor).CopyTo(output, HudOperand);
         }, unchanged);
-        HudActive = enableHud;
-        MoviesActive = selection >= 0;
+        HudActive = MoviesActive = selection >= 0;
+        FovActive = fov;
     }
 }

@@ -7,7 +7,7 @@ $ini = "$Work\players\config.ini"; $rec = "$Work\COD-Ultrawide-BO3-FOV.txt"; $la
 function Ini($v) { [IO.File]::WriteAllBytes($ini, $latin.GetBytes("//Frame rate cap (0 for none)`r`nMaxFPS = `"100`" // 0 to 1000`r`n//FOV = `"70`"`r`nFOV = `"$v`" // 65 to 120`r`nMyFOV = `"66`"`r`nName = `"$([char]0xE9)$([char]0xFF)`"`n`r`nLast = `"1`"")) }
 function Is($v) { $a = [IO.File]::ReadAllBytes($ini); Ini $v; $same = (Compare-Object $a ([IO.File]::ReadAllBytes($ini)) -SyncWindow 0) -eq $null; [IO.File]::WriteAllBytes($ini, $a); $same }
 Ini 80
-Copy-Item "$PSScriptRoot\..\bin\BO3-Ultrawide-patcher.exe" $Work
+Copy-Item "$PSScriptRoot\..\..\..\bin\BO3\BO3-Ultrawide-patcher.exe" $Work
 $dll = (Get-FileHash "$PSScriptRoot\..\bin\d3d11.dll").Hash; $mod = "$Work\d3d11.dll"
 $flags = [Reflection.BindingFlags]'NonPublic,Static,Public'; $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
 $N = [Reflection.Assembly]::LoadFile("$Work\BO3-Ultrawide-patcher.exe").GetType('Game')
@@ -44,29 +44,28 @@ Ini 80
 Copy-Item "$env:WINDIR\System32\d3d11.dll" $mod; $f = Hash $mod
 Check 'Remove refuses it too' ("$(Call Change @([int]0,[int]-1))" -like 'ERR Another mod*' -and (Hash $mod) -eq $f)
 Check 'a foreign d3d11.dll is refused and kept' ("$(Call Detect)" -like 'ERR Another mod*' -and "$(Call Change @([int]-1,[int]0))" -like 'ERR Another mod*' -and (Hash $mod) -eq $f); Remove-Item $mod
-New-Item -ItemType Directory "$Work\run" | Out-Null; Copy-Item "$env:WINDIR\System32\PING.EXE" "$Work\run\BlackOps3.exe"
-$p = Start-Process "$Work\run\BlackOps3.exe" '-n 20 127.0.0.1' -WindowStyle Hidden -PassThru; Start-Sleep -Milliseconds 500
-Check 'refuses while the game runs' ("$(Call Change @([int]-1,[int]0))" -like 'ERR Close Black Ops III*' -and (Hash $mod) -eq 'none'); $p.Kill(); $p.WaitForExit()
+$named = $N.Assembly.GetType('Running').GetField('Named', $flags); $real = $named.GetValue($null); $named.SetValue($null, [Func[string, bool]] { param($name) $name -eq 'BlackOps3' })
+Check 'refuses while the game runs' ("$(Call Change @([int]-1,[int]0))" -like 'ERR Close Black Ops III*' -and (Hash $mod) -eq 'none'); $named.SetValue($null, $real)
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $W = $N.Assembly.GetType('MenuWindow')
 function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
 function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 function Screen($o, $label, $leftOn, $right, $rightOn, $msg) {
-  $a = Field $o apply; $r = Field $o restore; $s = Field $o state; $m = Field $o message; $b = Field $o backupStatus; $fits = $true
-  foreach ($l in $s, $b) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
-  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
-  Check "screen, $label [$($s.Text)] [$($b.Text)] [$($a.Text)]" ($fits -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
-$o = Window; Screen $o 'first opened' $false 'Install mod' $true 'Install adds d3d11.dll and sets*'
+  $a = Field $o apply; $r = Field $o restore; $m = Field $o message; $b = Field $o backupStatus; $fits = $true
+  foreach ($l in , $b) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
+  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - $m.Padding.Horizontal), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
+  Check "screen, $label [$($b.Text)] [$($a.Text)]" ($fits -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
+$o = Window; Screen $o 'first opened' $false 'Install mod' $true ''
 Click $o 0; Screen $o 'after Install mod' $true 'Installed' $false 'Mod installed. Field of View was 80 and is now 120.*'
-$o = Window; Screen $o 'reopened' $true 'Installed' $false 'Field of View is 120*'
+$o = Window; Screen $o 'reopened' $true 'Installed' $false ''
 Ini 85; $o = Window; Screen $o 'view changed' $true 'Set view to 120' $true 'Field of View is 85*'; Click $o 0; Screen $o 'after Set view' $true 'Installed' $false 'Mod installed. Field of View was 85*'
 Remove-Item $ini; $o = Window; Screen $o 'no settings file' $true 'Installed' $false 'Field of View is not set yet*'; [IO.File]::WriteAllText($ini, 'x'); $o = Window; Screen $o 'unknown settings' $true 'Installed' $false 'Set Field of View to 120*'; Ini 120
 [IO.File]::WriteAllBytes($mod, $b); $o = Window; Screen $o 'another build' $true 'Update mod' $true '*'
 Click $o 0; Screen $o 'after Update mod' $true 'Installed' $false 'Mod installed*'
 Click $o -1; Screen $o 'after Remove mod' $false 'Install mod' $true 'Mod removed. Field of View is back to 80.*'
 [IO.File]::WriteAllText($mod, 'someone else'); $o = Window; $m = Field $o message
-Check "screen, another mod [$($m.Text)]" ($m.Text -like 'Another mod is using d3d11.dll*dxgi.dll.' -and !(Field $o apply).Enabled -and !(Field $o restore).Enabled -and [Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -le $m.Height); Remove-Item $mod
+Check "screen, another mod [$($m.Text)]" ($m.Text -like 'Another mod is using d3d11.dll*dxgi.dll.' -and !(Field $o apply).Enabled -and !(Field $o restore).Enabled -and [Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - $m.Padding.Horizontal), 0), 'WordBreak').Height -le $m.Height); Remove-Item $mod
 foreach ($old in Get-ChildItem "$PSScriptRoot\..\archive\test*\d3d11.dll" -ErrorAction SilentlyContinue) { Copy-Item $old $mod; $o = Window; $before = (Field $o apply).Text; Click $o 0; Check "$($old.Directory.Name) is updated" ($before -eq 'Update mod' -and (Field $o apply).Text -eq 'Installed'); Remove-Item $mod }
 if ($env:SHOT) { $o = Window; Click $o 0; $o = Window; $o.ShowInTaskbar = $false; $o.StartPosition = 'Manual'; $o.Location = New-Object Drawing.Point -32000, -32000; $o.Show(); $x = New-Object Drawing.Bitmap $o.Width, $o.Height; $o.DrawToBitmap($x, (New-Object Drawing.Rectangle 0, 0, $o.Width, $o.Height)); $x.Save($env:SHOT); $o.Close(); Remove-Item $mod }
 Check 'EXE and saves unchanged, no temporary files' ($others -eq (Hash "$Work\BlackOps3.exe") + (Hash "$Work\players\save.cgp") -and !(Get-ChildItem $Work -Filter *.tmp))

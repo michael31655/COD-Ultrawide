@@ -4,14 +4,14 @@ Play classic Call of Duty campaigns on ultrawide monitors. The fixes are built f
 
 **64-bit Windows, campaign only.** No support for multiplayer or Zombies.
 
-**Current version: 0.5.1.** This is work in progress. The main fix was seen working in every game, but in many of them only in short tests.
+**Current version: 0.5.2.** This is work in progress. The main fix was seen working in every game, but in many of them only in short tests. Several new fixes have not been seen in a game yet, see [what was tested in 0.5.2](#what-was-tested-in-052).
 
 ## Choose your game
 
 Each download is one EXE. Nothing to unpack.
 
 > [!WARNING]
-> **Remove the mod before you play online.** This goes for multiplayer in Call of Duty 4, Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. The last two use one EXE for everything, so the mod would load online too and **could get you banned**.
+> **Remove the mod before you play online.** This goes for multiplayer in Call of Duty 4, Black Ops, Black Ops II, Ghosts, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. Black Ops III and Infinite Warfare use one EXE for everything, so the mod would load online too and **could get you banned**. The installers do not warn you about this.
 
 | Game | Download | Single-player EXE | Tested in the game | Full campaign Tested | Cutscenes |
 | --- | --- | --- | --- | :---: | --- |
@@ -23,9 +23,9 @@ Each download is one EXE. Nothing to unpack.
 | Modern Warfare 2 (2009) | [MW2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | `iw4sp.exe` | Full campaign, Steam build 25374375 | :ballot_box_with_check: | Right so far |
 | Black Ops (2010) | [BO1-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | `BlackOps.exe` | Full campaign, Steam build 87954 | :ballot_box_with_check: | Mostly right, a couple have bright white sides |
 | Modern Warfare 3 (2011) | [MW3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | `iw5sp.exe` | Full campaign, Steam build 24615914 | :ballot_box_with_check: | Right so far |
-| Black Ops II (2012) | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | Full campaign, Steam build 26246181. Bugs remain | :ballot_box_with_check: | Mostly right, some have white sides. Credits stretched |
-| Ghosts (2013) | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Full campaign, Steam build 24723416. Bugs remain | :ballot_box_with_check: | Movies stretched |
-| Advanced Warfare (2014) | [AW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | `s1_sp64_ship.exe` | Part of the campaign, Steam build 24781812. Many bugs remain | :white_large_square: | Movies stretched |
+| Black Ops II (2012) | [BO2-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | `t6sp.exe` | Full campaign, Steam build 26246181. Bugs remain | :ballot_box_with_check: | Mostly right, some have white sides, credits stretched. Fix included, not seen in the game |
+| Ghosts (2013) | [Ghosts-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | `iw6sp64_ship.exe` | Full campaign, Steam build 24723416. Bugs remain | :ballot_box_with_check: | Right so far |
+| Advanced Warfare (2014) | [AW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | `s1_sp64_ship.exe` | Part of the campaign, Steam build 24781812. Many fixes not seen in the game yet | :white_large_square: | Right so far |
 | Black Ops III (2015) | [BO3-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | `BlackOps3.exe` (shared) | Menus, safehouse and part of the first mission, Steam build 24784313. The least finished mod here. **Ban risk online** | :white_large_square: | One scene right, the rest not checked |
 | Infinite Warfare (2016) | [IW-Ultrawide-patcher.exe](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | `iw7_ship.exe` (shared) | Short tests of the HUD fix, Steam build 2715288. **Ban risk online** | :white_large_square: | Not checked |
 
@@ -33,14 +33,43 @@ Each download is one EXE. Nothing to unpack.
 - **Full campaign Tested:** played from start to finish, not always with the exact version you download now. Some bugs may remain, but nothing major that stops your progress. Bug reports are still welcome.
 - **Cutscenes:** how the ones seen so far look. "Right" means their original shape.
 
+### What was tested in 0.5.2
+
+All tests in the games were done by one person at 5120 x 1440.
+
+- **Seen in the game:** the player saw it work.
+- **Only tested outside the game:** checked with test programs and copies of the game's files. Nobody has seen it in the game, so it may not work.
+- **New installer used:** whether the new installer window was used in a real game folder. "No" means that it was only tested on copies.
+
+| Game | New and seen in the game | New, only tested outside the game | New installer used |
+| --- | --- | --- | --- |
+| Call of Duty (2003) | [FOV slider](#fov-slider) | | Yes |
+| United Offensive | [FOV slider](#fov-slider) | | Yes |
+| Call of Duty 2 | [FOV slider](#fov-slider) | | Yes |
+| Call of Duty 4 | Missions load without the "Ran out of memory" crash, the smoke in the main menu covers the screen, [FOV slider](#fov-slider) | | Yes |
+| World at War | [FOV slider](#fov-slider) | | Yes |
+| Modern Warfare 2 | No new fixes | | Yes |
+| Black Ops | "Press Any Key" screen in 16:9 with black sides | | **No** |
+| Modern Warfare 3 | | The HUD fix is part of the patch, without its own button | **No** |
+| Black Ops II | Black sides on the start screen | Black sides beside all movies, HUD of modern-day missions out to the edges, credits in 16:9 | **No** |
+| Ghosts | Movies in 16:9 with black sides, water effect over the whole screen. The setting that ReShade needs, tried by hand and now done by the patcher | Main menu picture, space helmet, ending on the beach | **No** |
+| Advanced Warfare | Cutscenes centered, in 16:9 | Menu backgrounds, pop-up messages, turret HUD, upgrade screen, homing launcher, green healing edge, Fullscreen size, the button for high vram GPUs | Yes |
+| Black Ops III | No new fixes | The icon, fire and smoke fixes from 0.5.1 are still not seen in the game | **No** |
+| Infinite Warfare | No new fixes | | **No** |
+
+**Changed after those tests, and since then only tested on copies of the games:**
+
+- **All installers except World at War:** the resolution list and the FOV slider in the window.
+- **Black Ops II, Ghosts and Advanced Warfare:** the mod itself, too. Advanced Warfare crashed once while quitting, because of the mod. The other two had the same fault. The fix has not been seen in the games yet.
+
 ### Known issues
 
 - **Call of Duty (2003) and United Offensive:** a few rare messages may be stretched.
-- **Call of Duty 4:** can crash during missions, seen in testing. Pressing F12, the Steam screenshot key, in a mission can crash it too. No fix is confirmed yet.
-- **Black Ops:** the "Press Any Key" screen is stretched.
-- **Black Ops II:** the level shows at both sides of the start screen. Modern-day missions have a slightly tinted 16:9 box in the middle.
-- **Ghosts:** the main menu picture and the edges of the helmet in space are stretched. Water scenes and the ending show a 16:9 box. ReShade can break the picture.
-- **Advanced Warfare:** menu backgrounds, pop-up messages and the turret HUD are stretched. The upgrade screen is out of place and the mouse does not match it. The homing launcher shows a 16:9 box. Fullscreen can look stretched, borderless menus can be zoomed in too far, and there is some stutter.
+- **Call of Duty 4:** crashed during missions in earlier tests. Since 0.5.2 missions load again, but only short tests were made. Pressing F12, the Steam screenshot key, in a mission can still crash it.
+- **Black Ops:** a couple of movies have very bright white sides.
+- **Black Ops II:** modern-day missions have a slightly tinted 16:9 box in the middle, some movies have white sides, and the credits are stretched. Fixes are included but not confirmed in the game.
+- **Ghosts:** the main menu picture and the edges of the helmet in space are stretched, and the ending on the beach shows a 16:9 box. Fixes are included but not confirmed in the game.
+- **Advanced Warfare:** menu backgrounds, pop-up messages and the turret HUD are stretched. The upgrade screen is out of place and the mouse does not match it. The homing launcher and the healing effect show a 16:9 box, and Fullscreen can look stretched. Fixes for these are included but not confirmed in the game. Borderless menus can be zoomed in too far, and there is some stutter.
 - **Black Ops III:** objective icons may jump around, and fire, smoke and dust may not stay in place. Fixes for both are included but not confirmed in the game. Some lights and details only appear up close.
 
 No entry means that nothing has been reported, not that the game is free of bugs. Found something? [Open an issue](https://github.com/michael31655/COD-Ultrawide/issues).
@@ -49,22 +78,32 @@ No entry means that nothing has been reported, not that the game is free of bugs
 
 1. Close the game. In Steam, right-click it and choose **Manage** > **Browse local files**.
 2. Put the patcher in that folder, beside the EXE named in the table, and run it.
-3. Select your [resolution](#presets) and click **Apply patch** or **Install mod**.
+3. Select your [resolution](#presets) and click **Apply patch** or **Install mod**. Five games also have an [FOV slider](#fov-slider).
 4. Start the campaign at your monitor's native resolution, with the aspect ratio on **Auto**. If the picture looks stretched, try **16:9**.
+
+## FOV slider
+
+In **Call of Duty (2003), United Offensive, Call of Duty 2, Call of Duty 4 and World at War** the installer can change the field of view of the campaign, from 65 to 105. It starts at the game's own value and changes nothing until you move it. Your number stays when you update the mod.
+
+- **Tested:** the wider view was seen in each of these five games in a short test. Aiming, scopes, vehicles and cutscenes were not checked.
+- **Call of Duty (2003) and United Offensive:** start a mission once before you use the slider. The last scene of United Offensive sets FOV back to 80 by itself.
+
+Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare have no slider yet, because nobody has confirmed it in them.
 
 ## EXE patchers and DLL mods
 
 | | EXE patcher | DLL mod |
 | --- | --- | --- |
 | Games | Call of Duty 4, Modern Warfare 2, Modern Warfare 3, Ghosts | World at War, Black Ops, Black Ops II, Advanced Warfare, Black Ops III, Infinite Warfare |
-| What it does | Edits the single-player EXE. Call of Duty 4 also gets `ddraw.dll`. | Adds one DLL file. The game EXE stays original. |
+| What it does | Edits the single-player EXE. Call of Duty 4 also gets `ddraw.dll`, Ghosts gets `hid.dll`. | Adds one DLL file. The game EXE stays original. |
 | To install | **Apply patch** | **Install mod** |
 | To switch ratio | Choose another preset and click **Apply patch** | Choose another preset and click **Change ratio**. Black Ops III and Infinite Warfare do it by themselves. |
+| To update | **Update patch** | **Update mod** |
 | To undo | **Restore original** | **Remove mod** |
 
 | EXE patcher (Modern Warfare 2) | DLL mod (Black Ops) |
 | --- | --- |
-| ![Modern Warfare 2 patcher with 32:9 applied, the backup verified and a Restore original button](games/MW2/MW2-Ultrawide.png) | ![Black Ops patcher with 32:9 selected, XINPUT1_3.dll installed and a Remove mod button](games/BO1/BO1-Ultrawide.png) |
+| ![Modern Warfare 2 installer with 32:9 applied, the backup verified and a Restore original button](games/MW2/MW2-Ultrawide.png) | ![Black Ops installer with 32:9 selected, XINPUT1_3.dll installed and a Remove mod button](games/BO1/BO1-Ultrawide.png) |
 
 If another mod already uses the DLL's filename, the patcher stops and changes nothing.
 
@@ -72,14 +111,14 @@ If another mod already uses the DLL's filename, the patcher stops and changes no
 | --- | --- | --- |
 | World at War | `faultrep.dll` | Works with ReShade. |
 | Black Ops | `XINPUT1_3.dll` | Also moves the HUD in slightly from the screen edges. |
-| Black Ops II | `faultrep.dll` | Cutscenes between missions play whole. Some have white sides instead of black. |
-| Advanced Warfare | `hid.dll` | Keep the aspect ratio on **Auto**. The menu has no 32:9 option. |
+| Black Ops II | `faultrep.dll` | Cutscenes between missions play whole. |
+| Advanced Warfare | `hid.dll` | Keep the aspect ratio on **Auto**. The menu has no 32:9 option. **Apply fixes for high vram GPUs** is an optional button against stutter, and it can be undone. |
 | Black Ops III | `d3d11.dll` | See [below](#black-ops-iii). |
 | Infinite Warfare | `dsound.dll` | Fixes only the HUD, because the game fills the screen by itself. Works next to ReShade if its file is named `dxgi.dll`. |
 
-**Call of Duty 4:** click **Restore original** before you play multiplayer, because it would load `ddraw.dll` too.
+**Call of Duty 4 and Ghosts:** click **Restore original** before you play multiplayer, because it would load the added file too.
 
-**Modern Warfare 3** includes a HUD fix. If you have an older patch installed, click **Apply HUD fix**.
+**Modern Warfare 3** includes a HUD fix. If you have an older patch installed, click **Update patch**.
 
 ### Black Ops III
 
@@ -100,13 +139,12 @@ If Call of Duty 2 offers **Safe Mode** or **optimal settings**, choose **No**.
 
 ## What the patchers do to your PC
 
-- **Game files:** an EXE patcher saves a checked backup before its first change. In Call of Duty 4 it also adds one file. A DLL mod adds one file and leaves the game's own files alone. The patchers for the first three games back up the DLL and settings files they edit.
-- **Settings:** the first three games get your resolution. Call of Duty (2003) and United Offensive also turn off Windows display scaling for their EXE if yours is above 100%. Black Ops III gets a new Field of View.
+- **Game files:** an EXE patcher saves a checked backup before its first change. In Call of Duty 4 and Ghosts it also adds one file. A patched EXE loses its valid digital signature. A DLL mod adds one file and leaves the game's own files alone. The patchers for the first three games back up the DLL and settings files they edit.
+- **Settings:** the first three games get your resolution. Call of Duty (2003) and United Offensive also turn off Windows display scaling for their EXE if yours is above 100%. Black Ops III gets a new Field of View. Advanced Warfare gets your screen size for Fullscreen if the saved one has another shape.
 - **Undo:** one button puts everything back, see [Switch or undo](#switch-or-undo).
 - **Internet:** nothing in the patchers or mods goes online.
-- **Log:** some mods write a small `COD-Ultrawide-...log` in the game folder. It holds no name, account or folder path and stays on your PC.
+- **Log:** some mods write a small `COD-Ultrawide-...log` in the game folder. It can contain the path of the game folder, and it stays on your PC.
 - **Windows warning:** the patchers are not signed, so Windows may warn about an unknown publisher. Download only from this page. You can [compare the checksum](docs/CHECKSUMS.md), and all source code is here.
-- **"Test" or "Experimental" in the window:** Black Ops II and World at War still say that. They are the right files.
 
 ## Presets
 
@@ -139,7 +177,7 @@ Close the game, open the patcher again and use the buttons listed above. Keep th
 | All DLL mods | None needed. The game EXE stays original. |
 
 - **Updating?** Open the new patcher and click its install or update button. Leave older backup files in place.
-- **Patcher won't open?** Close the game. If the table above names a backup, delete the edited file and take `.bak` off the backup's name. For a DLL mod, delete the added file. In Call of Duty 4, also delete `ddraw.dll`. In Black Ops III, also set **Field of View** back in the game.
+- **Patcher won't open?** Close the game. If the table above names a backup, delete the edited file and take `.bak` off the backup's name. For a DLL mod, delete the added file. In Call of Duty 4, also delete `ddraw.dll`, in Ghosts `hid.dll`. In Black Ops III, also set **Field of View** back in the game.
 - **Backup missing or damaged?** Use Steam's **Verify integrity of game files**. This may replace other mods.
 - **Different game version?** The patchers are made for the Steam builds in the table. Call of Duty 4 and World at War may show a warning on other versions and then change the wrong value.
 

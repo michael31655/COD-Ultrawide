@@ -17,6 +17,9 @@
 !/games/AW/ratio/hid.dll
 !/games/BO1/ratio/xinput1_3.dll
 !/games/COD4/movies/ddraw.dll
+!/games/Ghosts/movies/hid.dll
+!/games/*/ratio/fov/*.dll
+!/games/*/movies/fov/*.dll
 *.bak
 *.tmp
 *.log
@@ -33,6 +36,7 @@ reshade-shaders/
 
 /docs/UPDATE-POLICY.md
 /docs/NEXT-RELEASE.md
+/private-notes/
 
 MW2-32x9.*
 bin/
@@ -47,3 +51,19 @@ Desktop.ini
 __pycache__/
 *.pyc
 archive/
+save-points/
+/experiments/fov-installer/
+!/games/BO2/mod/faultrep.dll
+!/games/IW/mod/dsound.dll
+!/games/BO3/bin/
+/games/BO3/bin/*
+!/games/BO3/bin/d3d11.dll
+*.lib
+/tests/test-save-points.ps1
+/games/BO3/clips.h
+/games/BO3/deep.h
+/games/BO3/test/clips.*
+/games/BO3/test/read_clip.py
+/games/BO3/test/read_deep.py
+/games/BO3/test/replay.*
+/games/BO3/test/story.py

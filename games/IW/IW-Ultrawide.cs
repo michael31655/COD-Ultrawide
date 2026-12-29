@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -41,7 +40,7 @@ internal static partial class Game
         if (!info.Exists)
         {
             if (InstalledMod() >= 0) return false;
-            throw new IOException("Place IW-Ultrawide-patcher.exe in the same folder as " + GameFile + ", then reopen it.");
+            throw new IOException("Put " + Title.FileName + " in the same folder as " + GameFile + " and reopen it.");
         }
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
@@ -125,7 +124,7 @@ internal static partial class Game
     internal static void Change(int expected, int selection)
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
-        if (Process.GetProcessesByName("iw7_ship").Length != 0) throw new IOException("Close Infinite Warfare before making changes.");
+        if (Running.Named("iw7_ship")) throw new IOException("Close Infinite Warfare before making changes.");
         if (Detect() != expected)
             throw new IOException("The game folder changed. Reopen the installer.");
         if (RestoreOnly && selection >= 0)

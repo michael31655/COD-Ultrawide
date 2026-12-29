@@ -1,10 +1,11 @@
-param([Parameter(Mandatory)][string]$OriginalFile, [string]$StandIn, [switch]$UseRelease, [switch]$Preview)
+param([Parameter(Mandatory)][string]$OriginalFile, [switch]$UseRelease, [switch]$Preview)
 $ErrorActionPreference = 'Stop'
 function Assert-Idle { if (Get-Process s1_sp64_ship, s1_mp64_ship -ErrorAction SilentlyContinue) { throw 'Close Advanced Warfare before testing.' } }
 Assert-Idle
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 . (Join-Path $PSScriptRoot 'paths.ps1')
+. (Join-Path $PSScriptRoot 'window.ps1')
 $project = Split-Path $PSScriptRoot -Parent
 $stock = 'A30A1100F040FF2A248657784ED9CA7173C446614AB4AE5EA24B31BC4CC1FF56'
 function Hash($p) { (Get-FileHash -LiteralPath $p).Hash }
@@ -75,7 +76,7 @@ try {
     $change = $asm.GetType('Game', $true).GetMethod('Change', $statics)
     $form = [Activator]::CreateInstance($asm.GetType('MenuWindow', $true), $true)
     $form.StartPosition = 'Manual'; $form.Location = New-Object Drawing.Point -20000, -20000
-    $form.ShowInTaskbar = $false; $form.Opacity = 0; $form.Show()
+    [OffScreen]::Show($form)
     $apply = Control apply; $restore = Control restore; $list = Control list; $status = Control backupStatus; $message = Control message
     Check ($form.Text -eq 'Advanced Warfare Ultrawide' -and $list.SelectedIndex -eq 4 -and $list.Items.Count -eq 5) 'title, presets and 32:9 default'
     Check ($apply.Enabled -and $apply.Text -eq 'Install mod' -and !$restore.Enabled -and $restore.Text -eq 'Remove mod' -and
@@ -106,7 +107,7 @@ try {
     $form.Dispose()
     $form = [Activator]::CreateInstance($asm.GetType('MenuWindow', $true), $true)
     $form.StartPosition = 'Manual'; $form.Location = New-Object Drawing.Point -20000, -20000
-    $form.ShowInTaskbar = $false; $form.Opacity = 0; $form.Show()
+    [OffScreen]::Show($form)
     $apply = Control apply; $restore = Control restore; $list = Control list; $status = Control backupStatus; $message = Control message
     Check ($list.SelectedIndex -eq 4 -and $apply.Text -eq 'Installed' -and $restore.Enabled) 'reopening finds the installed ratio'
     [IO.File]::WriteAllBytes($game, [byte[]](0x4D, 0x5A)); Reload
@@ -120,13 +121,45 @@ try {
     Check (!$apply.Enabled -and !$restore.Enabled -and $message.Text.Contains('Another mod is using hid.dll') -and (Refused -1 4) -and (Refused 4 -1) -and
         (Hash $mod) -eq $other) 'another mod is never replaced or removed'
     Remove-Item -LiteralPath $mod; Reload
-    if ($StandIn) {
-        $run = Join-Path ([IO.Directory]::CreateDirectory((Join-Path $folder 'running')).FullName) 's1_sp64_ship.exe'
-        Copy-Item -LiteralPath $StandIn -Destination $run
-        $p = Start-Process -FilePath $run -ArgumentList '-n 60 127.0.0.1' -PassThru -WindowStyle Hidden
-        try { Start-Sleep -Milliseconds 500; Check (!$p.HasExited -and (Refused -1 4) -and !(Test-Path -LiteralPath $mod)) 'nothing changes while the game is running' }
-        finally { if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() } }
+    $named = $asm.GetType('Running', $true).GetField('Named', $statics); $real = $named.GetValue($null)
+    foreach ($running in 's1_sp64_ship', 's1_mp64_ship') {
+        $named.SetValue($null, [Func[string, bool]] { param($name) $name -eq $running }.GetNewClosure())
+        Check ((Refused -1 4) -and !(Test-Path -LiteralPath $mod)) "nothing changes while $running is running"
     }
+    $named.SetValue($null, $real)
+    $vram = Control vram
+    $vramChange = $asm.GetType('Game', $true).GetMethod('ChangeVram', $statics)
+    $missing = $false; try { [void]$vramChange.Invoke($null, [object[]]@($true)) } catch { $missing = $_.Exception.GetBaseException().Message.StartsWith('There is no settings file') }
+    Check ($missing -and $vram.Text -eq 'Apply fixes for high vram gpus') 'a missing settings file is explained'
+    $players = [IO.Directory]::CreateDirectory((Join-Path $folder 'players2')).FullName
+    $config = Join-Path $players 'config.cfg'
+    $latin = [Text.Encoding]::GetEncoding(28591)
+    $stockText = "// test$([char]0xE9)`nseta in_mouse `"1`"`nseta r_videoMemoryScale `"1`"`nseta sm_cacheSunShadow `"Enabled`"`nseta name `"x`"`nseta sm_cacheSpotShadows `"Enabled`"`n"
+    [IO.File]::WriteAllText($config, $stockText, $latin); Reload
+    Press $apply; Press $restore
+    Check ([IO.File]::ReadAllText($config, $latin) -ceq $stockText -and @(Get-ChildItem -LiteralPath $players).Count -eq 1) 'installing leaves the settings alone'
+    Press $vram
+    $fixed = $stockText.Replace('in_mouse "1"', 'in_mouse "2"').Replace('Scale "1"', 'Scale "0"').Replace('Enabled', 'Disabled')
+    Check ([IO.File]::ReadAllText($config, $latin) -ceq $fixed -and [IO.File]::ReadAllText("$config.before-high-vram.bak", $latin) -ceq $stockText -and
+        $vram.Text -eq 'Undo fixes for high vram gpus' -and !(Test-Path -LiteralPath $mod)) 'the button changes four settings and nothing else'
+    Save 'vram'
+    [IO.File]::WriteAllText($config, $fixed.Replace('name "x"', 'name "y"'), $latin); Reload
+    Press $vram
+    Check ([IO.File]::ReadAllText($config, $latin) -ceq $stockText.Replace('name "x"', 'name "y"') -and @(Get-ChildItem -LiteralPath $players).Count -eq 1 -and
+        $vram.Text -eq 'Apply fixes for high vram gpus') 'undo puts only those settings back'
+    [IO.File]::WriteAllText($config, "seta name `"x`"", $latin); Reload; Press $vram
+    Check ([IO.File]::ReadAllText($config, $latin).StartsWith("seta name `"x`"`nseta r_videoMemoryScale `"0`"`n")) 'missing settings are added'
+    [IO.File]::WriteAllText($config, $fixed, $latin); Remove-Item -LiteralPath "$config.before-high-vram.bak"; Reload
+    Check (!$vram.Enabled -and $vram.Text -eq 'Fixes for high vram gpus are on') 'settings made by hand are recognised'
+    [IO.File]::WriteAllText($config, "seta name `"x`"`nseta r_mode `"1000x100`"`nseta r_fullscreen `"1`"`n", $latin); Reload; Press $apply
+    $sized = [IO.File]::ReadAllText($config, $latin)
+    Check ($sized -match '^seta name "x"\nseta r_mode "(\d+)x(\d+)"\nseta r_fullscreen "1"\n$') 'install gives Fullscreen the size of the screen and changes nothing else'
+    "  screen $($Matches[1]) x $($Matches[2])"; $half = "seta r_mode `"$([int]$Matches[1] / 2)x$([int]$Matches[2] / 2)`"`n"
+    Press $restore; [IO.File]::WriteAllText($config, $half, $latin); Reload; Press $apply
+    Check ([IO.File]::ReadAllText($config, $latin) -ceq $half -and @(Get-ChildItem -LiteralPath $players).Count -eq 1) 'a size of the right shape stays'
+    Press $restore
+    Remove-Item -LiteralPath $config
+    Reload
     Press $apply; Press $restore
     Check (!(Test-Path -LiteralPath $mod) -and $apply.Enabled -and (Hash $game) -eq $stock) 'install and remove leave the folder as it was'
     Check (!(Get-ChildItem -LiteralPath $folder -File | Where-Object { $_.Name -notin 's1_sp64_ship.exe', 'AW-Ultrawide-patcher.exe' })) 'no leftover files'

@@ -1,13 +1,12 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-[assembly: System.Reflection.AssemblyTitle("Black Ops II Ultrawide - DLL test")]
-[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops II (2012, DLL test build)")]
-[assembly: System.Reflection.AssemblyDescription("Test build for Steam build 26246181, campaign only. Not yet checked in game.")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
+[assembly: System.Reflection.AssemblyTitle("Black Ops II Ultrawide")]
+[assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops II (2012)")]
+[assembly: System.Reflection.AssemblyDescription("Unofficial ultrawide mod installer for Steam build 26246181, campaign only.")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 internal static partial class Game
 {
@@ -42,7 +41,7 @@ internal static partial class Game
         if (!info.Exists)
         {
             if (InstalledMod() >= 0) return null;
-            throw new IOException("Place BO2-DLL-test-installer.exe in the same folder as " + GameFile + ", then reopen it.");
+            throw new IOException("Put " + Title.FileName + " in the same folder as " + GameFile + " and reopen it.");
         }
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
@@ -138,7 +137,7 @@ internal static partial class Game
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
         foreach (string name in new[] { "t6sp", "t6mp", "t6zm" })
-            if (Process.GetProcessesByName(name).Length != 0) throw new IOException("Close Black Ops II before making changes.");
+            if (Running.Named(name)) throw new IOException("Close Black Ops II before making changes.");
         ExeRestored = false;
         bool wasOldPatch = OldPatch;
         if (Detect() != expected || OldPatch != wasOldPatch)

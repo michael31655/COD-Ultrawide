@@ -1,5 +1,9 @@
 # World at War (2008) campaign handoff
 
+**In release 0.5.2, December 29, 2026:** mod 1.3 (`0D55BFE5`) with the FOV slider. The player ran this exact file on December 29, 2026 at 3:30 PM Eastern: a mission loaded, FOV was 105, the log is clean, and the game closed with code 0. It was a run of 90 seconds. 1.3 leaves out the F12 change of 1.2, which never applied and only took memory, see [shared code](../HANDOFF.md#notes-on-the-shared-code).
+
+**Patcher 1.2, December 26, 2026, evening:** the player had no issues, F12 included. The movie fix of 1.1 is confirmed. 1.2 was meant to give the game more memory for its own screenshot key, F12. See [CUTSCENES.md](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) and the "Work memory" line in `COD-Ultrawide-WaW.log`.
+
 **Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides, inside `faultrep.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 
 **Confirmed working in game on Steam build 252004. The Steam version will not start with an edited EXE, so the tool installs a small mod file, `faultrep.dll`, instead.**
@@ -17,12 +21,19 @@ Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build
 
 | Item | State |
 | --- | --- |
-| Current build | `games/WaW/WaW-Ultrawide-patcher.exe`, SHA-256 `9ADABF02E1DBE620DC636E4198AEE5AA2ABCE03F60EDEE5EF92E1853EF2E780B` |
-| Checks passed on that build | On Linux only. 33 real-file (`test-steam.ps1`), 31 synthetic (`test-scanner.ps1`), 10 menu checks with a temporary driver. |
-| Still to run | The test suites on Windows. The source compiles there with `build.ps1`. |
-| In-game result | The player confirmed the patch in game on December 24, 2026. The logged run was about 1 minute and closed normally. They do not recall any HUD issues and will check again during a full playthrough at some point. They have also used it with ReShade, and both work. No separate notes on aiming. The patcher window still says Experimental until the next rebuild. |
+| Current build | `games/WaW/WaW-Ultrawide-patcher.exe`, SHA-256 `0D55BFE5C160C9CAB5D26CA0679736971F1D6449239D262451A5CDCBCBBD10D3` |
+| Checks passed on that build | On Windows: 67 window checks, 33 real-file (`test-steam.ps1`), 31 synthetic (`test-scanner.ps1`) |
+| In-game result | The player confirmed the patch in game on December 24, 2026. The logged run was about 1 minute and closed normally. They do not recall any HUD issues and will check again during a full playthrough at some point. They have also used it with ReShade, and both work. No separate notes on aiming. |
 | Released | Yes. The download is this build. |
-| Player's PC | The game was reinstalled on December 26, 2026, with the original EXE. The current patcher is in its folder. The mod had not been installed when this was written: click **Install mod**. |
+| Player's PC | The current mod is installed, FOV 105. |
+
+## Known issues
+
+Reported by the player on December 26 and 27, 2026, at 5120 x 1440. Screenshots are named by date and time and are in Steam's folder for app 10090. An item leaves this list only when the player has seen the fix work.
+
+| Id | Problem | State |
+| --- | --- | --- |
+| WaW-1 | None reported. The player had no issues with F12 on December 26. | Note that the F12 change in patcher 1.2 did not apply here either ("Work memory not recognized"), so F12 works in this game without it. |
 
 ## Launch failure
 
@@ -95,3 +106,7 @@ pwsh -NoProfile -File tests/test-backup.ps1 -Game WaW -OriginalFile $stock -UseR
 # Synthetic input only
 pwsh -NoProfile -File tests/test-scanner.ps1 -Menu -UseRelease
 ```
+
+## Notes on the code
+
+- **`SLOT_...` in `ratio/faultrep.c`** are places in the game's import table: `SLOT_ALLOC` is `VirtualAlloc`, the others are functions of the Bink movie library. `VARS` is the part of `.data` that is not stored in the EXE.

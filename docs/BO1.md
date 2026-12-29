@@ -1,6 +1,8 @@
 # Black Ops (2010) campaign handoff
 
-**Released in 0.5.1, not yet seen in the game:** the "Press Any Key" screen in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+**In release 0.5.2, December 29, 2026:** `AFE4B018`. Mod 1.3, installer 2.3. The "Press Any Key" screen is confirmed. The FOV slider is only in the build in the player's game folder and is not confirmed. A couple of movies have very bright white sides.
+
+**Mod 1.3, confirmed by the player on December 29, 2026 (1.2 from release 0.5.1 did not work):** the "Press Any Key" screen in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 
 **Confirmed working in game on Steam build 87954. The patcher installs a mod file and leaves `BlackOps.exe` original.**
 
@@ -27,6 +29,25 @@ Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed
 - **Not a mod problem:** characters turned black in the "Victor Charlie" tunnels. This matches an old bug in the game that Steam players reported in 2013, without this mod. Turning off the ReShade effects did not change it. The player does not want it worked on.
 - **Not checked:** exclusive fullscreen, a connected controller and the Steam overlay.
 
+## Known issues
+
+Reported by the player on December 26 and 27, 2026, at 5120 x 1440. Screenshots are named by date and time and are in Steam's folder for app 42700. An item leaves this list only when the player has seen the fix work.
+
+| Id | Problem | State |
+| --- | --- | --- |
+| BO1-1 | "Press Any Key" screen stretched, also with mod 1.2. Picture `20261226144823`. | **Fixed with mod 1.3, confirmed by the player on December 29, 2026.** See below. |
+| BO1-2 | A couple of movies have very bright white sides. | Open. Black Ops II has the same, see [BO2-3](BO2.md#known-issues). |
+
+**BO1-1, mod 1.3 in patcher 2.3 (`AB1254E3`), December 28, 2026:** confirmed by the player on December 29, 2026. The check now runs on the mod's own thread every 50 ms, writes every item of the menu to the log, and after 6 seconds searches memory if the menu is not in the usual list. Test: `experiments/movie-fix-tests/lock.sh <work folder>`, with the menu data of both game files and with a menu that is not in the list. All pass, and all 51 installer checks. Mod 1.2 and patcher 2.2 are in `bin/archive/bo1-mod-1.2`. **If the screen is still stretched,** read the "Start screen" lines in `COD-Ultrawide-BO1.log`.
+
+## "Press Any Key" screen
+
+- **What it is:** the menu `main_lockout` in `frontend.ff`, with a newer copy in `patch.ff` that has the same layout. Four items: logo, legal line, fog, "Press Any Key". The menu's own picture fills the whole screen.
+- **Mod 1.1, December 26, 2026: did not work.** The player still saw the stretched picture, and the log has no "Start screen" line. **Cause, from the code:** the fog has a motion formula, and the function at `0x8469A0` writes its new x position into the item every frame. The mod only accepted the starting position, -107, so it never recognized the menu.
+- **Mod 1.2, patcher 2.2.0.0 (SHA-256 `64E81376`), built the same afternoon, not yet seen in the game:** compares the unmoved copy of each position (at `+0x1C`), removes the motion formula, and writes to the log why it did not act. Passed outside the game with the menu data of both `frontend.ff` and `patch.ff` and the fog already moved. The older 1.1 source and patcher are in `bin/archive/bo1-mod-1.1/`.
+- **Mod 1.2 did not work either.** The player had clicked **Update mod**, and the log of that start shows version 1.2 loaded, but no "Start screen" line of any kind. **Cause, from the log and the code at `0x434C30`:** the check ran only when the game calls `XInputGetState`. Without a controller the game counts down between two calls, so the first call comes before the renderer runs, and the next one much later. That is why the logs only ever say "watch" and never "frame". The menu itself was never looked at, so it is still open whether its data in the game is as in the files.
+- **If it still fails:** read the "Start screen" lines in `COD-Ultrawide-BO1.log` first.
+
 ## How the mod works
 
 | Part | Detail |
@@ -39,7 +60,7 @@ Place `BO1-Ultrawide-patcher.exe` beside `BlackOps.exe`. The game must be closed
 
 The compass, ammo, menus, off-screen waypoint arrows and script text such as "Hold SPACE to skip" use this record. Full-screen drawing uses the record at `0xC78E18`, which is never changed. Version text, console, FPS text and sign-in lines use other records and stay at the screen edge.
 
-**Trigger:** the game calls `XInputGetState` once a frame on its main thread while its window is in front, with or without a controller. A second check runs every 8 ms for loading screens and other times. After a level load one frame can show the old position.
+**Trigger:** the game calls `XInputGetState` once a frame on its main thread while its window is in front, but only while a controller answers. Without one it asks again after a long countdown. A second check runs every 8 ms for loading screens and other times. After a level load one frame can show the old position.
 
 **Guard:** nothing is written unless the renderer is running, `0xC78E18` fits the current screen size and every field that is not an edge is identical in both records. The game swaps other records in for a moment while drawing, and this check skips them. Edges are corrected whatever they hold, so a write that crosses a resolution change is put right on the next call. If nothing has been moved 10 seconds after the renderer starts, the log lists both records.
 
@@ -97,4 +118,10 @@ powershell -NoProfile -File games/BO1/test/test-mod.ps1 -Stock $stock
 - **`ratio/forward.h`:** every wrapper needs the function's real argument list. With a wrong one the stack breaks when Windows has no copy of the DLL.
 - **Placement record (`HUD`, `FULL`), more fields:** 4 and 5 are HUD units per pixel, 16 and 17 the picture size in pixels. The game puts the edges exactly on the screen border and lays the compass out 10 units past the right one, which is why it was cut off without the margin.
 - **`XInputGetState`** is called once a frame only while a controller answers. Without one the game counts down a long time between two calls. Nothing may depend on this call alone, which is why `watch` runs every 8 ms.
+- **`MENUS`, `0xC84B8C`:** the loaded menus, 850 places of 400 bytes. A menu's list of items is at `+0x188`. The `Window` layout is what the game's window painter at `0x840CE0` reads. `home` is the place from the menu file, which nothing moves. `rect` is rewritten every frame when the item has a `motion` formula.
+- **`fix_start_menu`** runs on our own thread while the game draws, so the order of its writes matters:
+  - Every single write must leave something that can be drawn. The list is shifted from the back, so that no item is missing in between, and `menu->picture` is cleared last.
+  - The formula is swapped for an empty one (`no_motion`) and not set to 0, because the game reads that address again after it has checked it.
+  - The game can move the item once more during the change, so `rect[0]` is checked again on later passes.
 - **`xinput1_3.def`:** the numbers must match the Windows file, because the game imports by number. Number 1 there is Windows' own `DllMain`, so `Unused1` fills that place.
+- **`EditedAt` and `EditedStock` in `BO1-Ultrawide.cs`** are file offsets and original code bytes in `ScrPlace_SetupViewport` (`0x4B8880`), changed by the retired HUD test. They are only used to put such a file back. Never write anything else there.

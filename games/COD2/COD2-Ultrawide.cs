@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 
@@ -10,6 +9,7 @@ using System.Security.Cryptography;
 
 internal static partial class Game
 {
+    internal static bool MoviesActive { get { return true; } }
     const string GameFile = "gfx_d3d_x86_s.dll", SteamBuild = "76657";
     const string Original = "5B364ADCA51D945E3AF2EC321BE0646B38CB61AD129849939ACA548D4EEFA584";
     const int Size = 1851392;
@@ -70,7 +70,7 @@ internal static partial class Game
     {
         FileInfo info = new FileInfo(file);
         if (!info.Exists)
-            throw new IOException("Place COD2-Ultrawide-patcher.exe in the Call of Duty 2 folder, beside " + GameFile + ", then reopen it.");
+            throw new IOException("Put " + Title.FileName + " in the Call of Duty 2 folder, beside " + GameFile + " and reopen it.");
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
         if (info.Length != Size)
@@ -109,6 +109,7 @@ internal static partial class Game
     internal static int Detect()
     {
         Outdated = false;
+        FovInstalled = FovOff;
         int screen = ScreenChoice();
         byte[] bytes = Read(Target);
         if (Hash(bytes) == Original) return -1;
@@ -118,10 +119,14 @@ internal static partial class Game
         bool movie = HasMovie(bytes);
         if (movie) SetMovie(bytes, false);
         Set(bytes, 16f / 9f, StockDetail);
+        bool moved = Rebase(bytes, StockBase);
+        int fov = moved ? ReadFov(bytes) : FovOff;
+        if (fov != FovOff) SetFov(bytes, FovOff);
         if (!(ratio > 16f / 9f && ratio <= 32f / 9f) || Math.Abs(BitConverter.Int64BitsToDouble(DetailFor(ratio)) - BitConverter.Int64BitsToDouble(detail)) > 1e-14 || (address != StockBase && address != FreeBase) ||
-            !Rebase(bytes, StockBase) || Hash(bytes) != Original)
+            !moved || Hash(bytes) != Original)
             throw new IOException("Unknown version or modification of " + GameFile + ". Only Steam build " + SteamBuild + " is supported.");
-        Outdated = address == StockBase || !movie;
+        FovInstalled = fov;
+        Outdated = address == StockBase || !movie || (!Title.FovReady && fov != FovOff);
         int index = SizeFor(ratio);
         if (index >= 0) return index;
         Outdated = true;
@@ -131,12 +136,14 @@ internal static partial class Game
     internal static void Change(int expected, int selection)
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
-        if (Process.GetProcessesByName("CoD2SP_s").Length != 0)
+        if (Fov != FovKeep && Fov != FovOff && !FovFits(Fov)) throw new ArgumentOutOfRangeException("Fov");
+        if (Running.Named("CoD2SP_s"))
             throw new IOException("Close Call of Duty 2 before making changes.");
         if (Detect() != expected) throw new IOException("The game file changed. Reopen the installer.");
         CheckSettingsWritable();
         bool old = Outdated;
-        if (selection != expected || old)
+        int fov = !Title.FovReady ? FovOff : Fov == FovKeep ? FovInstalled : Fov;
+        if (selection != expected || old || (selection >= 0 && fov != FovInstalled))
             Named(GameFile, delegate
             {
                 ChangeFromBackup(expected, Original, delegate(byte[] output)
@@ -144,6 +151,7 @@ internal static partial class Game
                     if (selection < 0) return;
                     Set(output, Choices[selection].Ratio, DetailFor(Choices[selection].Ratio));
                     SetMovie(output, true);
+                    SetFov(output, fov);
                     if (!Rebase(output, FreeBase)) throw new IOException("Unexpected relocation table. No changes made.");
                 }, delegate { return Detect() == expected; });
             });

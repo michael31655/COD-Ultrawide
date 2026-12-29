@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -12,7 +13,8 @@ internal sealed class Settings
     const string LayersKey = @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers", Flag = "HIGHDPIAWARE";
     static readonly Encoding Bytes = Encoding.GetEncoding(28591);
     static readonly string[,] GameDefaults = { { "r_mode", "3" }, { "r_customwidth", "1600" }, { "r_customheight", "1024" }, { "r_fullscreen", "1" }, { "r_ignorehwgamma", "0" }, { Pool, "128" } };
-    const string Pool = "com_hunkmegs";
+    const string Pool = "com_hunkmegs", View = "cg_fov";
+    internal const int FovKeep = -1, FovOff = 0, FovLow = 65, FovHigh = 105, FovGame = 80;
     const int PoolSize = 256, OldRecord = 5;
 
     static bool Enough(string pool) { int n; return int.TryParse(pool, out n) && n >= PoolSize; }
@@ -35,7 +37,7 @@ internal sealed class Settings
     internal static void Desktop(out int width, out int height, out int seen)
     {
         IntPtr dc = GetDC(IntPtr.Zero);
-        width = GetDeviceCaps(dc, 118); height = GetDeviceCaps(dc, 117); seen = GetDeviceCaps(dc, 8);
+        width = GetDeviceCaps(dc, 118); height = GetDeviceCaps(dc, 117); seen = GetDeviceCaps(dc, 8) * 96 / GetDeviceCaps(dc, 88);
         ReleaseDC(IntPtr.Zero, dc);
     }
 
@@ -79,6 +81,42 @@ internal sealed class Settings
         return list;
     }
 
+    static bool FovFits(int fov) { return fov >= FovLow && fov <= FovHigh; }
+
+    internal string FovText { get { return ConfigExists ? Get(Bytes.GetString(File.ReadAllBytes(config)), View) : null; } }
+
+    internal int FovRecorded
+    {
+        get
+        {
+            Item known = ReadRecord().Find(delegate(Item k) { return k.Name == View; });
+            int fov;
+            return known != null && int.TryParse(known.Ours, NumberStyles.None, CultureInfo.InvariantCulture, out fov) && FovFits(fov) ? fov : FovOff;
+        }
+    }
+
+    internal bool FovChangedInGame { get { int ours = FovRecorded; return ours != FovOff && ConfigExists && FovText != Number(ours); } }
+
+    static int Whole(string text)
+    {
+        double now;
+        if (text == null || !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out now) || double.IsNaN(now)) now = FovGame;
+        return (int)Math.Round(Math.Max(FovLow, Math.Min(FovHigh, now)), MidpointRounding.AwayFromZero);
+    }
+
+    internal int FovNow { get { return Whole(FovText); } }
+
+    internal int FovFormer
+    {
+        get
+        {
+            Item known = ReadRecord().Find(delegate(Item k) { return k.Name == View; });
+            return known != null ? Whole(known.Old) : FovNow;
+        }
+    }
+
+    static string Number(int value) { return value.ToString(CultureInfo.InvariantCulture); }
+
     static bool HasFlag(string layer) { return layer != null && Array.IndexOf(layer.ToUpperInvariant().Split(' '), Flag) >= 0; }
 
     internal bool InPlace(int width, int height, bool borderless)
@@ -108,10 +146,15 @@ internal sealed class Settings
         if (new FileInfo(config).Length > 1048576) throw new IOException(name + " is not a normal settings file. Nothing was changed.");
     }
 
-    internal void Apply(int width, int height, bool borderless)
+    internal void Apply(int width, int height, bool borderless) { Apply(width, height, borderless, FovKeep); }
+
+    internal void Apply(int width, int height, bool borderless, int fov)
     {
+        if (fov != FovKeep && fov != FovOff && !FovFits(fov)) throw new ArgumentOutOfRangeException("fov");
         Check();
         List<Item> before = ReadRecord(), items = Wanted(width, height, borderless);
+        Item view = before.Find(delegate(Item k) { return k.Name == View; });
+        if (FovFits(fov) && ConfigExists) items.Add(new Item { Name = View, Old = Number(FovGame), Ours = Number(fov) });
         byte[] recordBytes = Recorded ? File.ReadAllBytes(record) : null, configBytes = ConfigExists ? File.ReadAllBytes(config) : null;
         string text = configBytes == null ? null : Bytes.GetString(configBytes), layer = ReadLayer(exe);
         foreach (Item i in items)
@@ -122,6 +165,8 @@ internal sealed class Settings
             else if (text != null) i.Old = now;
         }
         if (text != null) items.RemoveAll(delegate(Item i) { return i.Name == Pool && i.Old == Get(text, Pool) && Enough(i.Old); });
+        bool giveBack = fov == FovOff && view != null && text != null && Get(text, View) == view.Ours;
+        if (fov == FovKeep && view != null) items.Add(view);
         Item dpi = before.Find(delegate(Item k) { return k.Name == "layer"; });
         if (dpi != null && layer != dpi.Ours) dpi = null;
         if (dpi == null && ScalingInUse() && !HasFlag(layer))
@@ -134,7 +179,8 @@ internal sealed class Settings
             WriteRecord(items);
             if (text != null)
             {
-                foreach (Item i in items) if (i.Name != "layer") text = Put(text, i.Name, i.Ours);
+                if (giveBack) text = Put(text, View, view.Old);
+                foreach (Item i in items) if (i.Name != "layer" && (i.Name != View || fov != FovKeep)) text = Put(text, i.Name, i.Ours);
                 Write(config, Bytes.GetBytes(text));
             }
             if (dpi != null && layer != dpi.Ours) WriteLayer(exe, dpi.Ours);
@@ -189,7 +235,7 @@ internal sealed class Settings
             list.Add(new Item { Name = p[0], Old = p[1] == "none" ? null : p[1].Substring(1), Ours = p[2] });
         }
         if (list.Count < OldRecord)
-            throw new IOException(Path.GetFileName(record) + " is damaged, so the old settings are unknown. The settings from before are in " + Path.GetFileName(BackupPath) + ". Move the damaged file away, then try again.");
+            throw new IOException(Path.GetFileName(record) + " is damaged. Your old settings are in " + Path.GetFileName(BackupPath) + ". Move the damaged file away and try again.");
         return list;
     }
 

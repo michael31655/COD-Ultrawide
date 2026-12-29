@@ -1,5 +1,6 @@
-param([string]$Out = (Join-Path $PSScriptRoot 'faultrep.dll'), [string]$Tools = 'C:\msys64\mingw64\bin')
+param([string]$Out, [string]$Tools = 'C:\msys64\mingw64\bin')
 $ErrorActionPreference = 'Stop'
+if (!$Out) { $Out = Join-Path $PSScriptRoot 'faultrep.dll' }
 $env:PATH = "$Tools;$env:PATH"
 $work = Join-Path ([IO.Path]::GetTempPath()) ('wawdll-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $work | Out-Null
@@ -7,7 +8,7 @@ function Invoke-Tool { $tool, $rest = $args; & $tool @rest; if ($LASTEXITCODE) {
 Push-Location $PSScriptRoot
 try {
     $imports = @{
-        kernel32 = 'CloseHandle@4 CreateFileA@28 CreateThread@24 DisableThreadLibraryCalls@4 GetModuleFileNameA@12 GetModuleHandleA@4 GetProcAddress@8 GetSystemDirectoryA@8 GetTickCount@0 LoadLibraryA@4 Sleep@4 VirtualProtect@16 WriteFile@20 lstrcpyA@8'
+        kernel32 = 'CloseHandle@4 CreateFileA@28 CreateThread@24 DisableThreadLibraryCalls@4 GetModuleFileNameA@12 GetModuleHandleA@4 GetProcAddress@8 GetSystemDirectoryA@8 GetTickCount@0 LoadLibraryA@4 Sleep@4 VirtualProtect@16 WriteFile@20 lstrcpyA@8 VirtualQuery@12 lstrcmpA@8'
         user32 = 'wsprintfA wvsprintfA@12'
     }
     $libs = foreach ($dll in $imports.Keys) {

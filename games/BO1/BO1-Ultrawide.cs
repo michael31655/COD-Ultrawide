@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -8,7 +7,7 @@ using System.Text.RegularExpressions;
 [assembly: System.Reflection.AssemblyTitle("Black Ops Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops (2010)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign mod installer. Steam build 87954. BlackOps.exe stays original.")]
-[assembly: System.Reflection.AssemblyVersion("2.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.3.0.0")]
 
 internal static partial class Game
 {
@@ -71,7 +70,7 @@ internal static partial class Game
         patched = -1;
         FileInfo info = new FileInfo(Target);
         if (!info.Exists)
-            throw new IOException("Place BO1-Ultrawide-patcher.exe in the same folder as " + GameFile + ", then reopen it.");
+            throw new IOException("Put " + Title.FileName + " in the same folder as " + GameFile + " and reopen it.");
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
         if (info.Length != Size) return null;
@@ -100,11 +99,12 @@ internal static partial class Game
     static int RatioPosition(byte[] library)
     {
         int found = Encoding.GetEncoding(28591).GetString(library).IndexOf(ModTag, StringComparison.Ordinal);
-        return found < 0 || found > library.Length - ModTag.Length - 4 ? -1 : found + ModTag.Length;
+        return found < 0 || found > library.Length - ModTag.Length - 8 ? -1 : found + ModTag.Length;
     }
 
     static int InstalledMod()
     {
+        FovInstalled = 0;
         bool folder = Directory.Exists(ModPath);
         if (!folder && !File.Exists(ModPath)) return -1;
         byte[] library = folder || new FileInfo(ModPath).Length > 1048576 ? new byte[0] : File.ReadAllBytes(ModPath);
@@ -112,13 +112,16 @@ internal static partial class Game
         int index = position < 0 ? -1 : Array.FindIndex(Choices, p => p.Ratio == BitConverter.ToSingle(library, position));
         if (index < 0)
             throw new IOException("Another mod is using " + ModName + " in this folder. Move that file, then reopen the patcher.");
+        FovInstalled = ReadModFov(library, position + 4);
         return index;
     }
 
-    static byte[] ModFor(int selection)
+    static byte[] ModFor(int selection, int fov)
     {
         byte[] library = EmbeddedMod();
-        BitConverter.GetBytes(Choices[selection].Ratio).CopyTo(library, RatioPosition(library));
+        int position = RatioPosition(library);
+        BitConverter.GetBytes(Choices[selection].Ratio).CopyTo(library, position);
+        PutModFov(library, position + 4, fov);
         return library;
     }
 
@@ -126,7 +129,7 @@ internal static partial class Game
     {
         InstalledMod();
         if (selection < 0) Named(ModPath, delegate { File.Delete(ModPath); });
-        else Publish(ModFor(selection), ModPath);
+        else Publish(ModFor(selection, FovWanted), ModPath);
     }
 
     static void Named(string path, Action action)
@@ -159,14 +162,14 @@ internal static partial class Game
             return installed;
         }
         OldPatch = patched >= 0;
-        Outdated = !OldPatch && installed >= 0 && Hash(File.ReadAllBytes(ModPath)) != Hash(ModFor(installed));
+        Outdated = !OldPatch && installed >= 0 && Hash(File.ReadAllBytes(ModPath)) != Hash(ModFor(installed, FovInstalled));
         return OldPatch ? patched : installed;
     }
 
     internal static void Change(int expected, int selection)
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
-        if (Process.GetProcessesByName("BlackOps").Length + Process.GetProcessesByName("BlackOpsMP").Length != 0)
+        if (Running.Named("BlackOps") || Running.Named("BlackOpsMP"))
             throw new IOException("Close Black Ops before making changes.");
         bool wasOldPatch = OldPatch;
         if (Detect() != expected || OldPatch != wasOldPatch)

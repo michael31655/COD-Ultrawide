@@ -57,6 +57,10 @@ try {
     $ratios = @((2560/1080), (3440/1440), (3840/1600), (3840/1200), (5120/1440))
     $expected = [IO.File]::ReadAllBytes($target)
     $sha = [Security.Cryptography.SHA256]::Create()
+    foreach ($edit in [regex]::Matches((Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'MW3-Ultrawide.cs')), '"([0-9A-F]{6}) ([0-9a-f]+) ([0-9a-f]+)"')) {
+        $at = [Convert]::ToInt32($edit.Groups[1].Value, 16)
+        for ($k = 0; $k -lt $edit.Groups[3].Length / 2; $k++) { $expected[$at + $k] = [Convert]::ToByte($edit.Groups[3].Value.Substring(2 * $k, 2), 16) }
+    }
     for ($i = 0; $i -lt $ratios.Count; $i++) {
         Invoke-TestChange ($i - 1) $i
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected, 0x1BCEF3)
@@ -68,14 +72,15 @@ try {
             ((Get-FileHash -LiteralPath $target).Hash -eq $hash) -and
             ((Get-FileHash -LiteralPath $backup).Hash -eq $stock)) "preset $i and backup"
     }
-    $aspectHash = '52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109'
-    $hudHash = '384474C379A2D5CCAF16A8FCD77D153F37927B9439B67ED45A74FD85EA5EDFA1'
-    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $hudHash) 'known HUD 32:9 hash'
+    $hudHash = 'A1547C8B61EF3C40A309DB38BBC6EBF20726121C5D1FCC06C91ECD0D2CC82F8B'
+    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $hudHash) 'known 32:9 hash with HUD and movies'
+    $aspect = [IO.File]::ReadAllBytes($inputFile)
+    [BitConverter]::GetBytes([single](32/9)).CopyTo($aspect, 0x1BCEF3)
+    [BitConverter]::GetBytes([single](32/9)).CopyTo($aspect, 0x1BCFDC)
+    [IO.File]::WriteAllBytes($target,$aspect)
+    Assert-PatchTest ($detect.Invoke($null, $null) -eq 4) 'older aspect-only patch recognised'
     Invoke-TestChange 4 4
-    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $aspectHash) 'undo HUD alone matches deployed aspect-only file'
-    $aspect = [IO.File]::ReadAllBytes($target)
-    Invoke-TestChange 4 4
-    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $hudHash) 'upgrade aspect-only at same ratio'
+    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $hudHash) 'update aspect-only at same ratio'
     [IO.File]::WriteAllBytes($target,$aspect)
     Confirm-Rejection 4 -1 'game file changed'
     $invalid = [IO.File]::ReadAllBytes($inputFile)
@@ -86,7 +91,7 @@ try {
     [IO.File]::WriteAllBytes($target,$aspect)
     Confirm-Rejection 4 -1 'unknown version'
     [IO.File]::WriteAllBytes($target,$expected)
-    Assert-PatchTest ((Get-FileHash -LiteralPath $backup).Hash -eq $stock) 'HUD toggles preserve the original backup'
+    Assert-PatchTest ((Get-FileHash -LiteralPath $backup).Hash -eq $stock) 'updates preserve the original backup'
     Confirm-Rejection -1 1 'game file changed'
     [IO.File]::Delete($backup)
     Confirm-Rejection 4 -1 'backup is missing'

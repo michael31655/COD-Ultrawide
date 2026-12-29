@@ -24,7 +24,7 @@ switch ($Game) {
         $decoys = @('iw3mp.exe','CoDWaW.exe')
         $offset = 0x2C7E14
         $stock = '7AEC4E2E3FA9ED188809D09FC08149C9024F6208E2F296149FFD0FC90757A2ED'
-        $wide = '5A640E6FA29CAE513941937ABA3BFEA00DD5E872C20335FAF112AD69D6232F2D'
+        $wide = 'FE6189F88B50B67778C8DB5164962660ECC74E2DFB5636BF0F718D4DF7325005'
     }
     'BO2' {
         $file = 't6sp.exe'
@@ -38,7 +38,7 @@ function Assert-Check($condition,$label) {
     if (!$condition) { throw "Failed $label" }
     "PASS $label"
 }
-function Get-Hash([byte[]]$data) { [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($data)) }
+function Get-Hash([byte[]]$data) { [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($data)).Replace('-', '') }
 function Get-State { $detect.Invoke($null,$null) }
 function Set-Preset([int]$from,[int]$to) { $change.Invoke($null,[object[]]@($from,$to)) }
 function Confirm-Blocked([scriptblock]$action,$label) {
@@ -66,7 +66,7 @@ $backup = $target + '.bak'
 try {
     Copy-Item -LiteralPath $source -Destination $tool
     $asm = [Reflection.Assembly]::LoadFrom($tool)
-    if ($asm.Location -ne $tool) { throw 'Run the test in a fresh pwsh process.' }
+    if ($asm.Location -ne $tool) { throw 'Run the test in a fresh PowerShell process.' }
     $type = $asm.GetType('Game',$true)
     $detect = $type.GetMethod('Detect',[Reflection.BindingFlags]'Static,NonPublic')
     $change = $type.GetMethod('Change',[Reflection.BindingFlags]'Static,NonPublic')
@@ -108,7 +108,7 @@ try {
         foreach ($i in 0..4) {
             Set-Preset ($i-1) $i
             $data = [IO.File]::ReadAllBytes($library)
-            $at = [Text.Encoding]::Latin1.GetString($data).IndexOf("COD-ULTRAWIDE-WAW`0") + 20
+            $at = [Text.Encoding]::GetEncoding(28591).GetString($data).IndexOf("COD-ULTRAWIDE-WAW`0") + 20
             $want = [single]@((2560/1080),(3440/1440),(3840/1600),(3840/1200),(5120/1440))[$i]
             Assert-Check (((Get-State) -eq $i) -and [BitConverter]::ToSingle($data,$at) -eq $want -and
                 (Get-FileHash -LiteralPath $target).Hash -eq $stock -and !(Test-Path -LiteralPath $backup)) "preset $i in mod file with original EXE"
@@ -116,13 +116,15 @@ try {
         Set-Preset 4 -1
         Assert-Check (!(Test-Path -LiteralPath $library) -and (Get-State) -eq -1 -and
             !(Test-Path -LiteralPath $backup)) 'remove deletes the mod file and leaves nothing behind'
-        Assert-Check ([Convert]::ToHexString([IO.File]::ReadAllBytes($reshade)) -eq '040506') 'ReShade d3d9.dll untouched'
+        Assert-Check ([BitConverter]::ToString([IO.File]::ReadAllBytes($reshade)) -eq '04-05-06') 'ReShade d3d9.dll untouched'
         [IO.File]::Delete($reshade)
     }
     $ratios = @((2560/1080),(3440/1440),(3840/1600),(3840/1200),(5120/1440))
     foreach ($i in 0..4) {
         $expected = $bytes.Clone()
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected,$offset)
+        if ($Game -eq 'Ghosts' -and !$UseRelease) { [BitConverter]::GetBytes([uint64]2097152).CopyTo($expected,0x1D0) }
+        if ($Game -eq 'COD4') { $expected[0x10E] = $expected[0x10E] -bor 0x20 }
         if ($Game -eq 'WaW') {
             [IO.File]::WriteAllBytes($target,$expected)
             [IO.File]::WriteAllBytes($backup,$bytes)
@@ -130,7 +132,10 @@ try {
         Assert-Check (((Get-State) -eq $i) -and (Get-FileHash -LiteralPath $target).Hash -eq (Get-Hash $expected) -and
             (Get-FileHash -LiteralPath $backup).Hash -eq $stock) "preset $i exact bytes and backup"
     }
-    Assert-Check ((Get-FileHash -LiteralPath $target).Hash -eq $wide) 'independent 32:9 hash'
+    $plain = [IO.File]::ReadAllBytes($target)
+    if ($Game -eq 'Ghosts') { [BitConverter]::GetBytes([uint64]755360).CopyTo($plain,0x1D0) }
+    Assert-Check ((Get-Hash $plain) -eq $wide) 'independent 32:9 hash'
+    $final = Get-Hash $expected
     Confirm-Blocked { Set-Preset -1 0 } 'stale menu'
     [IO.File]::Delete($backup)
     Confirm-Blocked { Set-Preset 4 -1 } 'missing backup'
@@ -151,7 +156,7 @@ try {
         [IO.File]::Delete($library)
     } else {
         Set-Preset -1 4
-        Assert-Check ((Get-FileHash -LiteralPath $target).Hash -eq $wide) 'apply 32:9 directly'
+        Assert-Check ((Get-FileHash -LiteralPath $target).Hash -eq $final) 'apply 32:9 directly'
     }
     $expected[100] = $expected[100] -bxor 1
     [IO.File]::WriteAllBytes($target,$expected)

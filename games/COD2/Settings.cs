@@ -226,10 +226,10 @@ internal static partial class Game
         if (File.Exists(marker) && new FileInfo(marker).Length == 4)
             try { File.Delete(marker); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         Report = configs.Count == 0
-            ? "File patched. The game has no settings yet: start it once, create your profile and close it. Then reopen this window and click Set resolution."
+            ? "File patched. Start the game once, create your profile and close it. Then reopen this window and click Set resolution."
             : mode == null
                 ? "File patched, but Windows lists no such resolution for this display. Pick the size of your screen."
-                : "Done. The game will start at " + mode.Width + " x " + mode.Height + ", " + mode.Rate + " Hz, fullscreen. Start the campaign from Steam. If the game offers Safe Mode or optimal settings, choose No.";
+                : "Done. The game will start at " + mode.Width + " x " + mode.Height + ", " + mode.Rate + " Hz. If the game offers Safe Mode or optimal settings, choose No.";
     }
 
     static void UndoSettings()
@@ -250,7 +250,7 @@ internal static partial class Game
         }
         WriteRecord(new List<Entry>());
         Report = "Original file restored. Display settings are back to their former values." +
-            (kept > 0 ? " Settings you changed yourself were kept." : "") + " Key binds and other settings were not touched.";
+            (kept > 0 ? " Settings you changed yourself were kept." : "");
     }
 
     internal static bool HasRecord { get { return File.Exists(RecordPath); } }

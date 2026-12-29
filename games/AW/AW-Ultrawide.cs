@@ -1,12 +1,11 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 
 [assembly: System.Reflection.AssemblyTitle("Advanced Warfare Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Advanced Warfare (2014)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign mod installer. Steam build 24781812. s1_sp64_ship.exe stays original.")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.4.0.0")]
 
 internal static partial class Game
 {
@@ -32,7 +31,7 @@ internal static partial class Game
     {
         FileInfo info = new FileInfo(Target);
         if (!info.Exists)
-            return "Place AW-Ultrawide-patcher.exe in the same folder as " + GameFile + ", then reopen it.";
+            return "Put " + Title.FileName + " in the same folder as " + GameFile + " and reopen it.";
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             return "Use the actual game files in this folder. File links are unsupported.";
         if (info.Length != Size || Hash(File.ReadAllBytes(Target)) != Original)
@@ -54,19 +53,21 @@ internal static partial class Game
     internal static bool CheckBackup(int current) { return false; }
     internal static string BackupName { get { return RatioName; } }
 
+    internal static string Fullscreen;
     internal static void Change(int expected, int selection)
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
-        if (Process.GetProcessesByName("s1_sp64_ship").Length + Process.GetProcessesByName("s1_mp64_ship").Length != 0)
+        if (Running.Named("s1_sp64_ship") || Running.Named("s1_mp64_ship"))
             throw new IOException("Close Advanced Warfare before making changes.");
         if (Detect() != expected)
             throw new IOException("The mod file changed. Reopen the patcher.");
         if (RestoreOnly && selection >= 0)
             throw new IOException("Only Remove mod is available for this version of the game.");
-        if (selection == expected) return;
+        if (selection == expected && !Outdated && FovWanted == FovInstalled) return;
         SetRatioFile(selection);
         if ((selection < 0 ? RatioPreset() : Detect()) != selection)
             throw new IOException("The mod file did not verify. Click Remove mod and try again.");
+        Fullscreen = selection < 0 ? null : FitFullscreen();
     }
 
     static void Stage(byte[] bytes, string wanted, Action<string> commit)

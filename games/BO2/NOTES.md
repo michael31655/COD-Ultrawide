@@ -1,6 +1,6 @@
 # Black Ops II (2012) campaign mod
 
-**Test build 4 is the released version**, `BO2-Ultrawide-patcher.exe` on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). It is confirmed in game at 5120 x 1440. For the current state and what is still open, see the [game page](../../docs/BO2.md). It is not built by the project's `build.ps1`.
+**Build 4 is the released version. Build 5 waits for a look in the game.** Build 4 is `BO2-Ultrawide-patcher.exe` on the project's [releases page](https://github.com/michael31655/COD-Ultrawide/releases). It is confirmed in game at 5120 x 1440. For the current state and what is still open, see the [game page](../../docs/BO2.md). It is not built by the project's `build.ps1`.
 
 ## Every test build
 
@@ -10,8 +10,9 @@
 | 2 | **Confirmed on December 25, 2026.** Loading a save works, the checkpoint reloads after a death without a crash, and the HUD and menus look good. The log shows the ratio set 0.2 seconds after the start and a 5120 x 1440 picture. In the campaign the player then found cropped movies, a broken mission title and a shaking crosshair. |
 | 3 | The mission title "appears to be fixed". The movies were still cropped, because the mod looked for a slightly wrong size. |
 | 4 | **Released.** "Cutscenes are fixed and playing in their original aspect ratio." The log shows three movies found and moved to the center, and the new place still there 1, 3.5 and 6 seconds later. Not in that log: a mission title, and a movie inside a mission. |
+| 5 | Patcher 1.1, December 28, 2026. Not seen in the game. Black sides for the start screen and movies, visor to the edges, credits in 16:9, skip line inside the picture, movies of the ending found again every quarter second. |
 
-Builds and logs are in `archive` on the player's PC. Build 2 was SHA-256 `E4FB3927...`, build 4 is `46498A64...`. The 49 installer checks on copies are recorded for build 2.
+Builds and logs are in `archive` on the player's PC. Build 2 was SHA-256 `E4FB3927...`, build 4 is `46498A64...`, build 5 is `0FF977B7...` with DLL `126F867D...`. The 49 installer checks on copies are recorded for build 2.
 
 ## Why a DLL
 
@@ -53,6 +54,18 @@ The player's screenshots at 5120 x 1440 showed two faults. Both come from the ga
 - **Mission movies:** script HUD elements hold x and y as decimals and the size in one number, width plus 65536 x height. That is one of the two forms the mod looks for. No mission movie has been seen yet.
 - **Closed elements** keep their old numbers but have no parent. The mod leaves them alone.
 
+## Black sides, visor and credits (build 5)
+
+The menu and HUD scripts are public as text dumps ([t6-lua-dumps](https://github.com/Gustavo10Destroyer/t6-lua-dumps), [COD-GSC-Source](https://github.com/SyndiShanX/COD-GSC-Source)). They were read to find names and numbers. None of their code is in this project.
+
+- **Black sides, [screen.h](mod/screen.h):** the mod looks through the game's data for the address of its Direct3D 11 swap chain and asks the object what it is. That object gets a private copy of its function table with only `Present` replaced. Before a frame is shown, `ClearView` paints both sides black. The game's code, Windows' files and the table that ReShade and the Steam overlay share stay as they are. If the address is not found within 40 tries, nothing is painted and the log says so.
+- **When:** the start screen (its fog pictures are 2880 wide), a movie between missions that is not hidden, or a movie inside a mission. Strike Force hides that movie and shows its own wide screen, so nothing is painted there.
+- **Visor:** elements from -660 to 660 at the top (-20 to 159) and bottom (-159 to 20) get the full width. The sweeping honeycomb `visor_hexagon` and the glow `hud_sam_glow` of the SAM turret and the spider robot have the same fault and are recognized by name.
+- **Credits:** the last part of the HUD next to its black background, only while `r_loadingScreen` is 1.
+- **Other parts of an element:** `+0x00` material, whose first number points to its name. `+0x48` to `+0x54` red, green, blue and alpha. `+0xE0` the function that draws it, `0x00847AC0` for a picture.
+- **Left alone:** the F-35 honeycomb and frame lines are also made for 1280, but only the honeycomb is widened.
+- **ReShade:** tested in the stand-in with a copy of the player's ReShade 6.9.1. The sides are painted before ReShade's effects.
+
 ## Copy protection risk (reviewed December 25, 2026)
 
 - **What crashed Black Ops:** a HUD fix that changed program code. Loading a save after a death ran a check that covers that code.
@@ -81,6 +94,6 @@ Multiplayer and Zombies are separate Steam apps, 202990 and 212910, that install
 ## Files
 
 - `mod/`: DLL source and build script. Uses MSYS2 `mingw64` GCC with `-m32`. Repeat builds are identical.
-- `BO2-Ultrawide.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs`. The shared file is unchanged.
-- `test/run.ps1 -Stock <original EXE>`: runs the DLL in a stand-in program with the game's memory layout. None of the game's or Steam's code runs. `-Timeout` adds the two-minute case.
+- `BO2-Ultrawide.cs`, `build.ps1`: the installer. It uses a generated copy of `shared/Menu.cs` in its Black Ops form. The shared file is unchanged.
+- `test/run.ps1 -Stock <original EXE>`: runs the DLL in a stand-in program with the game's memory layout. None of the game's or Steam's code runs. `-Timeout` adds the two-minute case, `-ReShade <dxgi.dll>` one with ReShade, `-Only <case>` runs one. A real Direct3D 11 screen on a hidden window is read back to check the black sides.
 - `test/installer.ps1 -Stock <original EXE>`: tests the installer on copies. No window is shown.

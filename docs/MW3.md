@@ -1,5 +1,7 @@
 # Modern Warfare 3 (2011) campaign handoff
 
+**In release 0.5.2, December 29, 2026:** `B0A0BFC4`. The HUD correction is part of the patch now and has no button of its own. Only tested outside the game. The FOV slider is only in the build in the player's game folder and is not confirmed.
+
 **Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 
 **Confirmed in game at 5120 x 1440, including the HUD. Full campaign completed without issues. Other presets have file checks only.**
@@ -9,6 +11,10 @@
 Place `MW3-Ultrawide-patcher.exe` beside `iw5sp.exe`. The game must be closed before changes. The automatic backup is `iw5sp.exe.bak`. Keep the older `iw5sp.exe.original-24615914.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.
 
 The menu reads `players2/config.cfg` and defaults to 32:9. The player-tested EXE matched the 32:9 HUD hash below. To verify another preset, compare the same view and crosshair before and after the HUD correction.
+
+## Known issues
+
+- None open. The bug report of December 26 and 27, 2026 has no item for this game.
 
 ## Full campaign (completed December 24, 2026)
 
@@ -39,8 +45,8 @@ Two further 16/9 copies exist in .rdata: 0x3F6CC8 (a cvar default table next to 
 ## Upgrading and restoring
 
 1. Close MW3. Place the current patcher beside `iw5sp.exe` and retain the original backup.
-2. On stock files, **Apply patch** updates the aspect ratio and HUD. With an older aspect-only patch, keep the active preset selected and click **Apply HUD fix**.
-3. **Undo HUD fix** means the correction is active. This includes files patched with the successful preview. No reapplication is needed. Undoing just the HUD change keeps the world aspect ratio. Changing presets applies both edits.
+2. On stock files, **Apply patch** updates the aspect ratio and HUD. With an older patch, with or without the HUD fix, click **Update patch**. The result is the same as a fresh patch.
+3. **Already applied** means the ratio, the HUD fix and the movie fix are all in place. They always go together. Until patcher 1.1 the HUD fix had its own button, only because it began as a separate preview to compare against. There was no technical reason, and the player asked for the same buttons as the other games on December 26, 2026.
 4. **Restore original** removes both changes and retains the verified backup. Use the current patcher to restore, since older aspect-only tools reject the added HUD edit.
 
 ## Implementation
@@ -67,5 +73,7 @@ pwsh -NoProfile -File tests/test-backup.ps1 -Game MW3 -OriginalFile $stock -UseR
 
 ## Notes on the code
 
+- **`MovieEdits`:** each line is file offset, original bytes, new bytes. In this code section the RVA is the file offset + `0xC00`. The function starts at RVA `0x1A16F0`.
 - **Keep the form of these lines.** `test-mw3.ps1` reads them out of `MW3-Ultrawide.cs` with a search pattern: six capital hex digits, then two groups of small hex digits, in one pair of quotes.
+- **What the movie edits do:** they swap the two reads of the screen size, at RVA `0x1888678` and `0x188867C`, and swap the 16:9 number at `0x3F7EC8` with the pixel shape at `0x18886A0` in the calculation. The other ten lines swap registers, so that x and y, and width and height, change places.
 - **`SetRatio`** must not change `0x3F7EC8`. The movie function needs the original 16:9 there.

@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$Stock, [Parameter(Mandatory)][string]$Work, [string]$Build1)
 $ErrorActionPreference = 'Stop'
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory $Work | Out-Null; $Work = (Resolve-Path $Work).Path
-Copy-Item "$PSScriptRoot\..\bin\UO-Ultrawide-patcher.exe" $Work
+Copy-Item "$PSScriptRoot\..\..\..\bin\UO\UO-Ultrawide-patcher.exe" $Work
 $C = 'uo_cgamex86.dll'; $U = 'uo_uix86.dll'
 $others = 'CoDUOSP.exe','CoDSP.exe','uo_gamex86.dll','cgamex86.dll','uix86.dll','cgamex86.dll.bak','uix86.dll.bak'
 foreach ($n in $others) { Set-Content "$Work\$n" "stand-in $n" }
@@ -62,7 +62,7 @@ Check 'a foreign file is refused and kept' ("$(Call Change @([int]-1, [int]$last
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; Set-Content "$Work\$C" 'updated by Steam'; $odd = Hash $C
 Check 'unknown file beside our other file: removal only' ((Call Detect) -eq $last -and (Prop RestoreOnly) -and "$(Call Change @([int]$last, [int]0, $false))" -like 'ERR Only Remove*')
 $r = Call Change @([int]$last, [int]-1, $false); Check 'which restores ours and leaves the unknown file' ($null -eq $r -and (Hash $U) -eq $hu -and (Hash $C) -eq $odd)
-Reset; Remove-Item "$Work\$U"; Check 'missing file asks for the right folder' ("$(Call Detect)" -like 'ERR Place UO*')
+Reset; Remove-Item "$Work\$U"; Check 'missing file asks for the right folder' ("$(Call Detect)" -like 'ERR Put UO*')
 
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; [IO.File]::WriteAllBytes("$Work\$C", $sc)
 Check 'one file restored by Steam is noticed' ((Call Detect) -eq $last -and (Prop Outdated))
@@ -153,19 +153,19 @@ function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
 function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 function Screen($o, $label, $leftOn, $right, $rightOn, $msg) {
-  $a = Field $o apply; $r = Field $o restore; $s = Field $o state; $m = Field $o message; $b = Field $o backupStatus; $fits = $true
-  foreach ($l in $s, $b) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
-  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
-  Check "screen, $label [$($s.Text)] [$($b.Text)]" ($fits -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
-Reset; $o = Window; Screen $o 'original game' $false 'Install mod' $true 'Installs the HUD*uoconfig.cfg*CoDUOSP.exe*'
+  $a = Field $o apply; $r = Field $o restore; $m = Field $o message; $b = Field $o backupStatus; $fits = $true
+  foreach ($l in , $b) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
+  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - $m.Padding.Horizontal), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
+  Check "screen, $label [$($b.Text)]" ($fits -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
+Reset; $o = Window; Screen $o 'original game' $false 'Install mod' $true ''
 (Field $o list).SelectedIndex = $last; Check 'borderless is off by default' (!(Field $o borderless).Checked)
 Click $o $last; Screen $o 'after install' $true 'Installed' $false 'Mod installed: 5120 x 1440, fullscreen*'
-$o = Window; Screen $o 'reopened' $true 'Installed' $false 'Ready: 5120 x 1440, fullscreen*'
+$o = Window; Screen $o 'reopened' $true 'Installed' $false ''
 (Field $o borderless).Checked = $true; Screen $o 'borderless ticked' $true 'Change preset' $true '*'
 Click $o $last; Screen $o 'borderless installed' $true 'Installed' $false 'Mod installed: 5120 x 1440, borderless window*'; Check 'and set' ((Cfg) -match 'seta r_fullscreen "0"' -and (Prop Borderless))
 (Field $o borderless).Checked = $false; (Field $o list).SelectedIndex = 1; Screen $o 'another preset picked' $true 'Change preset' $true '*'
 Click $o 1; Screen $o 'preset changed' $true 'Installed' $false 'Mod installed: 5120 x 2160, fullscreen*'
-SetCfg ((Cfg).Replace('seta r_mode "-1"', 'seta r_mode "6"')); $o = Window; Screen $o 'mode changed in the game' $true 'Set size again' $true 'The game is now set*'
+SetCfg ((Cfg).Replace('seta r_mode "-1"', 'seta r_mode "6"')); $o = Window; Screen $o 'mode changed in the game' $true 'Set size again' $true 'The game is set to another*'
 [IO.File]::WriteAllBytes("$Work\$C", $sc); $o = Window; Screen $o 'half installed' $true 'Update mod' $true '*incomplete*'
 Click $o -1; Screen $o 'after Remove mod' $false 'Install mod' $true 'Mod removed*'; Check 'and the files are original' (Original)
 Set-Content "$Work\$C" 'x'; $o = Window; Screen $o 'unknown file' $false 'Install mod' $false 'Unknown version*'

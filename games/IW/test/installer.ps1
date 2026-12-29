@@ -6,7 +6,7 @@ foreach ($n in $files) { if (Test-Path "$Work\$n") { Remove-Item "$Work\$n" -Rec
 $source = [IO.File]::ReadAllBytes($Stock)
 function Reset-Exe { [IO.File]::WriteAllBytes("$Work\iw7_ship.exe", $source) }
 Reset-Exe
-Copy-Item "$PSScriptRoot\..\bin\IW-Ultrawide-patcher.exe" $Work
+Copy-Item "$PSScriptRoot\..\..\..\bin\IW\IW-Ultrawide-patcher.exe" $Work
 $flags = [Reflection.BindingFlags]'NonPublic,Static,Public'
 function Get-Game($n) { [Reflection.Assembly]::LoadFile("$Work\$n").GetType('Game') }
 $N = Get-Game 'IW-Ultrawide-patcher.exe'
@@ -65,7 +65,7 @@ Check 'campaign EXE gone: removal is still offered' ((Call $N Detect) -eq 0 -and
 Check 'but not installing' ("$(Call $N Change @([int]0,[int]0))" -like 'ERR Only Remove*')
 Call $N Change @([int]0,[int]-1) | Out-Null
 Check 'and the mod is removed' ((Hash dsound.dll) -eq 'none')
-Check 'no EXE and no mod asks for the right folder' ("$(Call $N Detect)" -like 'ERR Place IW-Ultrawide*')
+Check 'no EXE and no mod asks for the right folder' ("$(Call $N Detect)" -like 'ERR Put IW-Ultrawide*')
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]0) | Out-Null
 
 $lock = [IO.File]::Open("$Work\dsound.dll", 'Open', 'Read', 'Read')
@@ -77,18 +77,18 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $W = $N.Assembly.GetType('MenuWindow'); $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
 function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
 function Screen($o, $label, $left, $leftOn, $right, $rightOn, $status, $msg) {
-  $a = Field $o apply; $r = Field $o restore; $s = Field $o state; $m = Field $o message; $b = Field $o backupStatus
+  $a = Field $o apply; $r = Field $o restore; $m = Field $o message; $b = Field $o backupStatus
   $fits = $true
-  foreach ($l in $s, $b) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
-  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
-  Check "screen, $label [$($s.Text)] [$($b.Text)]" ($fits -and $r.Text -like $left -and $r.Enabled -eq $leftOn -and $a.Text -like $right -and $a.Enabled -eq $rightOn -and $b.Text -like $status -and $m.Text -like $msg) }
+  foreach ($l in , $b) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
+  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - $m.Padding.Horizontal), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
+  Check "screen, $label [$($b.Text)]" ($fits -and $r.Text -like $left -and $r.Enabled -eq $leftOn -and $a.Text -like $right -and $a.Enabled -eq $rightOn -and $b.Text -like $status -and $m.Text -like $msg) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
 function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 Call $N Detect | Out-Null; Call $N Change @([int]0,[int]-1) | Out-Null
-$o = Window; Screen $o 'first opened' 'Remove mod' $false 'Install mod' $true '*never changed' 'Install adds dsound.dll*'
-Click $o 0; Screen $o 'after Install mod' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod installed. Start the campaign*'
+$o = Window; Screen $o 'first opened' 'Remove mod' $false 'Install mod' $true '*never changed' ''
+Click $o 0; Screen $o 'after Install mod' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod installed.'
 Check 'and the files agree' ((Hash iw7_ship.exe) -eq $orig -and (Mod-Ok))
-$o = Window; Screen $o 'reopened' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'The HUD fix is installed*'
+$o = Window; Screen $o 'reopened' 'Remove mod' $true 'Installed' $false 'Mod installed*' ''
 Click $o -1; Screen $o 'after Remove mod' 'Remove mod' $false 'Install mod' $true '*never changed' 'Mod removed.*'
 Click $o 0; $x = [IO.File]::ReadAllBytes("$Work\dsound.dll"); $x[0x700] = $x[0x700] -bxor 1; [IO.File]::WriteAllBytes("$Work\dsound.dll", $x)
 $o = Window; Screen $o 'damaged mod' 'Remove mod' $true 'Update mod' $true 'Mod installed*' '*damaged*'

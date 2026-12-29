@@ -1,5 +1,7 @@
 # Modern Warfare 2 (2009) campaign handoff
 
+**In release 0.5.2, December 29, 2026:** `38DCB9A4`. No new fixes. The new installer window, without the FOV slider: that one is only in the build in the player's game folder and nobody has confirmed it in this game.
+
 **Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
 
 **Confirmed working in game. The player completed the full campaign with the patch installed and no issues (reported December 24, 2026). The resolution and preset were not specified.**
@@ -11,6 +13,10 @@ Place `MW2-Ultrawide-patcher.exe` beside `iw4sp.exe`. The game must be closed be
 The original goal was a usable 5120 x 1440 display in MW2 (2009) single-player. The game was already rendering at that resolution with `r_aspectRatio` on `auto`, but the engine selected the 16:9 constant. A generic widescreen utility had failed. The first local prototype applied 32:9 to a fixed installation path. It is retired and deliberately excluded from Git.
 
 The current tool is portable. It offers five presets, shows the installed state, previews the proportions and restores the original. Preserve the requirement that **only the copy of iw4sp.exe beside the patcher can be changed**. Opening the menu must never modify the game.
+
+## Known issues
+
+- None open. The bug report of December 26 and 27, 2026 has no item for this game.
 
 ## Verified MW2 Steam build
 

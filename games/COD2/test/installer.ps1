@@ -7,7 +7,7 @@ $source = [IO.File]::ReadAllBytes($Stock)
 $players = "$Work\main\players"; $record = "$Work\COD-Ultrawide-COD2.txt"
 function Reset { [IO.File]::WriteAllBytes($file, $source); foreach ($p in $bak, "$Work\main", $record) { if (Test-Path $p) { Remove-Item $p -Recurse -Force } } }
 Reset
-Copy-Item "$PSScriptRoot\..\bin\COD2-Ultrawide-patcher.exe" $Work
+Copy-Item "$PSScriptRoot\..\..\..\bin\COD2\COD2-Ultrawide-patcher.exe" $Work
 $others = 'CoD2SP_s.exe','CoD2MP_s.exe','gfx_d3d_mp_x86_s.dll'
 foreach ($o in $others) { Set-Content "$Work\$o" "marker $o" }
 $flags = [Reflection.BindingFlags]'NonPublic,Static,Public'
@@ -89,7 +89,7 @@ Call Change @([int]8,[int]-1) | Out-Null; Check 'and every profile is undone' ((
 Reset; Put 'One' $cfg.TrimEnd("`n"); Call Change @([int]-1,[int]8) | Out-Null
 Check 'a last line without an ending is not joined to ours' ((Get 'One') -ceq $done)
 Reset; $e = Call Change @([int]-1,[int]8)
-Check 'no profile yet: file patched, player told what to do' ((Patched 8) -and (Report) -like '*start it once*' -and !(Test-Path $record) -and !(Test-Path "$Work\main"))
+Check 'no profile yet: file patched, player told what to do' ((Patched 8) -and (Report) -like '*Start the game once*' -and !(Test-Path $record) -and !(Test-Path "$Work\main"))
 Reset; Put 'One' $cfg; Set-ItemProperty "$players\One\config.cfg" IsReadOnly $true; $e = Call Change @([int]-1,[int]8); Set-ItemProperty "$players\One\config.cfg" IsReadOnly $false
 Check "read-only config: nothing changes. $e" ($e -like 'ERR Windows would not change config.cfg of profile One*' -and (Hash $file) -eq $orig -and (Get 'One') -ceq $cfg -and !(Test-Path $record))
 Reset; Put 'One' $cfg; Set-Content $record 'a note'; $e = Call Change @([int]-1,[int]8)
@@ -175,7 +175,7 @@ Reset; $b = $source.Clone(); [BitConverter]::GetBytes([float](32/9)).CopyTo($b, 
 Check 'a hand edit of the ratio alone is refused' ("$(Call Detect)" -like 'ERR Unknown version*')
 [IO.File]::WriteAllBytes($file, [byte[]](1..200))
 Check 'a foreign file of another size is refused' ("$(Call Detect)" -like 'ERR Unexpected file size*')
-Remove-Item $file; Check 'no game file asks for the right folder' ("$(Call Detect)" -like 'ERR Place COD2*')
+Remove-Item $file; Check 'no game file asks for the right folder' ("$(Call Detect)" -like 'ERR Put COD2*')
 Reset; Call Detect | Out-Null; $b = $source.Clone(); $b[9999] = $b[9999] -bxor 1; [IO.File]::WriteAllBytes($file, $b); $odd = Hash $file
 Check 'a file changed since the window opened is caught' ("$(Call Change @([int]-1,[int]8))" -like 'ERR*' -and (Hash $file) -eq $odd)
 
@@ -199,15 +199,15 @@ function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
 function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 function Screen($o, $label, $leftOn, $right, $rightOn, $msg) {
   $a = Field $o apply; $r = Field $o restore; $m = Field $o message; $fits = $true
-  foreach ($l in (Field $o state), (Field $o backupStatus)) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
-  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
-  Check "screen, $label [$((Field $o state).Text)] [$((Field $o backupStatus).Text)]" ($fits -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
+  foreach ($l in , (Field $o backupStatus)) { if ([Windows.Forms.TextRenderer]::MeasureText($l.Text, $l.Font).Width -gt ($l.Width - $l.Padding.Horizontal)) { $fits = $false } }
+  if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - $m.Padding.Horizontal), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
+  Check "screen, $label [$((Field $o backupStatus).Text)]" ($fits -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
 Reset; Put 'One' $cfg
-$o = Window; Screen $o 'original' $false 'Apply patch' $true 'Changes gfx_d3d*'
+$o = Window; Screen $o 'original' $false 'Apply patch' $true ''
 Check '32:9 is preselected' ((Field $o list).SelectedIndex -eq 8)
 Click $o 8; Screen $o 'after Apply' $true 'Already applied' $false 'Done. The game will start*'
 Check 'and the files agree' ((Patched 8) -and (Hash $bak) -eq $orig -and (Get 'One') -ceq $done)
-$o = Window; Screen $o 'reopened' $true 'Already applied' $false 'Patch active and resolution set*'
+$o = Window; Screen $o 'reopened' $true 'Already applied' $false ''
 Put 'One' $cfg; $o = Window; Screen $o 'settings reset by the game' $true 'Set resolution' $true '*Click Set resolution.'
 Click $o 8; Screen $o 'after Set resolution' $true 'Already applied' $false 'Done.*'
 Put 'One' $done.Replace('"640"', '"120"'); [IO.File]::WriteAllLines($record, [string[]]([IO.File]::ReadAllLines($record) | Where-Object { $_ -notlike '*subtitle*' }))
@@ -218,7 +218,7 @@ Check 'the list shows one size per line' ((Field $o list).Items.Count -eq $N.Get
 Put 'One' $done.Replace('5120x1440', '1920x1080')
 Click $o -1; Screen $o 'after Restore' $false 'Apply patch' $true 'Original file restored*'
 Check 'and the file agrees' ((Hash $file) -eq $orig)
-Reset; $o = Window; Click $o 8; Screen $o 'no profile yet' $true 'Already applied' $false 'File patched. The game has no settings yet*'
+Reset; $o = Window; Click $o 8; Screen $o 'no profile yet' $true 'Already applied' $false 'File patched. Start the game once*'
 Put 'One' $cfg; Call Change @([int]8,[int]8) | Out-Null; Copy-Item $bak $file -Force
 $o = Window; Screen $o 'file verified by Steam, settings still ours' $true 'Apply patch' $true '*'
 Click $o -1; Check 'Restore then still undoes the settings' ((Get 'One') -ceq $cfg -and !(Test-Path $record))

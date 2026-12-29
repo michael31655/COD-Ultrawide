@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 
@@ -21,6 +20,11 @@ internal static partial class Game
     internal static bool Borderless { get; private set; }
     static readonly Settings Setup = new Settings(Path.Combine(Folder, "uo\\uoconfig.cfg"), Path.Combine(Folder, "CoDUOSP.exe"), Path.Combine(Folder, "COD-Ultrawide-UO.settings"));
     internal static bool Outdated { get; private set; }
+    internal static int Fov = Settings.FovKeep;
+    internal static int FovRecorded { get { return Setup.FovRecorded; } }
+    internal static int FovNow { get { return Setup.FovNow; } }
+    internal static int FovFormer { get { return Setup.FovFormer; } }
+    internal static bool FovChangedInGame { get { return Setup.FovChangedInGame; } }
     internal static string BackupName { get { return "uo_cgamex86.dll.bak, uo_uix86.dll.bak"; } }
     internal static int Preferred() { return ScreenChoice(); }
 
@@ -152,7 +156,7 @@ internal static partial class Game
         if (odd != null && ours == 0)
         {
             foreach (GameFile f in Files)
-                if (f.Now == State.Missing) throw new IOException("Place UO-Ultrawide-patcher.exe in the Call of Duty folder, beside uo_cgamex86.dll and uo_uix86.dll, then reopen it.");
+                if (f.Now == State.Missing) throw new IOException("Put " + Title.FileName + " in the Call of Duty folder, beside uo_cgamex86.dll and uo_uix86.dll and reopen it.");
             throw new IOException("Unknown version or modification of " + odd + ". Only the current Steam version is supported. Nothing was changed.");
         }
         if (stock == Files.Length)
@@ -183,7 +187,7 @@ internal static partial class Game
     internal static void Change(int expected, int selection, bool borderless)
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
-        if (Process.GetProcessesByName("CoDUOSP").Length != 0) throw new IOException("Close United Offensive before making changes.");
+        if (Running.Named("CoDUOSP")) throw new IOException("Close United Offensive before making changes.");
         if (Detect() != expected) throw new IOException("The game folder changed. Reopen the installer.");
         if (RestoreOnly && selection >= 0) throw new IOException("Only Remove mod is available for this version of the game.");
 
@@ -202,7 +206,7 @@ internal static partial class Game
         try
         {
             for (; done < todo.Count; done++) todo[done].Write(wanted[done]);
-            if (selection < 0) Setup.Undo(); else Setup.Apply(Choices[selection].Width, Choices[selection].Height, borderless);
+            if (selection < 0) Setup.Undo(); else Setup.Apply(Choices[selection].Width, Choices[selection].Height, borderless, Fov);
         }
         catch (Exception ex)
         {

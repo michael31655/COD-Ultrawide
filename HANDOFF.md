@@ -2,6 +2,8 @@
 
 This page is for whoever continues the work, with no memory of earlier sessions. It holds the state of every game, the rules, and how to build, test and publish. "The player" is the owner of this project, who runs every in-game test.
 
+**In progress since December 28, 2026:** the player's long [bug report](docs/TODO.md#now), one game at a time. Read `private-notes/2026-12-27-bug-report.md` again before each game. It is on the player's PC only.
+
 **To pick up work:**
 
 1. Read [where every game stands](#where-every-game-stands) and open that game's page. Each one starts with its current state.
@@ -12,43 +14,43 @@ This page is for whoever continues the work, with no memory of earlier sessions.
 
 ## Where every game stands
 
-Last checked on December 26, 2026, about 1 AM Eastern. **The player is playing the Black Ops II campaign now.** Black Ops III comes after it, and they will take notes as they play.
+Last checked on December 29, 2026, about 3:50 PM Eastern, with release 0.5.2. The player looks at what is not confirmed with a [checklist](docs/TODO.md#combined-test) when they have time. They skip Black Ops III for now. Every game's page has a "Known issues" section. **The public files of Modern Warfare 2, Modern Warfare 3, Black Ops, Ghosts and Advanced Warfare have no FOV slider, the ones in the player's game folders do.** See the [FOV page](docs/FOV.md).
 
 | Game | State | Full campaign | Next |
 | --- | --- | --- | --- |
-| [Call of Duty (2003)](docs/COD1-UO-COD2.md) | Released, build 8. Confirmed in short tests | Not yet | Build 8 confirmed: intro movies, main menu, loading screens |
-| [United Offensive (2004)](docs/COD1-UO-COD2.md) | Released, build 8. Confirmed in short tests | Not yet | Build 8 confirmed: intro movies, main menu, loading screens |
-| [Call of Duty 2 (2005)](docs/COD1-UO-COD2.md) | Released, build 5. Confirmed in short tests | Not yet | Build 5 confirmed: intro movies |
-| [Call of Duty 4 (2007)](docs/COD4.md) | Released, confirmed | Not yet | Movie fix confirmed on December 26, 2026: intros and the cutscenes the player saw. See [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
-| [World at War (2008)](docs/WaW.md) | Released, confirmed | Not yet | Movie fix confirmed on December 26, 2026: intros and the cutscenes the player saw. See [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
-| [Modern Warfare 2 (2009)](docs/MW2.md) | Released, confirmed | **Done** | Movie fix confirmed on December 26, 2026: intros and the cutscenes the player saw. See [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
-| [Black Ops (2010)](docs/BO1.md) | Released, confirmed | **Done** | Player looks at the fixed "Press Any Key" screen, see [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
-| [Modern Warfare 3 (2011)](docs/MW3.md) | Released, confirmed | **Done** | Movie fix confirmed on December 26, 2026: intros and the cutscenes the player saw. See [movie builds](docs/CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) |
-| [Black Ops II (2012)](docs/BO2.md) | Released, build 4. Confirmed, with the cutscenes between missions | **Being played** | Player finishes the campaign |
-| [Ghosts (2013)](docs/Ghosts.md) | Released, confirmed | Not yet | Full playthrough |
-| [Advanced Warfare (2014)](docs/AW.md) | Released, confirmed | Not yet | Ask about borderless menus |
+| [Call of Duty (2003)](docs/COD1-UO-COD2.md) | Released, build 8 with the FOV slider. Confirmed in short tests | Not yet | Play the campaign |
+| [United Offensive (2004)](docs/COD1-UO-COD2.md) | Released, build 8 with the FOV slider. Confirmed in short tests | Not yet | Play the campaign. FOV after the closing scene of the last mission, where the game sets 80 |
+| [Call of Duty 2 (2005)](docs/COD1-UO-COD2.md) | Released, build 5 with the FOV slider. Confirmed in short tests | Not yet | Play the campaign |
+| [Call of Duty 4 (2007)](docs/COD4.md) | Released, 1.4 with the FOV slider. Missions load, the menu smoke and FOV are confirmed. F12 in a mission is open | Not yet | F12, see [COD4-2](docs/COD4.md#known-issues) |
+| [World at War (2008)](docs/WaW.md) | Released, 1.3 with the FOV slider. Confirmed with this exact file | Not yet | Play the campaign |
+| [Modern Warfare 2 (2009)](docs/MW2.md) | Released, confirmed | **Done** | FOV slider, only in the test build in the player's game folder |
+| [Black Ops (2010)](docs/BO1.md) | Released, 2.3. "Press Any Key" screen confirmed | **Done** | FOV slider, only in the test build in the player's game folder. Bright white sides on a couple of movies |
+| [Modern Warfare 3 (2011)](docs/MW3.md) | Released, 1.2. The HUD fix without its own button was tested outside the game only | **Done** | One start with 1.2. FOV slider, only in the test build in the player's game folder |
+| [Black Ops II (2012)](docs/BO2.md) | Released, 1.2 (build 6). Start screen confirmed with build 5. Build 6 adds the [quit fix](#notes-on-the-shared-code), not seen | **Done**, bugs left | Start and quit once. Then BO2-2 to BO2-4, see [known issues](docs/BO2.md#known-issues) |
+| [Ghosts (2013)](docs/Ghosts.md) | Released, 1.4. Movies and water confirmed with 1.3. 1.4 adds the [quit fix](#notes-on-the-shared-code), not seen | **Done**, bugs left | Start and quit once. Then menu picture, helmet, beach, FOV. A save at the ending is kept, see [save points](docs/TODO.md#save-points) |
+| [Advanced Warfare (2014)](docs/AW.md) | Released, 1.4. Centered cutscenes confirmed with 1.3, which **crashed once while quitting**. 1.4 adds the [quit fix](#notes-on-the-shared-code), not seen | **Being played** | Start and quit once. Then AW-2 to AW-8 and FOV, see [what it does](docs/AW.md#what-patcher-13-does) |
 | [Black Ops III (2015)](docs/BO3.md) | Released, version 1.4, made from the code of private test 4 without its recorder. The menu pointer is confirmed. **The fixes for the safehouse icons and for fire, smoke and dust have not been seen in the game** | Paused until Monday, December 28, 2026 | [Start here](docs/BO3.md#next-session-start-here). |
 | [Infinite Warfare (2016)](docs/IW.md) | Released, version 1.1. The player confirmed that it starts and looks normal. The game does the 32:9 picture itself | Not yet | Player plays the campaign and says when they finish |
 
-**Version 1.0** means that every game meets the four goals of the [polish pass](docs/POLISH-PASS.md) and the player has finished a full playthrough of it. The goals cover the world, the HUD, cutscenes and menus. Cutscenes count since December 26, 2026. It is still in progress. The current release is 0.5.1. See the [1.0 tasks](docs/TODO.md#version-10).
+**Version 1.0** means that every game meets the four goals of the [polish pass](docs/POLISH-PASS.md) and the player has finished a full playthrough of it. The goals cover the world, the HUD, cutscenes and menus. Cutscenes count since December 26, 2026. It is still in progress. The current release is 0.5.2. See the [1.0 tasks](docs/TODO.md#version-10).
 
 ### Files and methods
 
 | Game | Single-player EXE | What the patcher does | Released file, SHA-256 | Log in the game folder |
 | --- | --- | --- | --- | --- |
-| Call of Duty | `CoDSP.exe` | Edits `cgamex86.dll`, `uix86.dll` and settings | `24C1F93B...` | `COD-Ultrawide-COD1.log` |
-| United Offensive | `CoDUOSP.exe` | Edits `uo_cgamex86.dll`, `uo_uix86.dll` and settings | `716735AA...` | `COD-Ultrawide-UO.log` |
-| Call of Duty 2 | `CoD2SP_s.exe` | Edits `gfx_d3d_x86_s.dll` and settings | `6972EAB5...` | `main\console.log` |
-| Call of Duty 4 | `iw3sp.exe` | Edits the EXE and adds `ddraw.dll` | `086B3198...` | `COD-Ultrawide-COD4.log` |
-| World at War | `CoDWaW.exe` | Adds `faultrep.dll` | `97056460...` | `COD-Ultrawide-WaW.log` |
-| Modern Warfare 2 | `iw4sp.exe` | Edits the EXE | `72E8BEA4...` | None |
-| Black Ops | `BlackOps.exe` | Adds `XINPUT1_3.dll` | `0997C1F1...` | `COD-Ultrawide-BO1.log` |
-| Modern Warfare 3 | `iw5sp.exe` | Edits the EXE | `F0100541...` | None |
-| Black Ops II | `t6sp.exe` | Adds `faultrep.dll` | `46498A64...` | `COD-Ultrawide-BO2.log` |
-| Ghosts | `iw6sp64_ship.exe` | Edits the EXE | `4EC10A76...` | None |
-| Advanced Warfare | `s1_sp64_ship.exe` | Adds `hid.dll` | `7E5E3B38...` | `COD-Ultrawide-AW.log` |
-| Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `48EB7B95...` | `COD-Ultrawide-BO3-layer.log` |
-| Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll`. **Never use test build 1**, it broke the main menu | `6CD844C8...` | `COD-Ultrawide-IW.log` |
+| Call of Duty | `CoDSP.exe` | Edits `cgamex86.dll`, `uix86.dll` and settings | `6AC9EA63...` | `COD-Ultrawide-COD1.log` |
+| United Offensive | `CoDUOSP.exe` | Edits `uo_cgamex86.dll`, `uo_uix86.dll` and settings | `1957B654...` | `COD-Ultrawide-UO.log` |
+| Call of Duty 2 | `CoD2SP_s.exe` | Edits `gfx_d3d_x86_s.dll` and settings | `F20FFF68...` | `main\console.log` |
+| Call of Duty 4 | `iw3sp.exe` | Edits the EXE and adds `ddraw.dll` | `A6142497...` | `COD-Ultrawide-COD4.log` |
+| World at War | `CoDWaW.exe` | Adds `faultrep.dll` | `0D55BFE5...` | `COD-Ultrawide-WaW.log` |
+| Modern Warfare 2 | `iw4sp.exe` | Edits the EXE | `38DCB9A4...` | None |
+| Black Ops | `BlackOps.exe` | Adds `XINPUT1_3.dll` | `AFE4B018...` | `COD-Ultrawide-BO1.log` |
+| Modern Warfare 3 | `iw5sp.exe` | Edits the EXE | `B0A0BFC4...` | None |
+| Black Ops II | `t6sp.exe` | Adds `faultrep.dll` | `55076082...` | `COD-Ultrawide-BO2.log` |
+| Ghosts | `iw6sp64_ship.exe` | Edits the EXE and adds `hid.dll` | `050CF294...` | `COD-Ultrawide-Ghosts.log` |
+| Advanced Warfare | `s1_sp64_ship.exe` | Adds `hid.dll` | `8D93AF25...` | `COD-Ultrawide-AW.log` |
+| Black Ops III | `BlackOps3.exe` (shared) | Adds `d3d11.dll` | `94FD4A76...` | `COD-Ultrawide-BO3-layer.log` |
+| Infinite Warfare | `iw7_ship.exe` (shared) | Adds `dsound.dll`. **Never use test build 1**, it broke the main menu | `3DD10B09...` | `COD-Ultrawide-IW.log` |
 
 "Shared" means that the campaign, multiplayer and Zombies use the same EXE, so a mod file also loads online.
 
@@ -84,9 +86,10 @@ Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the 
 - **Never edit game code in `BlackOps.exe`.** A HUD test that did so closed itself with exit code `0x8000DEAD` when the player died. That code belongs to the game's copy protection. Loading a save, as the game does after a death, runs a check that covers the changed code. See the [Black Ops handoff](docs/BO1.md).
 - Do not unpack the EXEs of the first three games. They contain a Steam ownership check.
 - Do not name a mod file `dxgi.dll`. Other mods on the player's PC, such as ReShade, use that name.
-- **Released builds never have hotkeys.** The player decided this on December 26, 2026, after hitting F9 by accident. The fix is simply always on. Keys for finding bugs belong only in private builds.
 - **No code comments,** a rule of the player since December 29, 2026. What matters goes in this handoff or on the game's page.
-- State the ban risk plainly for every game whose mod could load online: Black Ops, Black Ops II, Advanced Warfare, Black Ops III and Infinite Warfare.
+- **Released builds never have hotkeys.** The player decided this on December 26, 2026, after hitting F9 by accident. The fix is simply always on. Keys for finding bugs belong only in private builds.
+- **The installer window has no multiplayer or ban warning,** decided by the player on December 29, 2026. The README and the release page are the place for it, where people see it before they download.
+- State the ban risk plainly there for every game whose mod could load online: Call of Duty 4, Black Ops, Black Ops II, Ghosts, Advanced Warfare, Black Ops III and Infinite Warfare.
 - Keep game files, scripts from the games and official mod tool files out of the repository.
 
 ## After a test
@@ -113,12 +116,14 @@ Other pages: the [polish pass](docs/POLISH-PASS.md) with the goals for 1.0, the 
 
 ## Project layout
 
-- `games/<ID>/` holds the source of every released patcher, the released `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. `build.ps1` in the project root builds seven of them. **COD1, UO, COD2, BO2, BO3 and IW have their own build script, tests and `NOTES.md` in their folder.** [compare_view.py](shared/compare_view.py) compares screenshots, see the [Black Ops III page](docs/BO3.md#comparing-screenshots). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
-- [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all thirteen released tools. Keep each title, installation hint and warning specific to the game. Experimental status stays visible in the tool, README and release notes. The filename follows the same convention for all games.
+- `games/<ID>/` holds the source of every released patcher, the released `<ID>-Ultrawide-patcher.exe` and any game-specific tests or tools. `build.ps1` in the project root builds all thirteen. COD1, UO, COD2, BO2, BO3 and IW also have tests and `NOTES.md` in their folder. [compare_view.py](shared/compare_view.py) compares screenshots, see the [Black Ops III page](docs/BO3.md#comparing-screenshots). Check the measurement code separately with `python tests/test-compare-view.py` using NumPy and Pillow.
+- [Menu.cs](shared/Menu.cs) provides the Windows Forms interface for all thirteen released tools. The texts of a game are in `games/<ID>/Title.cs`. **The player approved this design on December 29, 2026, so change its look only when they ask.** Everything about the window and the FOV slider is on the [FOV page](docs/FOV.md). The filename follows the same convention for all games.
 - [SingleOffset.cs](shared/SingleOffset.cs) handles MW2 and Ghosts, and the retired BO2 EXE patcher. [Scanner.cs](shared/Scanner.cs) handles COD4 and WaW. [RatioFile.cs](shared/RatioFile.cs) adds and removes the `faultrep.dll` used by the Steam version of WaW and the `hid.dll` used by AW. [BO1](games/BO1/BO1-Ultrawide.cs) does the same for its `XINPUT1_3.dll` and also undoes older EXE patches. [MW3](games/MW3/MW3-Ultrawide.cs) has its own aspect and HUD edits.
+- [scene.rs](shared/scene.rs) is shared by Ghosts and Advanced Warfare. It finds pictures and effects of a level in the game's memory and makes those wider that were made for 16:9. Build all thirteen installers after a change in `shared`.
+- `save-points/` is a private test tool, see [save points](docs/TODO.md#save-points).
 - [Backup.cs](shared/Backup.cs) handles recovery. Change only the sibling campaign file. Leave multiplayer, separate Zombies executables and settings alone.
 - `experiments/` holds only what is not released: dropped builds, the two remasters, test tools and the retired Black Ops II EXE patcher. When an experiment becomes a release, move its source to `games/<ID>/`.
-- A build goes to a `bin` folder first. Once it is confirmed in game, its exact file is copied to `games/<ID>/` under the normal download name, and `release.ps1` publishes that copy. The window of BO2 still says "test", because that file was not rebuilt. Its next build should drop that.
+- A build goes to a `bin` folder first. Once it is confirmed in game, its exact file is copied to `games/<ID>/` under the normal download name, and `release.ps1` publishes that copy.
 - `docs/` holds one page per game or group of games and the to-do list.
 - `tests/` contains shared suites and paths. `bin/<ID>/` contains local builds and previews. Keep older builds, retired prototypes, game files, backups and private paths out of Git.
 
@@ -150,7 +155,7 @@ For the first three games, rename the `.bak` file of each edited DLL back to its
 
 ## Verification
 
-Use PowerShell 7 on Windows x64 with the .NET Framework 4.x compiler. Build one profile with `.\build.ps1 -Game MW3` or run [release.ps1](release.ps1) without switches to build the seven patchers made by `build.ps1` under `bin` and print hashes. Use the commands below to test disposable copies. Copy the exact tested EXEs to their matching game folders and rerun with `-UseRelease`. A rebuild can change the PE timestamp and module ID.
+Use PowerShell 7 on Windows x64 with the .NET Framework 4.x compiler. Build one profile with `.\build.ps1 -Game MW3` or run [release.ps1](release.ps1) without switches to build the patchers under `bin` and print hashes. Use the commands below to test disposable copies. Copy the exact tested EXEs to their matching game folders and rerun with `-UseRelease`. A rebuild can change the PE timestamp and module ID.
 
 Substitute paths to your original EXEs or verified backups. Each suite runs in a separate process and works on temporary copies. Use `-UseRelease` to test the game-folder downloads. The Ghosts simulation always builds a separate test tool.
 
@@ -182,7 +187,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 ## Publishing
 
-**The current release:** [v0.5.1](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.1), with 13 downloads. The player confirmed the new movie fixes of Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War after the release. The "Press Any Key" fix of Black Ops has **not been seen in the game yet**. The player asked for them in this release. The same goes for the icon and sprite fixes of Black Ops III. The previous versions of these six are in [v0.5.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.0).
+**The current release:** [v0.5.2](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.2), with 13 downloads. The player asked for it on December 29, 2026, with every game in it. The README and the release page say for each game what was seen in the game and what was only tested outside it. World at War is the exact file the player ran. The other installers were rebuilt after their last look.
 
 - **All 13 installers go into every release**, also those that did not change. `release.ps1` stops if one is missing.
 - **Collect changes** in the local folder and list them under [Only on the player's PC](#only-on-the-players-pc). Documentation goes up together with a release.
@@ -198,7 +203,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
   Afterwards compare the table with the values GitHub shows next to each file on the release page.
 - **Keep both texts short.** The player asked for that on December 26, 2026: only what someone needs to choose, install, undo and stay safe, and the README table stays. Test history, technical detail and the plan for 1.0 belong in `docs/`.
 - **Release notes:** the text in [release.ps1](release.ps1) is the exact text of the newest release page. For each release, rewrite **What's new** and go through **Known issues**. The README names the most important ones, so keep them in step. If the player edited the newest page, take their wording over.
-- **Source of the released files:** first three games, Modern Warfare 2, Modern Warfare 3, Call of Duty 4, World at War, Black Ops and Black Ops III the commit "Version 0.5.1", Black Ops II `58366d6`, Infinite Warfare the commit "Remove hotkeys and update the documentation" of December 26, 2026, right after `805ca7d`, Ghosts and Advanced Warfare `a1c9e15`.
+- **Source of the released files:** the commit that the tag `v0.5.2` points to, for all thirteen.
 
 **How to push.** The project folder on the player's PC is not a Git checkout.
 
@@ -210,7 +215,7 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 **How to publish.** GitHub CLI and PowerShell 7 are not installed on the player's PC, so GitHub does it:
 
 1. Push the changes to `main`, with the new notes in `release.ps1`.
-2. **Never make a helper branch.** The repository has only `main`, at the player's request. Releases up to 0.5.1 used a temporary one. For the next release, put a workflow on `main` that is started by hand or by a pushed tag and runs `./release.ps1 -Publish -Tag v0.5.2` in `pwsh`, first with `-DryRun`. It needs `contents: write` and `GH_TOKEN`. This way has not been tried yet.
+2. **Never make a helper branch.** The repository has only `main`, at the player's request. The workflow [release.yml](.github/workflows/release.yml) does a dry run whenever `release.ps1` changes on `main`, and publishes when a tag such as `v0.5.2` is pushed. Push the tag only after the dry run has passed, and only on the newest commit of `main`.
 3. Compare every public download with its SHA-256, through the `releases/latest/download` links. The public API can show old text for about a minute.
 
 `release.ps1` publishes the committed patchers without rebuilding them. It stops if the number is not new, or the notes or checksums do not fit.
@@ -221,6 +226,8 @@ Avoid this unless the player agrees. The normal build is [build.ps1](build.ps1) 
 
 Add a line for each local change that is not on GitHub.
 
+- **`save-points`** with its test `tests/test-save-points.ps1`, a private test tool.
+- **The corrected 0.5.1 notes** in `private-notes/release-notes-corrected.md`. The published 0.5.1 page still has the old text.
 - **The recorders of Black Ops III:** `clips.h`, `deep.h`, `test/clips.c`, `test/clips.sh`, `test/read_clip.py`, `test/read_deep.py`, `test/replay.c`, `test/replay.py` and `test/story.py` in `games/BO3`, with every private test build. They are never published. `layer.c` names two of them, only for the private build.
 - **F12 in Call of Duty 4 and World at War:** `experiments/f12-screenshot-fix`, not seen in the game. See the [to-do list](docs/TODO.md#version-10).
 
@@ -243,7 +250,23 @@ Add a line for each local change that is not on GitHub.
 - **Stand-in programs (`make-standin.py`)** must never run the game's startup or Steam code. The Black Ops II one blanks the `.bind` section for that reason.
 - **`Sizes.cs`** is the same file in COD1, UO and COD2. Change all three together.
 - **Tag length:** the ratio follows the tag after 20 bytes in most mod files, but after 28 in Ghosts. The Call of Duty 4 file has a tag and no ratio.
+- **`shared/movies.rs`:**
+  - With flag `0x00800000` the first argument of `BinkOpen` is an open file handle, not a name.
+  - `story_in_memory`: a movie in memory has no name, so its sound tracks identify it. Movies between missions have 22 or more, one set for each language, and the logos have 4. No menu background or screen in the world has either number. The count is at `+40` of the file header, and bit `0x100000` at `+36` marks a movie with transparency.
+  - `on_close` clears the entry before it calls the library, because another thread can get the same address for its next movie. The buffer list and our own buffers must stay until the library has closed.
+- **`shared/scene.rs`, records in the game's memory, the same in Ghosts and Advanced Warfare:**
+  - Effect, 64 bytes: name `+0`, flags `+8`, size `+12`, three part counts `+20`, parts `+56`.
+  - Part, `0x138` bytes in Ghosts and `0x140` in Advanced Warfare: flags `+0` (`0x10000000` means its own width and height), place `+60`, number of samples less one `+184`, samples `+200`.
+  - Sample, 80 bytes in Ghosts and 112 in Advanced Warfare: the first half is the least value, the second the random spread. Width and height are in both halves, at `+28` or `+36`, and both must grow.
+  - Picture, 104 bytes: view `+8`, sometimes the same view again `+16`, size in bytes `+40`, width `+44`, height `+46`, name `+96`.
 - **`CHANGED`** holds a checksum of the numbers written. Loading a level again brings the old numbers back, so an address alone does not show that the work is done.
+- **`widen_picture`** must run on the game's drawing thread, inside `Present`. The old view is released 30 frames later, because the game may still be using it. Compressed pictures are copied in blocks of 4 x 4 dots, so `side` must be a multiple of 4.
+- **`watch_screen`** gives only the game's own swap chain a private function table. The original table is shared with ReShade and the Steam overlay, so never write to it. The entry before the first one belongs to the table and must be copied too.
+- **Never search for the screen a second time.** Fixed on December 29, 2026, in `shared/scene.rs` (Ghosts, Advanced Warfare) and `games/BO2/mod/screen.h`. When a game quits it clears its pointer to the screen. The mod took that for a new screen, searched all of the game's data and called `QueryInterface` on graphics objects that were being deleted. Advanced Warfare ended that way at 2:48 PM with `0xC0000005` in `d3d11.dll`, on our own thread, proven with the crash dump. Now only the place where the first screen was found is read again, and an empty place means wait. `tests/scene64.c` and `tests/aw64.c` have a check, "the game quits: nothing else is touched", which fails with the old files.
+- **`is_screen`** checks that the whole function table lies in `dxgi.dll` or `d3d11.dll` before it calls anything. Calling a guessed address would crash the game.
 - **No C runtime in the Rust mod files:** large arrays must be `static`, as `PAGE` and `MODULES` are, not on the stack.
 - **`shared/Backup.cs`:** `Backup` and `LegacyBackup` must stay properties. As static fields they could be set before `Target`, which is in another file.
 - **Order in `Change`** for Call of Duty 4 and Ghosts: remove the movie file first and add it last, so that it is never there without the ratio.
+- **`shared/hunk.h` is not used any more.** It never applied, and it held 64 MB instead of 10 in games that may use only 2 GB. Out of Call of Duty 4 since 1.3 and out of World at War since 1.3.
+- **F12 in Call of Duty 4 and World at War** needs width x height x 3 bytes, plus 16, of the 10 MB work memory. `watch_hunk` and `watch_alloc` must be called in `DllMain`, because the game reserves that memory early.
+- **Stand-in programs of `tests/*64.sh`** keep a neutral name, because overlays take the real EXE name for the game and pop up. The scripts change the expected name only in their copy of the mod file. `aw.bin` comes from `private-notes/tools/awbin.py`.

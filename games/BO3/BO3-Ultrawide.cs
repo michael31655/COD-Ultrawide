@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -46,7 +45,7 @@ internal static partial class Game
         if (!folder && !File.Exists(ModPath)) return -1;
         byte[] library = folder || new FileInfo(ModPath).Length > 4194304 ? new byte[0] : File.ReadAllBytes(ModPath);
         if (Encoding.GetEncoding(28591).GetString(library).IndexOf(ModTag, StringComparison.Ordinal) < 0)
-            throw new IOException("Another mod is using " + ModName + " in this folder. Move that file, then reopen the installer. ReShade works next to this mod if its file is named dxgi.dll.");
+            throw new IOException("Another mod is using " + ModName + " in this folder. Move that file and reopen the installer. ReShade can stay if its file is named dxgi.dll.");
         return 0;
     }
 
@@ -110,13 +109,12 @@ internal static partial class Game
 
     static void RaiseView(bool wasInstalled)
     {
-        const string start = " Start the game from Steam. Remove the mod before playing multiplayer or Zombies.";
         string now = ReadView(Settings);
         if (now == null)
             Note = FirstStart
                 ? "Mod installed. Field of View is not set yet. Start the game once, close it and reopen this installer, or set it to 120 in the game."
                 : "Mod installed, but Field of View could not be read. Set it to 120 in the game.";
-        else if (IsWanted(now)) Note = "Mod installed. Field of View is already 120." + start;
+        else if (IsWanted(now)) Note = "Mod installed. Field of View is already 120.";
         else
         {
             bool saved = true;
@@ -127,7 +125,7 @@ internal static partial class Game
                 catch (UnauthorizedAccessException) { saved = false; }
             }
             Note = saved && WriteView(Wanted)
-                ? "Mod installed. Field of View was " + now + " and is now 120." + start
+                ? "Mod installed. Field of View was " + now + " and is now 120."
                 : "Mod installed, but Field of View could not be changed. Set it to 120 in the game. It is " + now + " now.";
         }
     }
@@ -162,7 +160,7 @@ internal static partial class Game
         if (!File.Exists(Path.Combine(Folder, GameFile)))
         {
             if (installed < 0)
-                throw new IOException("Place BO3-Ultrawide-patcher.exe in the same folder as " + GameFile + ", then reopen it.");
+                throw new IOException("Put " + Title.FileName + " in the same folder as " + GameFile + " and reopen it.");
             RestoreOnly = true;
             return installed;
         }
@@ -173,7 +171,7 @@ internal static partial class Game
     internal static void Change(int expected, int selection)
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
-        if (Process.GetProcessesByName("BlackOps3").Length != 0) throw new IOException("Close Black Ops III before making changes.");
+        if (Running.Named("BlackOps3")) throw new IOException("Close Black Ops III before making changes.");
         if (Detect() != expected)
             throw new IOException("The game folder changed. Reopen the installer.");
         if (RestoreOnly && selection >= 0)

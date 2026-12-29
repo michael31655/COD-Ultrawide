@@ -58,7 +58,30 @@ try {
     Set-Content -LiteralPath $config -Encoding Ascii -Value 'seta r_mode "5120x1440"'
     Assert-PatchTest ($preferred.Invoke($null, $null) -eq 4) '5120x1440 preference'
     $ratios = @((2560/1080), (3440/1440), (3840/1600), (3840/1200), (5120/1440))
+    $movies = @(
+        'AC67 8b05bb7e1004 8b05bf7e1004',
+        'AC8C 8b059a7e1004 8b05967e1004',
+        'ACA9 f30f59058f7e1004 f30f59051fc33500',
+        'ACBC f30f5e05c4a13700 f30f5e057c7e1004',
+        'AD66 f3440f114218 f3440f11421c',
+        'AD6C f30f11721c f30f117218',
+        'AE2E f30f117a14 f30f117a10',
+        'AE33 f3440f114218 f3440f11421c',
+        'AE39 f30f11721c f30f117218',
+        'AE3E 897a10 897a14',
+        'AF0E f30f117214 f30f117210',
+        'AF13 f3440f114218 f3440f11421c',
+        'AF19 f3440f114a1c f3440f114a18',
+        'AF1F 897a10 897a14'
+    )
+    function Set-Movies([byte[]]$data, [int]$column) {
+        foreach ($edit in $movies) {
+            $part = $edit.Split(' '); $at = [Convert]::ToInt32($part[0], 16)
+            for ($k = 0; $k -lt $part[$column].Length; $k += 2) { $data[$at + $k / 2] = [Convert]::ToByte($part[$column].Substring($k, 2), 16) }
+        }
+    }
     $expected = [IO.File]::ReadAllBytes($target)
+    Set-Movies $expected 2
     $sha = [Security.Cryptography.SHA256]::Create()
     for ($i = 0; $i -lt $ratios.Count; $i++) {
         Invoke-TestChange ($i - 1) $i
@@ -68,7 +91,9 @@ try {
             ((Get-FileHash -LiteralPath $target).Hash -eq $hash) -and
             ((Get-FileHash -LiteralPath $backup).Hash -eq $stock)) "preset $i and backup"
     }
-    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $wide) 'known 32:9 output'
+    $plain = [IO.File]::ReadAllBytes($target)
+    Set-Movies $plain 1
+    Assert-PatchTest ([BitConverter]::ToString($sha.ComputeHash($plain)).Replace('-', '') -eq $wide) 'known 32:9 output below the movie fix'
     Confirm-Rejection -1 1 'game file changed'
     [IO.File]::Delete($backup)
     Confirm-Rejection 4 -1 'backup is missing'

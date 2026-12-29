@@ -1,0 +1,15 @@
+$files = @{
+    COD1 = @('Call of Duty\cgamex86.dll.bak|cgamex86.dll', 'Call of Duty\uix86.dll.bak|uix86.dll')
+    UO = @('Call of Duty\uo_cgamex86.dll.bak|uo_cgamex86.dll', 'Call of Duty\uo_uix86.dll.bak|uo_uix86.dll')
+    COD2 = @('Call of Duty 2\gfx_d3d_x86_s.dll.bak|gfx_d3d_x86_s.dll')
+    COD4 = @('Call of Duty 4\iw3sp.exe.bak|iw3sp.exe')
+    WaW = @('Call of Duty World at War\CoDWaW.exe|CoDWaW.exe')
+    MW2 = @('Call of Duty Modern Warfare 2\iw4sp.exe.bak|iw4sp.exe')
+    BO1 = @('Call of Duty Black Ops\BlackOps.exe.bak|BlackOps.exe')
+    MW3 = @('Call of Duty Modern Warfare 3\iw5sp.exe.bak|iw5sp.exe')
+    BO2 = @('Call of Duty Black Ops II\t6sp.exe|t6sp.exe')
+    Ghosts = @('Call of Duty Ghosts\iw6sp64_ship.exe.original-24723416.bak|iw6sp64_ship.exe')
+    AW = @('Call of Duty Advanced Warfare\s1_sp64_ship.exe|s1_sp64_ship.exe')
+    IW = @('Call of Duty - Infinite Warfare\iw7_ship.exe|iw7_ship.exe')
+    BO3 = @()
+}

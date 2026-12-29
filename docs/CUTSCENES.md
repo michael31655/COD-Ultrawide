@@ -110,7 +110,7 @@ Read from the files on December 26, 2026, before patching. All 210 movie files h
 
 ### Movie builds of December 26, 2026, afternoon
 
-The player saw stretched movies in Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War, and a stretched "Press Any Key" screen in Black Ops. **All five have a new patcher in their game folder. They are in release 0.5.1. The player confirmed the four movie fixes the same day: intro movies and the cutscenes they saw. The Black Ops screen has not been seen in the game yet.** The older patchers are in `bin/archive/from-game-folders-2026-12-26`, the older source in `bin/archive/before-movie-fix-2026-12-26`.
+The player saw stretched movies in Modern Warfare 2, Modern Warfare 3, Call of Duty 4 and World at War, and a stretched "Press Any Key" screen in Black Ops. **All five have a new patcher in their game folder. They are in release 0.5.1. The player confirmed the four movie fixes the same day: intro movies and the cutscenes they saw. The Black Ops screen was still stretched, see [the cause](BO1.md#press-any-key-screen). Patcher 2.3 fixed it, confirmed by the player on December 29, 2026.** The table shows the files of release 0.5.1. **Newer ones, from the same evening, are in the game folders and not released:** Modern Warfare 3 1.2 (`CC8DDDE3`), Call of Duty 4 1.2 (`2BFE5A46`), World at War 1.2 (`581475C3`), Black Ops 2.2 (`64E81376`), Ghosts 1.1 (`96CF83BB`) and Advanced Warfare 1.1 (`86AEBFB5`). The older patchers are in `bin/archive/from-game-folders-2026-12-26`, the older source in `bin/archive/before-movie-fix-2026-12-26`.
 
 | Game | Method | Patcher, SHA-256 | Button |
 | --- | --- | --- | --- |
@@ -125,7 +125,7 @@ The player saw stretched movies in Modern Warfare 2, Modern Warfare 3, Call of D
 - **If a movie looks wrong** in Call of Duty 4 or World at War, read `COD-Ultrawide-COD4.log` or `COD-Ultrawide-WaW.log` first. Each lists the movies it widened.
 - **Screens narrower than 16:9** lose the bars above and below in Modern Warfare 2 and 3 while the patch is on.
 - **Multiplayer:** `iw3mp.exe` would load `ddraw.dll` too. It does nothing there, but restore before playing online.
-- **F12 in Call of Duty 4 and World at War** is the game's own screenshot key. In Call of Duty 4 at 5120 x 1440 it ended with `Hunk_AllocateTempMemory: failed on 22118416 bytes`. This is not our bug, but the player wants it fixed, see the [to-do list](TODO.md#version-10).
+- **F12 in Call of Duty 4 and World at War** is the game's own screenshot key. In Call of Duty 4 at 5120 x 1440 it ended with `Hunk_AllocateTempMemory: failed on 22118416 bytes`. This is not our bug, but the player wants it fixed. **Version 1.2 of both mod files, not seen in the game yet:** `shared/hunk.h` gives the game 64 MB instead of 10 MB for temporary work. It watches the game reserve that memory, and changes the game's own note of the size only if it finds exactly one beside the address. Test: `tests/hunk.c`.
 
 Addresses belong to the builds on each game's page. Check them again before use. Do not convert movie files in bulk, and do not use code from decompiled games.
 
@@ -136,7 +136,7 @@ Addresses belong to the builds on each game's page. Check them again before use.
 - **Still open:** no movie has been seen running to its end, because the log shows a key press during each one. So the fix for movies cut short is not confirmed. The movies later in the campaign have not been seen either.
 - **Test:** start the game once, press nothing and let all three run. The log lists each movie, how long it ran and whether a key was pressed.
 - **Build 8, not yet seen in the game:** it also shows the still pictures in 4:3 with black sides: main menu, loading, briefing, death and mission end. That is mostly [goal 4](POLISH-PASS.md#the-four-goals).
-- **Details:** the [game page](COD1-UO-COD2.md#next-version) and the test notes of [Call of Duty](../games/COD1/NOTES.md#movies) and [United Offensive](../games/UO/NOTES.md#movies).
+- **Details:** the [game page](COD1-UO-COD2.md#what-each-build-showed) and the test notes of [Call of Duty](../games/COD1/NOTES.md#movies) and [United Offensive](../games/UO/NOTES.md#movies).
 
 **Their movies.** Call of Duty has four movies: the three at launch and `cod_end` after Berlin. United Offensive has seven: also `coduo_british`, `coduo_american`, `coduo_russian` and `coduo_outro`. `cgamex86.dll` has a setting named `cg_letterbox`. What it does here has not been checked.
 
@@ -153,8 +153,20 @@ Addresses belong to the builds on each game's page. Check them again before use.
 
 **Modern Warfare 3.** The draw function is at VA `0x1401A16F0` to `0x1401A1888`. It always uses the full width, works out the height as the smaller of H and W x pixel shape / 1.7778, and has bars only for the top and bottom. Rewrite it in place: width is the smaller of W and H x 1.7778 / pixel shape, with bars at the sides. The 16:9 number at RVA `0x3F7EC8` is shared, so leave it alone. Look at `india_flashback_1_1` to `_5_1` separately.
 
-**Black Ops II.** Movies between missions are confirmed. In the player's session of December 26, 2026, the log shows two movies during a mission found and set to the right place, x 160 and width 320, for the first time. A copy of the log is in `games/BO2/archive`, on the player's PC only. The player has not said how they looked. One opening of 50 seconds at 2888 seconds had no movie that the mod recognized. It may have been a plain loading screen. See the [test notes](../games/BO2/NOTES.md).
+**Black Ops II.** Movies between missions are confirmed. In the player's session of December 26, 2026, the log shows two movies during a mission found and set to the right place, x 160 and width 320, for the first time. A copy of the log is in `games/BO2/archive`, on the player's PC only. The player has not said how they looked. One opening of 50 seconds at 2888 seconds had no movie that the mod recognized. It may have been a plain loading screen. Build 5 of December 28, 2026 paints the sides black and finds the later movies of the ending, not seen in the game yet. See the [test notes](../games/BO2/NOTES.md).
 
 **Black Ops III.** The rules are on its [own page](BO3.md#how-the-mod-works). One text scene is not confirmed. A private recording build is the only patcher in the game folder now. Its steps are under [private test 1](BO3.md#private-test-1).
+
+**Ghosts and Advanced Warfare, built on December 26, 2026, evening. Not seen in the game, not released.**
+
+- **Method:** the code of both EXEs is encrypted on disk, so the fix is in `hid.dll`, which both games import. Advanced Warfare already had one. Ghosts gets a new one beside its EXE patch. It redirects six Bink functions in the import table, as in Call of Duty 4.
+- **Pictures that are not movies** but made for 16:9 too (menu paintings, effects over the view): `shared/scene.rs`, see [Ghosts](Ghosts.md#pictures-made-for-169-patcher-13).
+- **Source:** `shared/movies.rs` and `shared/hid_forward.rs`, `games/AW/ratio/hid.rs`, `games/Ghosts/movies/hid.rs`. Test: `tests/movies64.sh Ghosts|AW <work folder> [ratio]`.
+- **Checked outside the games:** the real mod files ran in a stand-in program with each game's own library and movies, at 32:9 and 21:9. Pictures identical, sides black, nothing written outside. Movies that are not on the list stay unchanged.
+- **Library layout:** Ghosts has the old buffer list, two frames of four planes of 24 bytes, flag first. Advanced Warfare has a newer one, three frames of five planes of 16 bytes, pointer first. The newer library also fills in buffers of its own, so the mod swaps those for wide ones. Infinite Warfare has three frames of four planes of 16 bytes.
+- **Chosen in Ghosts:** all `_load` movies, `startup`, `carrier_intro`, `satfarm_transition_ghost`. **Not chosen, unknown whether they fill the screen:** `carrier_flashback_1` and `_3`, `carrier_test_2`, `loki_ending_train`, the `loki_rog_intro_` ones, `payback_fade`.
+- **Chosen in Advanced Warfare:** all `_load` movies, the `chyron_text_` mission titles, `SHG_Logo`, `attract`, `democracy`, `power`. The titles have no transparency, so whether they lie over the scene has to be seen. Since 1.2 also `fusion_endlogo`, menu backgrounds and pop-up feeds, see [AW](AW.md#known-issues). Not chosen: `df_baghdad_irons_speech` and everything with "hud" in its name.
+- **Not known until the first run:** whether each game accepts the changed import table and the wider buffer. If a game closes or complains, stop using this method there. The logs `COD-Ultrawide-Ghosts.log` and `COD-Ultrawide-AW.log` list every movie with its name, size and whether it got black sides.
+- The full reports from December 24 are in `bin/archive/movie-research-2026-12-24` on the player's PC.
 
 **Ghosts, Advanced Warfare and Infinite Warfare.** Bink 2 writes each frame into buffers that the game provides. Report a wider buffer, give Bink its own copy of the buffer table with shifted pointers, and fill the sides with black. With two Ghosts movies this worked outside the game. Advanced Warfare import slots: RVA `0xF7D40D8` to `0xF7D4170`. 69 of its 112 movies at 1920 x 1080 are menus or overlays, so choose by name. For Infinite Warfare any mod carries a [ban risk](IW.md#ban-risk-of-any-mod).

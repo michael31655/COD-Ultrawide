@@ -1,7 +1,7 @@
 #include <windows.h>
 
-__declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawide =
-    { "COD-ULTRAWIDE-WAW", 16.0f / 9.0f };
+__declspec(dllexport) volatile struct { char tag[20]; float ratio, fov; } CodUltrawide =
+    { "COD-ULTRAWIDE-WAW", 16.0f / 9.0f, 0 };
 
 #define BASE 0x400000
 #define STAMP 0x4AEA1F46
@@ -17,6 +17,8 @@ __declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawid
 #define SLOT_OPEN     ((void **)0x7EB42C)
 #define SLOT_INFO     ((void **)0x7EB434)
 #define SLOT_DOFRAME  ((void **)0x7EB444)
+#define VARS       ((BYTE *)0x8E6000)
+#define VARS_BYTES 0x456FBA0
 
 static const DWORD first[4] = { 0x9EF490B8, 0xD99B7253, 0x41466C85, 0xA8FF152A };
 static const DWORD last[4]  = { 0xBFEEF012, 0x5CD25E0F, 0x93386A86, 0x4C38334A };
@@ -41,6 +43,7 @@ static void say(const char *format, ...)
 }
 
 #include "../../../shared/movies.h"
+#include "fov.h"
 
 static void open_log(void)
 {
@@ -73,6 +76,7 @@ static DWORD WINAPI wait_and_set(void *unused)
     *RATIO_BITS = *(volatile DWORD *)&CodUltrawide.ratio;
     VirtualProtect((void *)RATIO_BITS, 4, old, &old);
     watch_movies();
+    watch_fov(CodUltrawide.fov);
     return 0;
 }
 
@@ -112,7 +116,7 @@ BOOL WINAPI DllEntry(HINSTANCE self, DWORD reason, void *reserved)
             own = self;
             started = GetTickCount();
             open_log();
-            say("World at War ratio and movies, version 1.1");
+            say("World at War ratio, movies and field of view, version 1.3");
             thread = CreateThread(0, 0, wait_and_set, 0, 0, 0);
             if (thread) CloseHandle(thread);
         }

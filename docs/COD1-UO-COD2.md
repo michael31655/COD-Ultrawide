@@ -1,14 +1,20 @@
 # Call of Duty (2003), United Offensive (2004) and Call of Duty 2 (2005) campaign handoff
 
+**In release 0.5.2, December 29, 2026:** the new installer window and the [FOV slider](FOV.md) in all three. The player saw FOV work in each of them. After that only the resolution list and the slider's start value changed.
+
 **All three are released and confirmed in short in-game tests at 5120 x 1440, on December 25, 2026.** No full campaign has been played. They are part of [version 1.0](TODO.md#version-10).
 
 This page holds the state and history of all three. How each patcher works, its tests and its sources are in the notes beside the source.
 
 | Game | Single-player EXE | Steam app / build | Files edited | Newest file, SHA-256 | Full notes |
 | --- | --- | --- | --- | --- | --- |
-| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll`, settings | Build 8, `24C1F93B...` | [games/COD1](../games/COD1/NOTES.md) |
-| United Offensive | `CoDUOSP.exe`, in the same folder | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll`, settings | Build 8, `716735AA...` | [games/UO](../games/UO/NOTES.md) |
-| Call of Duty 2 | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll`, settings | Build 5, `6972EAB5...` | [games/COD2](../games/COD2/NOTES.md) |
+| Call of Duty (2003) | `CoDSP.exe` | 2620 / 60145 | `cgamex86.dll`, `uix86.dll`, settings | Build 8 with FOV, `6AC9EA63...` | [games/COD1](../games/COD1/NOTES.md) |
+| United Offensive | `CoDUOSP.exe`, in the same folder | 2640 / 1024 | `uo_cgamex86.dll`, `uo_uix86.dll`, settings | Build 8 with FOV, `1957B654...` | [games/UO](../games/UO/NOTES.md) |
+| Call of Duty 2 | `CoD2SP_s.exe` | 2630 / 76657 | `gfx_d3d_x86_s.dll`, settings | Build 5 with FOV, `F20FFF68...` | [games/COD2](../games/COD2/NOTES.md) |
+
+## Known issues
+
+- None open besides the [known limits](#known-limits). The bug report of December 26 and 27, 2026 has no item for these games.
 
 ## How they work
 

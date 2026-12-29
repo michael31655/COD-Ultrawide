@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$Stock, [Parameter(Mandatory)][string]$StockCod1, [Parameter(Mandatory)][string]$Work, [string]$Build1, [string]$Cod1Build1)
 $ErrorActionPreference = 'Stop'
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory $Work, "$Work\Main", "$Work\uo" | Out-Null; $Work = (Resolve-Path $Work).Path
-Copy-Item "$PSScriptRoot\..\bin\UO-Ultrawide-patcher.exe", "$PSScriptRoot\..\..\COD1\bin\COD1-Ultrawide-patcher.exe" $Work
+Copy-Item "$PSScriptRoot\..\..\..\bin\UO\UO-Ultrawide-patcher.exe", "$PSScriptRoot\..\..\..\bin\COD1\COD1-Ultrawide-patcher.exe" $Work
 $flags = [Reflection.BindingFlags]'NonPublic,Static,Public'
 $layers = @{}
 $games = @{

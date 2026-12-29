@@ -29,8 +29,8 @@ internal static partial class Game
 
     static IOException MissingBackup()
     {
-        return new IOException("The original backup is missing. Put " + BackupName +
-            " or " + Path.GetFileName(LegacyBackup) + " back in this folder or verify the game files in Steam.");
+        return new IOException("The original backup is missing. Put " + BackupName + " (or " + Path.GetFileName(LegacyBackup) +
+            ") back in this folder, or let Steam verify the game files.");
     }
 
     internal static bool CheckBackup(int current)
@@ -54,6 +54,9 @@ internal static partial class Game
     static byte[] VerifiedOriginal(string originalHash)
     {
         byte[] bytes = Read(ExistingBackup);
+#if GHOSTS && !GHOSTS_TEST
+        if (Hash(bytes) != originalHash) Normalize(bytes);
+#endif
         if (Hash(bytes) != originalHash)
             throw new IOException("The backup does not match the original game file. No changes made.");
         return bytes;
@@ -71,7 +74,7 @@ internal static partial class Game
                 stream.Write(bytes, 0, bytes.Length);
                 stream.Flush(true);
             }
-            if (Hash(Read(temp)) != wanted)
+            if (Hash(File.ReadAllBytes(temp)) != wanted)
                 throw new IOException("Temporary file did not pass verification. No changes made.");
             commit(temp);
             created = false;
@@ -94,6 +97,9 @@ internal static partial class Game
             {
                 if (expected != -1) throw MissingBackup();
                 original = Read(Target);
+#if GHOSTS && !GHOSTS_TEST
+                if (Hash(original) != originalHash) Normalize(original);
+#endif
                 if (Hash(original) != originalHash)
                     throw new IOException("The game file changed. Reopen the patcher.");
             }

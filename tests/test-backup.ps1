@@ -17,6 +17,7 @@ $processName,$suffix = switch ($Game) {
 }
 if (Get-Process -Name $processName -ErrorAction SilentlyContinue) { throw "Close $processName before testing." }
 . (Join-Path $PSScriptRoot 'paths.ps1')
+. (Join-Path $PSScriptRoot 'window.ps1')
 $source = Get-PatcherPath $Game -UseRelease:$UseRelease
 $toolName = Split-Path $source -Leaf
 $stock = (Get-FileHash -LiteralPath $OriginalFile).Hash
@@ -34,14 +35,16 @@ function Assert-Backup($ok,$label) {
 }
 function New-BackupWindow {
     $window = [Activator]::CreateInstance($asm.GetType('MenuWindow',$true),$true)
-    $window.Opacity = 0
-    $window.ShowInTaskbar = $false
-    $window.Show()
+    [OffScreen]::Show($window)
     $window.Refresh()
     return $window
 }
 function Get-BackupControl($field) {
     $form.GetType().GetField($field,[Reflection.BindingFlags]'Instance,NonPublic').GetValue($form)
+}
+function Set-OwnFov {
+    $slider = Get-BackupControl 'fov'
+    if ($slider) { $slider.GetType().GetProperty('Value',[Reflection.BindingFlags]'Instance,NonPublic').SetValue($slider, 65, $null) }
 }
 function Update-BackupWindow {
     $form.GetType().GetMethod('LoadState',[Reflection.BindingFlags]'Instance,NonPublic').Invoke($form,[object[]]@($null))
@@ -67,8 +70,7 @@ try {
     $status = Get-BackupControl 'backupStatus'
     $list = Get-BackupControl 'list'
     $previewPanel = Get-BackupControl 'preview'
-    $title = @{ MW2='MW2'; MW3='MW3'; WaW='World at War'; COD4='Call of Duty 4'; BO2='Black Ops II'; Ghosts='Ghosts' }[$Game] + ' Ultrawide'
-    if ($Game -in 'WaW','BO2') { $title += ' - Experimental' }
+    $title = @{ MW2='Modern Warfare 2'; MW3='Modern Warfare 3'; WaW='World at War'; COD4='Call of Duty 4'; BO2='Black Ops II'; Ghosts='Ghosts' }[$Game] + ' Ultrawide'
     $expectedModes = @(
         '21:9|2560x1080/5120x2160','21:9|3440x1440','24:10|3840x1600',
         '32:10|3840x1200/5120x1600','32:9|3840x1080/5120x1440/7680x2160'
@@ -125,16 +127,19 @@ try {
     } finally { [IO.Directory]::Delete($backup) }
     Update-BackupWindow
     $list.SelectedIndex = 4
+    Set-OwnFov
     $apply.PerformClick()
     Assert-Backup ($restore.Enabled -and $status.Text.Contains('Backup verified') -and $status.Text.Contains($name) -and
         (Get-FileHash -LiteralPath $backup).Hash -eq $stock -and (Get-FileHash -LiteralPath $target).Hash -ne $stock) 'apply saves the original and confirms its name'
     Save-BackupPreview 'active'
     if ($Game -eq 'MW3') {
-        $activeHash = '384474C379A2D5CCAF16A8FCD77D153F37927B9439B67ED45A74FD85EA5EDFA1'
+        $activeHash = 'A1547C8B61EF3C40A309DB38BBC6EBF20726121C5D1FCC06C91ECD0D2CC82F8B'
         $oldHash = '52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109'
-        Assert-Backup ($apply.Text -eq 'Undo HUD fix' -and (Get-FileHash -LiteralPath $target).Hash -eq $activeHash) 'new patch includes HUD fix'
-        $apply.PerformClick()
-        Assert-Backup ($apply.Text -eq 'Apply HUD fix' -and (Get-FileHash -LiteralPath $target).Hash -eq $oldHash) 'undo HUD keeps aspect-only'
+        Assert-Backup (!$apply.Enabled -and $apply.Text -eq 'Already applied' -and (Get-FileHash -LiteralPath $target).Hash -eq $activeHash) 'new patch includes the HUD and movie fixes'
+        $bytes = [IO.File]::ReadAllBytes($OriginalFile)
+        foreach ($offset in 0x1BCEF3, 0x1BCFDC) { [BitConverter]::GetBytes([single](32/9)).CopyTo($bytes,$offset) }
+        [IO.File]::WriteAllBytes($target,$bytes)
+        Assert-Backup ((Get-FileHash -LiteralPath $target).Hash -eq $oldHash) 'older aspect-only patch rebuilt'
         $form.Dispose()
         $form = New-BackupWindow
         $apply = Get-BackupControl 'apply'
@@ -142,9 +147,9 @@ try {
         $status = Get-BackupControl 'backupStatus'
         $list = Get-BackupControl 'list'
         Save-BackupPreview 'legacy'
-        Assert-Backup ($list.SelectedIndex -eq 4 -and $apply.Text -eq 'Apply HUD fix' -and $apply.Enabled) 'existing 32:9 patch can upgrade'
+        Assert-Backup ($list.SelectedIndex -eq 4 -and $apply.Text -eq 'Update patch' -and $apply.Enabled -and $restore.Enabled) 'existing 32:9 patch can update'
         $apply.PerformClick()
-        Assert-Backup ((Get-FileHash -LiteralPath $target).Hash -eq $activeHash -and (Get-FileHash -LiteralPath $backup).Hash -eq $stock) 'HUD upgrade leaves original intact'
+        Assert-Backup ((Get-FileHash -LiteralPath $target).Hash -eq $activeHash -and (Get-FileHash -LiteralPath $backup).Hash -eq $stock) 'update leaves the original intact'
     }
     $timestamp = [DateTime]::UtcNow.AddDays(-10)
     [IO.File]::SetLastWriteTimeUtc($backup,$timestamp)
@@ -159,7 +164,7 @@ try {
     $restore = Get-BackupControl 'restore'
     $status = Get-BackupControl 'backupStatus'
     $list = Get-BackupControl 'list'
-    $correctAction = if ($Game -eq 'MW3') { $apply.Enabled -and $apply.Text -eq 'Undo HUD fix' } else { !$apply.Enabled -and $apply.Text -eq 'Already applied' }
+    $correctAction = !$apply.Enabled -and $apply.Text -eq 'Already applied'
     Assert-Backup ($list.SelectedIndex -eq 1 -and $correctAction -and
         $restore.Enabled -and $status.Text.Contains('Backup verified') -and $status.Text.Contains($name)) 'reopen detects the active preset and saved backup'
     $prior = (Get-FileHash -LiteralPath $target).Hash

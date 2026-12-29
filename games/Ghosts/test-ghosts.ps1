@@ -19,7 +19,7 @@ function Assert-Ghosts($ok,$label) {
     "PASS $label"
 }
 function Get-GhostsHash([byte[]]$data) {
-    [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($data))
+    [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($data)).Replace('-','')
 }
 function Get-GhostsControl($name) {
     $window.GetType().GetField($name,[Reflection.BindingFlags]'NonPublic,Instance').GetValue($window)
@@ -38,17 +38,17 @@ function Save-GhostsPreview($name) {
     } finally { $image.Dispose() }
 }
 $original = Get-GhostsHash $stock
+. (Join-Path $root 'tests/window.ps1')
+$sources = 'Running','Presets','Title','Theme','FovSlider','Menu','Backup','SingleOffset' | ForEach-Object { Join-Path $root "shared/$_.cs" }
 $window = $null
 try {
-    & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ '/define:GHOSTS,GHOSTS_TEST' "/out:$tool" (Join-Path $root 'shared/Menu.cs') (Join-Path $root 'shared/Backup.cs') (Join-Path $root 'shared/SingleOffset.cs') (Join-Path $PSScriptRoot 'Ghosts-Ultrawide.cs')
+    & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ '/define:GHOSTS,GHOSTS_TEST' "/out:$tool" /r:System.Core.dll $sources (Join-Path $PSScriptRoot 'Ghosts-Ultrawide.cs') (Join-Path $PSScriptRoot 'Title.cs')
     if ($LASTEXITCODE) { throw 'Ghosts test build failed.' }
     [IO.File]::WriteAllBytes($other,$stock)
     $asm = [Reflection.Assembly]::LoadFrom($tool)
     if ($asm.Location -ne $tool) { throw 'Run in a fresh PowerShell process.' }
     $window = [Activator]::CreateInstance($asm.GetType('MenuWindow',$true),$true)
-    $window.Opacity = 0
-    $window.ShowInTaskbar = $false
-    $window.Show()
+    [OffScreen]::Show($window)
     $apply = Get-GhostsControl 'apply'
     $restore = Get-GhostsControl 'restore'
     $list = Get-GhostsControl 'list'

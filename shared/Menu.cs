@@ -1,386 +1,341 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
-
-internal sealed class Preset
-{
-    public readonly string Family, Modes;
-    public readonly float Ratio;
-    public Preset(string family, int width, int height, string extra = "")
-    {
-        Family = family;
-        Modes = width + " x " + height + extra;
-        Ratio = (float)width / height;
-    }
-    public override string ToString() { return Family + "     |     " + Modes; }
-}
-
-internal static partial class Game
-{
-    internal static readonly Preset[] Choices = {
-        new Preset("21:9", 2560, 1080, "    /    5120 x 2160"),
-        new Preset("21:9", 3440, 1440),
-        new Preset("24:10", 3840, 1600),
-        new Preset("32:10", 3840, 1200, "    /    5120 x 1600"),
-        new Preset("32:9", 3840, 1080, "    /    5120 x 1440    /    7680 x 2160")
-    };
-}
 
 internal sealed class MenuWindow : Form
 {
-    static readonly Color Lime = Color.FromArgb(191, 233, 105);
-    static readonly Color Muted = Color.FromArgb(177, 190, 189);
-    static readonly Color Ink = Color.FromArgb(20, 25, 27);
-    static readonly Color Slate = Color.FromArgb(36, 44, 46);
-    readonly ComboBox list = new ComboBox();
-    readonly Panel preview = new Panel();
-    readonly Label state, message, backupStatus;
-    readonly Button apply, restore;
-    int current = -2;
+    const int Wide = 640, Side = 32, Inner = Wide - 2 * Side;
+    readonly Title title = new ThisTitle();
+    readonly DropList list = new DropList();
+    readonly PreviewPanel preview = new PreviewPanel();
+    readonly InfoLabel backupStatus = new InfoLabel();
+    readonly TextLabel message = new TextLabel { Wraps = true }, listTitle = new TextLabel(), fovTitle = new TextLabel(), fovNumber = new TextLabel(), fovView = new TextLabel();
+    readonly ActionButton apply = new ActionButton(true), restore = new ActionButton(false), vram;
+    readonly TickBox borderless;
+    readonly TextLabel only;
+    readonly FovSlider fov;
+    readonly TextButton fovReset;
+    readonly List<Font> fonts = new List<Font>();
+    Font heading, ghost;
+    float unit = 1;
+    bool once, loading;
+    int current = -2, fovShown, asked = int.MinValue;
 
-    sealed class MenuButton : Button
-    {
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            if (Enabled) { base.OnPaint(e); return; }
-            e.Graphics.Clear(Slate);
-            TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle,
-                Color.FromArgb(157, 170, 171), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-        }
-    }
-
-    Label Caption(string text, int x, int y, int w, int h, float size, Color color, bool bold = false)
-    {
-        Label l = new Label { Text = text, ForeColor = color, BackColor = Color.Transparent,
-            Font = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel),
-            TextAlign = ContentAlignment.MiddleLeft };
-        l.SetBounds(x, y, w, h);
-        Controls.Add(l);
-        return l;
-    }
-
-    Button ActionButton(string name, int x, bool primary)
-    {
-        Button button = new MenuButton { Text = name, FlatStyle = FlatStyle.Flat,
-            BackColor = primary ? Lime : Slate, ForeColor = primary ? Ink : Color.White,
-            Font = new Font("Segoe UI", 15, FontStyle.Bold, GraphicsUnit.Pixel),
-            Cursor = Cursors.Hand, UseVisualStyleBackColor = false };
-        button.FlatAppearance.BorderSize = 0;
-        button.SetBounds(x, 416, 236, 44);
-        Controls.Add(button);
-        return button;
-    }
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int name, ref int value, int size);
+    [DllImport("user32.dll")] static extern int GetDpiForWindow(IntPtr window);
+    [StructLayout(LayoutKind.Sequential)] struct Box { internal int Left, Top, Right, Bottom; }
 
     internal MenuWindow()
     {
-#if GHOSTS_TEST
-        Text = "Ghosts Ultrawide (simulation only)";
-#elif GHOSTS
-        Text = "Ghosts Ultrawide";
-#elif BO2
-        Text = "Black Ops II Ultrawide - Experimental";
-#elif BO1
-        Text = "Black Ops Ultrawide";
-#elif COD4
-        Text = "Call of Duty 4 Ultrawide";
-#elif WAW
-        Text = "World at War Ultrawide - Experimental";
-#elif AW
-        Text = "Advanced Warfare Ultrawide";
-#elif MW3
-        Text = "MW3 Ultrawide";
-#else
-        Text = "MW2 Ultrawide";
-#endif
+        Text = title.Window;
+        AccessibleDescription = title.Name + ", " + title.Year + ", campaign";
+        AutoScaleMode = AutoScaleMode.None;
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         ShowIcon = false;
-        BackColor = Ink;
-        AutoScaleDimensions = new SizeF(96, 96);
-        AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(540, 483);
-#if GHOSTS
-        Caption("GHOSTS   /   2013     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
-#elif BO2
-        Caption("BLACK OPS II   /   2012     \u2022     CAMPAIGN     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
-#elif BO1
-        Caption("BLACK OPS   /   2010     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
-#elif COD4
-        Caption("COD4   /   2007     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
-#elif WAW
-        Caption("WORLD AT WAR   /   2008     \u2022     SINGLE PLAYER     \u2022     EXPERIMENTAL", 24, 18, 490, 21, 12, Lime, true);
-#elif AW
-        Caption("ADVANCED WARFARE   /   2014     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
-#elif MW3
-        Caption("MW3   /   2011     \u2022     CAMPAIGN", 24, 18, 490, 21, 12, Lime, true);
-#else
-        Caption("MW2   /   2009     \u2022     SINGLE PLAYER", 24, 18, 490, 21, 12, Lime, true);
-#endif
-        Caption("Ultrawide display", 22, 39, 490, 42, 29, Color.White, true);
-        state = Caption("", 24, 83, 492, 24, 14, Muted);
-        preview.SetBounds(26, 118, 488, 95);
-        preview.BackColor = Slate;
-        preview.Paint += DrawPreview;
-        Controls.Add(preview);
-        Caption("Aspect ratio and resolution", 24, 223, 492, 25, 15, Color.White, true);
-        list.SetBounds(26, 254, 488, 32);
-        list.Font = new Font("Segoe UI", 16, FontStyle.Regular, GraphicsUnit.Pixel);
-        list.DropDownStyle = ComboBoxStyle.DropDownList;
+        DoubleBuffered = true;
+        BackColor = Theme.Back;
+        ForeColor = Theme.Text;
+
+        listTitle.Text = "Aspect ratio and resolution";
         list.AccessibleName = "Aspect ratio and resolution";
         list.Items.AddRange(Game.Choices);
-        Controls.Add(list);
-        message = Caption("", 24, 288, 492, 74, 14, Muted);
-        backupStatus = Caption("", 26, 361, 488, 39, 14, Lime, true);
-        backupStatus.BackColor = Slate;
-        backupStatus.Padding = new Padding(9, 0, 5, 0);
-        backupStatus.TextAlign = ContentAlignment.MiddleLeft;
-        apply = ActionButton("Apply patch", 278, true);
-        restore = ActionButton("Restore original", 26, false);
-        list.SelectedIndexChanged += delegate { RefreshButtons(); preview.Invalidate(); };
+        if (Game.Choices.Length == 1)
+        {
+            only = new TextLabel { Text = Game.Choices[0].Modes };
+            list.Visible = false;
+        }
+        preview.AccessibleName = "Screen shape";
+        List<Control> all = new List<Control> { listTitle, list };
+        if (only != null) all.Add(only);
+
+        if (title.HasBorderless)
+        {
+            borderless = new TickBox { Text = "Borderless window" };
+            borderless.CheckedChanged += delegate { Touched(); };
+            all.Add(borderless);
+        }
+        if (title.HasFov)
+        {
+            fovTitle.Text = title.FovTitle;
+            fov = new FovSlider(title.FovStock);
+            fov.ValueChanged += delegate { Touched(); };
+            fovReset = new TextButton();
+            fovReset.Click += delegate { fov.Value = title.FovOwn; };
+            all.AddRange(new Control[] { fovTitle, fovNumber, fov, fovReset, fovView });
+        }
+        all.AddRange(new Control[] { preview, message, backupStatus, apply, restore });
+        if (title.ExtraText != null)
+        {
+            vram = new ActionButton(false);
+            vram.Click += delegate { RunVram(); };
+            all.Add(vram);
+        }
+        for (int i = 0; i < all.Count; i++) all[i].TabIndex = i;
+        message.AccessibleRole = AccessibleRole.Alert;
+        fovNumber.ForeColor = Theme.Accent;
+        fovView.TextAlign = ContentAlignment.MiddleRight;
+        Controls.AddRange(all.ToArray());
+
+        list.SelectedIndexChanged += delegate { Touched(); };
         apply.Click += delegate { RunChange(list.SelectedIndex); };
         restore.Click += delegate { RunChange(-1); };
+        Arrange(FirstUnit());
         LoadState(null);
     }
 
-    void DrawPreview(object sender, PaintEventArgs e)
+    static float FirstUnit()
     {
-        if (list.SelectedIndex < 0) return;
-        float h = preview.Height * .69f, w = h * Game.Choices[list.SelectedIndex].Ratio;
-        float x = (preview.Width - w) / 2f, y = (preview.Height - h) / 2f;
-        Graphics g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        using (Brush tint = new SolidBrush(Color.FromArgb(49, Lime)))
-        using (Pen line = new Pen(Lime, 1.5f))
-        using (Brush center = new SolidBrush(Ink))
-        using (StringFormat format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+        using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) return g.DpiX / 96f;
+    }
+
+    int S(float value) { return (int)Math.Round(value * unit); }
+
+    void Put(Control control, float x, float y, float w, float h)
+    {
+        control.SetBounds(S(x), S(y), S(x + w) - S(x), S(y + h) - S(y));
+    }
+
+    Font Keep(Font font) { fonts.Add(font); return font; }
+
+    void Arrange(float scale)
+    {
+        SuspendLayout();
+        unit = scale;
+        List<Font> old = new List<Font>(fonts);
+        fonts.Clear();
+        Font body = Keep(Theme.Body(S(14))), section = Keep(Theme.Label(S(14))), button = Keep(Theme.Label(S(15)));
+        heading = Keep(Theme.Head(S(42)));
+        ghost = Keep(Theme.Head(S(112)));
+        Font small = Keep(Theme.Label(S(11)));
+        foreach (Control c in new Control[] { message, backupStatus, fovView }) c.Font = body;
+        listTitle.Font = fovTitle.Font = section;
+        apply.Font = restore.Font = button;
+        apply.Unit = restore.Unit = preview.Unit = list.Unit = message.Unit = backupStatus.Unit = unit;
+        preview.Font = small;
+        list.Font = Keep(Theme.Body(S(15)));
+        list.Strong = Keep(Theme.Label(S(15)));
+        list.ItemHeight = S(32);
+
+        const float top = HeaderHeight + 20, box = 116;
+        Put(listTitle, Side, top, 320, 24);
+        if (borderless != null) { borderless.Font = body; borderless.Unit = unit; Put(borderless, Wide - Side - 186, top, 190, 24); }
+        Put(preview, Side, top + 32, Inner, box);
+        list.SetBounds(S(Side), S(top + 40 + box), S(Wide - Side) - S(Side), list.Height);
+        float y = top + 40 + box + (only == null ? 38 : 24);
+        if (only != null) { only.Font = body; Put(only, Side, top + 40 + box, Inner, 24); }
+        if (title.HasFov)
         {
-            g.FillRectangle(tint, x, y, w, h);
-            float middle = h * 16 / 9;
-            g.FillRectangle(center, (preview.Width - middle) / 2, y, middle, h);
-            g.DrawRectangle(line, x, y, w, h);
-            g.DrawString(Game.Choices[list.SelectedIndex].Family, list.Font, Brushes.White,
-                new RectangleF(x, y, w, h), format);
+            fovNumber.Font = Keep(Theme.Head(S(44)));
+            fov.Small = small;
+            fov.Unit = unit;
+            fovReset.Font = Keep(Theme.Body(S(13)));
+            Put(fovTitle, Side, y + 22, 360, 24);
+            Put(fovReset, Wide - Side - 200, y + 22, 200, 24);
+            float row = y + 78;
+            Put(fovNumber, Side - 1, row - 22, 68, 50);
+            Put(fov, Side + 68, row - 13, 350, 50);
+            Put(fovView, Wide - Side - 150, row - 12, 150, 24);
+            y += 114;
         }
+        message.Padding = backupStatus.Padding = new Padding(S(18), 0, 0, 0);
+        Put(message, Side, y + 12, Inner, 44);
+        Put(backupStatus, Side, y + 12, Inner, 44);
+        y += 66;
+        float half = (Inner - 16) / 2f;
+        Put(restore, Side, y, half, 46);
+        Put(apply, Side + half + 16, y, half, 46);
+        y += 46;
+        if (vram != null)
+        {
+            vram.Font = Keep(Theme.Label(S(13)));
+            vram.Quiet = true;
+            vram.Unit = unit;
+            Put(vram, Side, y + 10, Inner, 34);
+            y += 44;
+        }
+        ClientSize = new Size(S(Wide), S(y + Side));
+        ResumeLayout(true);
+        Invalidate(true);
+        foreach (Font f in old) f.Dispose();
+    }
+
+    const float HeaderHeight = 108;
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        try
+        {
+            int on = 1, color = ColorTranslator.ToWin32(Theme.Header);
+            if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4);
+            DwmSetWindowAttribute(Handle, 35, ref color, 4);
+        }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
+        try
+        {
+            float actual = GetDpiForWindow(Handle) / 96f;
+            if (actual >= 1 && actual != unit) Arrange(actual);
+        }
+        catch (EntryPointNotFoundException) { }
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x02E0)
+        {
+            Box box = (Box)Marshal.PtrToStructure(m.LParam, typeof(Box));
+            Arrange(((int)(long)m.WParam & 0xFFFF) / 96f);
+            Location = new Point(box.Left, box.Top);
+            return;
+        }
+        base.WndProc(ref m);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        int header = S(HeaderHeight), line = Math.Max(1, (int)unit);
+        using (Brush b = new LinearGradientBrush(new Rectangle(0, 0, Width, header + 1), Theme.Header, Theme.Mix(Theme.Header, Theme.Raised, .8f), 0f))
+            g.FillRectangle(b, 0, 0, ClientSize.Width, header);
+        Rectangle fade = new Rectangle(0, 0, ClientSize.Width, header);
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+        using (Brush b = new LinearGradientBrush(fade, Color.FromArgb(76, Theme.Edge), Color.FromArgb(22, Theme.Edge), 90f))
+        using (StringFormat right = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Far })
+            g.DrawString(title.Year, ghost, b, new PointF(S(Wide - Side), (header - ghost.GetHeight(g)) / 2 + S(19)), right);
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.SystemDefault;
+        using (Brush b = new SolidBrush(Theme.Line)) g.FillRectangle(b, 0, header - line, ClientSize.Width, line);
+        using (Brush b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, 0, header - S(3), S(Side + 56), S(3));
+
+        string name = title.Name.ToUpperInvariant();
+        Theme.Write(g, name, heading, new Point(S(Side - 1), (header - Theme.Measure(g, name, heading).Height) / 2), Theme.Text);
+        base.OnPaint(e);
+    }
+
+    void Touched()
+    {
+        if (once && !loading) Say("", Theme.Text, Theme.Dim, false);
+        RefreshButtons();
+    }
+
+    void Say(string text, Color color, Color mark, bool passing)
+    {
+        message.Text = text;
+        message.ForeColor = color;
+        message.Mark = mark;
+        message.Visible = text != "";
+        backupStatus.Visible = text == "";
+        once = passing;
     }
 
     void RefreshButtons()
     {
-        list.Enabled = current >= -1;
-#if WAW || COD4 || AW || BO1
-        if (Game.RestoreOnly) list.Enabled = false;
-#endif
-        apply.Enabled = list.Enabled && list.SelectedIndex >= 0 && list.SelectedIndex != current;
-        apply.BackColor = apply.Enabled ? Lime : Slate;
-        apply.Text = current >= 0 && list.SelectedIndex == current ? "Already applied" : "Apply patch";
-#if MW3
-        if (current >= 0 && list.SelectedIndex == current)
+        bool open = current >= -1 && !title.RestoreOnly, on;
+        list.Enabled = open;
+        if (borderless != null) borderless.Enabled = open;
+        Choice choice = new Choice { Current = current, Selected = list.SelectedIndex,
+            FovMoved = fov != null && title.FovOpen && fov.Value != fovShown, Borderless = borderless != null && borderless.Checked };
+        apply.Text = title.ApplyText(choice, out on);
+        apply.Enabled = on;
+        restore.Text = title.RestoreText;
+        restore.Enabled = current >= -1 && title.RestoreOn(current);
+        if (vram != null)
         {
-            apply.Enabled = true;
-            apply.BackColor = Lime;
-            apply.Text = Game.HudActive ? "Undo HUD fix" : "Apply HUD fix";
+            vram.Text = title.ExtraText;
+            vram.Enabled = title.ExtraOn;
         }
-#endif
-#if MW2 || MW3 || COD4
-        if (current >= 0 && list.SelectedIndex == current && !Game.MoviesActive)
-        {
-            apply.Enabled = true;
-            apply.BackColor = Lime;
-            apply.Text = "Update patch";
-        }
-#endif
-        restore.Enabled = current >= 0;
-#if COD4
-        if (current == -1 && Game.MovieFile) restore.Enabled = true;
-#endif
-#if WAW || AW || BO1
-        if (Game.SteamMode)
-        {
-            bool installed = current >= 0 && !Game.OldPatch;
-            if (Game.OldPatch) { apply.Enabled = true; apply.BackColor = Lime; }
-            apply.Text = !installed ? "Install mod" : list.SelectedIndex == current ? "Installed" : "Change ratio";
-            restore.Text = Game.OldPatch ? "Restore original" : "Remove mod";
-#if BO1 || WAW
-            if (Game.Outdated && !Game.RestoreOnly && list.SelectedIndex == current)
-            {
-                apply.Enabled = true;
-                apply.BackColor = Lime;
-                apply.Text = "Update mod";
-            }
-#endif
-        }
-#endif
+        Preset shape = list.SelectedIndex < 0 ? null : Game.Choices[list.SelectedIndex];
+        preview.Shape = shape;
+        if (fov == null) return;
+        fov.Enabled = open && title.FovOpen;
+        int own = current == -2 ? title.FovStock : title.FovOwn;
+        fovReset.Text = own == title.FovStock ? "Use the game's " + own : "Back to your former " + own;
+        fovReset.Enabled = fov.Enabled && fov.Value != own;
+        fovNumber.Text = fov.Value.ToString();
+        fovNumber.ForeColor = fov.Enabled ? Theme.Accent : Theme.Dim;
+        fovView.ForeColor = fov.Enabled ? Theme.Text : Theme.Muted;
+        fovView.Text = current != -2 && !title.FovOpen ? title.FovClosed : shape == null ? "" : Horizontal(fov.Value, shape.Ratio) + "\u00B0 wide on " + shape.Shape;
+    }
+
+    internal static int Horizontal(int number, float ratio)
+    {
+        return (int)Math.Round(2 * Math.Atan(ratio * .75 * Math.Tan(number * Math.PI / 360)) * 180 / Math.PI);
     }
 
     void LoadState(string result)
     {
+        int wanted = asked;
+        asked = int.MinValue;
+        loading = true;
         try
         {
             current = Game.Detect();
-#if BO1
-            if (result != null && current >= 0 != result.StartsWith("Mod installed", StringComparison.Ordinal)) result = null;
-#endif
-#if WAW
-            bool saved = Game.CheckBackup(Game.SteamMode && !Game.OldPatch ? -1 : current);
-#else
-            bool saved = Game.CheckBackup(current);
-#endif
-            backupStatus.ForeColor = saved ? Lime : Color.White;
-            backupStatus.Text = (saved ? "Backup verified" : "Auto backup on apply") + "    /    " + Game.BackupName;
-            state.Text = "Installed    /    " + (current < 0 ? "Original 16:9" : Game.Choices[current].ToString());
-#if AW
-            backupStatus.ForeColor = current >= 0 ? Lime : Color.White;
-            backupStatus.Text = current >= 0
-                ? "Mod installed    /    hid.dll" : "Mod not installed    /    s1_sp64_ship.exe is never changed";
-            state.Text = current >= 0 ? "Mod ratio    /    " + Game.Choices[current] : "Game ratio    /    Not changed";
-#endif
-#if BO1
-            bool modded = current >= 0 && !Game.OldPatch;
-            backupStatus.ForeColor = modded ? Lime : Color.White;
-            backupStatus.Text = modded ? "Mod installed    /    XINPUT1_3.dll"
-                : Game.OldPatch ? "BlackOps.exe has an older patch" : "Mod not installed    /    BlackOps.exe is original";
-            state.Text = (modded ? "Mod ratio    /    " : Game.OldPatch ? "EXE patch    /    " : "Game ratio    /    ")
-                + (current >= 0 ? Game.Choices[current].ToString() : "Original 16:9");
-#endif
-#if WAW
-            if (Game.SteamMode && !Game.OldPatch)
-            {
-                backupStatus.ForeColor = current >= 0 ? Lime : Color.White;
-                backupStatus.Text = current >= 0
-                    ? "Mod installed    /    faultrep.dll" : "Mod not installed    /    CoDWaW.exe is never changed";
-                state.Text = current >= 0 ? "Mod ratio    /    " + Game.Choices[current] : "Game ratio    /    Original 16:9";
-            }
-#endif
+            FillList();
+            if (title.ChecksResult && wanted != int.MinValue && current >= 0 != wanted >= 0) result = null;
+            bool good, alert = title.Attention(current);
+            backupStatus.Text = title.Status(current, out good);
+            backupStatus.Mark = good ? Theme.Accent : Theme.Dim;
             list.SelectedIndex = current >= 0 ? current : Game.Preferred();
-            message.ForeColor = Muted;
-#if GHOSTS
-#if GHOSTS_TEST
-            message.Text = Game.GhostsNotice;
-#else
-            message.Text = result ?? (current >= 0
-                ? "Campaign patch active. Try your native resolution on Auto or Wide 16:9. Close Ghosts before switching or restoring."
-                : Game.GhostsNotice);
-#endif
-#elif BO2
-            message.Text = result ?? (current >= 0
-                ? "Experimental campaign patch detected. Close Black Ops II before switching presets or restoring the original."
-                : "Steam build 26246181. In-game results are unverified. Applying the patch backs up t6sp.exe and invalidates its signature until restored.");
-#elif BO1
-            message.Text = Game.RestoreOnly
-                ? "This BlackOps.exe is not the version the mod was made for. Click Remove mod."
-                : result ?? (current < 0
-                    ? "Install adds one file, XINPUT1_3.dll, to this folder. It sets the ratio and a small HUD margin. BlackOps.exe stays original."
-                    : Game.OldPatch
-                        ? "Click Install mod to switch from the older patch. It puts the original BlackOps.exe back, then adds the mod with a HUD margin."
-                        : Game.Outdated
-                            ? "The installed mod file is damaged or from another version. Click Update mod to replace it."
-                            : "Ratio and HUD margin active. Keep the in-game aspect ratio on Auto. Close the game before changing or removing the mod. Remove the mod before playing multiplayer.");
-#elif AW
-            message.Text = Game.RestoreOnly
-                ? "The game EXE has changed since this mod was made, so the mod does nothing. Click Remove mod."
-                : result ?? (current >= 0
-                    ? "Keep the in-game aspect ratio on Auto. Close the game before changing or removing the mod. Remove the mod before playing multiplayer."
-                    : "Install adds one file, hid.dll, to this folder. Keep the in-game aspect ratio on Auto. Remove the mod before playing multiplayer.");
-#elif WAW || COD4
-            message.Text = Game.RestoreOnly
-                ? (current >= 0
-                    ? "Older patch detected on an unverified file. Only Restore original is available. Keep the backup in this folder."
-                    : "Original matches the saved backup. Patching is disabled for this unverified file.")
-                : result ?? (current >= 0
-#if COD4
-                    ? !Game.MoviesActive
-                        ? "This patch is from an older version. Click Update patch to show movies in 16:9 with black sides. It adds one file, ddraw.dll. Close COD4 first."
-                        : "Campaign patch active. Close COD4 before changes. Click Restore original before playing multiplayer: the movie file ddraw.dll would load there too."
-#else
-                    ? Game.OldPatch
-                        ? "An older patcher changed CoDWaW.exe, which stops the game from starting. Close the game and click Install mod to fix it."
-                        : Game.SteamMode
-                            ? Game.Outdated
-                            ? "The installed mod file is from an older version. Click Update mod to show movies in 16:9 with black sides. Close the game first."
-                            : "Start the campaign from Steam as usual. Close the game before changing the ratio or removing the mod."
-                            : "Experimental patch detected. Close the game before switching presets or restoring. Keep the backup in this folder."
-#endif
-                    : Game.ProfileMessage);
-#elif MW3
-            message.Text = current < 0
-                ? (result ?? "Apply patch sets the aspect ratio, corrects the HUD and shows movies in 16:9. Use Auto or Wide 16:9. Your original iw5sp.exe is backed up before patching.")
-                : !Game.MoviesActive
-                    ? "This patch is from an older version. Click Update patch to show movies in 16:9 with black sides. Close MW3 first."
-                : Game.HudActive
-                    ? "HUD fix active. Undo HUD fix keeps the ratio and movie shape. Restore original removes everything. Close MW3 first."
-                    : "Aspect ratio and movie shape only. Apply HUD fix to correct the HUD without changing your ratio. Selecting a different preset applies everything.";
-#else
-            message.Text = result ?? (current >= 0 && !Game.MoviesActive
-                ? "This patch is from an older version. Click Update patch to show movies in 16:9 with black sides. Close MW2 first."
-                : current >= 0
-                ? "Your patch is active. Select another preset to switch ratios or restore the original file. Keep the in-game aspect ratio on Auto."
-                : "Choose your in-game resolution above. Keep aspect ratio on Auto. Patching backs up iw4sp.exe and invalidates its digital signature until restored.");
-#endif
+            if (borderless != null) borderless.Checked = title.Borderless;
+            if (fov != null) { fovShown = title.FovNow(current >= 0); int kept = current >= 0 ? 0 : title.FovKept; fov.Value = kept == 0 ? fovShown : kept; }
+            Say(title.RestoreOnly ? title.RestoreOnlyMessage(current) : result ?? title.Message(current),
+                alert ? Theme.Alert : Theme.Text, alert ? Theme.Alert : Theme.Accent, result != null && !alert);
         }
         catch (Exception ex)
         {
             current = -2;
-            state.Text = "Check the game file and backup";
-            backupStatus.ForeColor = Color.FromArgb(255, 199, 125);
-            backupStatus.Text = "Expected backup    /    " + Game.BackupName;
-#if WAW
-            if (Game.SteamMode && !Game.OldPatch) backupStatus.Text = "Mod file    /    faultrep.dll";
-#elif AW
-            state.Text = "Check the game file";
-            backupStatus.Text = "Mod file    /    hid.dll";
-#elif BO1
-            state.Text = "Check the game file";
-            backupStatus.Text = "Mod file    /    XINPUT1_3.dll";
-#endif
+            FillList();
+            backupStatus.Mark = Theme.Alert;
+            backupStatus.Text = title.BrokenStatus;
             list.SelectedIndex = Game.Choices.Length - 1;
-            message.ForeColor = Color.FromArgb(255, 199, 125);
-            message.Text = ex.Message;
-#if AW || BO1
-            if (result != null && result.StartsWith("Mod removed.", StringComparison.Ordinal)) message.Text = "Mod removed. " + ex.Message;
-#endif
+            if (fov != null) fov.Value = fovShown = title.FovStock;
+            Say(title.ModMode && result != null && result.StartsWith("Mod removed.", StringComparison.Ordinal) ? "Mod removed. " + ex.Message : ex.Message, Theme.Alert, Theme.Alert, false);
         }
+        loading = false;
         RefreshButtons();
+        Invalidate();
+    }
+
+    void FillList()
+    {
+        while (list.Items.Count < Game.Choices.Length) list.Items.Add(Game.Choices[list.Items.Count]);
+    }
+
+    void RunVram()
+    {
+        try { LoadState(title.RunExtra()); }
+        catch (Exception ex) { Refused(ex); }
     }
 
     void RunChange(int selection)
     {
         try
         {
-            Game.Change(current, selection);
-#if AW
-            LoadState(selection < 0
-                ? "Mod removed. The game is back to how it was. You can delete COD-Ultrawide-AW.log too."
-                : "Mod installed. Start the campaign from Steam and keep the aspect ratio on Auto. To undo, close the game and click Remove mod.");
-#elif BO1
-            LoadState(selection < 0
-                ? "Mod removed. BlackOps.exe is original. You can delete COD-Ultrawide-BO1.log too."
-                : "Mod installed and BlackOps.exe is original. Start the campaign from Steam. To undo, close the game and click Remove mod.");
-#else
-#if WAW
-            if (Game.SteamMode)
-            {
-                LoadState(selection < 0
-                    ? "Mod removed. The game is back to its original 16:9."
-                    : "Mod installed. Start the campaign from Steam and use your native resolution on Auto or Wide 16:9. To undo, close the game and click Remove mod.");
-                return;
-            }
-#endif
-#if GHOSTS_TEST
-            LoadState(null);
-#else
-            LoadState(selection < 0
-                ? "Original restored and verified. Your backup stays in this folder for future use."
-                : "Patch verified. Use your native resolution on Auto or 16:9. To undo, close the game and click Restore original.");
-#endif
-#endif
+            int number = fov == null || !title.FovOpen || selection < 0 || fov.Value == fovShown ? 0 : fov.Value;
+            bool only = number != 0 && selection == current && !title.Outdated && !title.OldPatch;
+            bool window = borderless != null && borderless.Checked;
+            int had = fov == null || selection >= 0 ? 0 : title.FovSet;
+            title.Change(current, selection, number, window);
+            if (had != 0 || fov != null && selection >= 0) title.KeepFov(had);
+            string done = title.Done(selection, window);
+            if (number != 0) done = only ? title.FovDone(number) : done + " " + title.FovDone(number);
+            asked = selection;
+            LoadState(done);
         }
-        catch (Exception ex)
-        {
-            LoadState(null);
-            MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
+        catch (Exception ex) { Refused(ex); }
+    }
+
+    void Refused(Exception ex)
+    {
+        LoadState(null);
+        Say(ex.Message, Theme.Alert, Theme.Alert, current != -2);
+        int needed = TextRenderer.MeasureText(ex.Message, message.Font, new Size(message.Width - message.Padding.Left, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+        if (needed > message.Height) MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     [STAThread]
@@ -389,5 +344,46 @@ internal sealed class MenuWindow : Form
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new MenuWindow());
+    }
+}
+
+internal sealed class PreviewPanel : Control
+{
+    internal float Unit = 1;
+    Preset shape;
+
+    internal PreviewPanel()
+    {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(ControlStyles.Selectable, false);
+        BackColor = Theme.Panel;
+        TabStop = false;
+        AccessibleRole = AccessibleRole.Graphic;
+    }
+
+    internal Preset Shape { set { if (shape == value) return; shape = value; AccessibleDescription = value == null ? "" : value.Shape + ", with a 16:9 screen in the middle"; Invalidate(); } }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.Clear(BackColor);
+        float line = Math.Max(1, (float)Math.Floor(Unit));
+        if (shape == null) return;
+        float inset = (float)Math.Round(10 * Unit), corner = (float)Math.Round(9 * Unit), right = Width - 1 - inset, low = Height - 1 - inset;
+        using (Pen p = new Pen(Theme.Edge, line))
+        {
+            g.DrawLines(p, new[] { new PointF(inset, inset + corner), new PointF(inset, inset), new PointF(inset + corner, inset) });
+            g.DrawLines(p, new[] { new PointF(right - corner, inset), new PointF(right, inset), new PointF(right, inset + corner) });
+            g.DrawLines(p, new[] { new PointF(inset, low - corner), new PointF(inset, low), new PointF(inset + corner, low) });
+            g.DrawLines(p, new[] { new PointF(right - corner, low), new PointF(right, low), new PointF(right, low - corner) });
+        }
+        float h = (float)Math.Round(80 * Unit), w = (float)Math.Round(h * Math.Min(4.2f, shape.Ratio)), x = (float)Math.Round((Width - w) / 2), y = (float)Math.Round((Height - h) / 2);
+        float middle = (float)Math.Round(Math.Min(w, h * 16 / 9)), left = (float)Math.Round((Width - middle) / 2);
+        using (Brush b = new HatchBrush(HatchStyle.WideUpwardDiagonal, Theme.Mix(BackColor, Theme.Accent, .3f), Theme.Mix(BackColor, Theme.Accent, .12f))) g.FillRectangle(b, x, y, w, h);
+        using (Brush b = new SolidBrush(Theme.Back)) g.FillRectangle(b, left, y, middle, h);
+        using (Pen p = new Pen(Theme.Mix(BackColor, Theme.Accent, .55f), line)) { g.DrawLine(p, left, y, left, y + h); g.DrawLine(p, left + middle, y, left + middle, y + h); }
+        using (Pen p = new Pen(Theme.Accent, line)) g.DrawRectangle(p, x, y, w, h);
+        TextRenderer.DrawText(g, "16:9", Font, Rectangle.Round(new RectangleF(left, y, middle, h)), Theme.Muted,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
     }
 }

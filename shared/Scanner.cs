@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -12,6 +11,7 @@ internal static partial class Game
     static string observed, observedOriginal;
     internal static bool RestoreOnly { get; private set; }
     internal static string ProfileMessage { get; private set; }
+    internal static bool IsSteam { get { return observedOriginal != null && observedOriginal.Replace("-", "") == SteamHash; } }
 
     internal static int Preferred() { return Choices.Length - 1; }
 
@@ -26,14 +26,14 @@ internal static partial class Game
         FileInfo info = new FileInfo(file);
 #if COD4
         if (!info.Exists)
-            throw new IOException("Place COD4-Ultrawide-patcher.exe beside iw3sp.exe in the original 2007 game folder.");
+            throw new IOException("Put " + Title.FileName + " beside iw3sp.exe in the original 2007 game folder.");
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("File links are unsupported. Use the original game file and backup.");
         if (info.Length < 1024 || info.Length > 64 * 1024 * 1024)
             throw new IOException("Unexpected file size. Use an unmodified COD4 single-player EXE.");
 #else
         if (!info.Exists)
-            throw new IOException("Place WaW-Ultrawide-patcher.exe in the same folder as CoDWaW.exe and reopen it.");
+            throw new IOException("Put " + Title.FileName + " in the same folder as CoDWaW.exe and reopen it.");
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("File links are unsupported. Use the original game file and backup.");
         if (info.Length < 1024 || info.Length > 64 * 1024 * 1024)
@@ -130,7 +130,7 @@ internal static partial class Game
     sealed class Snapshot
     {
         internal int Offset, Index;
-        internal bool RestoreOnly;
+        internal bool RestoreOnly, Memory;
         internal string CurrentHash, OriginalHash;
     }
 
@@ -155,22 +155,21 @@ internal static partial class Game
         float value = BitConverter.ToSingle(current, offset);
         int index = Array.FindIndex(Choices, p => p.Ratio == value);
         if (value != Stock && index < 0) throw new IOException("Unrecognized aspect ratio. Check the game and backup.");
+        bool memory = false;
         if (current != original)
         {
+#if COD4
+            memory = knownSize && value != Stock && HasMemory(current);
+            if (memory) SetMemory(current, false);
+#endif
             Buffer.BlockCopy(BitConverter.GetBytes(Stock), 0, current, offset, 4);
             if (Hash(current) != originalHash)
                 throw new IOException("Game and backup differ outside the ratio. No files changed.");
         }
         if (uncertain && !hasBackup)
             throw new IOException("Unrecognized single-player file or changed Steam layout. Verify the game files in Steam.");
-        ProfileMessage = knownSize
-#if COD4
-            ? "Steam build " + SteamBuild + " verified. Use Auto or Wide 16:9. The patch backs up iw3sp.exe and adds ddraw.dll for the movies. Restore before playing multiplayer."
-#else
-            ? "Steam build " + SteamBuild + " found. Install adds one mod file, faultrep.dll, to this folder. The game EXE is not changed. Remove deletes the mod file."
-#endif
-            : "Unverified version. The scanner found a possible ratio. Use Restore original if the image looks wrong.";
-        return new Snapshot { Offset = offset, Index = index, RestoreOnly = uncertain,
+        ProfileMessage = knownSize ? "" : "Unverified version. Use Restore original if the picture looks wrong.";
+        return new Snapshot { Offset = offset, Index = index, RestoreOnly = uncertain, Memory = memory,
             CurrentHash = currentHash, OriginalHash = originalHash };
     }
 
@@ -186,6 +185,7 @@ internal static partial class Game
         if (SteamMode && !OldPatch) return RatioPreset();
 #else
         DetectMovies(observedOriginal.Replace("-", "") == SteamHash);
+        if (state.Index >= 0 && !state.Memory && observedOriginal.Replace("-", "") == SteamHash) MoviesActive = false;
 #endif
         return state.Index;
     }
@@ -194,10 +194,10 @@ internal static partial class Game
     {
         if (selection < -1 || selection >= Choices.Length) throw new ArgumentOutOfRangeException("selection");
 #if COD4
-        if (Process.GetProcessesByName("iw3sp").Length != 0)
+        if (Running.Named("iw3sp"))
             throw new IOException("Close COD4 before making changes.");
 #else
-        if (Process.GetProcessesByName("CoDWaW").Length != 0)
+        if (Running.Named("CoDWaW"))
             throw new IOException("Close World at War before making changes.");
 #endif
         Snapshot state = Inspect();
@@ -223,7 +223,7 @@ internal static partial class Game
         bool steam = state.OriginalHash.Replace("-", "") == SteamHash;
         DetectMovies(steam);
         if (selection < 0 && MovieFile) SetMovieFile(false);
-        if (selection == expected)
+        if (selection == expected && (selection < 0 || !steam || state.Memory))
         {
             if (selection >= 0 && steam) SetMovieFile(true);
             return;
@@ -235,6 +235,9 @@ internal static partial class Game
         {
             if (selection >= 0)
                 Buffer.BlockCopy(BitConverter.GetBytes(Choices[selection].Ratio), 0, output, state.Offset, 4);
+#if COD4
+            if (selection >= 0 && steam) SetMemory(output, true);
+#endif
         }, () => Hash(Read(Target)) == state.CurrentHash);
         observed = Hash(Read(Target));
 #if COD4

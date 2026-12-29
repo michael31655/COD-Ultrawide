@@ -1,5 +1,7 @@
 # Black Ops III (2015) campaign handoff
 
+**In release 0.5.2, December 29, 2026:** `94FD4A76`. No new fixes, `d3d11.dll` is the same file as in 0.5.1. Only the installer window is new.
+
 **The first version was released on December 25, 2026.** The download is `BO3-Ultrawide-patcher.exe` on the [release page](https://github.com/michael31655/COD-Ultrawide/releases/latest). The current download is version 1.4, since release 0.5.1. It is the code of private test 4 without its recorder. **Its fixes for the jumping icons and for fire, smoke and dust have not been seen in the game yet.** The released versions are confirmed at 5120 x 1440 in the main menu, the safehouse and part of the first mission.
 
 Last updated December 26, 2026, in the afternoon. **Paused until Monday, December 28: [start here](#next-session-start-here).** This is the only page about this game's mod: the current state and next steps first, then how it works, what each build showed and what was ruled out.
@@ -34,6 +36,10 @@ Last updated December 26, 2026, in the afternoon. **Paused until Monday, Decembe
 - **Version 1.3, December 26, never released:** new rule for floating icons, against the [jumping icons](#the-jumping-icons). Checked outside the game only.
 - **Version 1.2, December 26:** no hotkeys, as the player asked, and a fix for menu backgrounds that narrowed for one frame when a menu opened. Released before its first start, as the player asked. It then ran in the menus and the safehouse without a crash.
 - **Installer 1.1, December 25:** it sets Field of View to 120 and puts the old value back on **Remove mod**. The player confirmed it. See [Field of View from the installer](#field-of-view-from-the-installer).
+
+## Known issues
+
+The list is in [open points](#open-points) and in the results of each private test. **The player skips this campaign for now**, because it does not give a good experience yet (December 27, 2026).
 
 ## Open points
 

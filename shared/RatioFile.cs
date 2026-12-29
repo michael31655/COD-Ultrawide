@@ -27,12 +27,13 @@ internal static partial class Game
     static int RatioPosition(byte[] library)
     {
         int found = Encoding.GetEncoding(28591).GetString(library).IndexOf(RatioTag, StringComparison.Ordinal);
-        return found < 0 || found > library.Length - RatioTag.Length - 4 ? -1 : found + RatioTag.Length;
+        return found < 0 || found > library.Length - RatioTag.Length - 8 ? -1 : found + RatioTag.Length;
     }
 
     static int RatioPreset()
     {
         Outdated = false;
+        FovInstalled = 0;
         if (!File.Exists(RatioPath) && !Directory.Exists(RatioPath)) return -1;
         byte[] library = Directory.Exists(RatioPath) || new FileInfo(RatioPath).Length > 1048576
             ? new byte[0] : File.ReadAllBytes(RatioPath);
@@ -40,18 +41,25 @@ internal static partial class Game
         int index = position < 0 ? -1 : Array.FindIndex(Choices, p => p.Ratio == BitConverter.ToSingle(library, position));
         if (index < 0)
             throw new IOException("Another mod is using " + RatioName + " in this folder. Move that file, then reopen the patcher.");
-        byte[] current = EmbeddedRatioFile();
-        BitConverter.GetBytes(Choices[index].Ratio).CopyTo(current, RatioPosition(current));
-        Outdated = Hash(library) != Hash(current);
+        FovInstalled = ReadModFov(library, position + 4);
+        Outdated = Hash(library) != Hash(RatioFileFor(index, FovInstalled));
         return index;
+    }
+
+    static byte[] RatioFileFor(int selection, int fov)
+    {
+        byte[] library = EmbeddedRatioFile();
+        int position = RatioPosition(library);
+        BitConverter.GetBytes(Choices[selection].Ratio).CopyTo(library, position);
+        PutModFov(library, position + 4, fov);
+        return library;
     }
 
     static void SetRatioFile(int selection)
     {
         RatioPreset();
         if (selection < 0) { File.Delete(RatioPath); return; }
-        byte[] library = EmbeddedRatioFile();
-        BitConverter.GetBytes(Choices[selection].Ratio).CopyTo(library, RatioPosition(library));
+        byte[] library = RatioFileFor(selection, FovWanted);
         string wanted = Hash(library);
         Stage(library, wanted, delegate(string temp)
         {

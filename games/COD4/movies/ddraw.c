@@ -11,11 +11,16 @@
 #define SLOT_DOFRAME  ((void **)0x65D350)
 #define SLOT_OPEN     ((void **)0x65D354)
 #define SLOT_RECTS    ((void **)0x65D360)
+#define SLOT_ALLOC    ((void **)0x65D150)
+#define VARS       ((BYTE *)0x6E1000)
+#define VARS_BYTES 0x1A1D860
+#define FOV_NAME 0x688530
+#define FOV_TEXT 0x68850C
 
 static const DWORD first[4] = { 0xD90BD54D, 0x35882DA9, 0x3DCDF4A1, 0x61141578 };
 static const DWORD last[4]  = { 0x2D3AD946, 0x2D3BD963, 0xF539AC63, 0x29F07582 };
 
-__declspec(dllexport) const char CodUltrawide[] = "COD-ULTRAWIDE-COD4-MOVIES";
+__declspec(dllexport) const struct { char tag[28]; float ratio, fov; } CodUltrawide = { "COD-ULTRAWIDE-COD4-MOVIES", 0, 0 };
 
 static HMODULE own;
 static HANDLE logfile = INVALID_HANDLE_VALUE;
@@ -37,6 +42,9 @@ static void say(const char *format, ...)
 }
 
 #include "../../../shared/movies.h"
+#include "../../../shared/memory.h"
+#include "smoke.h"
+#include "fov.h"
 
 #include "forward.h"
 
@@ -66,6 +74,9 @@ static DWORD WINAPI wait_and_set(void *unused)
         Sleep(1);
     }
     watch_movies();
+    watch_smoke();
+    watch_fov();
+    watch_memory();
     return 0;
 }
 
@@ -91,7 +102,8 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *process_exit)
         {
             HANDLE thread;
             open_log();
-            say("Call of Duty 4 movies, version 1.1");
+            say("Call of Duty 4 movies, version 1.4");
+            watch_alloc();
             thread = CreateThread(0, 0, wait_and_set, 0, 0, 0);
             if (thread) CloseHandle(thread);
         }

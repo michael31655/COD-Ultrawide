@@ -1,7 +1,7 @@
 #include <winver.h>
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION 1,2,0,0
+PRODUCTVERSION 1,2,0,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_DLL
 {
@@ -10,11 +10,11 @@ FILETYPE VFT_DLL
     BLOCK "040904B0"
     {
       VALUE "CompanyName", "COD Ultrawide (unofficial mod)"
-      VALUE "FileDescription", "Black Ops II (2012) campaign ultrawide mod, test build"
-      VALUE "FileVersion", "0.1.0.0"
+      VALUE "FileDescription", "Black Ops II (2012) campaign ultrawide mod"
+      VALUE "FileVersion", "1.2.0.0"
       VALUE "OriginalFilename", "faultrep.dll"
       VALUE "ProductName", "COD Ultrawide"
-      VALUE "ProductVersion", "0.1.0.0"
+      VALUE "ProductVersion", "1.2.0.0"
     }
   }
   BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }

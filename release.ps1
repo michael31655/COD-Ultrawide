@@ -58,28 +58,38 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot read the latest release.' }
     if ([version]$Tag.TrimStart('v') -le [version]$old.tag_name.TrimStart('v')) { throw "$Tag is not higher than $($old.tag_name)." }
     $notes = @'
-Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **64-bit Windows, campaign only.**
+Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **64-bit Windows, campaign only.** Tested in the games by one person at 5120 x 1440 only.
 
 **[Choose your game and download](https://github.com/michael31655/COD-Ultrawide#choose-your-game)**, or take its file from the bottom of this page.
 
-### What's new in 0.5.1
+> [!WARNING]
+> **Remove the mod before you play online.** This goes for multiplayer in Call of Duty 4, Black Ops, Black Ops II, **Ghosts**, Advanced Warfare, Black Ops III and Infinite Warfare, and for Zombies in Black Ops II, Black Ops III and Infinite Warfare. With the last two it **could get you banned**, because everything uses the same EXE. The installers do not warn you about this.
 
-- **Call of Duty (2003) and United Offensive:** intro movies show again. Main menu and loading screens are no longer stretched.
-- **Call of Duty 2:** intro movies are no longer stretched. **Restore original** also puts the subtitles back.
-- **All three:** more wide screen sizes in the list.
-- **Call of Duty 4, World at War, Modern Warfare 2 and Modern Warfare 3:** movies in 16:9 with black sides.
-- **Modern Warfare 3:** main menu no longer looks stretched or pixelated.
-- **Black Ops:** "Press Any Key" screen in 16:9 with black sides. *Not yet tested in the game.*
-- **Black Ops III:**
-  - The mouse moves over the whole screen in menus.
-  - The scrolling text scene keeps its shape.
-  - The spare ammo count is back in its box.
-  - Steadier icons in the safehouse. *Not yet tested in the game.*
-  - Fire, smoke and dust stay in place when you turn. *Not yet tested in the game.*
+### What's new in 0.5.2
 
-**Call of Duty 4** now also adds `ddraw.dll`. Click **Restore original** before you play multiplayer.
+**Seen working in the game:**
 
-Something wrong with a new fix? The previous versions are in [0.5.0](https://github.com/michael31655/COD-Ultrawide/releases/tag/v0.5.0).
+- **FOV slider** from 65 to 105 in Call of Duty (2003), United Offensive, Call of Duty 2, Call of Duty 4 and World at War. It starts at the game's own value and changes nothing until you move it.
+- **Call of Duty 4:** missions load again without the "Ran out of memory" crash. The smoke in the main menu covers the whole screen.
+- **Black Ops:** the "Press Any Key" screen is 16:9 with black sides.
+- **Black Ops II:** black sides on the start screen.
+- **Ghosts:** movies are 16:9 with black sides, and the water effect covers the whole screen. The patcher now also adds `hid.dll`, and sets what ReShade needs. That setting was tried by hand for the whole campaign, not yet through the patcher.
+- **Advanced Warfare:** cutscenes are 16:9 and centered.
+
+**Included, but only tested outside the games. Nobody has seen these in a game yet, so they may not work:**
+
+- **Modern Warfare 3:** the HUD fix is part of the patch, without its own button.
+- **Black Ops II:** black sides beside all movies, HUD of modern-day missions out to the edges, credits in 16:9.
+- **Ghosts:** main menu picture, space helmet, and the ending on the beach.
+- **Advanced Warfare:** menu backgrounds, pop-up messages, turret HUD, upgrade screen, homing launcher, green healing edge, the size in Fullscreen, and an optional button against stutter on high vram GPUs.
+
+**Black Ops II, Ghosts and Advanced Warfare:** Advanced Warfare crashed once while quitting, because of the mod. All three have a fix for that, but it was only tested outside the games. Their mod files changed after they were last seen in a game.
+
+**New installer window in every game.**
+
+- **Used in real game folders:** Call of Duty (2003), United Offensive, Call of Duty 2, Call of Duty 4, World at War, Modern Warfare 2 and Advanced Warfare.
+- **Only tested on copies of the games:** Modern Warfare 3, Black Ops, Black Ops II, Ghosts, Black Ops III and Infinite Warfare.
+- All of them except World at War were changed once more after that, for the resolution list and the slider. Those exact files were only tested on copies.
 
 ### Install
 
@@ -87,21 +97,21 @@ Something wrong with a new fix? The previous versions are in [0.5.0](https://git
 2. Select your resolution and click **Apply patch** or **Install mod**.
 3. Start the campaign at your monitor's native resolution, with the aspect ratio on **Auto**.
 
-**Update:** open the new patcher and click its install or update button. **Undo:** click **Restore original** or **Remove mod**. [Full instructions](https://github.com/michael31655/COD-Ultrawide#installation)
+**Update:** open the new patcher and click **Update patch** or **Update mod** if it is offered. **Undo:** click **Restore original** or **Remove mod**. [Full instructions](https://github.com/michael31655/COD-Ultrawide#installation)
 
 **Black Ops III:** start the game once before you install.
 
-**Remove the mod before you play online.** With Black Ops III and Infinite Warfare it **could get you banned**, because multiplayer and Zombies use the same EXE.
-
 ### Known issues
 
-- **All games:** cutscenes may look stretched or cropped, and most campaigns have not been played to the end with the mod yet. Only tested in the games at 5120 x 1440.
+- **All games:** cutscenes that nobody has checked may look stretched or cropped, and some campaigns have not been played to the end with the mod yet.
+- **FOV slider:** aiming, scopes, vehicles and cutscenes were not checked. The last scene of United Offensive sets FOV back to 80.
 - **Call of Duty (2003) and United Offensive:** a few rare messages may be stretched.
-- **Black Ops:** a couple of cutscenes have very bright white sides.
-- **Black Ops II:** cutscenes during a mission have a fix that is not confirmed yet.
-- **Advanced Warfare:** in borderless mode the menus may be zoomed in too far to read.
-- **Call of Duty 4:** the F12 screenshot key can stop the game with an error on very wide screens.
-- **Black Ops III:** objective icons may still jump around. Some lights and details only appear up close.
+- **Call of Duty 4:** crashed during missions in earlier tests, and only short tests were made since. Pressing F12, the Steam screenshot key, in a mission can still crash it.
+- **Black Ops:** a couple of movies have very bright white sides.
+- **Black Ops II:** modern-day missions have a slightly tinted 16:9 box in the middle, some movies have white sides, and the credits are stretched, unless the new fixes work.
+- **Ghosts:** the main menu picture and the edges of the space helmet are stretched, and the ending shows a 16:9 box, unless the new fixes work.
+- **Advanced Warfare:** menu backgrounds, pop-up messages and the turret HUD are stretched. The upgrade screen is out of place and the mouse does not match it. The homing launcher and the healing effect show a 16:9 box, and Fullscreen can look stretched. All of this unless the new fixes work. Borderless menus can be zoomed in too far, and there is some stutter.
+- **Black Ops III:** objective icons may jump around, and fire, smoke and dust may move when you turn. Fixes for both are included since 0.5.1 but not confirmed. Some lights and details only appear up close.
 
 The patchers are not signed, so Windows may show a warning. You can [compare the checksum](https://github.com/michael31655/COD-Ultrawide/blob/main/docs/CHECKSUMS.md) of your download, and see [what they change on your PC](https://github.com/michael31655/COD-Ultrawide#what-the-patchers-do-to-your-pc). Every change can be undone.
 '@

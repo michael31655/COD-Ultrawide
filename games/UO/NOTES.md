@@ -81,7 +81,7 @@ By the mission sizes in the game's `hunkusage.dat`, 5120 x 1440 is too much for 
 
 ## View and HUD
 
-- **View:** the normal 4:3 height of view, with more at the sides. At 32:9 the default view is about 132 degrees wide. Leave `cg_fov` at 80, do not use the higher values from other guides.
+- **View:** the normal 4:3 height of view, with more at the sides. At 32:9 the default view is about 132 degrees wide. The game's own `cg_fov` is 80. The installer has a slider from 65 to 105, see the [FOV page](../../docs/FOV.md).
 - **HUD:** compass, stance, tank display and objectives at the left edge; ammo, weapon list and health at the right; hints and crosshair in the middle. Scopes are round and black to both edges.
 - **Messages and subtitles:** game messages, bold messages in the middle and subtitles have their normal shape and the places, sizes and line breaks of the original. Messages stay at the left edge above the compass. They are gone after 5 seconds, bold ones after 8, subtitles when the game says so.
 - **Crosshair:** the game draws it at a fixed size in pixels, so it gets tiny at high resolutions. It now looks as large as at 1024 x 768: twice the pixels at 1440 lines. The gaps, which show the spread, are not changed.

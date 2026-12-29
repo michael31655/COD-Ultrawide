@@ -1,5 +1,7 @@
 # Infinite Warfare (2016) at 32:9
 
+**In release 0.5.2, December 29, 2026:** `3DD10B09`. No new fixes, `dsound.dll` is the same file as in 0.5.1. Only the installer window is new.
+
 **Released on December 26, 2026.** The game runs at 32:9 by itself, and the 3D picture and the menus are right. Part of the mission HUD is stretched to twice its width, and the mod corrects only that. The player confirmed it in a short test at 5120 x 1440: "this is playable the hud is fixed things feel and look a bit better". **A full playthrough is still to come.**
 
 | Version | Mod file | What it is | State |
@@ -8,6 +10,11 @@
 | 1.1 | `0581B894...` before installing | The same fix, always on. No key is read, because the player does not want such keys in the mods. | Built and tested outside the game. Released on December 26, 2026. **The player confirmed on the same day that it "boots and looks normal"** |
 
 Last updated December 26, 2026, about 1 AM Eastern.
+
+## Known issues
+
+- **IW-1:** nobody has said yet whether the opening movie and the movies between missions are stretched. See [next steps](#next-steps).
+- Nothing else was reported in the bug report of December 26 and 27, 2026.
 
 ## What the player saw
 
@@ -90,7 +97,11 @@ From the second start with build 1. The log and the screenshot are in `games/IW/
 - **EXE:** `iw7_ship.exe`, 48,612,264 bytes, SHA-256 `A883EE28EE9F552C63D8ED1E352F60501B2E256D8857CA178C6DD3AAE622723B`. Steam app 292730, build 2715288. Its code and stored data are encrypted on disk, so it can only be examined while it runs. Campaign, multiplayer and Zombies share it.
 - **Protection:** [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Infinite_Warfare) lists Arxan anti-tamper. Do not work around it.
 - **Mod file name:** the game imports `dsound.dll` by number, and that name worked. It does not import `hid.dll`. ReShade uses `dxgi.dll`.
-- **Cutscenes:** the game uses Bink 2, like Ghosts and Advanced Warfare. A fix for stretched movies is uncertain. The method would be the one in the [cutscene notes](CUTSCENES.md).
+- **Cutscenes, reviewed on December 26, 2026, evening. No fix built, on purpose.** The method of [Ghosts and Advanced Warfare](CUTSCENES.md) would fit: same library, same calls, and `dsound.dll` is already there to hold it. What is missing is which movies stretch at 32:9.
+  - **Why not blind:** players at 21:9 reported that the opening movie has black sides already and that later ones stretch. A blind fix would make a movie that is already right half as wide.
+  - **What the player should look at, with the released mod:** `europa_load`, the long movie before the first mission, and `campaignmenu`, the background of the campaign menu. Is each one stretched, or 16:9 with black sides? Then the first movie between two missions.
+  - **Likely movies to fix:** 1920 x 1080, without transparency, with `_cutscene_` or `_maptrans_` in the name, such as `mars_maptrans_cutscene_crash_site`, `pearl_maptrans_cutscene_admiral_office` and `sc_prisoner_cutscene_new_plan`, and `europa_load` if it stretches. Movies with transparency, the `_hud_` and `_pip_` ones, lie over the picture and need their own look. `sc_moon_cutscene_take_charge`, `sc_titan_cutscene_omar_convo` and `sc_rogue_maptrans_cutscene_rescued` have transparency too.
+  - **For the build:** import slots from the image base: BinkGetFrameBuffersInfo `0xB2B3A40`, BinkRegisterFrameBuffers `0xB2B3A48`, BinkClose `0xB2B3A20`, BinkDoFrame `0xB2B3A50`, BinkGoto `0xB2B3A70`, BinkOpen `0xB2B3A38`. Buffer list: three frames of four planes of 16 bytes, pointer first. In `shared/movies.rs` that is `FRAMES` 3, `PLANES` 4 and the `Plane` of Advanced Warfare. The function `story_in_memory` must not be used as it is, because every movie here has 50 or more sound tracks. The movies start with `KB2j`.
 
 ## Public sources
 

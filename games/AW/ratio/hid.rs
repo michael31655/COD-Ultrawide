@@ -9,9 +9,9 @@ use core::sync::atomic::{AtomicUsize, Ordering::*};
 type H = *mut c_void;
 
 #[repr(C)]
-pub struct Config { tag: [u8; 20], ratio: f32 }
+pub struct Config { tag: [u8; 20], ratio: f32, #[cfg(fov)] fov: f32 }
 #[used]
-static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-AW\0\0\0\0", ratio: 16.0 / 9.0 };
+static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-AW\0\0\0\0", ratio: 16.0 / 9.0, #[cfg(fov)] fov: 0.0 };
 
 const BASE: usize = 0x1_4000_0000;
 const STAMP: u32 = 0x6A7F_341E;
@@ -27,6 +27,28 @@ const STORED: [(usize, [u32; 4]); 5] = [
     (0x740000, [0x9ADEA07C, 0xE8530B8A, 0xBA915D19, 0x6A849551]),
 ];
 const STOCK: u32 = 0x3FE3_8E39;
+#[repr(C)] #[derive(Clone, Copy)] struct Plane { data: *mut u8, allocate: i32, pitch: u32 }
+const FRAMES: usize = 3;
+const PLANES: usize = 5;
+const SHOW_WIDTH: bool = true;
+const _: () = assert!(size_of::<Buffers>() == 0x108);
+const BINK_SLOTS: [usize; 6] = [BASE + 0xF7D_4128, BASE + 0xF7D_4120, BASE + 0xF7D_4100, BASE + 0xF7D_4118, BASE + 0xF7D_40F0, BASE + 0xF7D_4130];
+
+fn chosen_name(name: &[u8]) -> bool {
+    if name.ends_with(b"_load") { LOADING.store(unsafe { GetTickCount64() } as usize, Release); }
+    name.ends_with(b"_load") || name.starts_with(b"chyron_text_") || matches!(name, b"shg_logo" | b"sp_menus_bg_start_screen" | b"attract" | b"democracy" | b"power" | b"fusion_endlogo"
+        | b"seoul_turret_loading_loop" | b"seoul_turret_reboot" | b"seoul_turret_emp_ready")
+}
+
+fn feed_scale(name: &[u8], width: u32, height: u32) -> f32 {
+    if width == 850 && height == 478 && (name == b"ar_hud_demo" || name.windows(9).any(|w| w == b"_videolog")) { 0.79 } else { 0.0 }
+}
+
+fn menu_style(name: &[u8]) -> u8 {
+    if name == b"menus_bg_cac" { MENU_CENTER }
+    else if matches!(name, b"sp_menus_bg_main_menu" | b"sp_menus_bg_campaign" | b"sp_menus_bg_coop" | b"sp_menus_bg_options" | b"sp_menus_bg_intro_movie" | b"menus_bg_comp2")
+        || name.starts_with(b"mission_select_bg_") { MENU_LEFT } else { 0 }
+}
 
 #[repr(C)] struct Rect { l: i32, t: i32, r: i32, b: i32 }
 
@@ -38,6 +60,7 @@ unsafe extern "system" {
     fn DisableThreadLibraryCalls(h: H) -> i32;
     fn ExitThread(c: u32) -> !;
     fn GetCurrentProcess() -> H;
+    fn GetFinalPathNameByHandleW(h: H, b: *mut u16, n: u32, f: u32) -> u32;
     fn GetCurrentProcessId() -> u32;
     fn GetModuleFileNameW(h: H, b: *mut u16, n: u32) -> u32;
     fn GetModuleHandleW(n: *const u16) -> H;
@@ -47,6 +70,8 @@ unsafe extern "system" {
     fn LoadLibraryW(n: *const u16) -> H;
     fn ReadProcessMemory(p: H, a: *const c_void, b: *mut c_void, n: usize, r: *mut usize) -> i32;
     fn Sleep(ms: u32);
+    fn VirtualAlloc(a: *mut c_void, n: usize, t: u32, p: u32) -> H;
+    fn VirtualFree(a: H, n: usize, t: u32) -> i32;
     fn VirtualProtect(a: *mut c_void, n: usize, p: u32, o: *mut u32) -> i32;
     fn WriteFile(h: H, b: *const u8, n: u32, w: *mut u32, o: *mut c_void) -> i32;
 }
@@ -69,111 +94,80 @@ unsafe extern "C" {
 #[unsafe(no_mangle)] extern "C" fn __CxxFrameHandler3() -> i32 { 1 }
 #[panic_handler] fn panic(_: &core::panic::PanicInfo) -> ! { unsafe { ExitThread(1) } }
 
-const COUNT: usize = 47;
-static REAL: [AtomicUsize; COUNT] = [const { AtomicUsize::new(0) }; COUNT];
-static SYSTEM: AtomicUsize = AtomicUsize::new(0);
+include!("../../../shared/hid_forward.rs");
+include!("../../../shared/movies.rs");
+include!("../../../shared/scene.rs");
+#[cfg(fov)] include!("fov.rs");
+unsafe fn near_scale() -> f32 { 1.0 }
 
-extern "system" fn unavailable() -> usize { 0 }
+const PART: usize = 0x140;
+const SAMPLE: usize = 112;
+const SAMPLE_SIZE: usize = 36;
 
-unsafe extern "system" fn resolve(index: usize) -> usize {
+static EFFECTS: &[Effect] = &[Effect { name: b"vfx/ui/ui_exo_health_overlay_sp", size: 0x700, flags: 0x190, grow: Some(Grow::Across) }];
+
+static PAINTINGS: &[Painting] = &[
+    turret(b"bls_ui_turret_overlay"), turret(b"bls_ui_turret_overlay_alt"), turret(b"bls_ui_turret_overlay_alt_emp"),
+    turret(b"bls_ui_turret_overlay_alt_drone"), turret(b"bls_ui_turret_overlay_alt_drone2"),
+    Painting { name: b"stinger_hud_full", w: 1920, h: 1080, bytes: 1920 * 1080, side: 40 },
+];
+const fn turret(name: &'static [u8]) -> Painting { Painting { name, w: 1024, h: 512, bytes: 349_544, side: 4 } }
+
+struct Script {
+    name: &'static [u8], size: u32, sum: u64,
+    moved: &'static [(usize, f32, f32)],
+    count_at: usize, count: u32, end_at: usize, new: &'static [f32], users: &'static [(usize, u8)],
+}
+static SCRIPTS: &[Script] = &[
+    Script { name: b"ui/lui/sp_hud/stingerm7hud.lua", size: 1768, sum: 0x7F19_63C3_370E_EE27,
+        moved: &[(0x61A, -640.0, -1.0), (0x643, 640.0, 1.0)], count_at: 0, count: 0, end_at: 0, new: &[], users: &[] },
+    Script { name: b"ui/lui/sp_menus/upgrades.lua", size: 61_966, sum: 0xBF59_5CDD_3B07_FF74,
+        moved: &[(0xD47D, 900.0, 1.0)], count_at: 0xDE0, count: 244, end_at: 0x1EB2,
+        new: &[180.0, 80.0, 310.0, 280.0, 170.0, 70.0, 700.0, 730.0, 850.0, 950.0, 320.0, 710.0],
+        users: &[(0x250, 0), (0x260, 1), (0x348, 2), (0x358, 3), (0x454, 4), (0x464, 5), (0x538, 6), (0x548, 7), (0x630, 2), (0x640, 3), (0x728, 4),
+            (0x738, 5), (0x80C, 6), (0x81C, 7), (0x8F0, 8), (0x900, 9), (0x9D4, 8), (0x9E4, 9), (0xAB8, 2), (0xAC8, 10), (0xB68, 6), (0xB78, 11)] },
+];
+const EXTRA: &[u64] = &[1768 | 2 << 32, 61_966 | 2 << 32];
+const EXTRA_REACH: usize = 0x4000;
+const EARLY: bool = true;
+
+static mut KNOWN: [usize; 8] = [0; 8];
+static mut KNOWN_NEXT: usize = 0;
+unsafe fn missing(_: bool) -> bool { unsafe { LISTS[0][0] == 0 || LISTS[1][0] == 0 || LISTS[2][0] == 0 } }
+
+unsafe fn change_extra(at: usize) -> bool {
     unsafe {
-        let mut module = SYSTEM.load(Acquire);
-        if module == 0 {
-            let mut path = [0u16; 300];
-            let n = GetSystemDirectoryW(path.as_mut_ptr(), 260) as usize;
-            if n > 0 && n < 260 {
-                for (i, c) in b"\\hid.dll".iter().enumerate() { path[n + i] = *c as u16; }
-                module = LoadLibraryW(path.as_ptr()) as usize;
-                SYSTEM.store(module, Release);
+        let Some(s) = SCRIPTS.iter().find(|s| is_text(word(at), s.name)) else { return false };
+        let (n, from) = (s.size as usize, word(at + 16));
+        for i in 0..8 { if KNOWN[i] == from { return true; } }
+        let know = |text: usize| { KNOWN[KNOWN_NEXT] = text; KNOWN_NEXT = (KNOWN_NEXT + 1) & 7; };
+        let grown = n + s.new.len() * 5;
+        let copy = VirtualAlloc(null_mut(), grown, 0x3000, 4) as *mut u8;
+        if copy.is_null() { return true; }
+        let gap = if s.new.is_empty() { n } else { s.end_at };
+        let good = peek(from, copy, n);
+        let mut sum = 0xCBF2_9CE4_8422_2325u64;
+        for i in 0..n { sum = (sum ^ *copy.add(i) as u64).wrapping_mul(0x100_0000_01B3); }
+        let mut l = Line::new(); l.put(s.name);
+        if !good || sum != s.sum { l.put(b" is not the expected one, unchanged."); l.write(); know(from); VirtualFree(copy as H, 0, 0x8000); return true; }
+        let shift = 640.0 * (wider() - 1.0);
+        let store = |place: usize, bytes: &[u8]| for (i, b) in bytes.iter().enumerate() { *copy.add(place + i) = *b; };
+        for (place, number, way) in s.moved { store(*place, &(number + way * shift).to_le_bytes()); }
+        if !s.new.is_empty() {
+            for (place, which) in s.users {
+                let old = (copy.add(*place) as *const u32).read_unaligned();
+                store(*place, &((old & !0x1_FF00) | (256 + s.count + *which as u32) << 8).to_le_bytes());
             }
+            store(s.count_at, &(s.count + s.new.len() as u32).to_le_bytes());
+            let mut i = n;
+            while i > gap { i -= 1; *copy.add(i + s.new.len() * 5) = *copy.add(i); }
+            for (i, v) in s.new.iter().enumerate() { store(gap + i * 5, &[3]); store(gap + i * 5 + 1, &(v + shift).to_le_bytes()); }
         }
-        let mut found = 0;
-        if module != 0 { found = GetProcAddress(module as H, NAMES[index].as_ptr()) as usize; }
-        if found == 0 { found = unavailable as *const () as usize; }
-        REAL[index].store(found, Release);
-        found
+        know(copy as usize);
+        let head = [grown as u64 | 2 << 32, copy as u64];
+        l.put(if poke(at + 8, head.as_ptr() as *const u8, 16) { b" fitted to the screen." } else { b" could not be changed." }); l.write();
+        true
     }
-}
-
-#[unsafe(naked)]
-extern "system" fn pass_on() {
-    naked_asm!(
-        "lea r10, [rip + {real}]",
-        "mov r10, [r10 + rax*8]",
-        "test r10, r10",
-        "jz 2f",
-        "jmp r10",
-        "2:",
-        "push rcx", "push rdx", "push r8", "push r9",
-        "sub rsp, 0x68",
-        "movups [rsp + 0x20], xmm0", "movups [rsp + 0x30], xmm1",
-        "movups [rsp + 0x40], xmm2", "movups [rsp + 0x50], xmm3",
-        "mov ecx, eax",
-        "call {resolve}",
-        "movups xmm0, [rsp + 0x20]", "movups xmm1, [rsp + 0x30]",
-        "movups xmm2, [rsp + 0x40]", "movups xmm3, [rsp + 0x50]",
-        "add rsp, 0x68",
-        "pop r9", "pop r8", "pop rdx", "pop rcx",
-        "jmp rax",
-        real = sym REAL, resolve = sym resolve,
-    )
-}
-
-macro_rules! forward {
-    ($($i:literal $n:ident)*) => {
-        static NAMES: [&[u8]; COUNT] = [$(concat!(stringify!($n), "\0").as_bytes()),*];
-        $(#[unsafe(naked)] #[unsafe(no_mangle)]
-          pub extern "system" fn $n() { naked_asm!("mov eax, {i}", "jmp {go}", i = const $i, go = sym pass_on) })*
-    };
-}
-forward! {
-    0 HidD_FlushQueue
-    1 HidD_FreePreparsedData
-    2 HidD_GetAttributes
-    3 HidD_GetConfiguration
-    4 HidD_GetFeature
-    5 HidD_GetHidGuid
-    6 HidD_GetIndexedString
-    7 HidD_GetInputReport
-    8 HidD_GetManufacturerString
-    9 HidD_GetMsGenreDescriptor
-    10 HidD_GetNumInputBuffers
-    11 HidD_GetPhysicalDescriptor
-    12 HidD_GetPreparsedData
-    13 HidD_GetProductString
-    14 HidD_GetSerialNumberString
-    15 HidD_Hello
-    16 HidD_SetConfiguration
-    17 HidD_SetFeature
-    18 HidD_SetNumInputBuffers
-    19 HidD_SetOutputReport
-    20 HidP_GetButtonArray
-    21 HidP_GetButtonCaps
-    22 HidP_GetCaps
-    23 HidP_GetData
-    24 HidP_GetExtendedAttributes
-    25 HidP_GetLinkCollectionNodes
-    26 HidP_GetScaledUsageValue
-    27 HidP_GetSpecificButtonCaps
-    28 HidP_GetSpecificValueCaps
-    29 HidP_GetUsageValue
-    30 HidP_GetUsageValueArray
-    31 HidP_GetUsages
-    32 HidP_GetUsagesEx
-    33 HidP_GetValueCaps
-    34 HidP_GetVersionInternal
-    35 HidP_InitializeReportForID
-    36 HidP_MaxDataListLength
-    37 HidP_MaxUsageListLength
-    38 HidP_SetButtonArray
-    39 HidP_SetData
-    40 HidP_SetScaledUsageValue
-    41 HidP_SetUsageValue
-    42 HidP_SetUsageValueArray
-    43 HidP_SetUsages
-    44 HidP_TranslateUsagesToI8042ScanCodes
-    45 HidP_UnsetUsages
-    46 HidP_UsageListDifference
 }
 
 static mut LOG: H = null_mut();
@@ -275,76 +269,6 @@ unsafe fn find(area: (usize, usize), want: u32) -> Hits {
         h
     }
 }
-unsafe fn neighbours(rva: usize, before: usize, count: usize) {
-    unsafe {
-        begin(); put(b"    from 0x"); hex((rva - before * 4) as u64, 8); put(b":");
-        for i in 0..count {
-            put(b" ");
-            match dword(rva - before * 4 + i * 4) {
-                Some(v) if v < 0x1_0000 => num(v as u64),
-                Some(v) => { float(v); }
-                None => put(b"?"),
-            }
-        }
-        end();
-    }
-}
-unsafe fn report(label: &[u8], area: (usize, usize), want: u32, context: bool) -> Hits {
-    unsafe {
-        let h = find(area, want);
-        begin(); put(b"  "); put(label); put(b" found "); num(h.total as u64); put(b":");
-        for i in 0..h.total.min(16) { put(b" 0x"); hex(h.at[i] as u64, 8); }
-        end();
-        if context { for i in 0..h.total.min(8) { neighbours(h.at[i], 8, 20); } }
-        h
-    }
-}
-unsafe fn users(target: usize) {
-    unsafe {
-        let (mut list, mut total) = ([0usize; 12], 0);
-        let skipped = walk(TEXT, 1, &mut |a, v, _| {
-            let aim = (a as i64 + 4 + v as i32 as i64) as usize;
-            if aim == target || aim + 1 == target { if total < 12 { list[total] = a; } total += 1; }
-        });
-        begin(); put(b"  code references to 0x"); hex(target as u64, 8); put(b": "); num(total as u64);
-        for a in list.iter().take(total.min(12)) { put(b" 0x"); hex(*a as u64, 8); }
-        if skipped > 0 { put(b"  unreadable blocks "); num(skipped as u64); }
-        end();
-    }
-}
-
-#[derive(Clone, Copy, PartialEq)]
-struct View { w: i32, h: i32, style: i32 }
-static mut SEEN: View = View { w: 0, h: 0, style: 0 };
-
-unsafe extern "system" fn each_window(h: H, _: isize) -> i32 {
-    unsafe {
-        let mut pid = 0;
-        GetWindowThreadProcessId(h, &mut pid);
-        let mut r = Rect { l: 0, t: 0, r: 0, b: 0 };
-        if pid == GetCurrentProcessId() && IsWindowVisible(h) != 0 && GetClientRect(h, &mut r) != 0
-            && r.r as i64 * r.b as i64 > SEEN.w as i64 * SEEN.h as i64 {
-            SEEN = View { w: r.r, h: r.b, style: GetWindowLongW(h, -16) };
-        }
-        1
-    }
-}
-unsafe fn window() -> View {
-    unsafe { SEEN = View { w: 0, h: 0, style: 0 }; EnumWindows(each_window, 0); SEEN }
-}
-unsafe fn describe(v: View) {
-    unsafe {
-        let ratio = v.w as f32 / v.h as f32;
-        let mut hits = [0usize; 10]; let mut total = 0;
-        walk(DATA, 4, &mut |a, x, y| if x == v.w as u32 && y == v.h as u32 {
-            if total < 10 { hits[total] = a; } total += 1;
-        });
-        begin(); put(b"  size pairs in game data "); num(total as u64); end();
-        for a in hits.iter().take(total.min(10)) { neighbours(*a, 4, 24); }
-        report(b"16:9 in game data", DATA, STOCK, false);
-        if ratio.to_bits() != STOCK { report(b"window ratio in game data", DATA, ratio.to_bits(), false); }
-    }
-}
 
 unsafe fn campaign() -> bool {
     unsafe {
@@ -394,7 +318,7 @@ unsafe extern "system" fn work(own: H) -> u32 {
         if !campaign() { return 0; }
         open_log(own);
         let wanted = read_volatile(addr_of!(CONFIG.ratio)).to_bits();
-        begin(); put(b"Advanced Warfare ultrawide, test build 1. Selected ratio "); float(wanted); end();
+        begin(); put(b"Advanced Warfare ultrawide, version 1.4. Selected ratio "); float(wanted); end();
         if !supported() { say(b"This campaign EXE is a different version. Nothing was changed."); return 0; }
         say(b"Loaded by the supported campaign EXE (Steam build 24781812). Waiting for the game to unpack.");
         let mut ready = false;
@@ -410,49 +334,19 @@ unsafe extern "system" fn work(own: H) -> u32 {
         num(unpacked() as u64); put(b" of "); num(STORED.len() as u64); end();
 
         let main = find(RDATA, STOCK);
-        let mut target = 0;
         if ready && main.total == 1 {
-            target = main.at[0];
+            let target = main.at[0];
             begin(); put(b"One 16:9 value, at 0x"); hex(target as u64, 8); put(b". Changing it now."); end();
             if set(target, wanted) { say(b"Changed and read back correctly."); }
-            else { say(b"The value could not be changed."); target = 0; }
+            else { say(b"The value could not be changed."); }
         } else {
             begin(); put(b"16:9 values found: "); num(main.total as u64); put(b". Nothing was changed."); end();
         }
 
-        say(b"Values for the next build:");
-        if target != 0 { neighbours(target, 8, 20); users(target); }
-        else { for i in 0..main.total.min(8) { neighbours(main.at[i], 8, 20); users(main.at[i]); } }
-        report(b"16:9 rounded down", RDATA, 0x3FE3_8E38, true);
-        report(b"16:9 rounded up", RDATA, 0x3FE3_8E3A, true);
-        report(b"16:9 double, high half", RDATA, 0x3FFC_71C7, true);
-        report(b"9:16", RDATA, 0x3F10_0000, true);
-        report(b"4:3", RDATA, 0x3FAA_AAAB, true);
-        report(b"16:10", RDATA, 0x3FCC_CCCD, true);
-        report(b"21:9", RDATA, 0x4015_5555, true);
-        report(b"64:27", RDATA, 0x4017_B426, true);
-        report(b"16:9 in stored game data", (DATA.0, 0x46_6200), STOCK, true);
+        #[cfg(fov)] if ready { watch_fov(); }
+        if ready { watch_movies(BINK_SLOTS); }
 
-        begin(); put(b"Screen as the game sees it "); int(GetSystemMetrics(0) as i64); put(b" x "); int(GetSystemMetrics(1) as i64); end();
-        let (mut logged, mut pending, mut changes, mut warned) = (SEEN, SEEN, 0, false);
-        for _ in 0..1800 {
-            Sleep(1000);
-            let now = window();
-            if now != pending { pending = now; }
-            else if now != logged && now.w > 64 && now.h > 64 && changes < 12 {
-                logged = now; changes += 1;
-                begin(); put(b"Game window "); int(now.w as i64); put(b" x "); int(now.h as i64);
-                put(b", ratio "); float((now.w as f32 / now.h as f32).to_bits());
-                put(b", style 0x"); hex(now.style as u32 as u64, 8); end();
-                describe(now);
-                say(b"  done");
-            }
-            if target != 0 && !warned && dword(target) != Some(wanted) {
-                warned = true;
-                say(b"The game put a different value back.");
-            }
-        }
-        say(b"Finished watching.");
+        if ready && wider() > 1.01 { watch_scene(own) }
         0
     }
 }
