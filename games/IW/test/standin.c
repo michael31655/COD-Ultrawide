@@ -1,6 +1,3 @@
-/* Test program for the IW mod DLL. make-standin.py places it in a program with the game's memory
-   layout. None of the game's code is included or run. The test plays the part of the game's own
-   startup by replacing the stored read-only data, and checks what the DLL does before and after. */
 #include <windows.h>
 
 #define BASE 0x140000000ull
@@ -29,7 +26,6 @@ static void print(const char *format, ...)
 static void check(int ok, const char *what) { checks++; if (!ok) failures++; print("%s  %s\r\n", ok ? "ok  " : "FAIL", what); }
 static DWORD sum(ULONG_PTR from, DWORD bytes) { DWORD h = 2166136261u, i; for (i = 0; i + 4 <= bytes; i += 4) h = (h ^ D(from + i)) * 16777619u; return h; }
 
-/* How many places in the mod hold the address of a user32 function. 0 means that it cannot call it. */
 static int uses(const char *name)
 {
     BYTE *b = (BYTE *)GetModuleHandleA("dsound.dll"); ULONG_PTR *p = (ULONG_PTR *)b, real = (ULONG_PTR)GetProcAddress(GetModuleHandleA("user32.dll"), name);
@@ -47,7 +43,6 @@ static void pump(DWORD ms)
     DWORD start = GetTickCount(); MSG m;
     while (GetTickCount() - start < ms) { while (PeekMessageA(&m, 0, 0, 0, PM_REMOVE)) DispatchMessageA(&m); Sleep(10); }
 }
-/* The four layouts as read from the running game at 5120 x 1440, computed for any size. */
 static float model[4][28];
 static void make(int w, int h, int right)
 {
@@ -100,7 +95,7 @@ void Start(void)
         make(3840, 1080, 0); store(); Sleep(200); make(3840, 1080, 1); check(same(), "a change to another wide size is corrected");
         make(w, h, 0); store(); Sleep(200);
     }
-    if (*mode == 'r') /* the game writes its layouts on every frame and uses them a little later */
+    if (*mode == 'r')
     {
         LARGE_INTEGER f, a, b; int late = 0, frames = 0; DWORD start = GetTickCount();
         QueryPerformanceFrequency(&f);
@@ -120,7 +115,7 @@ void Start(void)
         WNDCLASSA c; HWND window; char *z = (char *)&c; ULONG_PTR v = BASE + 0x8B9D7A8;
         for (i = 0; i < sizeof c; i++) z[i] = 0;
         c.lpfnWndProc = proc; c.hInstance = GetModuleHandleA(0); c.lpszClassName = "iw-standin";
-        RegisterClassA(&c); /* far outside every screen, so nobody sees it */
+        RegisterClassA(&c);
         window = CreateWindowExA(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, c.lpszClassName, "", WS_POPUP, -30000, -30000, w, h, 0, 0, c.hInstance, 0);
         ShowWindow(window, SW_SHOWNOACTIVATE);
         D(v) = D(v + 8) = w; D(v + 4) = D(v + 12) = h; F(v + 28) = F(v + 32) = (float)w / h;

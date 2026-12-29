@@ -1,5 +1,3 @@
-// Shared scanner for the two campaign patchers. Build with /define:WAW or /define:COD4.
-// Check known Steam files by full hash and expected location. Retain the scanner for other sizes.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -53,8 +51,6 @@ internal static partial class Game
 #endif
     }
 
-    // Only consider aligned floats in initialized, non-executable data. A renderer
-    // candidate needs both other display ratios nearby. Never replace every match.
     static int Locate(byte[] bytes, out bool uncertain)
     {
         int pe = BitConverter.ToInt32(bytes, 60);
@@ -118,8 +114,6 @@ internal static partial class Game
         Require(game && aspect);
         if (found < 0)
             throw new IOException("No supported 16:9 data layout found. Check for a missing backup or an unsupported game version.");
-        // A changed length must not turn a known Steam layout into a generic
-        // scanner match. A title or MP filename alone does not identify SP.
         uncertain = bytes.Length != SteamSize &&
             (imageEnd == SteamSize || found == SteamOffset || !singlePlayer || wrapped);
         return found;
@@ -167,8 +161,6 @@ internal static partial class Game
             if (Hash(current) != originalHash)
                 throw new IOException("Game and backup differ outside the ratio. No files changed.");
         }
-        // Older scanners could patch these ambiguous files. A matching original
-        // can still undo that change after the full normalized comparison above.
         if (uncertain && !hasBackup)
             throw new IOException("Unrecognized single-player file or changed Steam layout. Verify the game files in Steam.");
         ProfileMessage = knownSize
@@ -214,7 +206,6 @@ internal static partial class Game
         {
             if (state.CurrentHash != observed || Detect() != expected)
                 throw new IOException("The game file changed. Reopen the patcher.");
-            // Undo an older file edit first. The game needs its original EXE to start.
             if (OldPatch)
                 ChangeFromBackup(state.Index, state.OriginalHash, output => { },
                     () => Hash(Read(Target)) == state.CurrentHash);
@@ -230,7 +221,6 @@ internal static partial class Game
             throw new IOException("Only Restore original is available for this older, unverified patch.");
 #if COD4
         bool steam = state.OriginalHash.Replace("-", "") == SteamHash;
-        // Remove the movie file first and add it last, so it is never there without the ratio.
         DetectMovies(steam);
         if (selection < 0 && MovieFile) SetMovieFile(false);
         if (selection == expected)

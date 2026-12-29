@@ -3,7 +3,6 @@ using System.IO;
 
 internal static partial class Game
 {
-    // Use properties to avoid cross-file static initialization order dependencies.
     static string Backup { get { return Target + ".bak"; } }
     static string LegacyBackup
     {
@@ -17,7 +16,6 @@ internal static partial class Game
         }
     }
 
-    // The new path wins even if corrupt. Never fall back around a verification failure.
     static string ExistingBackup
     {
         get
@@ -35,7 +33,6 @@ internal static partial class Game
             " or " + Path.GetFileName(LegacyBackup) + " back in this folder or verify the game files in Steam.");
     }
 
-    // Read-only menu check. Never make a backup just by opening the window.
     internal static bool CheckBackup(int current)
     {
         if (Directory.Exists(Backup) || (!File.Exists(Backup) && Directory.Exists(LegacyBackup)))
@@ -46,7 +43,6 @@ internal static partial class Game
             return false;
         }
 #if WAW || COD4
-        // Inspect already compared the backup with the current unpatched bytes.
         string expected = observedOriginal;
 #else
         string expected = Original;
@@ -63,8 +59,6 @@ internal static partial class Game
         return bytes;
     }
 
-    // Publish only complete, verified files. The final rename for a new backup
-    // never overwrites another file, even if two patchers start at once.
     static void Stage(byte[] bytes, string wanted, Action<string> commit)
     {
         string temp = Target + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -94,7 +88,6 @@ internal static partial class Game
             byte[] original;
             if (File.Exists(LegacyBackup))
             {
-                // Verify the old backup before copying it. Never rename or overwrite it.
                 original = VerifiedOriginal(originalHash);
             }
             else
@@ -107,8 +100,6 @@ internal static partial class Game
             Stage(original, originalHash, temp => File.Move(temp, Backup));
         }
 
-        // Keep the verified backup readable but locked against writes and deletion
-        // throughout replacement. Restoring also leaves that original in place.
         using (File.Open(Backup, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             byte[] output = VerifiedOriginal(originalHash);

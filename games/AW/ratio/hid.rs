@@ -1,10 +1,3 @@
-//! Advanced Warfare (2014) campaign mod file. Built as a 64-bit hid.dll and placed
-//! beside s1_sp64_ship.exe by the patcher. The game loads this name itself. Every hid.dll
-//! function is passed on to Windows, so controllers keep working. dxgi.dll stays free
-//! for ReShade. The EXE is never edited and no game code is changed.
-//!
-//! After the game has unpacked its data, this looks for the 16:9 ratio, logs what it
-//! finds and changes the value only when there is exactly one. The rest is read only.
 #![no_std]
 #![allow(non_snake_case, static_mut_refs, dead_code)]
 
@@ -15,21 +8,17 @@ use core::sync::atomic::{AtomicUsize, Ordering::*};
 
 type H = *mut c_void;
 
-/// The patcher finds this tag and stores the selected ratio directly after it.
 #[repr(C)]
 pub struct Config { tag: [u8; 20], ratio: f32 }
 #[used]
 static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-AW\0\0\0\0", ratio: 16.0 / 9.0 };
 
-// Steam build 24781812 of s1_sp64_ship.exe. Any other EXE is left alone.
 const BASE: usize = 0x1_4000_0000;
 const STAMP: u32 = 0x6A7F_341E;
 const IMAGE: u32 = 0x0F7E_6E00;
 const TEXT: (usize, usize) = (0x1000, 0x61_4200);
 const RDATA: (usize, usize) = (0x62_3000, 0x12_6E00);
 const DATA: (usize, usize) = (0x74_A000, 0xEF0_E010);
-/// Encrypted samples of the read-only data as stored in the EXE. The game replaces them
-/// while starting. The first bytes of the area are plain on disk, so they are not used.
 const STORED: [(usize, [u32; 4]); 5] = [
     (0x640000, [0x2D435EF3, 0x17E5FA10, 0xCF6C0DB7, 0x48E74662]),
     (0x680000, [0x158740D2, 0x0BE412D3, 0xED6DBB4E, 0x0CA2588C]),
@@ -37,7 +26,7 @@ const STORED: [(usize, [u32; 4]); 5] = [
     (0x700000, [0xAD34156A, 0x419E2CFC, 0x69C3D0CB, 0x50B5349C]),
     (0x740000, [0x9ADEA07C, 0xE8530B8A, 0xBA915D19, 0x6A849551]),
 ];
-const STOCK: u32 = 0x3FE3_8E39; // exact bits of 16:9
+const STOCK: u32 = 0x3FE3_8E39;
 
 #[repr(C)] struct Rect { l: i32, t: i32, r: i32, b: i32 }
 
@@ -76,12 +65,9 @@ unsafe extern "C" {
     fn memset(d: *mut c_void, c: i32, n: usize) -> *mut c_void;
     fn memcmp(a: *const c_void, b: *const c_void, n: usize) -> i32;
 }
-// Symbols the compiler expects from a C runtime. Nothing here unwinds.
 #[unsafe(no_mangle)] pub static _fltused: i32 = 0;
 #[unsafe(no_mangle)] extern "C" fn __CxxFrameHandler3() -> i32 { 1 }
 #[panic_handler] fn panic(_: &core::panic::PanicInfo) -> ! { unsafe { ExitThread(1) } }
-
-// ---- Pass hid.dll through to Windows -------------------------------------------------
 
 const COUNT: usize = 47;
 static REAL: [AtomicUsize; COUNT] = [const { AtomicUsize::new(0) }; COUNT];
@@ -89,7 +75,6 @@ static SYSTEM: AtomicUsize = AtomicUsize::new(0);
 
 extern "system" fn unavailable() -> usize { 0 }
 
-/// First use of a function. Loaded here, not in DllEntry, to stay clear of the loader lock.
 unsafe extern "system" fn resolve(index: usize) -> usize {
     unsafe {
         let mut module = SYSTEM.load(Acquire);
@@ -110,7 +95,6 @@ unsafe extern "system" fn resolve(index: usize) -> usize {
     }
 }
 
-/// eax holds the function number. All argument registers and the stack are preserved.
 #[unsafe(naked)]
 extern "system" fn pass_on() {
     naked_asm!(
@@ -192,8 +176,6 @@ forward! {
     46 HidP_UsageListDifference
 }
 
-// ---- Log, written only by the worker thread ------------------------------------------
-
 static mut LOG: H = null_mut();
 static mut START: u64 = 0;
 static mut LINE: [u8; 1024] = [0; 1024];
@@ -222,7 +204,6 @@ unsafe fn float(bits: u32) {
         while d > 0 { put(&[b'0' + (f / d) as u8]); f %= d; d /= 10; }
     }
 }
-/// Starts a line with the time since the DLL loaded.
 unsafe fn begin() { unsafe { USED = 0; num(GetTickCount64() - START); put(b" ms  "); } }
 unsafe fn end() {
     unsafe {
@@ -247,8 +228,6 @@ unsafe fn open_log(own: H) {
     }
 }
 
-// ---- Reading memory. ReadProcessMemory on ourselves cannot fault. ---------------------
-
 const CHUNK: usize = 0x1_0000;
 const KEEP: usize = 16;
 static mut BUFFER: [u8; CHUNK + KEEP] = [0; CHUNK + KEEP];
@@ -264,7 +243,6 @@ unsafe fn dword(rva: usize) -> Option<u32> {
 }
 unsafe fn at(i: usize) -> u32 { unsafe { (addr_of!(BUFFER) as *const u8).add(i).cast::<u32>().read_unaligned() } }
 
-/// Calls `f(rva, value, next value)` for every position. Unreadable blocks are skipped and counted.
 unsafe fn walk(area: (usize, usize), step: usize, f: &mut dyn FnMut(usize, u32, u32)) -> usize {
     unsafe {
         let (mut p, stop, mut skipped) = (area.0, area.0 + area.1, 0);
@@ -303,7 +281,6 @@ unsafe fn neighbours(rva: usize, before: usize, count: usize) {
         for i in 0..count {
             put(b" ");
             match dword(rva - before * 4 + i * 4) {
-                // Small whole numbers are sizes or counts. Everything else is shown as a float.
                 Some(v) if v < 0x1_0000 => num(v as u64),
                 Some(v) => { float(v); }
                 None => put(b"?"),
@@ -322,7 +299,6 @@ unsafe fn report(label: &[u8], area: (usize, usize), want: u32, context: bool) -
         h
     }
 }
-/// Which instructions read a value, so later builds can tell a live constant from an unused one.
 unsafe fn users(target: usize) {
     unsafe {
         let (mut list, mut total) = ([0usize; 12], 0);
@@ -336,8 +312,6 @@ unsafe fn users(target: usize) {
         end();
     }
 }
-
-// ---- Game window ---------------------------------------------------------------------
 
 #[derive(Clone, Copy, PartialEq)]
 struct View { w: i32, h: i32, style: i32 }
@@ -358,7 +332,6 @@ unsafe extern "system" fn each_window(h: H, _: isize) -> i32 {
 unsafe fn window() -> View {
     unsafe { SEEN = View { w: 0, h: 0, style: 0 }; EnumWindows(each_window, 0); SEEN }
 }
-/// Where the game keeps its size and ratio while running. Read only.
 unsafe fn describe(v: View) {
     unsafe {
         let ratio = v.w as f32 / v.h as f32;
@@ -373,9 +346,6 @@ unsafe fn describe(v: View) {
     }
 }
 
-// ---- Main work -----------------------------------------------------------------------
-
-/// True only when the running program is named s1_sp64_ship.exe.
 unsafe fn campaign() -> bool {
     unsafe {
         let mut path = [0u16; 600];
@@ -397,7 +367,6 @@ unsafe fn supported() -> bool {
         *((nt + 8) as *const u32) == STAMP && *((nt + 80) as *const u32) == IMAGE
     }
 }
-/// How many samples no longer match the EXE on disk.
 unsafe fn unpacked() -> usize {
     unsafe {
         let mut changed = 0;
@@ -422,15 +391,12 @@ unsafe fn set(rva: usize, bits: u32) -> bool {
 
 unsafe extern "system" fn work(own: H) -> u32 {
     unsafe {
-        // Multiplayer shares this folder. In any other EXE, only pass hid.dll calls through.
         if !campaign() { return 0; }
         open_log(own);
         let wanted = read_volatile(addr_of!(CONFIG.ratio)).to_bits();
         begin(); put(b"Advanced Warfare ultrawide, test build 1. Selected ratio "); float(wanted); end();
         if !supported() { say(b"This campaign EXE is a different version. Nothing was changed."); return 0; }
         say(b"Loaded by the supported campaign EXE (Steam build 24781812). Waiting for the game to unpack.");
-        // Wait until every sample has changed and the whole area has stopped changing.
-        // On a timeout, still write the report but leave the game alone.
         let mut ready = false;
         let mut last = (0u64, usize::MAX);
         while GetTickCount64() - START < 120_000 {
@@ -468,7 +434,6 @@ unsafe extern "system" fn work(own: H) -> u32 {
         report(b"16:9 in stored game data", (DATA.0, 0x46_6200), STOCK, true);
 
         begin(); put(b"Screen as the game sees it "); int(GetSystemMetrics(0) as i64); put(b" x "); int(GetSystemMetrics(1) as i64); end();
-        // Watch for half an hour. Logs each window size once it has settled.
         let (mut logged, mut pending, mut changes, mut warned) = (SEEN, SEEN, 0, false);
         for _ in 0..1800 {
             Sleep(1000);

@@ -1,5 +1,3 @@
-/* Passes every XInput call to the Windows copy. Loaded on first use, never in DllEntry.
-   Each wrapper has its real argument list, so the stack stays right even without Windows' copy. */
 static HMODULE own;
 static HMODULE volatile windows_xinput;
 
@@ -14,13 +12,12 @@ static FARPROC find(const char *name)
         lstrcpyA(path + n, "\\xinput1_3.dll");
         module = LoadLibraryA(path);
         if (!module || module == own) return 0;
-        windows_xinput = module; /* loading twice gives the same handle */
+        windows_xinput = module;
     }
     return GetProcAddress(module, name);
 }
 
-/* What the call returns when Windows has no copy. */
-#define NO_CONTROLLER 1167 /* ERROR_DEVICE_NOT_CONNECTED */
+#define NO_CONTROLLER 1167
 
 #define PASS(type, symbol, lookup, params, args, otherwise)      \
     type WINAPI symbol params                                    \

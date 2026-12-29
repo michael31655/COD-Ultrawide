@@ -1,5 +1,3 @@
-# Tests the installer's file handling on copies, without opening its window.
-# Usage: installer.ps1 -Stock <original iw7_ship.exe> [-Work <empty scratch folder>] [-Old <mod file of the first release>]
 param([Parameter(Mandatory)][string]$Stock, [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'iw-dll-installer'), [string]$Old)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Work | Out-Null
@@ -32,7 +30,6 @@ Check 'installing again is fine' ($null -eq (Call $N Change @([int]0,[int]0)) -a
 Call $N Change @([int]0,[int]-1) | Out-Null
 Check 'remove mod' ((Hash dsound.dll) -eq 'none' -and (Hash iw7_ship.exe) -eq $orig -and (Call $N Detect) -eq -1)
 
-# Unknown game version.
 Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]0) | Out-Null
 $b = $source.Clone(); $b[0x100000] = $b[0x100000] -bxor 1; [IO.File]::WriteAllBytes("$Work\iw7_ship.exe", $b); $odd = Hash iw7_ship.exe
 Check 'unknown EXE with our mod offers removal only' ((Call $N Detect) -eq 0 -and (Prop RestoreOnly))
@@ -49,7 +46,6 @@ Check 'a file changed since the window opened is caught' ("$(Call $N Change @([i
 Reset-Exe
 Check 'no temporary files left' (!(Get-ChildItem $Work -Filter *.tmp))
 
-# Damaged or older mod file.
 if ($Old) {
     Copy-Item -LiteralPath $Old "$Work\dsound.dll" -Force
     Check 'the first release, with the F9 key, is offered an update' ((Call $N Detect) -eq 0 -and (Prop Outdated))
@@ -72,13 +68,11 @@ Check 'and the mod is removed' ((Hash dsound.dll) -eq 'none')
 Check 'no EXE and no mod asks for the right folder' ("$(Call $N Detect)" -like 'ERR Place IW-Ultrawide*')
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]0) | Out-Null
 
-# Files that Windows will not let go of. The EXE must end up original or as it was.
 $lock = [IO.File]::Open("$Work\dsound.dll", 'Open', 'Read', 'Read')
 $e = "$(Call $N Change @([int]0,[int]0))"; $lock.Close()
 Check "locked mod file: $e" ($e -like 'ERR Windows would not change dsound.dll*' -and (Mod-Ok))
 Check 'no temporary files after failures' (!(Get-ChildItem $Work -Filter *.tmp))
 
-# The real window, built but never shown: buttons, texts and whether every text fits.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $W = $N.Assembly.GetType('MenuWindow'); $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
 function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
@@ -89,7 +83,7 @@ function Screen($o, $label, $left, $leftOn, $right, $rightOn, $status, $msg) {
   if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
   Check "screen, $label [$($s.Text)] [$($b.Text)]" ($fits -and $r.Text -like $left -and $r.Enabled -eq $leftOn -and $a.Text -like $right -and $a.Enabled -eq $rightOn -and $b.Text -like $status -and $m.Text -like $msg) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
-function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null } # only used where it succeeds, so no message box
+function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 Call $N Detect | Out-Null; Call $N Change @([int]0,[int]-1) | Out-Null
 $o = Window; Screen $o 'first opened' 'Remove mod' $false 'Install mod' $true '*never changed' 'Install adds dsound.dll*'
 Click $o 0; Screen $o 'after Install mod' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod installed. Start the campaign*'

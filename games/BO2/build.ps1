@@ -1,10 +1,7 @@
-# Builds the BO2 DLL test installer. Not part of build.ps1 or release.ps1 in the project root.
-# Run mod\build.ps1 first if the DLL source changed.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $out = Join-Path $PSScriptRoot 'bin'
 New-Item -ItemType Directory -Force $out | Out-Null
-# Use the shared menu in its mod-file form with this build's wording. The shared file is not changed.
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
 $edits = @(
   @('            if (Game.OldPatch) { apply.Enabled = true; apply.BackColor = Lime; }
@@ -13,7 +10,6 @@ $edits = @(
             apply.Text = !installed ? "Install mod" : Game.Outdated ? "Update mod" : list.SelectedIndex == current ? "Installed" : "Change ratio";'),
   @('            current = Game.Detect();
 ', '            current = Game.Detect();
-            // Antivirus could remove the file right after a successful install.
             if (result != null && current >= 0 != result.StartsWith("Mod installed", StringComparison.Ordinal)) result = null;
 '),
   @('"The game EXE has changed since this mod was made, so the mod does nothing. Click Remove mod."', '"t6sp.exe is missing or not the version the mod was made for. Click Remove mod."'),

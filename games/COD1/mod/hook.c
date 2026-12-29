@@ -1,18 +1,12 @@
-/* COD Ultrawide, Call of Duty (2003) and United Offensive test builds.
-   This code sits between a game DLL (cgame or ui) and the engine. The game DLL sends every drawing
-   request through one pointer, so the requests can be corrected here without changing game code.
-   No imports, no C runtime. Addresses of the game DLL come from cg.h or ui.h (-include). */
-
 #include "image.h"
 typedef int (*sys_t)(int, ...);
 
-/* Filled by the game DLL's dllEntry, whose store instruction is pointed here. */
 sys_t g_sys = 0;
-float g_w = 0, g_h = 0;     /* screen in real pixels */
-float g_k = 1;              /* how much wider than 4:3 the screen is; 1 = leave everything alone */
-float g_shift = 0;          /* extra x in pixels while an edge-anchored item is drawn */
-static float g_bias = 0;    /* left edge of the centred 4:3 area */
-static int g_raw = 0;       /* inside the crosshair/scope function: x is already right */
+float g_w = 0, g_h = 0;
+float g_k = 1;
+float g_shift = 0;
+static float g_bias = 0;
+static int g_raw = 0;
 int g_ret = 0;
 
 int text_draw(float x, float y, int font, float scale, const float *color, const char *s, float adjust, int limit, int style);
@@ -45,11 +39,10 @@ static void setup(int w, int h)
     }
 }
 
-/* x and width of a picture, from the game's stretched pixels to correct ones. */
 static void squeeze(int *x, int *w)
 {
     float a = f(*x), b = f(*w);
-    if (a <= 0.5f && a + b >= g_w - 0.5f) return;      /* fades and overlays: keep full width */
+    if (a <= 0.5f && a + b >= g_w - 0.5f) return;
     *x = i(a / g_k + g_bias + g_shift);
     *w = i(b / g_k);
 }
@@ -68,9 +61,6 @@ static float atan2x(float t)
     return r * 114.591559f;
 }
 
-/* The game derives the vertical FOV from the real width, which crops a wide screen. Widen both so the
-   4:3 vertical view is kept. The horizontal value left in the game's own copy stays the 4:3 one:
-   mouse sensitivity and the crosshair code expect that. */
 static void scene(int *live)
 {
     static int last;
@@ -85,7 +75,6 @@ static void scene(int *live)
 }
 #endif
 
-/* 1 = dealt with, the result is in g_ret. 0 = pass the request on unchanged. a[0] is the request number. */
 __attribute__((used)) int route(int *a)
 {
     int x, w;
@@ -129,7 +118,7 @@ __attribute__((used)) int route(int *a)
             }
         }
 #ifdef WHITE_SHADER
-        else if (a[9] == WHITE_SHADER) x = i(f(x) + g_bias);   /* bars given in 640x480 positions */
+        else if (a[9] == WHITE_SHADER) x = i(f(x) + g_bias);
 #endif
         g_ret = g_sys(a[0], x, a[2], w, a[4], a[5], a[6], a[7], a[8], a[9]);
         return 1;
@@ -153,7 +142,6 @@ __attribute__((used)) int route(int *a)
         return 1;
 #endif
 #ifdef CGAME
-    /* Messages, bold messages, subtitles. The lists are still drawn by the engine too: they hold what was left to it. */
     case 2: case 3:
         g_ret = 0;
         return msg_add(a[0] - 2, (const char *)a[1], 0, a[2]);
@@ -169,7 +157,7 @@ __attribute__((used)) int route(int *a)
 #endif
     case N_TEXT:
         g_ret = 0;
-        image_color(0); /* text always ends with the engine's white */
+        image_color(0);
         return text_draw(f(a[1]), f(a[2]), a[3], f(a[4]), (float *)a[5], (const char *)a[6], f(a[7]), a[8], a[9]);
     case N_TEXTCUR:
         g_ret = 0;
@@ -192,7 +180,6 @@ __asm__(
     "1:  jmp *_g_sys\n");
 
 #ifdef CGAME
-/* The crosshair and scope function works from the screen centre in real pixels. */
 void crosshair(void)
 {
     float old = XSCALE;
@@ -205,20 +192,18 @@ void crosshair(void)
     XSCALE = old;
 }
 
-/* Border fill for a reduced view size. Already in real pixels. */
 void tile_pic(int x, int y, int w, int h, int s1, int t1, int s2, int t2, int shader)
 {
     g_sys(N_PIC, x, y, w, h, s1, t1, s2, t2, shader);
 }
 
-/* One HUD item. Items that belong to a screen edge keep their 4:3 distance to that edge. */
 int owner_draw(int a, int b, int c, int d, int e, int g, int item, int j, int k, int l, int m, int n, int o, int p, int q)
 {
     int r;
     if (g_k > 1) {
-        if (item == 20 || (item >= 84 && item <= 91)) g_shift = -g_bias;                    /* compass, stance, tank */
+        if (item == 20 || (item >= 84 && item <= 91)) g_shift = -g_bias;
         else if (item == 5 || item == 6 || item == 19 || item == 70 || item == 93
-            || (item >= 79 && item <= 83)) g_shift = g_bias;                                /* ammo, weapon, health */
+            || (item >= 79 && item <= 83)) g_shift = g_bias;
     }
     r = OWNER_DRAW(a, b, c, d, e, g, item, j, k, l, m, n, o, p, q);
     g_shift = 0;

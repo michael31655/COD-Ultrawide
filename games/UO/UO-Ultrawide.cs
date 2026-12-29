@@ -1,9 +1,3 @@
-// Build 8, main menu and loading screens confirmed in game. It adds 4:3 menu backgrounds and loading pictures (mod/image.c) to build 7, whose
-// movies were confirmed in game at 5120 x 1440. Changes two campaign files of Call of Duty: United Offensive (2004):
-// uo_cgamex86.dll (HUD and field of view) and uo_uix86.dll (menus, video mode, log). Both are first copied
-// to .bak. Settings.cs sets the resolution in uo\uoconfig.cfg and turns off Windows scaling for CoDUOSP.exe.
-// CoDUOSP.exe, multiplayer and the files of the original game are never opened for writing.
-// Compile with build.ps1 in this folder. Based on games/COD1.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -20,15 +14,12 @@ internal static partial class Game
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
     static readonly GameFile[] Files = { new GameFile("uo_cgamex86"), new GameFile("uo_uix86") };
 
-    // Read by the shared menu.
     internal static bool SteamMode { get { return true; } }
     internal static bool OldPatch { get { return false; } }
     internal static bool RestoreOnly { get; private set; }
-    // The files are fine, but the game's size or window mode is not the installed one any more.
     internal static bool SettingsChanged { get; private set; }
     internal static bool Borderless { get; private set; }
     static readonly Settings Setup = new Settings(Path.Combine(Folder, "uo\\uoconfig.cfg"), Path.Combine(Folder, "CoDUOSP.exe"), Path.Combine(Folder, "COD-Ultrawide-UO.settings"));
-    // Our change is there, but incomplete, damaged or from another build.
     internal static bool Outdated { get; private set; }
     internal static string BackupName { get { return "uo_cgamex86.dll.bak, uo_uix86.dll.bak"; } }
     internal static int Preferred() { return ScreenChoice(); }
@@ -47,7 +38,7 @@ internal static partial class Game
         public readonly string Name, Target, Backup;
         readonly string stock, patched;
         readonly byte[] data;
-        readonly int stockSize, tailSize, changes, place; // place: where the size goes, 0 = not in this file
+        readonly int stockSize, tailSize, changes, place;
         public State Now;
         public int Preset;
         public bool Borderless;
@@ -64,7 +55,6 @@ internal static partial class Game
             stockSize = BitConverter.ToInt32(data, 64); changes = BitConverter.ToInt32(data, 68); tailSize = BitConverter.ToInt32(data, 72); place = BitConverter.ToInt32(data, 76);
         }
 
-        // The stock file with our changes. The menu DLL also holds the chosen size and window mode.
         public byte[] Patch(byte[] original, int selection, bool borderless)
         {
             byte[] result = new byte[stockSize + tailSize];
@@ -108,12 +98,11 @@ internal static partial class Game
                     Array.Clear(plain, place, 12);
                     if ((b == 0 || b == 1) && Hash(plain) == patched)
                     {
-                        int value = AddSize(w, h, ""); // a size from another screen, for example
+                        int value = AddSize(w, h, "");
                         if (value >= 0) { Now = State.Ours; Preset = value; Borderless = b == 1; return; }
                     }
                 }
             }
-            // Our section name in the file header: another build, or a damaged one.
             string head = System.Text.Encoding.GetEncoding(28591).GetString(Bytes, 0, Math.Min(4096, Bytes.Length));
             if (head.Contains(".uwcode")) Now = State.Damaged;
         }
@@ -133,7 +122,6 @@ internal static partial class Game
             return bytes;
         }
 
-        // Makes the backup from a verified stock file. An existing file is never overwritten.
         public void Save()
         {
             if (BackupExists()) { Original(); return; }
@@ -144,12 +132,10 @@ internal static partial class Game
         public void Write(byte[] bytes) { Publish(bytes, Target, true); }
     }
 
-    // ---- Menu actions ----
-
     internal static int Detect()
     {
         RestoreOnly = Outdated = SettingsChanged = Borderless = false;
-        ScreenChoice(); // puts this screen's size in the list
+        ScreenChoice();
         int ours = 0, stock = 0, preset = -1; bool same = true; string odd = null;
         foreach (GameFile f in Files)
         {
@@ -172,7 +158,7 @@ internal static partial class Game
         if (stock == Files.Length)
         {
             if (!Setup.Recorded) return -1;
-            Outdated = true; // Steam put the game files back, but our settings are still there
+            Outdated = true;
             return Preferred();
         }
         RestoreOnly = odd != null;
@@ -182,13 +168,12 @@ internal static partial class Game
         return preset;
     }
 
-    // Read-only. Never makes a backup just by opening the window.
     internal static bool CheckBackup(int current)
     {
         bool all = true;
         foreach (GameFile f in Files)
             if (f.BackupExists()) f.Original();
-            else if (f.Now == State.Ours || f.Now == State.Damaged) f.Original(); // says that it is missing
+            else if (f.Now == State.Ours || f.Now == State.Damaged) f.Original();
             else all = false;
         return all;
     }
@@ -203,7 +188,6 @@ internal static partial class Game
         if (RestoreOnly && selection >= 0) throw new IOException("Only Remove mod is available for this version of the game.");
 
         Setup.Check();
-        // Everything is read, checked and backed up before the first game file changes.
         List<GameFile> todo = new List<GameFile>();
         List<byte[]> wanted = new List<byte[]>(), before = new List<byte[]>();
         foreach (GameFile f in Files)
@@ -222,18 +206,16 @@ internal static partial class Game
         }
         catch (Exception ex)
         {
-            // All or nothing: put back what was already changed if a later step fails.
             for (int i = done - 1; i >= 0; i--)
                 try { todo[i].Write(before[i]); }
                 catch (Exception) { throw new IOException(ex.Message + " " + todo[i].Name + " was already changed. Reopen the installer and click Update mod or Remove mod."); }
             throw;
         }
         int now = -1;
-        try { now = Detect(); } catch (IOException) { if (selection >= 0) throw; return; } // an unknown file is left alone
+        try { now = Detect(); } catch (IOException) { if (selection >= 0) throw; return; }
         if (now != selection || Outdated || SettingsChanged) throw new IOException("The change did not verify. Reopen the installer.");
     }
 
-    // Writes a complete, verified file beside the target, then swaps it in.
     static void Publish(byte[] bytes, string path, bool replace)
     {
         string wanted = Hash(bytes), temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp", name = Path.GetFileName(path);
@@ -247,12 +229,11 @@ internal static partial class Game
                 stream.Flush(true);
             }
             if (Hash(File.ReadAllBytes(temp)) != wanted) throw new IOException("Temporary file did not pass verification. No changes made.");
-            if (!replace) File.Move(temp, path); // never overwrites
+            if (!replace) File.Move(temp, path);
             else
                 try { File.Replace(temp, path, null); }
                 catch (IOException)
                 {
-                    // Windows can fail after taking the old file away. Finish the swap in that case.
                     if (File.Exists(path)) throw;
                     keep = true;
                     try { File.Move(temp, path); }
@@ -264,7 +245,7 @@ internal static partial class Game
         catch (IOException ex)
         {
             int code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-            if (code == 32 || code == 33 || code == 1175) throw Blocked(name); // in use, locked, or could not be replaced
+            if (code == 32 || code == 33 || code == 1175) throw Blocked(name);
             throw;
         }
         finally { if (created && !keep) File.Delete(temp); }

@@ -1,13 +1,8 @@
-/* SYNTHETIC test program for the MW2 Campaign Remastered mod DLL. make-standin.py builds it with made-up data. No game
-   code or data is included. The test plays the part of the game's own startup by replacing the
-   "encrypted" code, and checks what the DLL does before and after. That code is never run.
-   The last letter on the command line is the case. See run.ps1. */
 #define COBJMACROS
 #include <windows.h>
 #include <d3d11.h>
 
-static ULONG_PTR BASE; /* Windows picks the address */
-/* Same layout as make-standin.py */
+static ULONG_PTR BASE;
 #define CODE (BASE + 0x1000)
 #define CODE_SIZE 0x200000
 #define RDATA (BASE + 0x201000)
@@ -16,10 +11,10 @@ static ULONG_PTR BASE; /* Windows picks the address */
 #define DATA_SIZE 0x1000000
 #define D(a) (*(volatile DWORD *)(a))
 #define F(a) (*(volatile float *)(a))
-#define LIMIT 0x4017B426u /* 64:27 */
-#define STOCK 0x3FE38E39u /* 16:9 */
+#define LIMIT 0x4017B426u
+#define STOCK 0x3FE38E39u
 #define TARGET (RDATA + 0x51230)
-#define OTHER (RDATA + 0x11FFFC) /* the very last value. run.ps1 puts 64:27 here in cases d and w */
+#define OTHER (RDATA + 0x11FFFC)
 #define DECOY1 (RDATA + 0x11994)
 #define DECOY2 (RDATA + 0x9FFFC)
 typedef void *P;
@@ -39,7 +34,6 @@ static void print(const char *format, ...)
 static void check(int ok, const char *what) { checks++; if (!ok) failures++; print("%s  %s\r\n", ok ? "ok  " : "FAIL", what); }
 static DWORD sum(ULONG_PTR from, DWORD bytes) { DWORD h = 2166136261u, i; for (i = 0; i + 4 <= bytes; i += 4) h = (h ^ D(from + i)) * 16777619u; return h; }
 
-/* Redirects one Windows function for the mod DLL alone. Returns how many places were changed. */
 static int redirect(const char *name, P mine)
 {
     BYTE *b = (BYTE *)GetModuleHandleA("hid.dll"); ULONG_PTR *p = (ULONG_PTR *)b, real = (ULONG_PTR)GetProcAddress(GetModuleHandleA("user32.dll"), name);
@@ -51,7 +45,6 @@ static int redirect(const char *name, P mine)
     }
     return n;
 }
-/* Key presses for the mod alone. No key is really pressed. */
 static volatile LONG f9, f10; static HWND front; static volatile LONG behind;
 static SHORT WINAPI keys(int k) { volatile LONG *p = k == VK_F9 ? &f9 : k == VK_F10 ? &f10 : 0; return p && InterlockedExchange(p, 0) ? 1 : 0; }
 static HWND WINAPI in_front(void) { return behind ? GetDesktopWindow() : front; }
@@ -63,7 +56,7 @@ static void pump(DWORD ms)
     DWORD start = GetTickCount(); MSG m;
     while (GetTickCount() - start < ms) { while (PeekMessageA(&m, 0, 0, 0, PM_REMOVE)) DispatchMessageA(&m); Sleep(10); }
 }
-static void show(int w, int h) /* far outside every screen, so nobody sees it */
+static void show(int w, int h)
 {
     WNDCLASSA c; HWND window; char *z = (char *)&c; int i; ULONG_PTR v = DATA + 0x1000, hud = DATA + 0xF00000;
     for (i = 0; i < (int)sizeof c; i++) z[i] = 0;
@@ -72,15 +65,14 @@ static void show(int w, int h) /* far outside every screen, so nobody sees it */
     window = CreateWindowExA(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, c.lpszClassName, "", WS_POPUP, -30000, -30000, w, h, 0, 0, c.hInstance, 0);
     ShowWindow(window, SW_SHOWNOACTIVATE);
     D(v) = w; D(v + 4) = h; F(v + 24) = (float)w / h; F(v + 0x100) = 1280; F(v + 0x104) = 720; F(v + 0x200) = 64.0f / 27.0f;
-    D(v + 0x300) = h * 64 / 27; D(v + 0x304) = h; F(v + 0x400) = h * 64 / 27; F(v + 0x404) = h; /* a picture with side bars */
+    D(v + 0x300) = h * 64 / 27; D(v + 0x304) = h; F(v + 0x400) = h * 64 / 27; F(v + 0x404) = h;
     F(hud) = 6; F(hud + 4) = 3; F(hud + 32) = w; F(hud + 36) = h;
-    pump(25000); /* the DLL looks a second time after 20 seconds */
+    pump(25000);
     DestroyWindow(window);
 }
 
 static void refer(DWORD at, ULONG_PTR target, DWORD after) { D(CODE + at) = (DWORD)(target - (CODE + at + 4 + after)); }
 
-/* Replaces the stored code piece by piece, as an unpacker would. */
 static void unpack(int pieces, char mode)
 {
     DWORD old, i, k, piece = CODE_SIZE / 12 & ~4095; ULONG_PTR p;
@@ -89,7 +81,6 @@ static void unpack(int pieces, char mode)
         p = CODE + k * piece;
         VirtualProtect((P)p, piece, PAGE_READWRITE, &old);
         for (i = 0; i < piece; i += 4) D(p + i) = (DWORD)(p + i - BASE) * 2654435761u ^ 0x55;
-        /* Code that reads the values: the second one crosses the edge of a 64 KB block and is followed by one more byte. */
         if (k == 6 && mode != 'u' && mode != 'l') { refer(0x100001, TARGET, 0); refer(0x10FFFE, TARGET, 1); }
         if (k == 6) { refer(0x101001, DECOY1, 0); refer(0x102001, DECOY2, 0); refer(0x103001, OTHER, 0); }
         if (k == 11 && mode == 'l') refer(0x1F0001, TARGET, 0);
@@ -102,7 +93,6 @@ static void unpack(int pieces, char mode)
     }
 }
 
-/* Cases g and k: what the game does with DXGI, on Windows' software renderer. The window is far outside every screen. */
 static const GUID factory_id = {0x7b7166ec, 0x21c7, 0x44ae, {0xb2, 0x1a, 0xc9, 0xae, 0x32, 0x1a, 0xe3, 0x69}};
 static const GUID texture_id = {0x6f15aaf2, 0xd208, 0x4e89, {0x9a, 0xb4, 0x48, 0x95, 0x35, 0xd3, 0x4f, 0x9c}};
 static DXGI_MODE_DESC modes[4096], windows[4096];
@@ -110,7 +100,7 @@ static DWORD *paint;
 static void frames(IDXGISwapChain *s, ID3D11DeviceContext *c, int w, int h, int left, int right, int seconds)
 {
     int x, y, i; ID3D11Texture2D *b; DWORD *p = paint;
-    for (y = 0; y < h; y++) for (x = 0; x < w; x++) *p++ = x < left || x >= w - right ? 0xFF000000u : 0xFF2040C0u; /* red C0, green 40, blue 20 */
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) *p++ = x < left || x >= w - right ? 0xFF000000u : 0xFF2040C0u;
     for (i = 0; i < seconds * 10; i++)
     {
         IDXGISwapChain_GetBuffer(s, 0, &texture_id, (P *)&b);
@@ -120,7 +110,6 @@ static void frames(IDXGISwapChain *s, ID3D11DeviceContext *c, int w, int h, int 
         pump(100);
     }
 }
-/* Stands in for a desktop size that Windows leaves out of its list, here 7680 x 2160. Only the mod's own call is redirected. */
 static BOOL WINAPI other_desktop(const WCHAR *n, DWORD m, DWORD *d) { d[43] = 7680; d[44] = 2160; d[46] = 120; return 1; }
 static void graphics(int changing)
 {
@@ -187,11 +176,11 @@ void Start(void)
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     while (*mode) mode++;
     mode--;
-    if (*mode == 's') { Sleep(15000); ExitProcess(0); } /* only has to be running, for installer.ps1 */
+    if (*mode == 's') { Sleep(15000); ExitProcess(0); }
     change = *mode == 'n' || *mode == 'l' || *mode == 'h' || *mode == 'a' || *mode == 'b' || *mode == 'g';
     print("      SYNTHETIC stand-in, loaded at 0x%08lX%08lX\r\n", (DWORD)(BASE >> 32), (DWORD)BASE);
     r = sum(RDATA, RDATA_SIZE); data = sum(DATA, DATA_SIZE); before = D(TARGET);
-    { /* a hidden window of this program that counts as the one in front */
+    {
         int a, b; front = CreateWindowExA(WS_EX_NOACTIVATE, "Static", "", WS_POPUP, 0, 0, 1, 1, 0, 0, GetModuleHandleA(0), 0);
         a = redirect("GetForegroundWindow", in_front); b = redirect("GetAsyncKeyState", keys);
         if (change) check(a == 1 && b == 1, "key presses can be simulated for the mod alone");
@@ -229,7 +218,7 @@ void Start(void)
     {
         char path[MAX_PATH + 16]; UINT n = GetSystemDirectoryA(path, MAX_PATH);
         GUID g = {0}; DWORD blank[64] = {0}, missing; HMODULE ours = GetModuleHandleA("hid.dll"), real;
-        static const char names[] = NAMES; const char *name; /* every name Windows exports, from run.ps1 */
+        static const char names[] = NAMES; const char *name;
         lstrcpyA(path + n, "\\hid.dll");
         check(!GetModuleHandleA(path), "the Windows copy is not loaded before it is needed");
         HidD_GetHidGuid(&g);

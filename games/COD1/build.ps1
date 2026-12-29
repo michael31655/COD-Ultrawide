@@ -1,5 +1,3 @@
-# Builds the Call of Duty (2003) installer. Not part of build.ps1 or release.ps1 in the project root.
-# -Stock <folder with the original cgamex86.dll and uix86.dll> also rebuilds the patch data (needs Python and MSYS2 GCC).
 param([string]$Stock)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
@@ -9,10 +7,9 @@ if ($Stock) {
   $work = Join-Path ([IO.Path]::GetTempPath()) ('cod1-' + [guid]::NewGuid().ToString('N'))
   python "$PSScriptRoot\mod\build.py" $Stock $work
   if ($LASTEXITCODE) { throw 'Patch data failed' }
-  Copy-Item "$work\*.patch" "$PSScriptRoot\mod"   # the patched DLLs hold game code and stay out of the project
+  Copy-Item "$work\*.patch" "$PSScriptRoot\mod"
   Remove-Item -Recurse -Force $work
 }
-# Use the shared menu in its mod-file form with this build's wording. The shared file is not changed.
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
 $edits = @(
   @('internal static readonly Preset[] Choices', 'internal static Preset[] Choices'),

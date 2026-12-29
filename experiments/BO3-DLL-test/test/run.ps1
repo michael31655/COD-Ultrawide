@@ -1,6 +1,3 @@
-# Builds the stand-in and runs all cases at the same time in hidden consoles.
-# Usage: run.ps1 -Stock <original BlackOps3.exe> [-Work <folder>] [-Cases n,c,...] [-Brief]
-# Case t waits two minutes and is not in the default list. Run it alongside with -Cases t and its own -Work folder.
 param([Parameter(Mandatory)][string]$Stock, [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'bo3-dll-standin'), [string]$Tools = 'C:\msys64\mingw64\bin', [string[]]$Cases = @('n', 'c', 'm', 'k', 'z', 'h', 'x', 'o'), [switch]$Brief)
 $ErrorActionPreference = 'Stop'
 $env:PATH = "$Tools;$env:PATH"
@@ -10,7 +7,7 @@ New-Item -ItemType Directory -Force $Work | Out-Null
 $imports = @{
     kernel32 = 'ExitProcess GetCommandLineA GetModuleHandleA GetProcAddress GetStdHandle GetSystemDirectoryA GetTickCount Sleep VirtualProtect VirtualQuery WriteFile lstrcpyA'
     user32 = 'CreateWindowExA DefWindowProcA DestroyWindow DispatchMessageA PeekMessageA RegisterClassA ShowWindow wvsprintfA'
-    hid = 'HidD_GetAttributes HidD_GetHidGuid HidP_GetCaps' # by name, as the game does
+    hid = 'HidD_GetAttributes HidD_GetHidGuid HidP_GetCaps'
 }
 $libs = foreach ($dll in $imports.Keys) {
     "LIBRARY $dll.dll`nEXPORTS`n" + (($imports[$dll] -split ' ' | ForEach-Object { $_ -replace '@(\d+)', ' @$1 NONAME' }) -join "`n") | Set-Content "$Work\$dll.def" -Encoding ascii
@@ -24,14 +21,11 @@ Invoke-Tool gcc -include "$Work\names.h" -O1 -fno-strict-aliasing -fno-builtin -
 Invoke-Tool ld -m i386pep --image-base 0x140000000 --file-alignment 512 -T "$PSScriptRoot\standin.ld" -e Start "$Work\standin.o" @libs -o "$Work\linked.exe"
 Invoke-Tool objcopy -O binary -j .all "$Work\linked.exe" "$Work\code.bin"
 $symbol = @{}; nm "$Work\linked.exe" | ForEach-Object { $p = $_ -split ' '; $symbol[$p[2]] = '0x' + $p[0] }
-# letter = case: n normal, m three copies and one read by code, k two read by code, z none, h two samples never change,
-# c check only, x other version, o other program name, t too few samples change within two minutes
 $runs = foreach ($v in $Cases) {
     $dir = "$Work\case-$v"; New-Item -ItemType Directory -Force $dir | Out-Null
     $exe = if ($v -eq 'o') { "$dir\other.exe" } else { "$dir\BlackOps3.exe" }
     $extra = @(); if ($v -eq 'x') { $extra = @('stamp') }
     Invoke-Tool python -I "$PSScriptRoot\make-standin.py" $Stock "$Work\code.bin" $symbol['Start'] $symbol['_import_start'] $symbol['_import_end'] $exe @extra
-    # The installer writes the selected ratio after the tag. Do the same here.
     $mod = [IO.File]::ReadAllBytes("$PSScriptRoot\..\mod\hid.dll")
     $at = [Text.Encoding]::GetEncoding(28591).GetString($mod).IndexOf('COD-ULTRAWIDE-B3') + 20
     [BitConverter]::GetBytes([float]$(if ($v -eq 'c') { 1920 / 1080 } else { 5120 / 1440 })).CopyTo($mod, $at)

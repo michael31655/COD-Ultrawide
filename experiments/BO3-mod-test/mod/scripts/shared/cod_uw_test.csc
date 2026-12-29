@@ -1,5 +1,3 @@
-// COD Ultrawide test, client side. Only reads: the picture shape, the field of view and
-// how many extra cameras are active. The server script shows them. Nothing is changed.
 #using scripts\codescripts\struct;
 
 #using scripts\shared\system_shared;

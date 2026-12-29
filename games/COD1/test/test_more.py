@@ -1,5 +1,3 @@
-# Crosshair, scope, side anchoring, text and the menu DLL. Reference: the STOCK DLL at a 4:3 size of the same height.
-#   python test_more.py <stock folder> <build folder> <folder with fontImage_NN.dat>
 import os, sys
 from emu import *
 stock, built, fonts = sys.argv[1:4]; n = bad = 0; DAT = {k: open(os.path.join(fonts, 'fontImage_%d.dat' % k), 'rb').read() for k in (12, 16, 18, 24, 30, 32)}
@@ -9,7 +7,7 @@ def check(what, ok, extra=''):
     if not ok: bad += 1; print('FAIL', what, str(extra)[:300])
 def near(a, b, tol=0.03): return len(a) == len(b) and all(abs(x - y) <= tol for x, y in zip(a, b))
 def cstr(d, p): b = bytes(d.mu.mem_read(p, 512)); return b[:b.index(0)].decode('latin1')
-def pick(font, s):            # the engine's choice as the game's own menu code makes it, written out again
+def pick(font, s):
     if font in (2, 3, 5): return {2: 24, 3: 12, 5: 18}[font]
     if s <= .25: return 12
     if font == 4: return 16 if s < .4 else 30
@@ -52,12 +50,11 @@ OC, OU = os.path.join(stock, 'cgamex86.dll'), os.path.join(stock, 'uix86.dll')
 PC, PU = os.path.join(built, 'cgamex86.patched.dll'), os.path.join(built, 'uix86.patched.dll'); SC, SU = PC[:-12] + '.sym', PU[:-12] + '.sym'
 
 def state(d, spread, scope, kind, fovx):
-    """A living player with weapon 1. scope: weapon has a scope picture; kind: scope lines."""
     A = d.a; W = d.alloc(bytes(0x400)); h43 = fovx
     import math
     d.wf(A(0x300fe9a0), d.w / 640, d.h / 480); d.w32(A(0x30125724), 0, 0, d.w, d.h)
     wide = d.w * 3 > d.h * 4 and d.sym
-    ty = math.tan(math.radians(fovx / 2)) * (.75 if wide else d.h / d.w)          # vertical FOV as scene() leaves it
+    ty = math.tan(math.radians(fovx / 2)) * (.75 if wide else d.h / d.w)
     d.wf(A(0x30125734), fovx, 2 * math.degrees(math.atan(ty))); d.wf(A(0x30125748), 1, 0, 0, 0, 1, 0, 0, 0, 1)
     d.w32(A(0x30125668), W); d.w32(W, 1); name = d.alloc(b'gfx/x\0')
     for o in (0xe8, 0xec, 0x224): d.w32(W + o, name if (o != 0x224 or scope) else d.alloc(b'\0'))
@@ -66,14 +63,13 @@ def state(d, spread, scope, kind, fovx):
     d.w32(A(0x3011e0b0), 0); d.w32(A(0x3011e124), 0); d.w32(A(0x3011e0c0), 0); d.w32(A(0x3011e42c), 0); d.w32(A(0x301029ac), 1); d.w32(A(0x301e832c), 0); d.w32(A(0x3011e158), 0)
     d.wf(A(0x30104c88), 1.0); d.w32(A(0x3010510c), 0); d.wf(A(0x3011e15c), 1.0 if scope else 0.0); d.w32(A(0x30125610), 0); d.wf(A(0x30108828), .1)
     d.w32(A(0x3010b8a8), d.alloc(bytes(64))); d.w32(A(0x3010a20c), 1)
-def larger(h, *sizes):         # crosshair pictures look as they did at 1024x768; near a whole number, exactly that
+def larger(h, *sizes):
     s = h / 768; s = round(s) if abs(s - round(s)) < .2 else s
     return [int(v * max(s, 1) + .5) for v in sizes]
 for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080), (7680, 2160), (2560, 720), (1720, 720)):
   for base in (None, 0x20000000):
     tag = '%dx%d%s' % (w, h, ' moved' if base else ''); w43 = h * 4 // 3; pad = (w - w43) / 2; k = w / w43
     P = Game(PC, SC, w, h, base=base); O = Game(OC, None, w43, h)
-    # crosshair with several spreads, and the 'bars' form, against stock at 4:3
     for label, spread, bars in (('crosshair', 2.0, 0), ('crosshair wide', 6.0, 0), ('bars', 1.0, 1)):
         ev = []
         for d in (P, O):
@@ -86,7 +82,6 @@ for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080
         check(tag + ' weapon data put back', P.r32(P.r32(P.a(0x30125668))[0] + 0xf0, 3) == (32, 12, 4))
         for a, b in zip(p, o): check(tag + ' ' + label, a[0] == b[0] and near(a[1][:4], [b[1][0] + pad] + list(b[1][1:4])), (a, b))
         check(tag + ' scale put back', near(P.rf(P.a(0x300fe9a0)), [w / 640]))
-    # a mounted gun, with its own weapon data and with the same as the gun in hand
     for own in (True, False):
         ev = []
         for d in (P, O):
@@ -99,7 +94,6 @@ for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080
             d.w32(d.a(0x3011e124), 0); d.w32(d.a(0x3011e414), 0x7ff)
         (p, kept), (o, _) = ev; check(tag + ' mounted gun drawn', len(o) == len(p) >= 1 and kept == ((20, 10) if own else (32, 12)), (p, o, kept))
         for a, b in zip(p, o): check(tag + ' mounted gun', near(a[1][:4], [b[1][0] + pad] + list(b[1][1:4])), (a, b))
-    # scope: circle as in 4:3, sides filled to the real screen edges, lines the same
     for kind in range(5):
         ev = []
         for d in (P, O): state(d, 0.0, True, kind, 15.0); ev.append(d.go(d.sym['crosshair'] if d is P else 0x3000ff00))
@@ -109,7 +103,6 @@ for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080
         spans = sorted((e[1][0], e[1][0] + e[1][2]) for e in cp if e[1][3] > 0); check(tag + ' scope has no gap', all(any(a <= x <= b for a, b in spans) for x in range(0, w, 7)), spans)
         lp = [e for e in p if not (e[0] == 'pic' and e[2] == 503)]; lo = [e for e in o if not (e[0] == 'pic' and e[2] == 503)]
         check(tag + ' scope lines %d' % kind, len(lp) == len(lo) and all(near(a[1][:4], [b[1][0] + pad] + list(b[1][1:4])) for a, b in zip(lp, lo)), (lp, lo))
-    # side anchoring: which way each HUD item goes. A stand-in for the item drawer asks for one picture.
     stub = P.a(0x3001e030); keep = bytes(P.mu.mem_read(stub, 64)); pic = P.alloc(b''.join(struct.pack('<f', v) for v in (0, 0, 0, 0)))
     code = b''.join(b'\x68' + struct.pack('<I', v) for v in (7, fi(1.), fi(1.), 0, 0, fi(48.), fi(64.), fi(100.), fi(200.), 0x4b)) + b'\xff\x15' + struct.pack('<I', P.a(0x300657e8)) + b'\x83\xc4\x28\xc3'
     P.mu.mem_write(stub, code)
@@ -119,7 +112,6 @@ for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080
         check(tag + ' item %d side' % item, near(e[1][:4], [200 / k + pad + side * pad, 100, 64 / k, 48]), e)
     e = P.go(P.sys, 0x4b, 200., 100., 64., 48., 0., 0., 1., 1., 7)[0]; check(tag + ' side shift ends', near(e[1][:4], [200 / k + pad, 100, 64 / k, 48]))
     P.mu.mem_write(stub, keep)
-    # text: every glyph where the engine would put it on a 4:3 screen of the same height
     U = Game(PU, SU, w, h, True, 0x30000000 if base else None)
     for d, nm in ((P, 'cg'), (U, 'ui')):
         col = d.alloc(struct.pack('<4f', 1, .5, .25, 1))
@@ -138,13 +130,11 @@ for w, h in ((1920, 1080), (2560, 1080), (3440, 1440), (5120, 1440), (3840, 1080
         check(tag + ' fixed-width debug text', len(gx) == 4 and all(abs(b - a - 8 * h / 480) < .05 for a, b in zip(gx, gx[1:])), e)
         line = d.alloc(b'two\nlines\0'); e = d.go(d.sys, d.N['text'], 1., 2., 0, .3, col, line, 0., 0, 0); check(tag + ' control characters go to the engine', [i[0] for i in e] == ['text'])
         e = d.go(d.sys, d.N['cur'], 100., 200., 0, .3, col, d.alloc(b'abc\0'), 3, ord('_'), 0, 0, 1); check(tag + ' edit field', [i[0] for i in e] == ['pic'] * 4, e)
-    # menus through the menu DLL's own drawing functions
     U.wf(U.a(0x401c045c), h / 480, w / 640)
     for r in ((0, 0, 640, 320), (0, 320, 640, 160)):
         e = U.go(U.a(0x40018370), r[0] * w / 640, r[1] * h / 480, r[2] * w / 640, r[3] * h / 480, 0., 0., 1., 1., 9); u = h / 480
         want = [[0, r[1] * u, pad, r[3] * u], [w - pad, r[1] * u, pad, r[3] * u], [pad, r[1] * u, w - 2 * pad, r[3] * u]]; e = [i for i in e if i[0] == 'pic']; check(tag + ' menu background', len(e) == 3 and all(near(a[1][:4], b) for a, b in zip(e, want)), e)
     e = U.go(U.a(0x40018370), 100. * w / 640, 50. * h / 480, 200. * w / 640, 20. * h / 480, 0., 0., 1., 1., 9); check(tag + ' menu picture', near(e[0][1][:4], [pad + 100 * h / 480, 50 * h / 480, 200 * h / 480, 20 * h / 480]), e)
-# not wider than 4:3: both DLLs must send exactly what stock sends
 for w, h in ((640, 480), (1280, 1024), (1600, 1200)):
     for p, o, sy, ui in ((PC, OC, SC, False), (PU, OU, SU, True)):
         a, b = Game(p, sy, w, h, ui), Game(o, None, w, h, ui); r = []

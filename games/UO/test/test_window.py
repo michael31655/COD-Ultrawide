@@ -1,5 +1,3 @@
-# What the menu DLL does with the window, scaling and settings at game start, with stand-ins for Windows and the engine.
-#   python test_window.py <folder with the patched DLLs and .sym files>
 import os, sys
 from emu import *
 P = os.path.join(sys.argv[1], 'uo_uix86.dll'); n = bad = 0
@@ -7,7 +5,6 @@ def check(what, ok, extra=''):
     global n, bad; n += 1
     if not ok: bad += 1; print('FAIL', what, str(extra)[:400])
 class Run:
-    """One game process. The engine loads the DLL again after vid_restart; cvars and awareness stay."""
     def __init__(s, cv, preset=(5120, 1440, 0), aware=True, scale=1.25, desktop=(5120, 1440), screen=None, base=None):
         s.cv = dict(cg_fov='80'); s.cv.update(cv); s.preset, s.aware, s.scale, s.desktop, s.base = preset, aware, scale, desktop, base
         s.starts = 0; s.style = 0x14ca0000; s.moved = []; s.log = b''; s.screen = screen or desktop; s.commands = []
@@ -59,7 +56,6 @@ for base in (None, 0x42000000):
     r = Run(good, preset=(5120, 1440, 1), base=base); check('real fullscreen is left alone', not r.moved)
     r = Run(dict(bl, r_customwidth='3440'), preset=(3440, 1440, 1), screen=(3440, 1440), base=base); check('smaller than the screen: normal window', not r.moved)
     r = Run(default, preset=(5120, 1440, 1), base=base); check('borderless from the defaults', r.starts == 2 and r.video() == '-1 5120 1440 0' and r.moved, r.video())
-    # the memory pool: raised for the next start, this run's own value remembered, also over a video restart
     r = Run(dict(good, com_hunkmegs='128'), base=base); check('pool raised, run value kept', (r.cv['com_hunkmegs'], r.cv['uw_pool'], r.starts) == ('256', '128', 1), r.cv); check('pool logged', 'Memory pool = 128' in r.log.decode() and 'from the next start = 256' in r.log.decode())
     r = Run(dict(default, com_hunkmegs='128'), base=base); check('the same with a restart', (r.cv['com_hunkmegs'], r.cv['uw_pool'], r.starts) == ('256', '128', 2), r.cv)
     for v in ('256', '512'): r = Run(dict(good, com_hunkmegs=v), base=base); check('pool of ' + v + ' stays', (r.cv['com_hunkmegs'], r.cv['uw_pool']) == (v, v), r.cv)

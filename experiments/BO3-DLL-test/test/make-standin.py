@@ -1,7 +1,3 @@
-"""Usage: make-standin.py stock.exe code.bin entry import_start import_end out.exe [stamp]
-Builds the stand-in: a program with the game's version, size and memory layout. Only the stored
-read-only data is copied, because the DLL compares it. The game's code is left out.
-'stamp' makes a different version that the DLL must leave alone."""
 import struct, sys
 stock, code, entry, start, end, out = sys.argv[1:7]
 BASE = 0x140000000
@@ -9,7 +5,6 @@ with open(stock, 'rb') as f:
     f.seek(0x2F06400); rdata = f.read(0x349E00)
 blob = open(code, 'rb').read(); blob += bytes(-len(blob) % 512)
 first = 0x400
-# An empty relocation block at the end lets Windows load the stand-in at a random address, like the game.
 RELOC = 0x1A829000 + len(blob)
 blob += struct.pack('<IIHH', 0x1000, 12, 0, 0) + bytes(500)
 sections = [(b'.text', 0x2F07000, 0x1000, 0, 0, 0xC0000080), (b'.rdata', 0x349E00, 0x2F08000, len(rdata), first, 0x40000040),

@@ -1,21 +1,15 @@
-/* World at War (2008) campaign ratio and movie file. Built as a 32-bit faultrep.dll and placed
-   beside CoDWaW.exe by the patcher. The game loads this name itself and uses only
-   ReportFault, which is forwarded to Windows. Leaves d3d9.dll free for ReShade. */
 #include <windows.h>
 
-/* The patcher finds this tag and stores the selected ratio directly after it. */
 __declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawide =
     { "COD-ULTRAWIDE-WAW", 16.0f / 9.0f };
 
-/* Steam build 252004 of CoDWaW.exe. CoDWaWmp.exe and anything else are left alone. */
 #define BASE 0x400000
 #define STAMP 0x4AEA1F46
 #define IMAGE 0x4B11000
 #define RATIO_BITS ((volatile DWORD *)0x8AFAC0)
 #define RATIO (*(volatile float *)0x8AFAC0)
-#define STOCK 0x3FE38E39 /* exact bits of 16:9 */
+#define STOCK 0x3FE38E39
 
-/* The movie library's functions in the game's import table. */
 #define MOVIE_GAP 12
 #define SLOT_CLOSE    ((void **)0x7EB418)
 #define SLOT_RECTS    ((void **)0x7EB41C)
@@ -24,8 +18,6 @@ __declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawid
 #define SLOT_INFO     ((void **)0x7EB434)
 #define SLOT_DOFRAME  ((void **)0x7EB444)
 
-/* First and last code bytes as stored in the EXE. Steam's startup replaces them
-   with the real code after its own checks. Both must have changed before writing. */
 static const DWORD first[4] = { 0x9EF490B8, 0xD99B7253, 0x41466C85, 0xA8FF152A };
 static const DWORD last[4]  = { 0xBFEEF012, 0x5CD25E0F, 0x93386A86, 0x4C38334A };
 
@@ -105,7 +97,7 @@ int WINAPI ReportFault(void *exception, DWORD options)
         library = LoadLibraryA(path);
         if (library) report = (void *)GetProcAddress(library, "ReportFault");
     }
-    return report ? report(exception, options) : 3; /* frrvErr */
+    return report ? report(exception, options) : 3;
 }
 
 BOOL WINAPI DllEntry(HINSTANCE self, DWORD reason, void *reserved)

@@ -1,4 +1,3 @@
-# Tests the installer's file handling and screens on a made-up game folder. The real game is not used and no window is shown.
 param([string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'bo3-mod-installer'))
 $ErrorActionPreference = 'Stop'
 if (Get-Process BlackOps3 -ErrorAction SilentlyContinue) { throw 'Close the game first. The installer refuses to work while it runs.' }
@@ -26,7 +25,6 @@ Check 'installing again is fine' ($null -eq (Change 0 0) -and (Snapshot $zone) -
 Check 'remove leaves no folder behind' ($null -eq (Change 0 -1) -and !(Test-Path "$Work\mods\cod_ultrawide_test") -and (Call Detect) -eq -1)
 Check 'EXE, saves and the other mod are unchanged' ((Others) -eq $others)
 
-# The copy placed by hand before this installer existed is the same set of files.
 New-Item -ItemType Directory -Force (Split-Path $zone) | Out-Null; Copy-Item $built $zone -Recurse
 Check 'a copy placed by hand is recognized' ((Call Detect) -eq 0 -and !(Prop Outdated))
 Check 'and removed' ($null -eq (Change 0 -1) -and !(Test-Path "$Work\mods\cod_ultrawide_test"))
@@ -40,7 +38,6 @@ Remove-Item "$zone\workshop.json"
 Check 'a missing info file is put back too' ((Prop Outdated) -or ((Call Detect) -eq 0 -and (Prop Outdated)))
 Change 0 0 | Out-Null; Check 'and verified' ((Snapshot $zone) -eq $want)
 
-# Files that are not ours.
 Set-Content "$zone\console.log" 'made by the game'
 Check 'an extra file is kept when removing' ($null -eq (Change 0 -1) -and (Test-Path "$zone\console.log") -and @(Get-ChildItem $zone).Count -eq 1 -and (Call Detect) -eq -1)
 Check 'and does not stop a new install' ($null -eq (Change -1 0) -and (Call Detect) -eq 0)
@@ -53,7 +50,6 @@ New-Item -ItemType Junction -Path "$Work\mods\cod_ultrawide_test" -Target "$Work
 Check 'a folder link is refused and its target kept' ("$(Call Detect)" -like 'ERR Something else*' -and "$(Change 0 -1)" -like 'ERR Something else*' -and (Test-Path "$Work\elsewhere\zone\cp_mod.ff"))
 [IO.Directory]::Delete("$Work\mods\cod_ultrawide_test")
 
-# Changes while the window is open, locked files, the running game.
 Call Detect | Out-Null; Change -1 0 | Out-Null
 Check 'a folder changed since the window opened is caught' ("$(Change -1 0)" -like 'ERR The game folder changed*')
 $lock = [IO.File]::Open("$zone\cp_mod.ff", 'Open', 'Read', 'Read'); $e = "$(Change 0 -1)"; $lock.Close()
@@ -72,7 +68,6 @@ Check 'works without a mods folder, and removes the one it made' ($null -eq (Cha
 Rename-Item "$Work\mods-away" 'mods'
 Check 'no temporary files left' (!(Get-ChildItem $Work -Recurse -Filter *.tmp))
 
-# The real window, built but never shown: buttons, texts and whether every text fits.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $W = $N.Assembly.GetType('MenuWindow'); $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
 function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
@@ -83,7 +78,7 @@ function Screen($o, $label, $leftOn, $right, $rightOn, $msg) {
   if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
   Check "screen, $label [$($s.Text)] [$($b.Text)] [$($a.Text)]" ($fits -and $r.Text -eq 'Remove mod' -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
-function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null } # only used where it succeeds, so no message box
+function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 $o = Window; Screen $o 'first opened' $false 'Install mod' $true 'This test build looks for*'
 $list = Field $o list; Check "one choice: $($list.Text)" ($list.Items.Count -eq 1 -and $list.Text -like 'Automatic*')
 Click $o 0; Screen $o 'after Install mod' $true 'Installed' $false 'Mod installed. One more step*Mods*'

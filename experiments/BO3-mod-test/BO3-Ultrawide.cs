@@ -1,6 +1,3 @@
-// Installs the Black Ops III campaign mod as a folder in the game's mods folder, the place the game
-// itself loads mods from. Never opens BlackOps3.exe, saves or other mods.
-// Compile with build-installer.ps1 in this folder.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -19,18 +16,15 @@ internal static partial class Game
 {
     internal const string ModName = "cod_ultrawide_test";
     const string GameFile = "BlackOps3.exe", Info = "workshop.json";
-    // Names used by an earlier build and no longer shipped. Add to this list, so updating removes them.
     static readonly string[] Retired = { };
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
     static readonly string Mods = Path.Combine(Folder, "mods");
     static readonly string ModFolder = Path.Combine(Mods, ModName);
     static readonly string Zone = Path.Combine(ModFolder, "zone");
 
-    // Read by the shared menu. No older patcher exists for this game.
     internal static bool SteamMode { get { return true; } }
     internal static bool OldPatch { get { return false; } }
     internal static bool RestoreOnly { get; private set; }
-    // The mod is there but is damaged, incomplete or from another build.
     internal static bool Outdated { get; private set; }
     internal static bool CheckBackup(int current) { return false; }
     internal static string BackupName { get { return ModName; } }
@@ -42,8 +36,6 @@ internal static partial class Game
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
     }
 
-    // The mod's files are stored in this program as "zone/<name>". The info file comes first:
-    // it marks the folder as ours, so an interrupted install can still be recognized.
     static readonly string[] Shipped = typeof(Game).Assembly.GetManifestResourceNames()
         .Where(n => n.StartsWith("zone/", StringComparison.Ordinal)).Select(n => n.Substring(5))
         .OrderBy(n => n == Info ? 0 : 1).ThenBy(n => n, StringComparer.Ordinal).ToArray();
@@ -70,7 +62,6 @@ internal static partial class Game
         return Directory.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
     }
 
-    // Stops at anything in our folder's place that this installer or our build script did not make.
     static bool Installed()
     {
         if (File.Exists(ModFolder) || File.Exists(Zone) || IsLink(ModFolder) || IsLink(Zone) || Shipped.Any(n => Directory.Exists(InZone(n))))
@@ -84,8 +75,6 @@ internal static partial class Game
         }
         return Present().Any();
     }
-
-    // ---- Menu actions. Selection 0 is the mod, -1 is no mod. ----
 
     internal static int Detect()
     {
@@ -130,7 +119,6 @@ internal static partial class Game
         foreach (string name in Retired) Delete(name);
     }
 
-    // Deletes only files this mod ships, then folders that are empty. The info file goes last.
     static void Remove()
     {
         foreach (string name in Retired.Concat(Shipped.Reverse())) Delete(name);
@@ -138,7 +126,6 @@ internal static partial class Game
         {
             if (!Directory.Exists(folder)) continue;
             if (IsLink(folder) || Directory.EnumerateFileSystemEntries(folder).Any()) break;
-            // The mod is already gone, so a folder that Windows holds on to does not matter.
             try { Directory.Delete(folder); } catch (IOException) { break; } catch (UnauthorizedAccessException) { break; }
         }
     }
@@ -149,7 +136,6 @@ internal static partial class Game
         if (File.Exists(path)) Named(path, delegate { File.Delete(path); });
     }
 
-    // Windows' own messages for these two cases do not say which file is meant.
     static void Named(string path, Action action)
     {
         try { action(); }
@@ -157,7 +143,7 @@ internal static partial class Game
         catch (IOException ex)
         {
             int code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-            if (code == 32 || code == 33) throw Blocked(path); // in use, or locked
+            if (code == 32 || code == 33) throw Blocked(path);
             throw;
         }
     }
@@ -168,7 +154,6 @@ internal static partial class Game
             ". It may be in use or read-only, or this folder may not allow changes. Close the game and the Mod Tools, then try again.");
     }
 
-    // Writes a complete, verified file beside the target, then swaps it in.
     static void Publish(byte[] bytes, string path)
     {
         string wanted = Hash(bytes), temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";

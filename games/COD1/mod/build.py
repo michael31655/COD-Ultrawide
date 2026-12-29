@@ -1,14 +1,10 @@
-# Builds the patch data for the installer from hook.c, text.c and the player's own stock DLLs.
-#   python build.py <folder with stock cgamex86.dll and uix86.dll> <output folder>
-# Writes cgamex86.patch and uix86.patch (offsets + new bytes only, no game bytes) and patched copies for testing.
 import hashlib, os, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); GCC = r'C:\msys64\mingw64\bin'
 FILES = {
  'cgamex86.dll': dict(sha='6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b', header='cg.h', more=('image.c', 'msg.c', 'cross.c', 'shot.c'),
   extern=dict(cg_xscale=0x300fe9a0, cg_white=0x301016d0, cg_crosshair=0x3000ff00, cg_ownerdraw=0x3001e030, cg_weapon=0x30125668, cg_weapons=0x300ceb8c, cg_entities=0x3012adc0, cg_mounted=0x3011e414, game_scope=0x3000f770),
-  # kind, address of the 4 bytes, value there now, our symbol
-  edits=[('abs', 0x30022545, 0x300657e8, 'g_sys'),       # dllEntry stores the engine pointer here instead
-         ('data', 0x300657e8, 0xffffffff, 'hook_sys'),   # and every request goes through hook_sys
+  edits=[('abs', 0x30022545, 0x300657e8, 'g_sys'),
+         ('data', 0x300657e8, 0xffffffff, 'hook_sys'),
          ('rel', 0x300119f4, 0x3000ff00, 'crosshair'), ('rel', 0x3001001f, 0x3000f770, 'cross_scope'), ('rel', 0x300128b5, 0x30022dd0, 'tile_pic'),
          ('abs', 0x3001ac5d, 0x3001e030, 'owner_draw')]),
  'uix86.dll': dict(sha='dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e', header='ui.h', more=('image.c', 'uilog.c', 'window.c', 'movie.c'),
@@ -26,7 +22,6 @@ def run(*a):
 def align(v, a): return (v + a - 1) & ~(a - 1)
 
 def link(tmp, objs, extern, base):
-    """Flat code image, flat data image and symbol table with the code at base."""
     ld = os.path.join(tmp, 'x.ld')
     open(ld, 'w').write('OUTPUT_FORMAT(pei-i386)\nSECTIONS { . = 0x%x; __image_base__ = 0; .text : { *(.text*) *(.rdata*) *(.rodata*) }\n'
         '. = ALIGN(0x1000); .data : { *(.data*) *(.bss*) *(COMMON) LONG(0) } /DISCARD/ : { *(*) } }' % base)
@@ -45,7 +40,7 @@ def build(name, stock, out):
     assert hashlib.sha256(d).hexdigest() == c['sha'], name + ' is not the stock file'
     pe, = struct.unpack_from('<I', d, 60); nsec, = struct.unpack_from('<H', d, pe + 6)
     opt = pe + 24; st = opt + struct.unpack_from('<H', d, pe + 20)[0]; ib, = struct.unpack_from('<I', d, opt + 28)
-    secs = [struct.unpack_from('<4I', d, st + 40 * i + 8) for i in range(nsec)]   # vsize, rva, rawsize, raw
+    secs = [struct.unpack_from('<4I', d, st + 40 * i + 8) for i in range(nsec)]
     def off(va):
         for vs, rva, rs, rp in secs:
             if rva <= va - ib < rva + rs: return va - ib - rva + rp
@@ -57,7 +52,7 @@ def build(name, stock, out):
             run('gcc', '-m32', '-march=pentium4', '-mfpmath=sse', '-Os', '-fno-tree-vectorize', '-mstackrealign', '-fno-strict-aliasing', '-ffreestanding',
                 '-fno-builtin', '-fno-asynchronous-unwind-tables', '-fno-ident', '-fno-common', '-Wall', '-Wextra', '-Werror',
                 '-include', os.path.join(HERE, c['header']), '-c', os.path.join(HERE, src), '-o', o)
-        D = 0x100000   # link a second time one megabyte higher: the words that differ are the ones needing relocation
+        D = 0x100000
         code, data, sym = link(tmp, objs, c['extern'], ib + top)
         code2, data2, _ = link(tmp, objs, {k: v + D for k, v in c['extern'].items()}, ib + top + D)
     data_rva = align(top + len(code), 0x1000); fix = []
@@ -67,7 +62,6 @@ def build(name, stock, out):
             if blob[k:k + 4] != blob2[k:k + 4] and (struct.unpack_from('<I', blob2, k)[0] - struct.unpack_from('<I', blob, k)[0]) & 0xffffffff == D:
                 fix.append(rva + k); k += 4
             else: assert blob[k] == blob2[k], 'odd difference'; k += 1
-    # The existing relocation table, then ours.
     rdir = opt + 96 + 40; rrva, rsize = struct.unpack_from('<II', d, rdir); old = bytes(d[off(ib + rrva):off(ib + rrva) + rsize])
     known = set(); p = 0
     while p < rsize:
@@ -103,7 +97,6 @@ def build(name, stock, out):
     full += tail
     place = 0xffffffff if 'uw_preset' not in sym else sym['uw_preset'] - ib - data_rva + len(d) + align(len(code), 0x1000) + 16
     if place != 0xffffffff: assert full[place - 16:place] == b'COD-ULTRAWIDE-S\0' and not any(full[place:place + 12])
-    # The installer copies the old relocation table from the stock file, so none of it is stored in the patch.
     at = len(tail) - align(len(rel), 0x1000); tail2 = bytearray(tail); tail2[at:at + rsize] = bytes(rsize)
     copy = (off(ib + rrva), len(d) + at, rsize)
     patch = struct.pack('<4s32s32s3IIIII', b'UWP2', hashlib.sha256(d).digest(), hashlib.sha256(full).digest(), *copy, len(d), len(tail2), len(changes), place)

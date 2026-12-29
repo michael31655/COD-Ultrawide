@@ -1,4 +1,3 @@
-# Run in a new PowerShell 7 process on Windows. The supplied file is read-only input.
 param([Parameter(Mandatory=$true)][string]$OriginalFile, [switch]$UseRelease)
 $ErrorActionPreference = 'Stop'
 $stock = '2F8C9CFDA1B8C0FB308FD9719577154E8222FC7654F5E8F1BF54579BCA69D805'
@@ -43,7 +42,6 @@ try {
     $other = Join-Path $decoy $gameName
     Copy-Item -LiteralPath $inputFile -Destination $other
     [Environment]::CurrentDirectory = $decoy
-    # Load from a physical path so the production same-folder check runs.
     $assembly = [Reflection.Assembly]::LoadFrom($tool)
     if ($assembly.Location -ne $tool) { throw 'Run tests/test-single.ps1 in a fresh process.' }
     $game = $assembly.GetType('Game', $true)
@@ -93,7 +91,6 @@ try {
     foreach ($folder in @($players, $decoy)) {
         if ($folder -and [IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder) }
     }
-    # Windows PowerShell keeps the loaded assembly open until the process exits.
     try { [IO.File]::Delete($tool); [IO.Directory]::Delete($work) }
     catch { Write-Verbose "Temporary patcher may remain at $tool" }
 }

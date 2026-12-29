@@ -1,5 +1,3 @@
-// GAME PROFILE. The only place for constants of one version of MW2CR.exe.
-// Written by profile.py. Do not edit by hand. Read by mod/hid.rs and by build.ps1.
 const PROFILED: bool = true;
 const GAME_VERSION: &str = "1.1.3.1279292";
 const EXE_SIZE: usize = 14803144;

@@ -1,4 +1,3 @@
-// Checks pointer.h with a made-up mouse. The real pointer of this computer is not touched.
 #include <stdio.h>
 #include <stdlib.h>
 #include "../pointer.h"

@@ -1,8 +1,4 @@
-/* The Video Mode entry and the text log. Shared by the COD1 and UO test builds; game addresses are in ui.h.
-   No imports and no CRT: Windows functions come from the import slots the game DLL already has. */
 #include "ui.h"
-
-/* ---- Video Mode list ---- */
 
 static int same(const char *a, const char *b)
 {
@@ -29,9 +25,6 @@ static int cvar_int(const char *name)
     return (int)v.f;
 }
 
-/* Runs in place of the reader for "cvarFloatList { "name" value ... }". The list itself comes from the
-   game's own menu file. This adds one entry to Video Mode: r_mode -1, the size in r_customwidth and
-   r_customheight. The menu's own Apply does the rest. */
 int float_list(void *item, int handle)
 {
     static char label[24];
@@ -48,14 +41,12 @@ int float_list(void *item, int handle)
     h = cvar_int("r_customheight");
     if (w < 320 || h < 200 || w > 16384 || h > 16384) return r;
     p = number(label, w);
-    *p++ = '*'; /* as in the game's own "2048*1536" */
+    *p++ = '*';
     number(p, h);
     list->name[list->count] = label;
     list->value[list->count++] = -1;
     return r;
 }
-
-/* ---- Log beside the EXE ---- */
 
 typedef void *(__stdcall *CreateFileFn)(const char *, unsigned, unsigned, void *, unsigned, unsigned, void *);
 typedef int (__stdcall *WriteFileFn)(void *, const void *, unsigned, unsigned *, void *);
@@ -65,7 +56,7 @@ typedef unsigned (__stdcall *GetEnvFn)(const char *, char *, unsigned);
 typedef int (__stdcall *SetEnvFn)(const char *, const char *);
 typedef void (__stdcall *LocalTimeFn)(unsigned short *);
 
-static char path[300];  /* empty: no log */
+static char path[300];
 static int writes;
 static CreateFileFn create_file;
 static WriteFileFn write_file;
@@ -77,15 +68,12 @@ static void put(const char *s, int fresh)
     unsigned n = 0, done;
     if (!path[0] || writes++ >= 400) return;
     while (s[n]) n++;
-    /* Append only, readable by others meanwhile. 2 = always a new file, 4 = open or create. */
     f = create_file(path, 4, 3, 0, fresh ? 2 : 4, 0x80, 0);
     if (f == (void *)-1) { path[0] = 0; return; }
     write_file(f, s, n, &done, 0);
     close_handle(f);
 }
 
-/* The game reloads this DLL when the video mode changes. A mark in the process's own environment tells
-   that apart from a new start, so one start gives one log. */
 void log_open(void)
 {
     void *k = h_GetModuleHandleA("kernel32.dll");
@@ -119,7 +107,7 @@ void log_open(void)
     put(again ? "\r\nVideo restarted " : LOG_TITLE "\r\nGame started ", !again);
     local_time(t);
     for (i = 0; i < 7; i++) {
-        if (i == 2) continue; /* day of the week */
+        if (i == 2) continue;
         if (t[i] < 10) *p++ = '0';
         p = number(p, t[i]);
         *p++ = i < 1 || i == 1 ? '-' : i == 3 ? ' ' : i < 6 ? ':' : '\r';

@@ -1,4 +1,3 @@
-# Builds the 32-bit xinput1_3.dll with the 64-bit MSYS2 mingw64 toolchain. No 32-bit libraries are needed.
 param([string]$Out = (Join-Path $PSScriptRoot 'xinput1_3.dll'), [string]$Tools = 'C:\msys64\mingw64\bin')
 $ErrorActionPreference = 'Stop'
 $env:PATH = "$Tools;$env:PATH"
@@ -7,7 +6,6 @@ New-Item -ItemType Directory $work | Out-Null
 function Invoke-Tool { $tool, $rest = $args; & $tool @rest; if ($LASTEXITCODE) { throw "$tool failed" } }
 Push-Location $PSScriptRoot
 try {
-    # Import libraries for only the Windows functions this file uses.
     $imports = @{
         kernel32 = 'CloseHandle@4 CreateFileA@28 CreateThread@24 DisableThreadLibraryCalls@4 GetCurrentProcess@0 GetModuleFileNameA@12 GetModuleHandleA@4 GetProcAddress@8 GetSystemDirectoryA@8 GetTickCount@0 LoadLibraryA@4 Sleep@4 ReadProcessMemory@20 VirtualProtect@16 WriteFile@20 lstrcmpA@8 lstrcpyA@8'
         user32 = 'wsprintfA wvsprintfA@12'

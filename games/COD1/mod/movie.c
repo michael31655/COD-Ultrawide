@@ -1,10 +1,3 @@
-/* Movies. Runs inside the menu DLL. Shared by Call of Duty (2003) and United Offensive; addresses are in ui.h.
-
-   On any screen wider than 4:3 the engine fills the whole screen with black first, unless a mission is
-   running. It hands that black over as an ordinary picture, and pictures of the same image are collected
-   and drawn together. A movie is drawn at once, so the waiting black lands on top of it: sound, no picture.
-   Right after the black the engine asks the menu DLL whether a menu covers the screen. Here one picture of
-   another image and without any size is drawn at that moment. That sends the black off before the movie. */
 #include "ui.h"
 extern float g_w, g_h, g_k;
 
@@ -17,21 +10,18 @@ static void pic(float x, float w, float h, int image)
 
 static void flush(void) { pic(0, 0, 0, h_other_image); }
 
-/* The movies are made for a full 4:3 screen. Positions are in the engine's 640x480 units, whole numbers. */
 static int box(void) { return 2 * (int)(320 / g_k + 0.5f); }
 
-/* ---- The engine's own note of the movie it plays. Layout checked in the data of both games. ---- */
 #define NAME ((const char *)MOVIE_SLOT)
-#define BY_ITSELF (*(volatile int *)(MOVIE_SLOT + 0x124)) /* 1 = started by the engine, 0 = shown by a menu */
-#define TARGET (*(volatile int *)(MOVIE_SLOT + 0x14c))    /* the picture it should be at */
-static int usable;      /* 0 = not looked yet, 1 = may be read and written, -1 = no */
+#define BY_ITSELF (*(volatile int *)(MOVIE_SLOT + 0x124))
+#define TARGET (*(volatile int *)(MOVIE_SLOT + 0x14c))
+static int usable;
 static char playing;
 static unsigned begun, looked, tries;
 static unsigned (__stdcall *ticks)(void);
 static int (__stdcall *keys)(unsigned char *);
 static unsigned char before[256], after[256];
 
-/* 1 = a movie's name stands there, 2 = one in the older format. Of a finished movie only the first letter is gone. */
 static int named(int finished)
 {
     const char *s = NAME;
@@ -53,7 +43,6 @@ static int named(int finished)
 
 static int movie(void) { return named(0); }
 
-/* Brightest color found on a few points of the picture that is on the screen now. */
 static int bright(float from, float to)
 {
     void *m = h_GetModuleHandleA("opengl32.dll");
@@ -65,7 +54,7 @@ static int bright(float from, float to)
     int old = 0x0405, best = 0, n, k;
     if (!m || !get || !from_buffer || !pixels) return -1;
     get(0x0c02, &old);
-    from_buffer(0x0404); /* the front */
+    from_buffer(0x0404);
     for (n = 1; n < 10; n++) {
         c[0] = c[1] = c[2] = c[3] = 0;
         pixels((int)(from + (to - from) * n / 10), (int)(g_h * (n % 3 + 1) / 4), 1, 1, 0x1908, 0x1401, c);
@@ -81,7 +70,6 @@ static void over(void)
     if (!playing) return;
     playing = 0;
     log_int("Movie over after milliseconds", (int)(ticks() - begun));
-    /* Windows flips a mark for every press, so this also shows one that is over again. Which key is not kept. */
     if (!keys || !keys(after)) return;
     for (n = 1; n < 256; n++) if (before[n] != after[n]) pressed = 1;
     log_int("A key or button was pressed meanwhile", pressed);
@@ -115,7 +103,6 @@ static void watch(void)
     if (g_k > 1) { log_int("Brightest point on the left side", bright(0, side - 8)); log_int("On the right side", bright(g_w - side + 8, g_w)); }
 }
 
-/* In place of the menu DLL's answer to "does a menu cover the screen?". Asked for every picture. */
 int full_screen(void)
 {
     int r = h_full_screen();
@@ -123,14 +110,11 @@ int full_screen(void)
         flush();
         if (movie() && BY_ITSELF == 1) g_sys(UI_MOVIE_PLACE, 0, 320 - box() / 2, 0, box(), 480);
     }
-    if (named(1) == 2) TARGET = 0; /* a second chance, see set_menu */
+    if (named(1) == 2) TARGET = 0;
     watch();
     return r;
 }
 
-/* In place of the menu DLL's "open this menu". The engine closes all menus with 0 when it starts a movie,
-   before it reads the file. It forgets to clear how far the previous movie had come, and on a fast PC the
-   next one then rushes to that point: a short movie is over at once, a long one starts in the middle. */
 int set_menu(int command, int menu)
 {
     if (menu == 0 && movie()) {
@@ -140,7 +124,6 @@ int set_menu(int command, int menu)
     return h_set_menu(command, menu);
 }
 
-/* A movie shown by a menu. Full width ones get the 4:3 shape and black sides. */
 static char whole;
 int movie_place(int handle, int x, int y, int w, int h)
 {

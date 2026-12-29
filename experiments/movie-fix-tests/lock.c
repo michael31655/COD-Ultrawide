@@ -14,7 +14,7 @@ void __stdcall start(void)
     for (k = 0; k < 400; k++) pool[7 * 400 + k] = d[at(where[0]) - 0x74b00 + k];
     for (i = 0; i < 4; i++) { list[i] = store + i * 0x1d0; for (k = 0; k < 0x1d0; k++) store[i * 0x1d0 + k] = d[at(where[i + 1]) - 0x74b00 + k]; }
     { Window *m = (Window *)(pool + 7 * 400); m->name = (char *)name; m->picture = (void *)0x1234; *(void **)((BYTE *)m + 0x188) = list;
-      /* same head, wrong name: must stay */ for (k = 0; k < 400; k++) pool[9 * 400 + k] = pool[7 * 400 + k]; ((Window *)(pool + 9 * 400))->name = "main_lockouts";
+      for (k = 0; k < 400; k++) pool[9 * 400 + k] = pool[7 * 400 + k]; ((Window *)(pool + 9 * 400))->name = "main_lockouts";
       fix_start_screen(); show("menu", m); for (i = 0; i < 4; i++) show(list[i] == store + 2 * 0x1d0 ? "item was fog" : "item", list[i]); show("other", (Window *)(pool + 9 * 400)); fix_start_screen(); say("second call done, lines %d", lines);
       n = GetTickCount(); for (i = 0; i < 100000; i++) fix_start_screen(); say("100000 calls took %lu ms", GetTickCount() - n); }
     ((void (WINAPI *)(UINT))GetProcAddress(GetModuleHandleA("kernel32.dll"), "ExitProcess"))(0);

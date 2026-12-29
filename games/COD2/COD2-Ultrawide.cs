@@ -1,7 +1,3 @@
-// Build 5, intro movies confirmed in game. Test build 3 was confirmed in game in short tests at 5120 x 1440; since then
-// the installer was improved and movies got their 4:3 shape. Changes gfx_d3d_x86_s.dll, the campaign renderer of Call of Duty 2 (2005),
-// and a few lines in the campaign's own config.cfg. CoD2SP_s.exe and multiplayer are never written.
-// Compile with build.ps1 in this folder, together with shared/Backup.cs. Config handling is in Settings.cs.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -20,38 +16,25 @@ internal static partial class Game
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
     static readonly string Target = Path.Combine(Folder, GameFile);
 
-    // R_SetVidAspect, VA 0x10011670: "mov dword ptr [0x101D4CB8], 0x3FE38E39" at VA 0x100116EE.
-    // Auto (any screen wider than 16:10) and Wide 16:9 both reach this one instruction.
     const int AspectOffset = 0x116F4;
-    // VA 0x1019BF90, a double with one reference (0x10025BB6): the 40 degree half angle that model
-    // detail is scaled against. A wider view lowers detail, so at 32:9 far objects would lose
-    // detail and vanish at half the 16:9 distance. These angles keep the 16:9 distances:
-    // atan(tan(40 degrees) * ratio / (16/9)), in the order of DetailRatios.
     const int DetailOffset = 0x19BF90;
     const long StockDetail = 0x3FE6571860000000L;
     static readonly long[] Detail = {
-        0x3FEAECD22C1CAAA8L, // 2560 x 1080
-        0x3FEB0C7B95A7F760L, // 3440 x 1440
-        0x3FEB1F592C24E3D6L, // 3840 x 1600
-        0x3FEF8D157F78E48BL, // 3840 x 1200
-        0x3FF088DD452D0A97L  // 3840 x 1080
+        0x3FEAECD22C1CAAA8L,
+        0x3FEB0C7B95A7F760L,
+        0x3FEB1F592C24E3D6L,
+        0x3FEF8D157F78E48BL,
+        0x3FF088DD452D0A97L
     };
     static readonly float[] DetailRatios = { 2560f / 1080, 3440f / 1440, 3840f / 1600, 3840f / 1200, 3840f / 1080 };
-    static long DetailFor(float ratio) // the listed number, so those files never change, else worked out
+    static long DetailFor(float ratio)
     {
         int i = Array.IndexOf(DetailRatios, ratio);
         return i >= 0 ? Detail[i] : BitConverter.DoubleToInt64Bits(Math.Atan(Math.Tan(BitConverter.Int64BitsToDouble(StockDetail)) * ratio * 9 / 16));
     }
-    // On a video restart the game unloads this DLL and loads it again while the renderer's second thread
-    // is still waiting inside it. That only works if the DLL returns to the same address. Its preferred
-    // address, 0x10000000, is normally taken by the game's own memory, so Windows picks a new one each time
-    // and the thread wakes up in unmapped memory. 0x40000000 is normally free, both times.
     const int BaseOffset = 0x154, RelocOffset = 0x1AC000, RelocSize = 0x13694;
     const uint StockBase = 0x10000000, FreeBase = 0x40000000;
 
-    // Movies. The game copies each movie picture to the screen stretched to its full width, and before the black it has
-    // just filled the screen with, so that lands on top. The call at VA 0x1002F681 now goes to the bytes below, placed in
-    // unused zeros behind the DLL's code: draw what waits, keep the movie at 4:3, black sides. Source: mod/movie.s.
     const int MovieCallOffset = 0x2F682, MovieOffset = 0x10B500;
     const int StockMovieCall = 0x2F510 - 0x2F686, NewMovieCall = MovieOffset - 0x2F686;
     static readonly byte[] Movie = {
@@ -75,7 +58,6 @@ internal static partial class Game
         if (on) Movie.CopyTo(bytes, MovieOffset); else Array.Clear(bytes, MovieOffset, Movie.Length);
     }
 
-    // Files from test build 1 have the numbers but not the new address, those before build 5 not the movies.
     internal static bool Outdated { get; private set; }
 
     static string Hash(byte[] bytes)
@@ -102,9 +84,6 @@ internal static partial class Game
         BitConverter.GetBytes(detail).CopyTo(bytes, DetailOffset);
     }
 
-    // The same change Windows makes in memory when it loads the DLL at another address: add the distance to
-    // every address listed in the file's own relocation table. In this file, offsets equal relative addresses.
-    // Returns false if the table is not the expected one, so a damaged file is never written.
     static bool Rebase(byte[] bytes, uint to)
     {
         uint delta = unchecked(to - BitConverter.ToUInt32(bytes, BaseOffset));
@@ -127,11 +106,10 @@ internal static partial class Game
         return true;
     }
 
-    // -1 is the original, otherwise the size's place in the list. Every byte is accounted for or the file is refused.
     internal static int Detect()
     {
         Outdated = false;
-        int screen = ScreenChoice(); // puts this screen's size in the list
+        int screen = ScreenChoice();
         byte[] bytes = Read(Target);
         if (Hash(bytes) == Original) return -1;
         float ratio = BitConverter.ToSingle(bytes, AspectOffset);
@@ -146,7 +124,7 @@ internal static partial class Game
         Outdated = address == StockBase || !movie;
         int index = SizeFor(ratio);
         if (index >= 0) return index;
-        Outdated = true; // made for a size that is neither in the settings nor on this screen
+        Outdated = true;
         return screen;
     }
 
@@ -156,7 +134,7 @@ internal static partial class Game
         if (Process.GetProcessesByName("CoD2SP_s").Length != 0)
             throw new IOException("Close Call of Duty 2 before making changes.");
         if (Detect() != expected) throw new IOException("The game file changed. Reopen the installer.");
-        CheckSettingsWritable(); // before anything changes
+        CheckSettingsWritable();
         bool old = Outdated;
         if (selection != expected || old)
             Named(GameFile, delegate
@@ -173,7 +151,6 @@ internal static partial class Game
         if (selection < 0) UndoSettings(); else ApplySettings(selection);
     }
 
-    // Windows' own messages for these cases do not say which file is meant.
     static void Named(string file, Action action)
     {
         try { action(); }
@@ -181,7 +158,7 @@ internal static partial class Game
         catch (IOException ex)
         {
             int code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-            if (code == 32 || code == 33 || code == 1175) throw Blocked(file); // in use, locked, or cannot be replaced
+            if (code == 32 || code == 33 || code == 1175) throw Blocked(file);
             throw;
         }
     }

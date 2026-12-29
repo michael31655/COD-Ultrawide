@@ -1,5 +1,3 @@
-# Tests profile.py on SYNTHETIC files: what it reads and what it refuses. Reading real games is separate, see README.md.
-# Usage: profiler.ps1 -Work <folder prepared by prepare.ps1>
 param([Parameter(Mandatory)][string]$Work)
 $ErrorActionPreference = 'Stop'
 [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
@@ -7,7 +5,6 @@ $stock = [IO.File]::ReadAllBytes("$Work\game\h1_sp64_ship.exe"); $first = "$Work
 if (Test-Path $box) { Remove-Item $box -Recurse -Force }
 $script:fail = 0; $script:count = 0
 function Check($name, $ok) { $script:count++; if (!$ok) { $script:fail++ }; "{0}  {1}" -f $(if ($ok) { 'ok  ' } else { 'FAIL' }), $name }
-# Writes a program, profiles it and returns the output. $script:wrote says whether a profile was saved.
 function Profile-It($folder, [byte[]]$bytes, $name = 'h1_sp64_ship.exe', $build = 'SYNTHETIC') {
     New-Item -ItemType Directory -Force "$box\$folder" | Out-Null; [IO.File]::WriteAllBytes("$box\$folder\$name", $bytes)
     $out = "$box\profile.rs"; Remove-Item $out -ErrorAction SilentlyContinue
@@ -38,7 +35,6 @@ $b = $stock.Clone(); [Array]::Copy($stock, $raw + 0x51230, $b, $raw + 0x60000, 4
 Check 'two 64:27 values are refused' (!$wrote -and $t -match 'occurs 2 times')
 $latin = [Text.Encoding]::GetEncoding(28591); $t = Profile-It nohid ($latin.GetBytes(($latin.GetString($stock) -creplace 'hid\.dll', 'foo.dll')))
 Check 'without hid.dll there is no profile' (!$wrote -and $t -match 'does NOT fit as it is')
-# A made-up Steam library, to check the install state without touching the real one.
 $library = 'steamapps\common\Game'; New-Item -ItemType Directory -Force "$box\$library" | Out-Null
 function Set-State($state) { "`"AppState`"`n{`n`t`"appid`"`t`t`"1`"`n`t`"name`"`t`t`"Synthetic`"`n`t`"StateFlags`"`t`t`"$state`"`n`t`"installdir`"`t`t`"Game`"`n`t`"buildid`"`t`t`"777`"`n}" | Set-Content "$box\steamapps\appmanifest_1.acf" -Encoding ascii }
 Set-State 1026; $t = Profile-It $library $stock 'h1_sp64_ship.exe' ''; Check 'an unfinished Steam install is refused' (!$wrote -and $t -match 'was not opened' -and $t -notmatch 'SHA-256')

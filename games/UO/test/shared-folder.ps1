@@ -1,7 +1,3 @@
-# Uses the installers of both games in one folder: every order of installing and removing them, with settings files and
-# a stand-in for the Windows compatibility setting. Starts no game program, does not touch the registry.
-# Usage: shared-folder.ps1 -Stock <folder with the original uo_*.dll> -StockCod1 <folder with the original cgamex86.dll and uix86.dll>
-#   -Work <empty scratch folder> [-Build1 <older UO installer>] [-Cod1Build1 <older COD1 installer>]
 param([Parameter(Mandatory)][string]$Stock, [Parameter(Mandatory)][string]$StockCod1, [Parameter(Mandatory)][string]$Work, [string]$Build1, [string]$Cod1Build1)
 $ErrorActionPreference = 'Stop'
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory $Work, "$Work\Main", "$Work\uo" | Out-Null; $Work = (Resolve-Path $Work).Path
@@ -14,7 +10,7 @@ $games = @{
 foreach ($g in $games.Values) {
   $a = [Reflection.Assembly]::LoadFile("$Work\$($g.exe)"); $g.type = $a.GetType('Game')
   $all = @($a.GetType('Settings'))
-  if ($g.old) { Copy-Item $g.old "$Work\old-$($g.exe)"; $b = [Reflection.Assembly]::LoadFile("$Work\old-$($g.exe)"); $g.oldtype = $b.GetType('Game'); $all += $b.GetType('Settings') }   # build 1 has no Settings
+  if ($g.old) { Copy-Item $g.old "$Work\old-$($g.exe)"; $b = [Reflection.Assembly]::LoadFile("$Work\old-$($g.exe)"); $g.oldtype = $b.GetType('Game'); $all += $b.GetType('Settings') }
   foreach ($s in $all | Where-Object { $_ }) {
   $s.GetField('ReadLayer', $flags).SetValue($null, [Func[string, string]] { param($e) if ($layers.ContainsKey($e)) { $layers[$e] } else { [NullString]::Value } })
   $s.GetField('WriteLayer', $flags).SetValue($null, [Action[string, string]] { param($e, $v) if ([string]::IsNullOrEmpty($v)) { $layers.Remove($e) } else { $layers[$e] = $v } })
@@ -23,7 +19,6 @@ foreach ($g in $games.Values) {
 function Detect($g) { $g.type.GetMethod('Detect', $flags).Invoke($null, @()) }
 function Change($g, $to) { $from = Detect $g; $g.type.GetMethod('Change', $flags).Invoke($null, @([int]$from, [int]$to, $false)) | Out-Null }
 function OldInstall($g) { $g.oldtype.GetMethod('Detect', $flags).Invoke($null, @()) | Out-Null; $m = $g.oldtype.GetMethod('Change', $flags); $m.Invoke($null, @([int]-1, [int]8, $false)[0..($m.GetParameters().Count - 1)]) | Out-Null }
-# Everything that belongs to one game: files, backups, settings, record, Windows setting.
 function Look($g) { (($g.dll + ($g.dll | ForEach-Object { "$_.bak" }) + $g.cfg + "$($g.cfg).before-ultrawide" + $g.rec) | ForEach-Object { if (Test-Path "$Work\$_") { (Get-FileHash "$Work\$_").Hash } else { '-' } }) -join ',' ; "$($layers["$Work\$($g.game)"])" }
 function Live($g) { (($g.dll + $g.cfg + $g.rec) | ForEach-Object { if (Test-Path "$Work\$_") { (Get-FileHash "$Work\$_").Hash } else { '-' } }) -join ',' ; "$($layers["$Work\$($g.game)"])" }
 $mp = 'Main\config_mp.cfg', 'uo\uoconfig_mp.cfg', 'Main\cgame_mp_x86.dll', 'uo\uo_ui_mp_x86.dll'
@@ -38,7 +33,7 @@ function Check($name, $ok) { $script:n++; if (!$ok) { $script:bad++ }; "{0}  {1}
 
 Fresh; $start = @{ U = (Live $games.U); C = (Live $games.C) }; $mpHash = ($mp | ForEach-Object { (Get-FileHash "$Work\$_").Hash }) -join ','
 $other = @{ U = 'C'; C = 'U' }
-$orders = 'UCuc', 'UCcu', 'CUuc', 'CUcu', 'UuCc', 'CcUu'   # capital: install, small: remove
+$orders = 'UCuc', 'UCcu', 'CUuc', 'CUcu', 'UuCc', 'CcUu'
 foreach ($o in $orders) { foreach ($old in $(if ($Build1 -and $Cod1Build1) { '', 'U', 'C', 'UC' } else { , '' })) {
   Fresh; $ok = $true; $why = ''
   foreach ($k in 'U', 'C') { if ($old.Contains($k)) { OldInstall $games[$k] } }

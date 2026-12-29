@@ -1,5 +1,3 @@
-# Tests the installer's file handling on copies, without opening its window.
-# Usage: installer.ps1 -Stock <original BlackOps3.exe> [-Work <empty scratch folder>]
 param([Parameter(Mandatory)][string]$Stock, [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'bo3-dll-installer'))
 $ErrorActionPreference = 'Stop'
 if (Get-Process BlackOps3 -ErrorAction SilentlyContinue) { throw 'Close the game, or wait for run.ps1 to finish. The installer refuses to work while BlackOps3.exe runs.' }
@@ -21,7 +19,7 @@ function Check($name, $ok) { $script:count++; if (!$ok) { $script:fail++ }; "{0}
 $orig = '51CA63BBC660E0826943C60DA67606F6BCB4B3B519528B5E0548C68C9423A323'
 $dll = [IO.File]::ReadAllBytes("$PSScriptRoot\..\mod\hid.dll")
 $at = [Text.Encoding]::GetEncoding(28591).GetString($dll).IndexOf('COD-ULTRAWIDE-B3') + 20
-function Mod-Ok($ratio) { # the installed file is the built DLL with only the ratio changed
+function Mod-Ok($ratio) {
   $b = [IO.File]::ReadAllBytes("$Work\hid.dll"); $x = $dll.Clone(); [BitConverter]::GetBytes([float]$ratio).CopyTo($x, $at)
   [Convert]::ToBase64String($b) -ceq [Convert]::ToBase64String($x) }
 $ratios = (2560/1080), (3440/1440), (3840/1600), (3840/1200), (3840/1080), (1920/1080)
@@ -35,7 +33,6 @@ Check 'installing the same preset again is fine' ($null -eq (Call $N Change @([i
 Call $N Change @([int]3,[int]-1) | Out-Null
 Check 'remove mod' ((Hash hid.dll) -eq 'none' -and (Hash BlackOps3.exe) -eq $orig -and (Call $N Detect) -eq -1)
 
-# Unknown game version.
 Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 $b = $source.Clone(); $b[0x100000] = $b[0x100000] -bxor 1; [IO.File]::WriteAllBytes("$Work\BlackOps3.exe", $b); $odd = Hash BlackOps3.exe
 Check 'unknown EXE with our mod offers removal only' ((Call $N Detect) -eq 4 -and (Prop RestoreOnly))
@@ -52,7 +49,6 @@ Check 'a file changed since the window opened is caught' ("$(Call $N Change @([i
 Reset-Exe
 Check 'no temporary files left' (!(Get-ChildItem $Work -Filter *.tmp))
 
-# Damaged or older mod file.
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 $good = [IO.File]::ReadAllBytes("$Work\hid.dll")
 $x = $good.Clone(); $x[0x700] = $x[0x700] -bxor 1; [IO.File]::WriteAllBytes("$Work\hid.dll", $x)
@@ -70,13 +66,11 @@ Check 'and the mod is removed' ((Hash hid.dll) -eq 'none')
 Check 'no EXE and no mod asks for the right folder' ("$(Call $N Detect)" -like 'ERR Place BO3-DLL*')
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 
-# Files that Windows will not let go of. The EXE must end up original or as it was.
 $lock = [IO.File]::Open("$Work\hid.dll", 'Open', 'Read', 'Read')
 $e = "$(Call $N Change @([int]4,[int]0))"; $lock.Close()
 Check "locked mod file: $e" ($e -like 'ERR Windows would not change hid.dll*' -and (Mod-Ok $ratios[4]))
 Check 'no temporary files after failures' (!(Get-ChildItem $Work -Filter *.tmp))
 
-# The real window, built but never shown: buttons, texts and whether every text fits.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $W = $N.Assembly.GetType('MenuWindow'); $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
 function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
@@ -87,7 +81,7 @@ function Screen($o, $label, $left, $leftOn, $right, $rightOn, $status, $msg) {
   if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
   Check "screen, $label [$($s.Text)] [$($b.Text)]" ($fits -and $r.Text -like $left -and $r.Enabled -eq $leftOn -and $a.Text -like $right -and $a.Enabled -eq $rightOn -and $b.Text -like $status -and $m.Text -like $msg) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
-function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null } # only used where it succeeds, so no message box
+function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 Call $N Detect | Out-Null; Call $N Change @([int]4,[int]-1) | Out-Null
 $o = Window; Screen $o 'first opened' 'Remove mod' $false 'Install mod' $true '*never changed' 'Install adds one file*'
 Click $o 4; Screen $o 'after Install mod' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod installed. Block the game*'

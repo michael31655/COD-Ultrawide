@@ -1,4 +1,3 @@
-# Run every suite in its own PowerShell 7 process to isolate loaded assemblies.
 param(
     [Parameter(Mandatory)][hashtable]$Originals,
     [switch]$UseRelease,
@@ -6,7 +5,6 @@ param(
     [switch]$AllowMissing
 )
 $ErrorActionPreference = 'Stop'
-# BO2 is not listed: its download is built and tested in games/BO2.
 $games = @('MW2','MW3','BO1','Ghosts','COD4','WaW','AW')
 $paths = @{}
 foreach ($game in $games) {
@@ -46,7 +44,6 @@ foreach ($game in $games) {
     $gameArgs = @('-Game',$game) + $inputArgs
     switch ($game) {
         MW2 { $total += Invoke-PatcherSuite 'tests/test-single.ps1' $inputArgs }
-        # BO1 and AW install a mod file and make no backup, so each has its own complete suite.
         BO1 { $total += Invoke-PatcherSuite 'tests/test-bo1.ps1' $inputArgs }
         MW3 { $total += Invoke-PatcherSuite 'games/MW3/test-mw3.ps1' $inputArgs }
         AW { $total += Invoke-PatcherSuite 'tests/test-aw.ps1' ($inputArgs + @('-StandIn',(Join-Path $env:WINDIR 'System32\PING.EXE'))) }

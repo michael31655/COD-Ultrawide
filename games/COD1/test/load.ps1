@@ -1,6 +1,3 @@
-# Lets Windows load the changed DLLs into a small 32-bit test program and checks loading, the Video Mode list and the log.
-# Starts no game program. Usage: load.ps1 -Dir <folder with the changed DLLs> -Stock <folder with the original DLLs>
-#   -Menu <ui/options_graphics.menu from the game> -Work <empty scratch folder>
 param([Parameter(Mandatory)][string]$Dir, [Parameter(Mandatory)][string]$Stock, [Parameter(Mandatory)][string]$Menu, [Parameter(Mandatory)][string]$Work)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Work | Out-Null

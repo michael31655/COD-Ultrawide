@@ -1,5 +1,3 @@
-// Lets Windows load the changed DLLs into this small test program and talks to them in place of the engine.
-// Starts no game program and shows no window. Built and run by load.ps1 (32-bit, like the game).
 using System; using System.Collections.Generic; using System.IO; using System.Runtime.InteropServices; using System.Text; using System.Text.RegularExpressions;
 
 static class Host
@@ -29,7 +27,6 @@ static class Host
     static string Text(int p) { return Marshal.PtrToStringAnsi((IntPtr)p); }
     static int Zero(int bytes) { IntPtr p = Marshal.AllocHGlobal(bytes); Marshal.Copy(new byte[bytes], 0, p, bytes); return (int)p; }
 
-    // A loaded game DLL and its stand-in engine.
     sealed class Dll
     {
         public readonly int Module, Usual;
@@ -47,7 +44,6 @@ static class Host
             if (Module == 0) throw new Exception(file + " not loaded, error " + Marshal.GetLastWin32Error());
             engine = Answer;
             ((Entry)Marshal.GetDelegateForFunctionPointer(GetProcAddress((IntPtr)Module, "dllEntry"), typeof(Entry)))(Marshal.GetFunctionPointerForDelegate(engine));
-            // click(item, key): the game passes them in ESI and ECX
             byte[] code = { 0x56, 0x8B, 0x74, 0x24, 8, 0x8B, 0x4C, 0x24, 12, 0xB8, 0, 0, 0, 0, 0xFF, 0xD0, 0x5E, 0xC3 };
             BitConverter.GetBytes(At(0x400111C0)).CopyTo(code, 10);
             click = (int)VirtualAlloc(IntPtr.Zero, (IntPtr)4096, 0x3000, 0x40);
@@ -86,7 +82,6 @@ static class Host
             return 0;
         }
 
-        // ---- The menu DLL's list items ----
         public int Item(string cvar, IEnumerable<string> tokens, out int result)
         {
             if (Read(At(0x401BE428)) == 0)
@@ -157,7 +152,6 @@ static class Host
         }
         string many = "{"; for (int k = 0; k < 31; k++) many += " \"m\" " + k;
         foreach (string[] c in new[] { new[] { "no custom size", "", "", "{ \"a\" 3 }", "" }, new[] { "silly size", "50", "1000000", "{ \"a\" 3 }", "" },
-            // the engine gives a minus sign as a word of its own
             new[] { "already there", "5120", "1440", "{ \"a\" 3 \"b\" - 1 }", "" }, new[] { "31 entries", "5120", "1440", many + " }", "5120*1440=-1;" },
             new[] { "32 entries", "5120", "1440", many + " \"n\" 77 }", "" }, new[] { "damaged list", "5120", "1440", "{ \"a\" 3", "" } })
         {
@@ -169,7 +163,6 @@ static class Host
         }
     }
 
-    // The log is written beside the running program, which is this one.
     static void Log(string folder)
     {
         string log = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "COD-Ultrawide-UO.log");
@@ -197,7 +190,6 @@ static class Host
         Console.WriteLine(File.ReadAllText(log));
     }
 
-    // What the menu DLL does when the game starts, with the size filled in as the installer does it.
     static void Start(string folder)
     {
         string file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "stamped.dll");
@@ -206,10 +198,7 @@ static class Host
         BitConverter.GetBytes(5120).CopyTo(bytes, spot); BitConverter.GetBytes(1440).CopyTo(bytes, spot + 4);
         File.WriteAllBytes(file, bytes);
         foreach (string[] c in new[] {
-            // This program starts unaware of display scaling, like the game without the Windows setting. The first
-            // start must notice that if scaling is in use, and only then.
             new[] { "display scaling", "-1", "5120", "1440", "0", GetDeviceCaps(GetDC(IntPtr.Zero), 118) != GetSystemMetrics(0) ? "vid_restart" : "" },
-            // name, r_mode, width, height, tried, video restart expected
             new[] { "settings in place", "-1", "5120", "1440", "0", "" }, new[] { "player picked a mode", "8", "5120", "1440", "0", "" },
             new[] { "settings missing", "3", "1600", "1024", "0", "vid_restart" }, new[] { "settings missing, already tried", "3", "1600", "1024", "1", "" } })
         {

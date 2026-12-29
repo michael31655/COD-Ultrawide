@@ -1,5 +1,3 @@
-# Tests profile.py on SYNTHETIC files: what it reads and what it refuses. Reading real games is separate, see README.md.
-# Usage: profiler.ps1 -Work <folder prepared by prepare.ps1>
 param([Parameter(Mandatory)][string]$Work)
 $ErrorActionPreference = 'Stop'
 [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
@@ -7,7 +5,6 @@ $stock = [IO.File]::ReadAllBytes("$Work\game\MW2CR.exe"); $first = "$Work\synthe
 if (Test-Path $box) { Remove-Item $box -Recurse -Force }
 $script:fail = 0; $script:count = 0
 function Check($name, $ok) { $script:count++; if (!$ok) { $script:fail++ }; "{0}  {1}" -f $(if ($ok) { 'ok  ' } else { 'FAIL' }), $name }
-# Writes a program, profiles it and returns the output. $script:wrote says whether a profile was saved.
 function Profile-It($folder, [byte[]]$bytes, $name = 'MW2CR.exe', $build = 'SYNTHETIC') {
     New-Item -ItemType Directory -Force "$box\$folder" | Out-Null; [IO.File]::WriteAllBytes("$box\$folder\$name", $bytes)
     $out = "$box\profile.rs"; Remove-Item $out -ErrorAction SilentlyContinue
@@ -38,7 +35,6 @@ $b = $stock.Clone(); [Array]::Copy($stock, $raw + 0x51230, $b, $raw + 0x60000, 4
 Check 'two 64:27 values are refused' (!$wrote -and $t -match 'occurs 2 times')
 $latin = [Text.Encoding]::GetEncoding(28591); $t = Profile-It nohid ($latin.GetBytes(($latin.GetString($stock) -creplace 'hid\.dll', 'foo.dll')))
 Check 'without hid.dll there is no profile' (!$wrote -and $t -match 'does NOT fit as it is')
-# Battle.net writes .build.info beside the EXE when the download is complete.
 New-Item -ItemType Directory -Force "$box\net" | Out-Null
 function Set-Info($active, $version) { "Branch!STRING:0|Active!DEC:1|Version!STRING:0|Product!STRING:0`nus|$active|$version|" | Set-Content "$box\net\.build.info" -Encoding ascii }
 Set-Info 1 '1.2.3.777'; $t = Profile-It net $stock 'MW2CR.exe' ''; Check 'a finished Battle.net install gives its version' ($wrote -and [IO.File]::ReadAllText("$box\profile.rs").Contains('GAME_VERSION: &str = "1.2.3.777"'))

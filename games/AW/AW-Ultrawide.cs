@@ -8,8 +8,6 @@ using System.Security.Cryptography;
 [assembly: System.Reflection.AssemblyDescription("Campaign mod installer. Steam build 24781812. s1_sp64_ship.exe stays original.")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
-// The campaign EXE is encrypted on disk, so it is only read here, to check the version.
-// Everything this tool changes is one mod file. See shared/RatioFile.cs.
 internal static partial class Game
 {
     const string GameFile = "s1_sp64_ship.exe", SteamBuild = "24781812";
@@ -18,7 +16,6 @@ internal static partial class Game
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
     static readonly string Target = Path.Combine(Folder, GameFile);
 
-    // The EXE is not the supported one but our mod file is present. Only removal is offered.
     internal static bool RestoreOnly { get; private set; }
 
     internal static int Preferred() { return Choices.Length - 1; }
@@ -45,16 +42,15 @@ internal static partial class Game
 
     internal static int Detect()
     {
-        SteamMode = true; // the menu wording for a mod file, not an EXE edit
+        SteamMode = true;
         RestoreOnly = false;
-        int installed = RatioPreset(); // refuses a hid.dll that is not ours
+        int installed = RatioPreset();
         string problem = ExeProblem();
         if (problem != null && installed < 0) throw new IOException(problem);
         RestoreOnly = problem != null;
         return installed;
     }
 
-    // There is nothing to back up, because no existing file is changed.
     internal static bool CheckBackup(int current) { return false; }
     internal static string BackupName { get { return RatioName; } }
 
@@ -69,12 +65,10 @@ internal static partial class Game
             throw new IOException("Only Remove mod is available for this version of the game.");
         if (selection == expected) return;
         SetRatioFile(selection);
-        // Detect also rejects an unknown EXE, which must not make a finished removal look like a failure.
         if ((selection < 0 ? RatioPreset() : Detect()) != selection)
             throw new IOException("The mod file did not verify. Click Remove mod and try again.");
     }
 
-    // Publish only a complete, verified file.
     static void Stage(byte[] bytes, string wanted, Action<string> commit)
     {
         string temp = RatioPath + "." + Guid.NewGuid().ToString("N") + ".tmp";

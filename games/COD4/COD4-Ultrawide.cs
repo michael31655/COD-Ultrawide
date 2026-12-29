@@ -1,4 +1,3 @@
-// Compile with the shared menu and scanner using /define:COD4.
 using System;
 
 [assembly: System.Reflection.AssemblyTitle("Call of Duty 4 Ultrawide")]
@@ -8,7 +7,6 @@ using System;
 
 internal static partial class Game
 {
-    // No folder search, multiplayer target, or alternate executable names.
     const string GameFile = "iw3sp.exe";
     const string SteamBuild = "2737681";
     const int SteamSize = 3035136, SteamOffset = 0x2C7E14;
@@ -21,8 +19,6 @@ internal static partial class Game
                text.IndexOf("Call of Duty(R) 4", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
-    // A reciprocal lookup table can contain all three ratios without controlling
-    // display selection. Reject dense runs even if they are the only match.
     static bool IsRatioTable(byte[] bytes, int start, int end, int offset)
     {
         if (offset < start + 12 || offset + 16 > end) return false;

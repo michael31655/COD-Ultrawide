@@ -1,4 +1,3 @@
-"""Synthetic checks for the AW and BO3 screenshot tool. Run from the project root."""
 import sys
 import unittest
 from pathlib import Path

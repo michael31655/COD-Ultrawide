@@ -38,7 +38,6 @@ def measure(reference, wide):
         raise ValueError("Use captures at least 360 pixels high.")
     ref = bins(reference, max(1, round(len(reference) / 300)))
     dst = bins(wide, max(1, round(len(wide) / 300)))
-    # Position is measured in fractions of frame height, relative to center.
     x, y = np.meshgrid(np.linspace(-.15, .15, 18), np.linspace(-.095, .095, 12))
     centers = [(c, r) for r in (-.235, .085) for c in (-.595, -.215, .215, .595)]
     x = x.ravel()[None, :] + np.array([c for c, _ in centers])[:, None]
@@ -79,7 +78,6 @@ def measure(reference, wide):
         best, sx, sy = search(sx + delta, sy + delta)
     if best < .75 or sx < .7 or sy < .7 or max(sx, sy) >= limit:
         raise ValueError("Inconclusive match. Check that the camera, zoom and display settings agree.")
-    # Flat black side bars are a common false positive for horizontal expansion.
     edge = max(1, int((wide.shape[1] - ar * len(wide)) * .35))
     bars = all(np.percentile(side, 95) < 8 for side in (wide[:, :edge], wide[:, -edge:]))
     if bars:

@@ -7,14 +7,12 @@ using System.Text.RegularExpressions;
 internal static partial class Game
 {
     const string GameFile = ProcessName + ".exe";
-    // Resolve from this assembly, never from a shortcut's working directory.
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
     static readonly string Target = Path.Combine(Folder, GameFile);
 
     internal static int Preferred()
     {
 #if BO2 || GHOSTS
-        // No profile parsing for these games. Leave the resolution choice to the player.
         return Choices.Length - 1;
 #else
         try
@@ -57,12 +55,9 @@ internal static partial class Game
 
     static void SetRatio(byte[] bytes, float ratio)
     {
-        // Only the renderer constant. On MW2 the table at 0x3661D0 is unrelated.
         Buffer.BlockCopy(BitConverter.GetBytes(ratio), 0, bytes, Offset, 4);
     }
 
-    // Accept only a known preset (including the first 32:9 patch) or stock.
-    // Check every other byte against the original build by normalizing in memory.
     internal static int Detect()
     {
         byte[] bytes = Read(Target);
@@ -92,7 +87,6 @@ internal static partial class Game
         if (Detect() != expected)
             throw new IOException("The game file changed. Reopen the patcher.");
 #if MW2
-        // The same preset still has work to do on a patch from before the movie fix.
         bool hadMovies = MoviesActive;
         if (selection == expected && (selection < 0 || hadMovies)) return;
 #else

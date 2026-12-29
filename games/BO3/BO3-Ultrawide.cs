@@ -1,7 +1,3 @@
-// Installs one mod file, d3d11.dll, beside BlackOps3.exe. The file changes the picture
-// on its way to the screen. BlackOps3.exe is never opened. Campaign, multiplayer and Zombies share that EXE,
-// so the mod must be removed before playing online. It also sets one line, Field of View, in players\config.ini
-// to 120 and puts the old value back on Remove mod. Compile with build-installer.ps1 in this folder.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -20,14 +16,13 @@ internal static partial class Game
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
     static readonly string ModPath = Path.Combine(Folder, ModName);
 
-    // Read by the shared menu. No older patcher exists for this game.
     internal static bool SteamMode { get { return true; } }
     internal static bool OldPatch { get { return false; } }
     internal static bool RestoreOnly { get; private set; }
     internal static bool Outdated { get; private set; }
     internal static bool CheckBackup(int current) { return false; }
     internal static string BackupName { get { return ModName; } }
-    internal static int Preferred() { return 0; } // there is one entry in the list
+    internal static int Preferred() { return 0; }
 
     static string Hash(byte[] bytes)
     {
@@ -45,7 +40,6 @@ internal static partial class Game
         }
     }
 
-    // Only a file carrying our tag is ever replaced or removed.
     static int InstalledMod()
     {
         bool folder = Directory.Exists(ModPath);
@@ -56,7 +50,6 @@ internal static partial class Game
         return 0;
     }
 
-    // Windows' own messages for these two cases do not say which file is meant.
     static void Named(string path, Action action)
     {
         try { action(); }
@@ -64,7 +57,7 @@ internal static partial class Game
         catch (IOException ex)
         {
             int code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-            if (code == 32 || code == 33) throw Blocked(path); // in use, or locked
+            if (code == 32 || code == 33) throw Blocked(path);
             throw;
         }
     }
@@ -75,18 +68,14 @@ internal static partial class Game
             ". It may be in use or read-only, or this folder may not allow changes. Close the game, then try again.");
     }
 
-    // ---- Field of View ----
-    // The game keeps it as one text line in players\config.ini:  FOV = "80" // 65 to 120
-    // Only the number is changed. The value from before the mod is kept in a small file beside the mod.
-
     const string Wanted = "120";
     static readonly string Settings = Path.Combine(Folder, "players", "config.ini");
     static readonly string OldView = Path.Combine(Folder, "COD-Ultrawide-BO3-FOV.txt");
-    static readonly Encoding Bytes = Encoding.GetEncoding(28591); // keeps every byte as it is
+    static readonly Encoding Bytes = Encoding.GetEncoding(28591);
     static readonly Regex ViewLine = new Regex("^([ \\t]*FOV[ \\t]*=[ \\t]*\")([0-9]{1,3}(?:\\.[0-9]+)?)(?=\")", RegexOptions.Multiline);
 
-    internal static string View { get; private set; }  // the game's value now, or null if it cannot be read
-    internal static string Note { get; private set; }  // what the last change did, for the window
+    internal static string View { get; private set; }
+    internal static string Note { get; private set; }
     internal static bool FirstStart { get { return !File.Exists(Settings); } }
     internal static bool ViewLow { get { return View != null && !IsWanted(View); } }
 
@@ -95,7 +84,6 @@ internal static partial class Game
         return decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture) == 120;
     }
 
-    // The value in a file, or null if there is not exactly one such line.
     static string ReadView(string path)
     {
         try
@@ -132,7 +120,6 @@ internal static partial class Game
         else
         {
             bool saved = true;
-            // An update keeps the value from before the first install.
             if (!wasInstalled || ReadView(OldView) == null)
             {
                 try { Publish(Bytes.GetBytes("Field of View before the mod. Remove mod puts it back.\r\nFOV = \"" + now + "\"\r\n"), OldView); }
@@ -162,12 +149,10 @@ internal static partial class Game
             Note = "Mod removed, but Field of View could not be put back. It was " + old + ", so set that in the game.";
         }
         if (!done) return;
-        try { File.Delete(OldView); } // left behind, it does no harm
+        try { File.Delete(OldView); }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
     }
-
-    // ---- Menu actions ----
 
     internal static int Detect()
     {
@@ -197,11 +182,9 @@ internal static partial class Game
         else Publish(EmbeddedMod(), ModPath);
         if (InstalledMod() != selection || (!RestoreOnly && (Detect() != selection || Outdated)))
             throw new IOException("The change did not verify. Reopen the installer.");
-        // The mod itself is done here. Trouble with the setting is told in the window and never undoes it.
         if (selection < 0) RestoreView(); else RaiseView(expected >= 0);
     }
 
-    // Writes a complete, verified file beside the target, then swaps it in.
     static void Publish(byte[] bytes, string path)
     {
         string wanted = Hash(bytes), temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -223,9 +206,8 @@ internal static partial class Game
                     try { File.Replace(temp, path, null); }
                     catch (IOException)
                     {
-                        // Windows can fail after taking the old file away. Finish the swap in that case.
                         if (File.Exists(path)) throw;
-                        keep = true; // the only complete copy now
+                        keep = true;
                         try { File.Move(temp, path); }
                         catch (Exception)
                         {

@@ -1,6 +1,3 @@
-// Installs one mod file, XINPUT1_3.dll, beside BlackOps.exe. The file sets the ratio and a HUD
-// edge margin while the game runs, so BlackOps.exe stays original. If BlackOps.exe carries one
-// of our own earlier edits, Install puts the original back first. DLL source is in ratio.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -23,17 +20,14 @@ internal static partial class Game
     static readonly string Target = Path.Combine(Folder, GameFile);
     static readonly string ModPath = Path.Combine(Folder, ModName);
 
-    // Places changed by the older ratio patch and by a retired HUD test patch, with the original bytes.
     static readonly int[] EditedAt = { 0xB7CDA, 0xB7D57 };
     static readonly byte[][] EditedStock = {
         Hex("D9E80F28C2F30F5EC18D4620F30F1144240C50F30F59C48D4E18F30F11442408F30F5ED35183EC20D954241C0F28C2D95C2418"),
         Hex("D9E883C4288D5630528D46285083EC20D954241C8D4668D95C2418") };
 
-    // Read by the shared menu. OldPatch means BlackOps.exe itself still has one of our edits.
     internal static bool SteamMode { get { return true; } }
     internal static bool OldPatch { get; private set; }
     internal static bool RestoreOnly { get; private set; }
-    // Our mod file is there but is damaged or from another version.
     internal static bool Outdated { get; private set; }
     internal static bool CheckBackup(int current) { return false; }
     internal static string BackupName { get { return ModName; } }
@@ -51,7 +45,6 @@ internal static partial class Game
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
     }
 
-    // Preselects the resolution the game is set to.
     internal static int Preferred()
     {
         try
@@ -73,9 +66,6 @@ internal static partial class Game
         return Choices.Length - 1;
     }
 
-    // ---- BlackOps.exe: read, and at most put back to the original ----
-
-    // Returns the original bytes when the file is original or has only our own edits. Otherwise null.
     static byte[] OriginalBytes(out int patched)
     {
         patched = -1;
@@ -97,8 +87,6 @@ internal static partial class Game
         return bytes;
     }
 
-    // ---- The mod file ----
-
     static byte[] EmbeddedMod()
     {
         using (Stream source = typeof(Game).Assembly.GetManifestResourceStream("ratio.dll"))
@@ -115,7 +103,6 @@ internal static partial class Game
         return found < 0 || found > library.Length - ModTag.Length - 4 ? -1 : found + ModTag.Length;
     }
 
-    // Only a file carrying our tag is ever replaced or removed.
     static int InstalledMod()
     {
         bool folder = Directory.Exists(ModPath);
@@ -137,12 +124,11 @@ internal static partial class Game
 
     static void SetMod(int selection)
     {
-        InstalledMod(); // refuse a file that is not ours
+        InstalledMod();
         if (selection < 0) Named(ModPath, delegate { File.Delete(ModPath); });
         else Publish(ModFor(selection), ModPath);
     }
 
-    // Windows' own messages for these two cases do not say which file is meant.
     static void Named(string path, Action action)
     {
         try { action(); }
@@ -150,7 +136,7 @@ internal static partial class Game
         catch (IOException ex)
         {
             int code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-            if (code == 32 || code == 33) throw Blocked(path); // in use, or locked
+            if (code == 32 || code == 33) throw Blocked(path);
             throw;
         }
     }
@@ -160,8 +146,6 @@ internal static partial class Game
         return new IOException("Windows would not change " + Path.GetFileName(path) +
             ". It may be read-only or in use. Close the game and other programs, then try again.");
     }
-
-    // ---- Menu actions ----
 
     internal static int Detect()
     {
@@ -194,14 +178,13 @@ internal static partial class Game
             int patched;
             byte[] original = OriginalBytes(out patched);
             if (original == null) throw new IOException("The game file changed. Reopen the patcher.");
-            Publish(original, Target); // the .bak file is left as it is
+            Publish(original, Target);
         }
         SetMod(selection);
         if (InstalledMod() != selection || (!RestoreOnly && (Detect() != selection || OldPatch || Outdated)))
             throw new IOException("The change did not verify. Reopen the patcher.");
     }
 
-    // Writes a complete, verified file beside the target, then swaps it in.
     static void Publish(byte[] bytes, string path)
     {
         string wanted = Hash(bytes), temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -223,7 +206,6 @@ internal static partial class Game
                     try { File.Replace(temp, path, null); }
                     catch (IOException)
                     {
-                        // Windows can fail after taking the old file away. Finish the swap in that case.
                         if (File.Exists(path)) throw;
                         File.Move(temp, path);
                     }

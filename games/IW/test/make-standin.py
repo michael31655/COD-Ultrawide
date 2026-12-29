@@ -1,7 +1,3 @@
-"""Usage: make-standin.py stock.exe code.bin entry import_start import_end out.exe [stamp]
-Builds the stand-in: a program with the game's version, size and memory layout. Only the stored
-read-only data is copied, because the DLL compares it. The game's code is left out.
-'stamp' makes a different version that the DLL must leave alone."""
 import struct, sys
 stock, code, entry, start, end, out = sys.argv[1:7]
 BASE = 0x140000000

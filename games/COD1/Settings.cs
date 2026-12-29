@@ -1,7 +1,3 @@
-// The settings half of the COD1 and UO installers: the resolution lines in the game's own settings
-// file and the per-user Windows entry that turns off display scaling for one EXE. Every old value is
-// written to a small record file first. Undo puts back only values that are still ours, so key binds
-// and other settings changed since then are kept. Shared by both games; nothing here names a game.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,17 +10,13 @@ using Microsoft.Win32;
 internal sealed class Settings
 {
     const string LayersKey = @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers", Flag = "HIGHDPIAWARE";
-    static readonly Encoding Bytes = Encoding.GetEncoding(28591); // one byte per character, so nothing else in the file can change
-    // What the game itself starts with. Used on undo when there was no settings file before the install.
+    static readonly Encoding Bytes = Encoding.GetEncoding(28591);
     static readonly string[,] GameDefaults = { { "r_mode", "3" }, { "r_customwidth", "1600" }, { "r_customheight", "1024" }, { "r_fullscreen", "1" }, { "r_ignorehwgamma", "0" }, { Pool, "128" } };
-    // The game's memory pool in MB. The original 128 is too small for the picture it takes for a saved game at a
-    // high resolution, and the game stops with an error. A larger value of the player's own is kept.
     const string Pool = "com_hunkmegs";
-    const int PoolSize = 256, OldRecord = 5; // records of test builds 2 and 3 have five settings
+    const int PoolSize = 256, OldRecord = 5;
 
     static bool Enough(string pool) { int n; return int.TryParse(pool, out n) && n >= PoolSize; }
 
-    // Tests replace these three, so that no test reads or writes the registry or depends on the screen.
     internal static Func<string, string> ReadLayer = delegate(string exe)
     {
         using (RegistryKey key = Registry.CurrentUser.OpenSubKey(LayersKey)) return key == null ? null : key.GetValue(exe) as string;
@@ -40,7 +32,6 @@ internal sealed class Settings
     [DllImport("user32")] static extern int ReleaseDC(IntPtr window, IntPtr dc);
     [DllImport("gdi32")] static extern int GetDeviceCaps(IntPtr dc, int index);
 
-    // Real size of the main screen, and the width a program sees that does not know about scaling.
     internal static void Desktop(out int width, out int height, out int seen)
     {
         IntPtr dc = GetDC(IntPtr.Zero);
@@ -48,11 +39,10 @@ internal sealed class Settings
         ReleaseDC(IntPtr.Zero, dc);
     }
 
-    sealed class Item { public string Name, Old, Ours; } // Old == null: was not there
+    sealed class Item { public string Name, Old, Ours; }
 
     readonly string config, record, exe, name;
 
-    // config: full path of the settings file. exe: full path of the game EXE (never opened).
     internal Settings(string config, string exe, string record)
     {
         this.config = config; this.exe = exe; this.record = record; name = Path.GetFileName(config);
@@ -66,7 +56,7 @@ internal sealed class Settings
     {
         Match last = Match.Empty;
         foreach (Match m in Regex.Matches(text, "^[ \\t]*set[a-z]?[ \\t]+" + cvar + "[ \\t]+(?:\"(?<v>[^\"\\r\\n]*)\"|(?<v>[^\\s\"]+))[^\\r\\n]*(\\r?\\n|$)",
-            RegexOptions.Multiline | RegexOptions.IgnoreCase)) last = m; // the game uses the last one
+            RegexOptions.Multiline | RegexOptions.IgnoreCase)) last = m;
         return last;
     }
 
@@ -91,18 +81,16 @@ internal sealed class Settings
 
     static bool HasFlag(string layer) { return layer != null && Array.IndexOf(layer.ToUpperInvariant().Split(' '), Flag) >= 0; }
 
-    // Are the size and window mode still what was installed? Brightness is the player's business.
     internal bool InPlace(int width, int height, bool borderless)
     {
         if (!Recorded || (ScalingInUse() && !HasFlag(ReadLayer(exe)))) return false;
-        if (!ConfigExists) return true; // the game has not run yet; the mod sets the size at the first start
+        if (!ConfigExists) return true;
         string text = Bytes.GetString(File.ReadAllBytes(config));
         foreach (Item i in Wanted(width, height, borderless))
             if (i.Name == Pool ? !Enough(Get(text, i.Name)) : i.Name != "r_ignorehwgamma" && Get(text, i.Name) != i.Ours) return false;
         return true;
     }
 
-    // Everything that could stop a change, checked before anything is changed.
     internal void Check()
     {
         if (Directory.Exists(config) || Directory.Exists(record) || Directory.Exists(BackupPath))
@@ -130,13 +118,12 @@ internal sealed class Settings
         {
             Item known = before.Find(delegate(Item k) { return k.Name == i.Name; });
             string now = text == null ? null : Get(text, i.Name);
-            // Our own value from last time is not an old value. Keep the one recorded then.
             if (known != null && (text == null || now == known.Ours)) i.Old = known.Old;
             else if (text != null) i.Old = now;
         }
         if (text != null) items.RemoveAll(delegate(Item i) { return i.Name == Pool && i.Old == Get(text, Pool) && Enough(i.Old); });
         Item dpi = before.Find(delegate(Item k) { return k.Name == "layer"; });
-        if (dpi != null && layer != dpi.Ours) dpi = null; // changed by someone else since
+        if (dpi != null && layer != dpi.Ours) dpi = null;
         if (dpi == null && ScalingInUse() && !HasFlag(layer))
             dpi = new Item { Name = "layer", Old = layer, Ours = (string.IsNullOrEmpty(layer) ? "~" : Regex.Replace(layer, @" (DPIUNAWARE|GDIDPISCALING)\b", "", RegexOptions.IgnoreCase)) + " " + Flag };
         if (dpi != null) items.Add(dpi);
@@ -144,7 +131,7 @@ internal sealed class Settings
         try
         {
             if (configBytes != null && !File.Exists(BackupPath)) Write(BackupPath, configBytes);
-            WriteRecord(items); // first, so that the old values can never be lost
+            WriteRecord(items);
             if (text != null)
             {
                 foreach (Item i in items) if (i.Name != "layer") text = Put(text, i.Name, i.Ours);
@@ -159,7 +146,7 @@ internal sealed class Settings
                 if (configBytes != null) Write(config, configBytes);
                 if (recordBytes != null) Write(record, recordBytes); else File.Delete(record);
             }
-            catch (IOException) { } // the record stays, so undo still knows the old values
+            catch (IOException) { }
             catch (UnauthorizedAccessException) { }
             throw;
         }
@@ -181,7 +168,7 @@ internal sealed class Settings
         {
             string now = ReadLayer(exe);
             if (now == dpi.Ours) WriteLayer(exe, dpi.Old);
-            else if (HasFlag(now)) // other flags were added since: take out only ours
+            else if (HasFlag(now))
             {
                 string rest = Regex.Replace(now, " ?" + Flag + @"\b", "", RegexOptions.IgnoreCase).Trim();
                 WriteLayer(exe, rest.Length == 0 || rest == "~" ? null : rest);
@@ -189,8 +176,6 @@ internal sealed class Settings
         }
         File.Delete(record);
     }
-
-    // ---- Record file: name, old value and our value, separated by tabs ----
 
     List<Item> ReadRecord()
     {

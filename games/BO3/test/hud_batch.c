@@ -1,4 +1,3 @@
-// Three hand symbols in view and the symbol of a room behind the camera, all in one step, as recorded in private test 3. The room must not decide about the hands.
 #include <stdio.h>
 #include "../hud.h"
 static void quad(float *v, float x, float y) { for (int j = 0; j < 4; j++, v += 8) { v[0] = x + (j == 1 || j == 2 ? 58.5f : 0); v[1] = y + (j > 1 ? 58.5f : 0); v[2] = 0; v[3] = 1; } }

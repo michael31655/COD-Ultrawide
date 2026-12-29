@@ -1,9 +1,6 @@
-/* Test program for the BO3 mod DLL. make-standin.py places it in a program with the game's memory
-   layout. None of the game's code is included or run. The test plays the part of the game's own
-   startup by replacing the stored read-only data, and checks what the DLL does before and after. */
 #include <windows.h>
 
-static unsigned long long BASE; /* Windows picks the address, as it does for the game */
+static unsigned long long BASE;
 #define CODE (BASE + 0x1000)
 #define CODE_SIZE 0x2EFC600
 #define RDATA (BASE + 0x2F08000)
@@ -15,7 +12,7 @@ static unsigned long long BASE; /* Windows picks the address, as it does for the
 #define STOCK 0x3FE38E39u
 #define A (RDATA + 0x51230)
 #define B (RDATA + 0x1A0104)
-#define C (RDATA + 0x349DFC) /* the very last value */
+#define C (RDATA + 0x349DFC)
 typedef void *P;
 void WINAPI HidD_GetHidGuid(GUID *);
 BOOLEAN WINAPI HidD_GetAttributes(HANDLE, P);
@@ -39,7 +36,7 @@ static void pump(DWORD ms)
     DWORD start = GetTickCount(); MSG m;
     while (GetTickCount() - start < ms) { while (PeekMessageA(&m, 0, 0, 0, PM_REMOVE)) DispatchMessageA(&m); Sleep(10); }
 }
-static void show(int w, int h) /* far outside every screen, so nobody sees it */
+static void show(int w, int h)
 {
     WNDCLASSA c; HWND window; char *z = (char *)&c; int i; ULONG_PTR v = DATA + 0x1000, hud = DATA + 0x17000000;
     for (i = 0; i < (int)sizeof c; i++) z[i] = 0;
@@ -53,7 +50,6 @@ static void show(int w, int h) /* far outside every screen, so nobody sees it */
     DestroyWindow(window);
 }
 
-/* Replaces the stored data piece by piece, as an unpacker would. */
 static void unpack(int pieces, char mode)
 {
     DWORD old, i, k, piece = RDATA_SIZE / 12; ULONG_PTR p;
@@ -108,7 +104,7 @@ void Start(void)
     {
         char path[MAX_PATH + 16]; UINT n = GetSystemDirectoryA(path, MAX_PATH);
         GUID g = {0}; DWORD blank[64] = {0}; HMODULE ours = GetModuleHandleA("hid.dll"), real;
-        static const char names[] = NAMES; const char *name; /* every name Windows exports, from run.ps1 */
+        static const char names[] = NAMES; const char *name;
         lstrcpyA(path + n, "\\hid.dll");
         check(!GetModuleHandleA(path), "the Windows copy is not loaded before it is needed");
         HidD_GetHidGuid(&g);

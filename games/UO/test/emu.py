@@ -1,5 +1,3 @@
-# Runs functions of the stock or patched game DLLs in an emulator, with a stand-in for the engine.
-# Needs: pip install unicorn. No game program is started.
 import struct
 from unicorn import *
 from unicorn.x86_const import *
@@ -27,7 +25,6 @@ class DLL:
         s.mu = mu = Uc(UC_ARCH_X86, UC_MODE_32); mu.mem_map(s.base, (size + 0xffff) & ~0xffff); mu.mem_write(s.base, bytes(img))
         mu.mem_map(STACK, 0x100000); mu.mem_map(STUB, 0x1000); mu.mem_map(HEAP, 0x100000); mu.mem_write(STUB, b'\xc3' * 0x1000)
         s.sym = {l.split()[1]: int(l.split()[0], 16) + s.delta for l in open(sym)} if sym else {}
-        # exports
         s.exp = {}; x, = struct.unpack_from('<I', img, opt + 96)
         nn, = struct.unpack_from('<I', img, x + 24); fa, na, oa = struct.unpack_from('<3I', img, x + 28)
         for k in range(nn):
@@ -39,7 +36,6 @@ class DLL:
         sp = mu.reg_read(UC_X86_REG_ESP); args = struct.unpack('<16I', bytes(mu.mem_read(sp + 4, 64)))
         r = s.handler(args) if s.handler else 0
         mu.reg_write(UC_X86_REG_EAX, (r or 0) & 0xffffffff)
-        # An engine function may destroy these.
         mu.reg_write(UC_X86_REG_ECX, 0xdeadbeef); mu.reg_write(UC_X86_REG_EDX, 0xdeadbeef)
     def a(s, va): return va + s.delta
     def w32(s, va, *v): s.mu.mem_write(va, struct.pack('<%dI' % len(v), *[x & 0xffffffff for x in v]))
@@ -62,7 +58,6 @@ class DLL:
             assert mu.reg_read(globals()['UC_X86_REG_' + k.upper()]) == (fi(keep[k]) if isinstance(keep[k], float) else keep[k]), k + ' not preserved'
         return mu.reg_read(UC_X86_REG_EAX)
     def windows(s, module_slot, proc_slot, functions=None):
-        """functions: name -> (number of arguments, python function or machine code). None: Windows offers nothing."""
         def add(n, f):
             p = s.next; s.next += 0x20; s.mu.mem_write(p, f if isinstance(f, bytes) else b'\xc2' + struct.pack('<H', 4 * n)); s.win[p] = (n, f); return p
         def hook(mu, a, sz, ud):

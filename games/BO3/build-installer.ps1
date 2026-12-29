@@ -1,6 +1,3 @@
-# Builds BO3-Ultrawide-patcher.exe from the shared menu and bin\d3d11.dll. Run build.sh first if the layer changed.
-# The shared menu file is not changed.
-# -Test makes the private recording build from bin\clips\d3d11.dll instead. Never release that one.
 param([switch]$Test)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
@@ -9,7 +6,6 @@ if (!(Test-Path "$out\d3d11.dll")) { throw 'bin\d3d11.dll is missing. Run build.
 
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
 $edits = @(
-  # One entry instead of a list of ratios: the game already knows the screen's shape.
   @('    public override string ToString() { return Family + "     |     " + Modes; }', '    public override string ToString() { return Modes; }'),
   @('        new Preset("21:9", 2560, 1080, "    /    5120 x 2160"),
         new Preset("21:9", 3440, 1440),
@@ -21,7 +17,6 @@ $edits = @(
   @('        Modes = width + " x " + height + extra;', '        Modes = "Automatic, follows the resolution set in the game";'),
   @('            current = Game.Detect();
 ', '            current = Game.Detect();
-            // Antivirus could remove a file right after a successful install.
             if (result != null && current >= 0 != result.StartsWith("Mod installed", StringComparison.Ordinal)) result = null;
 '),
   @('            if (Game.OldPatch) { apply.Enabled = true; apply.BackColor = Lime; }

@@ -1,6 +1,3 @@
-// World at War on Steam does not start after its EXE is edited, and Advanced Warfare's EXE is
-// encrypted on disk. Apply places a small mod file beside the game instead, under a name that
-// ReShade does not use. Restore removes it. Source is in games/<ID>/ratio.
 using System;
 using System.IO;
 using System.Text;
@@ -13,10 +10,8 @@ internal static partial class Game
     const string RatioTag = "COD-ULTRAWIDE-WAW\0\0\0", RatioName = "faultrep.dll";
 #endif
     static string RatioPath { get { return Path.Combine(Folder, RatioName); } }
-    // The known Steam build uses the ratio file. OldPatch means its EXE still has the file edit.
     internal static bool SteamMode { get; private set; }
     internal static bool OldPatch { get; private set; }
-    // The installed mod file is from another version of this patcher.
     internal static bool Outdated { get; private set; }
 
     static byte[] EmbeddedRatioFile()
@@ -35,7 +30,6 @@ internal static partial class Game
         return found < 0 || found > library.Length - RatioTag.Length - 4 ? -1 : found + RatioTag.Length;
     }
 
-    // Only a file carrying our tag is ever replaced or removed.
     static int RatioPreset()
     {
         Outdated = false;
@@ -54,7 +48,7 @@ internal static partial class Game
 
     static void SetRatioFile(int selection)
     {
-        RatioPreset(); // refuse a foreign file
+        RatioPreset();
         if (selection < 0) { File.Delete(RatioPath); return; }
         byte[] library = EmbeddedRatioFile();
         BitConverter.GetBytes(Choices[selection].Ratio).CopyTo(library, RatioPosition(library));

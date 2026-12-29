@@ -1,11 +1,7 @@
-# Builds the MW2 Campaign Remastered DLL and its test installer. Not part of build.ps1 or release.ps1 in the project root.
-# -GameProfile takes the game constants. The default is mod\profile.rs, written by profile.py. While that
-# is empty, the DLL only passes calls through and the installer refuses to install.
 param([string]$GameProfile = (Join-Path $PSScriptRoot 'mod\profile.rs'), [string]$Out = (Join-Path $PSScriptRoot 'bin'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 New-Item -ItemType Directory -Force $Out | Out-Null
-# The DLL and the installer always come from the same profile.
 & "$PSScriptRoot\mod\build.ps1" -GameProfile $GameProfile -Out "$Out\hid.dll" | Out-Null
 $text = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $GameProfile).ProviderPath)
 function Get-Constant($name, $pattern) {
@@ -17,10 +13,8 @@ $hash = Get-Constant EXE_SHA256 '"[0-9A-F]*"'; $build = Get-Constant GAME_VERSIO
 if ($profiled -eq 'true' -and ($size -eq '0' -or $hash.Length -ne 66 -or $build -eq '""')) { throw 'The profile is incomplete.' }
 "internal static partial class Game`n{`n    static readonly bool Profiled = $profiled;`n    const string GameVersion = $build, Original = $hash;`n    const int Size = $size;`n}" |
   Set-Content "$Out\Profile.generated.cs" -Encoding ascii
-# Use the shared menu in its mod-file form with this build's wording. The shared file is not changed.
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
 $edits = @(
-  # 2560 x 1080 is the game's own 64:27 limit, so it needs no mod. That value means check only here.
   @('        new Preset("21:9", 2560, 1080, "    /    5120 x 2160"),
 ', ''),
   @('        new Preset("32:9", 3840, 1080, "    /    5120 x 1440    /    7680 x 2160")
@@ -35,7 +29,6 @@ $edits = @(
             apply.Text = !installed ? "Install mod" : Game.Outdated ? "Update mod" : list.SelectedIndex == current ? "Installed" : "Change ratio";'),
   @('            current = Game.Detect();
 ', '            current = Game.Detect();
-            // Antivirus could remove the file right after a successful install.
             if (result != null && current >= 0 != result.StartsWith("Mod installed", StringComparison.Ordinal)) result = null;
 '),
   @('"The game EXE has changed since this mod was made, so the mod does nothing. Click Remove mod."', '"MW2CR.exe is missing or not the version the mod was made for. Click Remove mod."'),
@@ -57,7 +50,6 @@ $edits = @(
   @('state.Text = "Check the game file";
             backupStatus.Text = "Mod file    /    hid.dll";', 'state.Text = Game.Ready ? "Check the game file" : "No game profile yet";
             backupStatus.Text = "Mod file    /    hid.dll";'),
-  # Room for the full ban risk text.
   @('ClientSize = new Size(540, 483);', 'ClientSize = new Size(540, 507);'),
   @('message = Caption("", 24, 288, 492, 74, 14, Muted);', 'message = Caption("", 24, 288, 492, 98, 14, Muted);'),
   @('backupStatus = Caption("", 26, 361, 488, 39, 14, Lime, true);', 'backupStatus = Caption("", 26, 385, 488, 39, 14, Lime, true);'),

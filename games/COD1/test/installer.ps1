@@ -1,12 +1,9 @@
-# Tests the installer's file handling on copies, without showing its window. Starts no game program.
-# Usage: installer.ps1 -Stock <folder with the original DLLs> -Work <empty scratch folder> -Build1 <folder with both DLLs, their .bak and config.cfg as test build 1 left them>
-# The Windows registry is replaced by a stand-in. Nothing outside -Work is written.
 param([Parameter(Mandatory)][string]$Stock, [Parameter(Mandatory)][string]$Work, [Parameter(Mandatory)][string]$Build1)
 $ErrorActionPreference = 'Stop'
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory $Work | Out-Null
 Copy-Item "$PSScriptRoot\..\bin\COD1-Ultrawide-patcher.exe" $Work
 $C = 'cgamex86.dll'; $U = 'uix86.dll'
-$others = 'CoDSP.exe','gamex86.dll','uo_cgamex86.dll','uo_uix86.dll'   # stand-ins, to see that nothing else changes
+$others = 'CoDSP.exe','gamex86.dll','uo_cgamex86.dll','uo_uix86.dll'
 foreach ($n in $others) { Set-Content "$Work\$n" "stand-in $n" }
 New-Item -ItemType Directory "$Work\Main","$Work\uo" | Out-Null
 foreach ($n in 'Main\config_mp.cfg','uo\uoconfig.cfg') { Set-Content "$Work\$n" 'seta r_mode "4"'; $others += $n }
@@ -18,7 +15,7 @@ $script:desk = [int[]]@(5120, 1440); $G.GetField('Screen', $flags).SetValue($nul
 function Call($m, $a = @()) { try { $G.GetMethod($m, $flags).Invoke($null, $a) } catch { 'ERR ' + $_.Exception.GetBaseException().Message } }
 function Prop($p) { $G.GetProperty($p, $flags).GetValue($null) }
 function Hash($f) { if (Test-Path -LiteralPath "$Work\$f") { (Get-FileHash -LiteralPath "$Work\$f").Hash } else { 'none' } }
-$S = $asm.GetType('Settings'); $script:layer = ''; $script:scaled = $true; $script:layerFails = $false   # '' = no entry
+$S = $asm.GetType('Settings'); $script:layer = ''; $script:scaled = $true; $script:layerFails = $false
 $S.GetField('ReadLayer', $flags).SetValue($null, [Func[string, string]]{ param($e) if ($e -ne "$Work\CoDSP.exe") { throw 'wrong exe' }; $script:layer })
 $S.GetField('WriteLayer', $flags).SetValue($null, [Action[string, string]]{ param($e, $v) if ($script:layerFails) { throw (New-Object IO.IOException 'registry refused') }; $script:layer = "$v" })
 $S.GetField('ScalingInUse', $flags).SetValue($null, [Func[bool]]{ $script:scaled })
@@ -59,7 +56,6 @@ Check 'undo gives the original bytes, settings and Windows entry, backups stay' 
 Call Change @([int]-1, [int]$last, $false) | Out-Null; Check 'installing again with backups present' ((Call Detect) -eq $last -and (Saved))
 Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'and undo again' (Original)
 
-# Unknown files
 foreach ($n in $C, $U) { Reset; $b = [IO.File]::ReadAllBytes("$Work\$n"); $b[0x5000] = $b[0x5000] -bxor 1; [IO.File]::WriteAllBytes("$Work\$n", $b); $odd = Hash $n
   Check "changed $n is refused" ("$(Call Detect)" -like "ERR Unknown version*$n*" -and "$(Call Change @([int]-1, [int]$last, $false))" -like 'ERR Unknown*' -and (Hash $n) -eq $odd -and (Hash "$C.bak") -eq 'none') }
 Reset; Set-Content "$Work\$C" 'someone else''s file'; $odd = Hash $C
@@ -69,26 +65,23 @@ Check 'unknown file beside our other file: removal only' ((Call Detect) -eq $las
 $r = Call Change @([int]$last, [int]-1, $false); Check 'which restores ours and leaves the unknown file' ($null -eq $r -and (Hash $U) -eq $hu -and (Hash $C) -eq $odd)
 Reset; Remove-Item "$Work\$U"; Check 'missing file asks for the right folder' ("$(Call Detect)" -like 'ERR Place COD1*')
 
-# Half-installed, damaged, restored by Steam
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; [IO.File]::WriteAllBytes("$Work\$C", $sc)
 Check 'one file restored by Steam is noticed' ((Call Detect) -eq $last -and (Prop Outdated))
 Call Change @([int]$last, [int]$last, $false) | Out-Null; Check 'and Update mod completes it' ((Call Detect) -eq $last -and !(Prop Outdated))
 [IO.File]::WriteAllBytes("$Work\$C", $sc); Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'or Remove mod does' (Original)
-foreach ($n in $C, $U) {   # the chosen size is stored in the menu file; without it the size of this screen is offered
+foreach ($n in $C, $U) {
   Reset; Call Change @([int]-1, [int]2, $false) | Out-Null; $b = [IO.File]::ReadAllBytes("$Work\$n"); $b[0x5000] = $b[0x5000] -bxor 1; [IO.File]::WriteAllBytes("$Work\$n", $b); $d = Call Detect
   Check "a damaged $n of ours is noticed" ($d -eq $(if ($n -eq $C) { 2 } else { Call Preferred }) -and (Prop Outdated)); $r = Call Change @([int]$d, [int]2, $false)
   Check "and replaced $r" ($null -eq $r -and (Call Detect) -eq 2 -and !(Prop Outdated) -and !(Prop SettingsChanged)) }
 [IO.File]::WriteAllBytes("$Work\$C", $sc); [IO.File]::WriteAllBytes("$Work\$U", $su); Check 'both restored by Steam: our settings are still there, so Update and Remove are offered' ((Call Detect) -ge 0 -and (Prop Outdated))
 $r = Call Change @([int](Call Detect), [int]-1, $false); Check 'and Remove mod puts the settings back' ($null -eq $r -and (Original) -and (Cfg) -ceq $cfg -and $script:layer -eq '' -and (Call Detect) -eq -1)
 
-# Test build 1 to test build 2, with the files as they are on the test PC
 function OldBuild { Reset; foreach ($n in $C, $U) { Copy-Item "$Build1\$n" "$Work\$n" -Force; Copy-Item "$Build1\$n.bak" "$Work\$n.bak" -Force } }
 OldBuild; $d = Call Detect; Check 'build 1 is recognised' ($d -ge 0 -and (Prop Outdated) -and !(Prop RestoreOnly) -and (Hash $C) -ne $hc)
 $r = Call Change @([int]$d, [int]$last, $false); Check "build 1 updated in one step $r" ($null -eq $r -and (Call Detect) -eq $last -and !(Prop Outdated) -and !(Prop SettingsChanged) -and (Saved) -and (Video) -eq '-1 5120 1440 1 1')
 Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'then removed: original files and settings' ((Original) -and (Cfg) -ceq $cfg -and $script:layer -eq '')
 OldBuild; $d = Call Detect; $r = Call Change @([int]$d, [int]-1, $false); Check 'build 1 removed directly' ($null -eq $r -and (Original) -and (Cfg) -ceq $cfg -and (Call Detect) -eq -1)
 
-# The settings file
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null
 $want = $cfg; foreach ($p in @(@('r_mode','-1'), @('r_customwidth','5120'), @('r_customheight','1440'), @('r_fullscreen','1'), @('r_ignorehwgamma','1'), @('com_hunkmegs','256'))) { $want = $want -replace "(?m)^seta $($p[0]) ""[^""]*""", "seta $($p[0]) ""$($p[1])""" }
 Check 'only the six lines change' ((Cfg) -ceq $want -and $want -cne $cfg); Check 'the former file is kept as a copy' ([IO.File]::ReadAllText("$cfgFile.before-ultrawide", $latin) -ceq $cfg)
@@ -108,7 +101,6 @@ foreach ($form in @(@('Windows line ends', $cfg.Replace("`n", "`r`n")), @('odd c
   @('a line twice', ($cfg + "seta r_mode ""6""`n")), @('no quotes, tabs', $cfg.Replace('seta r_mode "10"', "seta`tr_mode`t10")))) {
   Reset; PutCfg $form[1]; $r = Call Change @([int]-1, [int]$last, $false); $ok = $null -eq $r -and (Call Detect) -eq $last -and !(Prop SettingsChanged); Call Change @([int]$last, [int]-1, $false) | Out-Null
   Check "settings file, $($form[0]): round trip $r" ($ok -and (Cfg).TrimEnd("`n") -ceq $form[1].TrimEnd("`n")) }
-# The game's memory pool
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; Check 'pool is 256' ((Val 'com_hunkmegs') -eq '256'); PutCfg ((Cfg) -replace 'com_hunkmegs "256"', 'com_hunkmegs "128"'); Check 'a smaller pool is noticed' ((Call Detect) -eq $last -and (Prop SettingsChanged))
 Call Change @([int]$last, [int]$last, $false) | Out-Null; Check 'and set again' ((Val 'com_hunkmegs') -eq '256' -and (Call Detect) -eq $last -and !(Prop SettingsChanged)); Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'undo gives 128' ((Cfg) -ceq $cfg)
 Reset; $big = $cfg -replace 'com_hunkmegs "128"', 'com_hunkmegs "512"'; PutCfg $big; Call Change @([int]-1, [int]$last, $false) | Out-Null; Check 'a larger pool of the player''s own stays' ((Val 'com_hunkmegs') -eq '512' -and (Call Detect) -eq $last -and !(Prop SettingsChanged)); Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'also after undo' ((Cfg) -ceq $big)
@@ -119,18 +111,16 @@ Reset; $lock = [IO.File]::Open($cfgFile, 'Open', 'Read', 'Read'); $r = "$(Call C
 Reset; $script:layerFails = $true; $r = "$(Call Change @([int]-1, [int]$last, $false))"; Check "a late failure puts everything back: $r" ($r -like 'ERR *registry refused*' -and (Original) -and (Cfg) -ceq $cfg -and (Hash $record) -eq 'none')
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; Set-Content "$Work\$record" 'x'; $was = Cfg; $r = "$(Call Change @([int]$last, [int]-1, $false))"; Check 'a damaged record changes nothing' ($r -like 'ERR *is damaged*' -and (Cfg) -ceq $was -and !(Original))
 
-# Windows scaling entry (stand-in)
 Reset; $script:scaled = $false; Call Change @([int]-1, [int]$last, $false) | Out-Null; Check 'no scaling: no Windows entry' ($script:layer -eq '' -and !(Prop SettingsChanged))
 Reset; $script:layer = '~ RUNASADMIN HIGHDPIAWARE'; Call Change @([int]-1, [int]$last, $false) | Out-Null; Call Change @([int]$last, [int]-1, $false) | Out-Null; Check 'an entry that was there stays' ($script:layer -eq '~ RUNASADMIN HIGHDPIAWARE')
 Reset; $script:layer = '~ WIN7RTM DPIUNAWARE'; Call Change @([int]-1, [int]$last, $false) | Out-Null; $a = $script:layer; Call Change @([int]$last, [int]-1, $false) | Out-Null; Check "other flags are kept [$a]" ($a -eq '~ WIN7RTM HIGHDPIAWARE' -and $script:layer -eq '~ WIN7RTM DPIUNAWARE')
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; $script:layer = '~ HIGHDPIAWARE WIN7RTM'; Call Change @([int]$last, [int]-1, $false) | Out-Null; Check "a flag added later stays [$script:layer]" ($script:layer -eq '~ WIN7RTM')
 
-# A screen whose size is not in the list
 foreach ($t in @(2560,720,'32:9'), @(3440,968,'32:9'), @(5760,1620,'32:9'), @(3440,1080,'3.19:1'), @(3840,1620,'21:9')) {
   $script:desk = [int[]]@($t[0], $t[1]); Reset; $i = Call Preferred; $all = $G.GetField('Choices', $flags).GetValue($null)
   $r = Call Change @([int]-1, [int]$i, $false); $b = [IO.File]::ReadAllBytes("$Work\$U"); $at = $latin.GetString($b).IndexOf('COD-ULTRAWIDE-S') + 16
   $good = $null -eq $r -and "$($all[$i])" -like "$($t[2]) *$($t[0]) x $($t[1])    (this screen)" -and (Cfg) -match "(?m)^seta r_customwidth ""$($t[0])""" -and (Cfg) -match "(?m)^seta r_customheight ""$($t[1])""" -and [BitConverter]::ToInt32($b, $at) -eq $t[0] -and [BitConverter]::ToInt32($b, $at + 4) -eq $t[1]
-  Copy-Item "$Work\COD1-Ultrawide-patcher.exe" "$Work\again$i.exe"; $again = [Reflection.Assembly]::LoadFile("$Work\again$i.exe")   # the installer opened again, on another monitor
+  Copy-Item "$Work\COD1-Ultrawide-patcher.exe" "$Work\again$i.exe"; $again = [Reflection.Assembly]::LoadFile("$Work\again$i.exe")
   $again.GetType('Settings').GetField('ScalingInUse', $flags).SetValue($null, [Func[bool]] { $false }); $again = $again.GetType('Game'); $again.GetField('Screen', $flags).SetValue($null, [Func[int[]]] { ,[int[]]@(3440, 1440) })
   $now = $again.GetMethod('Detect', $flags).Invoke($null, @()); $still = $again.GetField('Choices', $flags).GetValue($null)[$now]
   $still = $still.Width -eq $t[0] -and $still.Height -eq $t[1] -and !$again.GetProperty('Outdated', $flags).GetValue($null) -and !$again.GetProperty('SettingsChanged', $flags).GetValue($null)
@@ -139,7 +129,6 @@ foreach ($t in @(1920,1080), @(1920,1200), @(5760,1080), @(0,0)) { $script:desk 
   Check "a screen of $t adds nothing, 5120 x 1440 is offered" ($G.GetField('Choices', $flags).GetValue($null).Count -eq $was -and (Call Size @([int](Call Preferred))) -eq '5120 x 1440') }
 $script:desk = [int[]]@(5120, 1440)
 
-# Backups
 Reset; Set-Content "$Work\$C.bak" 'not ours'; $odd = Hash "$C.bak"
 Check 'a foreign .bak stops the install and is kept' ("$(Call Change @([int]-1, [int]$last, $false))" -like 'ERR cgamex86.dll.bak is not*' -and (Original) -and (Hash "$C.bak") -eq $odd)
 Reset; New-Item -ItemType Directory "$Work\$U.bak" | Out-Null
@@ -147,7 +136,6 @@ Check 'a folder named .bak stops the install' ("$(Call Change @([int]-1, [int]$l
 Reset; Call Change @([int]-1, [int]$last, $false) | Out-Null; Remove-Item "$Work\$C.bak"; $was = Hash $C
 Check 'undo without a backup changes nothing' ("$(Call Change @([int]$last, [int]-1, $false))" -like 'ERR The backup cgamex86*' -and (Hash $C) -eq $was -and (Hash $U) -ne $hu)
 
-# Locked and read-only files: the two files stay a pair
 foreach ($n in $C, $U) {
   Reset; $lock = [IO.File]::Open("$Work\$n", 'Open', 'Read', 'Read'); $r = "$(Call Change @([int]-1, [int]$last, $false))"; $lock.Close()
   Check "locked $n on install: $r" ($r -like "ERR Windows would not change $n*" -and (Original))
@@ -160,7 +148,6 @@ Reset; $r = "$(Call Change @([int]2, [int]$last, $false))"; Check 'a folder chan
 Check 'no temporary files left' (Clean)
 Check 'no other file was touched' ((($others | ForEach-Object { Hash $_ }) -join ',') -eq $otherHash)
 
-# The real window, built but never shown: buttons, texts and whether every text fits.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }

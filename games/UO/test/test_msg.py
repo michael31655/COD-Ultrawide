@@ -1,6 +1,3 @@
-# Messages, bold messages and subtitles, for COD (2003) and United Offensive.
-# The game DLL's own functions send and draw the texts; the engine is a stand-in with a clock.
-#   python test_msg.py <stock folder> <build folder> <folder with fontImage_NN.dat>
 import math, os, re, sys
 from emu import *
 stock, built, fonts = sys.argv[1:4]; n = bad = 0
@@ -60,7 +57,6 @@ class Game(DLL):
         return list(s.ev)
     def draw(s, kind): s.ev.clear(); s.call(s.a(A['draw'][kind])); return list(s.ev)
 def want(g, kind, rows, alpha=1.0):
-    """Glyphs for rows [(text, color)], newest first, worked out from the 640x480 layout at 4:3 of the same height."""
     u = g.h / 480; w43 = 640 * u; pad = (g.w - w43) / 2; out = []
     X, Y, size, font = ((6, 357, .25, 0), (320, 176, 1 / 3, 4), (135, 425, .25, 0))[kind]; k = pick(font, size * u); step = (12, 16, 12)[kind]
     for r, text in enumerate(rows):
@@ -83,48 +79,37 @@ CUT2 = ["are displayed in the lower right corner of your HUD. Keep tabs on it, s
 for w, h, base in ((5120, 1440, None), (3840, 1080, None), (7680, 2160, None), (3440, 1440, None), (2560, 1080, None), (2560, 720, None), (5120, 1440, 0x20000000)):
     tag = '%dx%d%s' % (w, h, ' moved' if base else '')
     def new(): return Game(w, h, base=base)
-    # the three kinds, with the line breaks seen in screenshots of the unchanged drawing
     for kind, text, rows, req in ((0, '^2Objectives updated.', ['^2Objectives updated.'], ('list', 0x1c, 6, 357, 1.0)), (0, 'Picked up ammo for the M1A1 Carbine', None, ('list', 0x1c, 6, 357, 1.0)),
             (1, 'Press [Tab] to check your current objective.', None, ('list', 0x1d, 320, 180, 1.0)), (2, LONG, CUT, ('list', 0x1f, 135, 425, 1.0)), (2, LONG2, CUT2, ('list', 0x1f, 135, 425, 1.0))):
         g = new(); check(tag + ' kept here', g.say(kind, text) == [], g.ev); e = g.draw(kind)
         check(tag + ' drawn %d %s' % (kind, text[:12]), same(e, want(g, kind, rows or [text])), e[:2]); check(tag + ' engine list still asked', [x for x in e if x[0] != 'pic'] == [req], [x for x in e if x[0] != 'pic'])
         for other in range(3):
             if other != kind: check(tag + ' only in its own list', not [x for x in g.draw(other) if x[0] == 'pic'])
-    # time and fading
     for kind, life in ((0, 5000), (1, 8000), (2, 4000)):
         g = new(); g.say(kind, 'Hello there'); t0 = g.now
         for dt, a in ((life - 500, 1.0), (life - 250, .5), (life - 50, .1)): g.now = t0 + dt; check(tag + ' fade %d %d' % (kind, dt), same(g.draw(kind), want(g, kind, ['Hello there'], a)), g.ev[:2])
         g.now = t0 + life; check(tag + ' gone', not [x for x in g.draw(kind) if x[0] == 'pic']); g.now = t0 + 100; check(tag + ' stays gone', not [x for x in g.draw(kind) if x[0] == 'pic'])
-    # several at once: newest at the bottom, limits, a short one between long ones
     g = new(); [g.say(0, 'Line %d' % k) for k in range(12)]; check(tag + ' four messages at most', same(g.draw(0), want(g, 0, ['Line 11', 'Line 10', 'Line 9', 'Line 8'])))
     g = new(); g.say(2, 'first', 9000); g.say(2, 'second', 1000); g.say(2, 'third', 9000); g.now += 1500; check(tag + ' expired line closes up', same(g.draw(2), want(g, 2, ['third', 'first'])))
-    # clock starting over, alpha from the game
     g = new(); g.say(0, 'Hello'); g.now = 5; check(tag + ' clock went back', not [x for x in g.draw(0) if x[0] == 'pic'])
     g = new(); g.say(2, 'Hello'); g.wf(g.a(A['alpha']), .25); check(tag + ' game alpha', same(g.draw(2), want(g, 2, ['Hello'], .25)))
     g = new(); g.say(2, 'Hello'); g.w32(g.a(A['subs']), 0); check(tag + ' subtitles switched off', g.draw(2) == [])
-    # colors carry over a line break, both kinds of line break, trailing break, long word, special letters
     for text, rows in (('^1Red one\nstill red ^7white\\nwhite', ['^7white', '^1still red ^7white', '^1Red one']), ('Nice shot. \\n', ['Nice shot.']), ('A\n\nB', ['B', '', 'A']), ('We\'ve got \x91em! Stra\xdfe', None),
             ('x' * 100, ['x' * 20, 'x' * 80]), ('y' * 80, None), ('y' * 80 + ' z', ['z', 'y' * 80]), ('100^', None), (' '.join(['word'] * 90), None if False else [' '.join(['word'] * k) for k in (10, 16, 16, 16, 16, 16)])):
         g = new(); g.say(2, text); check(tag + ' text %r' % text[:20], same(g.draw(2), want(g, 2, rows or [text])), [x for x in g.ev if x[0] != 'pic'])
-    # names of texts
     g = new(); g.words['SUBTITLE_SPOTTER_LINE66'] = 'Tank ahead!'; check(tag + ' name translated', g.say(2, 'SUBTITLE_SPOTTER_LINE66') == [] and same(g.draw(2), want(g, 2, ['Tank ahead!'])))
-    # left to the engine
     for kind, text in ((2, 'SUBTITLE_UNKNOWN_1'), (0, 'Press [{+activate}] now'), (1, 'odd \x15 text')):
         g = new(); e = g.say(kind, text); check(tag + ' left to the engine', len(e) == 1 and e[0][:3] == ('left', (2, 3, 4)[kind], text) and e[0][3] == ((70,), (60,), (4000, 80))[kind], e); check(tag + ' and not drawn twice', not [x for x in g.draw(kind) if x[0] == 'pic'])
-    # a font the DLL never loaded: the engine draws the line instead of losing it
     g = new(); g.say(0, 'Hello'); f = g.sym['fonts']; g.w32(f, *[0] * 6); check(tag + ' unknown font', [x for x in g.draw(0) if x[0] in ('pic', 'text')] == [('text', 'Hello')], g.ev)
-# the picture for a save by hand: left out only when it would not fit
 PICTURE = 'screenshotJPEG savegame '; COMMANDS = 0x30027f70 if UO else 0x300206d0
 for w, h, pool, drawn in ((5120, 1440, '128', 0), (5120, 1440, '256', 1), (5120, 1440, '', 0), (7680, 2160, '128', 0), (7680, 2160, '256', 1), (7680, 2160, '512', 1), (3440, 1440, '128', 0), (3440, 1440, '256', 1),
         (2560, 1440, '128', 0), (1920, 1080, '128', 1), (1920, 1080, '', 1), (1600, 1200, '128', 1), (1024, 768, '128', 1), (640, 480, '', 1)):
     for base in (None, 0x20000000):
         g = Game(w, h, base=base); g.cv['uw_pool'] = pool; tag = 'save picture %dx%d pool %s' % (w, h, pool); num = 0xfb if UO else 0xf9
         g.call(g.sys, num, 0, g.t(PICTURE + 'x')); check(tag, g.ev == ([('command', num, 0, PICTURE + 'x')] if drawn else []), g.ev)
-        # the same through the game DLL's own console command, as the game sends it after a save by hand
         g.ev.clear(); g.argv = ['saveshot', 'save/training-1']; g.call(g.a(COMMANDS)); check(tag + ' from the game', g.ev == ([('command', num, 0, PICTURE + 'save/training-1')] if drawn else []), g.ev)
         o = Game(w, h, False, base); o.argv = g.argv; o.call(o.a(COMMANDS)); check(tag + ' stock sends it always', o.ev == [('command', num, 0, PICTURE + 'save/training-1')], o.ev)
         g.ev.clear(); g.call(g.sys, num, 0, g.t('screenshotJPEG')); g.call(g.sys, num, 0, g.t('savegame quicksave')); check(tag + ' other commands pass', [e[3] for e in g.ev] == ['screenshotJPEG', 'savegame quicksave'], g.ev)
-# 4:3 and narrower: everything goes to the engine untouched
 for w, h in ((1024, 768), (1600, 1200), (1280, 1024)):
     g, o = Game(w, h), Game(w, h, False)
     for kind, text in ((0, '^2Objectives updated.'), (1, 'Press [Tab]')): check('%dx%d same as stock' % (w, h), g.say(kind, text) == o.say(kind, text) != [] and g.draw(kind) == o.draw(kind) != [], g.ev)

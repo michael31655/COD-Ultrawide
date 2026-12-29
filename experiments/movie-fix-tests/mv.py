@@ -1,4 +1,3 @@
-# builds the movie edits and runs the two edited functions on copies in memory, against made-up screen sizes
 import sys; sys.path.insert(0,sys.argv[1])
 import struct,ctypes as C
 from capstone import *

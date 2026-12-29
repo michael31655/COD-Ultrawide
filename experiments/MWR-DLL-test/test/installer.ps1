@@ -1,7 +1,3 @@
-# Tests the installers' file handling on copies. No window is shown. The game's own EXE is never started.
-# Usage: installer.ps1 -Work <folder prepared by prepare.ps1> [-Real <scratch copy of h1_sp64_ship.exe>]
-# Without -Real it tests the installer for the SYNTHETIC stand-in. With -Real it tests the finished installer
-# in bin on a copy of the real EXE. Can run at the same time as run.ps1.
 param([Parameter(Mandatory)][string]$Work, [string]$Real)
 $ErrorActionPreference = 'Stop'
 [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
@@ -15,7 +11,6 @@ New-Item -ItemType Directory -Force "$Work\players2", "$Work\elsewhere", "$Work\
 $source = [IO.File]::ReadAllBytes($Stock)
 function Reset-Exe { [IO.File]::WriteAllBytes("$Work\h1_sp64_ship.exe", $source) }
 Reset-Exe
-# Files that stand beside the real EXE, with made-up contents. The installer must leave them alone.
 foreach ($f in 'steam_api64.dll', 'bink2w64.dll', 'amd_ags_x64.dll', 'XGamepad.dll', 'dxgi.dll', 'players2\config.cfg') { Set-Content "$Work\$f" "made-up $f" }
 Copy-Item "$built\MWR-DLL-test-installer.exe" $Work
 function Listing { (Get-ChildItem $Work -Recurse -File | Where-Object { $_.FullName -notlike "$Work\empty\*" -and $_.FullName -notlike "$Work\elsewhere\*" } | ForEach-Object { $_.FullName + (Get-FileHash $_.FullName).Hash }) -join "`n" }
@@ -31,10 +26,10 @@ function Check($name, $ok) { $script:count++; if (!$ok) { $script:fail++ }; "{0}
 $orig = (Get-FileHash $Stock).Hash
 $dll = [IO.File]::ReadAllBytes("$built\hid.dll")
 $at = [Text.Encoding]::GetEncoding(28591).GetString($dll).IndexOf('COD-ULTRAWIDE-H1') + 20
-function Mod-Ok($ratio) { # the installed file is the built DLL with only the ratio changed
+function Mod-Ok($ratio) {
   $b = [IO.File]::ReadAllBytes("$Work\hid.dll"); $x = $dll.Clone(); [BitConverter]::GetBytes([float]$ratio).CopyTo($x, $at)
   [Convert]::ToBase64String($b) -ceq [Convert]::ToBase64String($x) }
-$ratios = (3440/1440), (3840/1600), (3840/1200), (3840/1080), (2560/1080) # 3 is 32:9, 4 is check only
+$ratios = (3440/1440), (3840/1600), (3840/1200), (3840/1080), (2560/1080)
 
 Check 'original game, no mod' ((Call $N Detect) -eq -1 -and !(Prop RestoreOnly))
 $cur = -1
@@ -47,7 +42,6 @@ Call $N Change @([int]3,[int]-1) | Out-Null
 Check 'remove mod' ((Hash hid.dll) -eq 'none' -and (Hash h1_sp64_ship.exe) -eq $orig -and (Call $N Detect) -eq -1)
 Check 'the folder is exactly as it was' ((Listing) -eq $before)
 
-# Unknown game version.
 Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 $b = $source.Clone(); $b[0x100000] = $b[0x100000] -bxor 1; [IO.File]::WriteAllBytes("$Work\h1_sp64_ship.exe", $b); $odd = Hash h1_sp64_ship.exe
 Check 'unknown EXE with our mod offers removal only' ((Call $N Detect) -eq 4 -and (Prop RestoreOnly))
@@ -64,7 +58,6 @@ Check 'a file changed since the window opened is caught' ("$(Call $N Change @([i
 Reset-Exe
 Check 'no temporary files left' (!(Get-ChildItem $Work -Filter *.tmp))
 
-# Damaged or older mod file.
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 $good = [IO.File]::ReadAllBytes("$Work\hid.dll")
 $x = $good.Clone(); $x[0x700] = $x[0x700] -bxor 1; [IO.File]::WriteAllBytes("$Work\hid.dll", $x)
@@ -82,14 +75,11 @@ Check 'and the mod is removed' ((Hash hid.dll) -eq 'none')
 Check 'no EXE and no mod asks for the right folder' ("$(Call $N Detect)" -like 'ERR Place MWR-DLL*')
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 
-# Files that Windows will not let go of. The EXE must end up original or as it was.
 $lock = [IO.File]::Open("$Work\hid.dll", 'Open', 'Read', 'Read')
 $e = "$(Call $N Change @([int]4,[int]0))"; $lock.Close()
 Check "locked mod file: $e" ($e -like 'ERR Windows would not change hid.dll*' -and (Mod-Ok $ratios[4]))
 Check 'no temporary files after failures' (!(Get-ChildItem $Work -Filter *.tmp))
 
-# Campaign or multiplayer running from this folder blocks every change. A program elsewhere does not.
-# Only the stand-in is ever started, under the game's names.
 function Start-Copy($path) {
   [IO.File]::WriteAllBytes($path, $standin)
   $p = New-Object Diagnostics.ProcessStartInfo $path, 's'; $p.UseShellExecute = $false; $p.CreateNoWindow = $true
@@ -104,7 +94,6 @@ foreach ($name in 'h1_sp64_ship.exe', 'h1_mp64_ship.exe') {
 Remove-Item "$Work\h1_mp64_ship.exe"; Reset-Exe
 Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 
-# The real window, built but never shown: buttons, texts and whether every text fits.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $W = $N.Assembly.GetType('MenuWindow'); $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
 function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
@@ -115,7 +104,7 @@ function Screen($o, $label, $left, $leftOn, $right, $rightOn, $status, $msg) {
   if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
   Check "screen, $label [$($s.Text)] [$($b.Text)]" ($fits -and $r.Text -like $left -and $r.Enabled -eq $leftOn -and $a.Text -like $right -and $a.Enabled -eq $rightOn -and $b.Text -like $status -and $m.Text -like $msg) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
-function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null } # only used where it succeeds, so no message box
+function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 Call $N Detect | Out-Null; Call $N Change @([int]4,[int]-1) | Out-Null
 $o = Window; Screen $o 'first opened' 'Remove mod' $false 'Install mod' $true '*never changed' 'BAN RISK: Activision*modifies game data*permanent online suspension*campaign is not clearly exempt. Remove the mod before playing multiplayer*Use Check only for the first run.'
 $list = Field $o list
@@ -136,7 +125,6 @@ Click $o 4; Screen $o 'after Update mod' 'Remove mod' $true 'Installed' $false '
 $o = Window; Screen $o 'unknown EXE' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'h1_sp64_ship.exe is missing or not the version*'
 Click $o -1; Screen $o 'unknown EXE after Remove mod' '*' $false '*' $false 'Mod file*' 'Mod removed. Unknown version*'
 
-# An installer with an empty profile must refuse even beside a complete EXE.
 Copy-Item "$empty\MWR-DLL-test-installer.exe" "$Work\empty"; [IO.File]::WriteAllBytes("$Work\empty\h1_sp64_ship.exe", $source)
 $G = [Reflection.Assembly]::LoadFile("$Work\empty\MWR-DLL-test-installer.exe").GetType('Game')
 Check 'empty profile: refused on opening' ("$(Call $G Detect)" -like 'ERR Not ready*')

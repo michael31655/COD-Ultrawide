@@ -1,8 +1,3 @@
-/* United Offensive (2004) campaign, wide screens. Sits between a game DLL and the engine: every
-   drawing call of uo_cgamex86.dll and uo_uix86.dll goes through one function pointer, and this
-   replaces it. K is how much wider than 4:3 the screen is. At 4:3 or narrower nothing changes.
-   Built twice by build.py: -DCG for uo_cgamex86.dll, -DUI for uo_uix86.dll. The h_ symbols are
-   addresses inside the game DLL, supplied by build.py. No imports and no CRT. */
 #include "image.h"
 #ifdef UI
 #include "ui.h"
@@ -12,7 +7,7 @@ typedef int (*Sys)(int, ...);
 Sys g_sys;
 float g_w, g_h, g_k = 1, g_shift;
 int g_ret;
-static float side; /* width of the area beside the 4:3 picture, in pixels */
+static float side;
 
 extern Sys h_sysptr;
 int msg_add(int kind, const char *s, int time, int width);
@@ -28,12 +23,12 @@ int text_draw_cursor(float x, float y, int font, float scale, const float *color
 #ifdef CG
 enum { CONFIG = 0x50, COLOR = 0x4a, PIC = 0x4b, GRADIENT = 0x4c, TURNED = 0x4d, QUAD = 0x4e, TEXT = 0x37, CURSOR = 0x38,
        WIDTH = 0x35, FONT = 0x34, SHADER = 0x31, SCENE = 0x47,
-       COMMAND = 0xfb }; /* console command: 0, text */
+       COMMAND = 0xfb };
 #else
 enum { CONFIG = 0x33, COLOR = 0x22, PIC = 0x23, TEXT = 0x39, CURSOR = 0x3a, WIDTH = 0x37, FONT = 0x36, SHADER = 0x1a };
 #endif
 #ifdef CG
-extern int h_white; /* the solid color image */
+extern int h_white;
 enum { MENU = 0 };
 #define WHITE h_white
 #else
@@ -43,7 +38,7 @@ enum { MENU = 1 };
 
 typedef union { int i; float f; void *p; } Arg;
 
-static void config(const char *c) /* the engine just filled in its screen description */
+static void config(const char *c)
 {
     int w = *(const int *)(c + 0x84), h = *(const int *)(c + 0x88);
     if (w <= 0 || h <= 0) return;
@@ -54,19 +49,19 @@ static void config(const char *c) /* the engine just filled in its screen descri
 }
 
 #ifdef CG
-extern float h_scale_x;             /* pixels per 640-unit, horizontally */
-extern char *h_weapon, **h_weapons; /* the weapon in hand, all weapons */
-extern unsigned char h_entities[];  /* the byte at 3 of each entry is its weapon */
-extern int h_mounted;               /* the entry of the mounted gun in use */
-extern char h_view[];               /* the player's view, also used for the sky */
+extern float h_scale_x;
+extern char *h_weapon, **h_weapons;
+extern unsigned char h_entities[];
+extern int h_mounted;
+extern char h_view[];
 extern void h_crosshair(void), h_weapon_select(void);
 extern int h_objectives(void);
 extern void h_owner_draw(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
-static int raw;                     /* the crosshair and scope code is already working in even pixels */
+static int raw;
 
 typedef struct { int x, y, w, h; float fov_x, fov_y; int rest[14]; } Scene;
 
-static float widen(float fov) /* degrees */
+static float widen(float fov)
 {
     float r;
     __asm__("fmuls %2\n\tfptan\n\tfstp %%st(0)\n\tfmuls %3\n\tfld1\n\tfpatan\n\tfmuls %4"
@@ -74,11 +69,9 @@ static float widen(float fov) /* degrees */
     return r;
 }
 
-/* The engine gets the wide view. The game DLL keeps its own 4:3 horizontal angle for the crosshair,
-   for finding screen positions and for mouse speed, and gets the matching vertical angle. */
 static int scene(Scene *live)
 {
-    static float done; /* a view drawn twice must not be widened twice */
+    static float done;
     Scene s = *live;
     if ((char *)live == h_view && s.w * 3 > s.h * 4) {
         s.fov_x = widen(s.fov_x);
@@ -108,7 +101,7 @@ void w_weapon_select(void)
     g_shift = 0;
 }
 
-int w_objectives(void) /* the list at the top left */
+int w_objectives(void)
 {
     int r;
     g_shift = -side;
@@ -117,7 +110,6 @@ int w_objectives(void) /* the list at the top left */
     return r;
 }
 
-/* HUD items keep their distance to the screen edge they belong to. */
 void w_owner_draw(int x, int y, int w, int h, int tx, int ty, int id, int a, int b, int c, int d, int e, int f, int g, int i)
 {
     if (id == 20 || (id >= 84 && id <= 91)) g_shift = -side;
@@ -127,16 +119,14 @@ void w_owner_draw(int x, int y, int w, int h, int tx, int ty, int id, int a, int
 }
 #endif
 
-static void place(Arg *a) /* a[1] = left, a[3] = width, in pixels of the stretched picture */
+static void place(Arg *a)
 {
     float x = a[1].f, w = a[3].f;
-    if (x <= .5f && x + w >= g_w - .5f) return; /* fades and the like still cover the screen */
+    if (x <= .5f && x + w >= g_w - .5f) return;
     a[1].f = g_w / 2 + (x - g_w / 2) / g_k + g_shift;
-    /* Thin frame lines stay at least one pixel wide. */
     if (w > 1) a[3].f = w / g_k > 1 ? w / g_k : 1;
 }
 
-/* Returns 1 with the result in g_ret, or 0 to pass the call on unchanged. */
 int hook_c(Arg *a)
 {
     Arg n[12];
@@ -146,7 +136,6 @@ int hook_c(Arg *a)
         g_ret = g_sys(CONFIG, a[1].p);
         config(a[1].p);
 #ifdef UI
-        /* The menu DLL asks once, when it starts and before it reads the menu files. */
         window_start((int)g_w, (int)g_h);
 #endif
         return 1;
@@ -173,7 +162,6 @@ int hook_c(Arg *a)
     if (g_k <= 1.001f) return 0;
     switch (a[0].i) {
 #ifdef CG
-    /* Messages, bold messages, subtitles. The lists are still drawn by the engine too: they hold what was left to it. */
     case 2: case 3:
         g_ret = 0;
         return msg_add(a[0].i - 2, a[1].p, 0, a[2].i);
@@ -189,7 +177,7 @@ int hook_c(Arg *a)
 #endif
     case TEXT:
         g_ret = 0;
-        image_color(0); /* text always ends with the engine's white */
+        image_color(0);
         return text_draw(a[1].f, a[2].f, a[3].i, a[4].f, a[5].p, a[6].p, a[7].f, a[8].i, a[9].i);
     case CURSOR:
         g_ret = 0;
@@ -198,7 +186,7 @@ int hook_c(Arg *a)
     case PIC:
 #ifdef CG
         if (raw && a[9].i != h_white) return 0;
-        /* fall through */
+        __attribute__((fallthrough));
     case GRADIENT:
     case TURNED:
         if (raw && a[0].i != PIC) return 0;
@@ -218,7 +206,7 @@ int hook_c(Arg *a)
         g_ret = g_sys(n[0].i, n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10], n[11]);
         return 1;
 #ifdef CG
-    case QUAD: { /* a turned picture, given as four corners; the game turns first and scales last */
+    case QUAD: {
         float q[8];
         const float *from = a[1].p;
         for (i = 0; i < 8; i++) q[i] = i & 1 ? from[i] : from[i] / g_k + side + g_shift;
@@ -237,7 +225,6 @@ int hook_sys(int, ...);
 __asm__(".globl _hook_sys\n_hook_sys:\n\tleal 4(%esp), %eax\n\tpushl %eax\n\tcall _hook_c\n\taddl $4, %esp\n\t"
         "testl %eax, %eax\n\tjnz 1f\n\tjmp *_g_sys\n1:\tmovl _g_ret, %eax\n\tret");
 
-/* Replaces dllEntry, which only stored the pointer. */
 void w_entry(Sys sys)
 {
     g_sys = sys;

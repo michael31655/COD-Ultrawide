@@ -1,5 +1,3 @@
-/* Passes every DirectDraw call to the Windows copy, loaded on first use. Each stub jumps there with
-   the caller's stack untouched, so the argument lists do not matter. */
 static const char *const names[] = {
     "AcquireDDThreadLock",
     "CompleteCreateSysmemSurface",

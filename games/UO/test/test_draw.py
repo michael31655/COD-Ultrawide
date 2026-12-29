@@ -1,7 +1,3 @@
-"""Runs drawing functions of the stock and the patched DLLs in an emulator and compares every engine call.
-Usage: test_draw.py <folder with the stock DLLs> <folder with the patched DLLs and .sym files> <folder with fontimage_NN.dat>
-The reference is the stock DLL on a 4:3 screen of the same height: the patched DLL must give the same
-picture, moved sideways as a whole. Text is worked out here from the font files. No game program is started."""
 import math, struct, sys
 from emu import *
 
@@ -34,7 +30,7 @@ def font_scale(size):
     return struct.unpack_from('<f', DATA[size], 256 * 80)[0]
 
 
-def pick(font, scale, h):  # the picker of the game's UI DLL, 0x40008080
+def pick(font, scale, h):
     s = scale * h / 480
     if font in (2, 3, 5): return {2: 24, 3: 12, 5: 18}[font]
     if s <= .25: return 12
@@ -51,7 +47,6 @@ def width(size, text, scale, limit=0):
 
 
 class Game(DLL):
-    """A game DLL with a stand-in engine that writes down every drawing call."""
     def __init__(s, file, w, h, patched, base=None, n=None):
         super().__init__(f'{PATCHED if patched else STOCK}/{file}', f'{PATCHED}/{file[:-4]}.sym' if patched else None, base)
         s.w, s.h, s.patched, s.cg = w, h, patched, 'cgame' in file
@@ -61,7 +56,6 @@ class Game(DLL):
         s.events, s.shaders = [], {}
         s.handler = s.engine
         s.sysptr = s.a(0x3006E980 if s.cg else 0x4003AA58)
-        # Our menu code asks Windows for functions. The answer here is "not found", so it writes no log.
         if not s.cg: s.w32(s.a(0x4002B054), s.alloc(b'\x31\xC0\xC2\x08\x00'), s.alloc(b'\x31\xC0\xC2\x04\x00'))
         s.call(s.exp['dllEntry'], STUB)
         config = s.a(CONFIG if s.cg else 0x40204FEC)
@@ -93,7 +87,7 @@ class Game(DLL):
 
     def engine(s, a):
         k = s.by.get(a[0]); f = [ff(v) for v in a]
-        if s.cg and a[0] in (0x39, 0x3A): return a[1]  # translation: the text itself
+        if s.cg and a[0] in (0x39, 0x3A): return a[1]
         if k == 'config': s.w32(a[1] + 0x84, s.w, s.h)
         elif k == 'font': s.mu.mem_write(a[3], DATA[a[2]] + s.string(a[1]).ljust(64, b'\0'))
         elif k == 'shader': return s.shaders.setdefault(s.string(a[1]).lower(), 9000 + len(s.shaders))
@@ -116,14 +110,12 @@ class Game(DLL):
 
 
 def pair(file, w, h, base=None):
-    """The patched DLL at w x h, and the stock DLL at 4:3 with the same height."""
     wide = w * 3 > h * 4
     p, o = Game(file, w, h, True, base), Game(file, h * 4 // 3 if wide else w, h, False)
     return p, o, (w - h * 4 / 3) / 2 if wide else 0
 
 
 def glyphs(o, e, h, shift, shaders):
-    """What a stock text call should look like as single pictures: even scale, moved by shift."""
     if e[0] == 'cursor': _, x, y, font, scale, color, s, cursor, ch, limit, style = e; adjust = 0
     else: _, x, y, font, scale, color, s, adjust, limit, style = e
     size, u, out = pick(font, scale, h), h / 480, []
@@ -149,7 +141,6 @@ def glyphs(o, e, h, shift, shaders):
 
 
 def expected(p, o, events, side, shift=0, raw=False):
-    """Stock 4:3 calls, moved. raw: the scope, whose black sides must reach the edges of the wide screen."""
     out = []
     for e in events:
         k = e[0]
@@ -159,7 +150,7 @@ def expected(p, o, events, side, shift=0, raw=False):
         else:
             x, w = e[1], e[3]
             left, right = x <= .5, x + w >= o.w - .5
-            if raw and k == 'pic' and left != right and e[5] == e[7]:  # one column of the scope picture, stretched to the edge
+            if raw and k == 'pic' and left != right and e[5] == e[7]:
                 e = (k, x if left else x + side, e[2], w + side, *e[4:])
             elif left and right and not raw: e = (k, x * p.w / o.w, e[2], w * p.w / o.w, *e[4:])
             else: e = (k, x + side + shift, e[2], w, *e[4:])
@@ -175,16 +166,13 @@ def first(a, b, tol=.06):
     return len(a), len(b)
 
 
-# ---- uo_cgamex86.dll ----
-
-HUD = [  # item number, x, y, width, height from ui/hud.menu; the side it should keep to, judged by where it sits in 4:3
+HUD = [
     (20, 100, 434.375, 40, 40), (90, 100, 434.375, 40, 40), (91, 120, 454.375, 40, 40), (84, -25, 345, 160, 160), (85, -25, 345, 160, 160),
     (86, -25, 345, 160, 160), (88, -25, 345, 160, 160), (89, -25, 345, 160, 160), (82, 242.5, 431, 320, 20), (6, 557.5, 421.625, 80, 40),
     (83, 537.5, 430.375, 20, 20), (81, 242.5, 446, 320, 30), (5, 570, 444.625, 55, 40), (93, 501, 460, 130, 12), (79, 502, 461, 128, 10), (72, 300, 325, 40, 40)]
 
 
 def world(g, fov=80.0):
-    """Enough of a running mission for the HUD functions: a weapon, a snapshot, a view."""
     a = g.a
     g.reset()
     names = [g.text('gfx/reticle/x'), g.text('')]
@@ -209,11 +197,10 @@ def world(g, fov=80.0):
     g.w32(a(0x3026D9D4), now); g.w32(a(0x3034004C), now - 100); g.w32(a(0x3013D474), 64); g.w32(a(0x3024AECC), 1)
     g.w32(a(0x3026DF00), 0xFFFFFFFF); g.w32(a(0x3026DD00), 90); g.w32(a(0x3027B740), 0x0100000E)
     g.w32(a(0x3025868C), 1); g.wf(a(0x3027B2C8), 1.0); g.wf(a(0x30251848), 1024.0); g.wf(a(0x3022C768), 500.0)
-    for i in range(4):  # objectives, 500 units north, and friends
+    for i in range(4):
         g.w32(a(0x30276DB0) + 0x418 * i, 4); g.wf(a(0x30276DB4) + 0x418 * i, 500.0, 200.0 * i, 0.0)
         g.w32(a(0x302767B0) + 16 * i, now); g.wf(a(0x302767B4) + 16 * i, 300.0, 90.0 * i, 45.0)
     g.wf(a(0x302524A8), 1.0); g.wf(a(0x30256288), 1.0); g.wf(a(0x302587A8), 1.0); g.w32(a(0x302500AC), 1); g.w32(a(0x30250F4C), 1)
-    # The table of menu services: key names are empty, translations are the text itself, everything else does nothing.
     g.mu.mem_write(STUB + 0x200, bytes.fromhex('8B442408C60000C3'))
     g.mu.mem_write(STUB + 0x240, bytes.fromhex('8B442404C3'))
     g.w32(a(0x3013D4E4), g.alloc(struct.pack('<128I', *[STUB + 0x200 if i == 0xA8 // 4 else STUB + 0x240 if i == 0x20 // 4 else STUB + 0x300 for i in range(128)])))
@@ -227,7 +214,7 @@ def cgame(w, h, base):
     p, o, side = pair('uo_cgamex86.dll', w, h, base)
     tag = f'{w}x{h}' + (' moved' if base else '')
     wide = w * 3 > h * 4
-    tol = .5 if h * 4 % 3 else .06  # a 4:3 screen of height 1600 has no whole width, so its reference is up to half a pixel off
+    tol = .5 if h * 4 % 3 else .06
     def compare(name, va, *args, shift=0, raw=False, need=1, setup=None, wrapper=None, **regs):
         for g in (o, p):
             world(g)
@@ -241,7 +228,6 @@ def cgame(w, h, base):
         return got
 
     check('widescreen factor', close(p.rf(p.sym['g_k']), [max(1.0, w * 3 / (h * 4))], 1e-5), tag)
-    # The view, through the game's own scene call.
     for fov in (80.0, 65.0, 40.0, 10.0):
         world(p, fov); p.events.clear(); p.sys('scene', p.a(VIEW))
         t = math.tan(math.radians(fov / 2))
@@ -252,7 +238,6 @@ def cgame(w, h, base):
         p.events.clear(); p.sys('scene', p.a(VIEW)); check('same view drawn twice', close(p.events[0][5:7], (fx, fy), .003), tag, p.events[0][5:7])
         other = p.alloc(struct.pack('<4i2f14i', 0, 0, 300, 100, 50, 20, *[0] * 14)); p.events.clear(); p.sys('scene', other)
         check('other scenes untouched', close(p.events[0][5:7], (50.0, 20.0), 1e-4), tag)
-    # Pictures and fills through the game's own helpers.
     col = lambda g: g.alloc(struct.pack('<4f', 1, .5, .25, 1))
     for r in ((300, 325, 40, 40), (100, 434.375, 40, 40), (557.5, 421, 80, 40), (-25, 345, 160, 160), (0, 0, 640, 480), (0, 0, 640, 60), (-10, -10, 650, 490), (0, 0, 320, 480)):
         compare('picture', 0x30013B70, *map(float, r), 7)
@@ -260,8 +245,6 @@ def cgame(w, h, base):
     for angle in (0.0, 30.0, 90.0, 217.0):
         compare('turned picture', 0x30013C30, 60.0, 395.0, 40.0, 40.0, angle, 9)
         compare('turned about a point', 0x30013DC0, 320.0, 240.0, 0x3005C864, angle, 9, edx=lambda g: g.alloc(struct.pack('<8f', -20, -50, 20, -50, 20, -20, -20, -20)))
-    # Whole HUD functions, with the state of a running mission.
-    # Crosshair pictures look as they did at 1024x768; near a whole number, exactly that. Scopes keep their sizes.
     factor = h / 768
     if abs(factor - round(factor)) < .2: factor = round(factor)
     def larger(g, weapon, *sizes): g.w32(weapon + 0x110, *(sizes if g.patched or not wide else [int(v * max(factor, 1) + .5) for v in sizes]))
@@ -314,8 +297,6 @@ def cgame(w, h, base):
     texts(p, o, side, tag)
 
 
-# ---- Text, in both files ----
-
 LINES = [b'Hello World', b'5', b'^1Red^7 and ^2green', b'The quick brown fox jumps over the lazy dog 0123456789.,:;!?', 'Stra\u00dfe \u00e9t\u00e9'.encode('cp1252'), b'a  b', b'^', b'100^']
 
 
@@ -337,15 +318,12 @@ def texts(p, o, side, tag):
             ev.append(list(g.events))
         want = expected(p, o, ev[0], side)
         check('text with cursor', same(ev[1], want, .1), tag, first(ev[1], want, .1))
-    # Anything unusual stays with the engine: unknown width, line breaks.
     for line, factor in ((b'Hello World', 3.0), (b'two\nlines', 1.0)):
         p.reset(); old = p.handler
         p.handler = lambda a: int(old(a) * factor) if p.by.get(a[0]) == 'width' else old(a)
         p.sys('text', 100.0, 200.0, 0, .3, p.alloc(struct.pack('<4f', 1, 1, 1, 1)), p.text(line), 0.0, 0, 0); p.handler = old
         check('unusual text left to the engine', [e[0] for e in p.events] == ['text'], tag, p.events[:2])
 
-
-# ---- uo_uix86.dll ----
 
 def menus(w, h, base):
     p, o, side = pair('uo_uix86.dll', w, h, base)
@@ -358,11 +336,11 @@ def menus(w, h, base):
             g.reset(); sx, sy = g.w / 640, h / 480
             g.call(g.a(0x40018A50), x * sx, y * sy, ww * sx, hh * sy, 0.0, 0.0, 1.0, 1.0, 33); got.append(list(g.events))
         want = expected(p, o, got[0], side)
-        if side and x <= 0 and x + ww >= 640:  # a background: 4:3 in the middle, black at the sides
+        if side and x <= 0 and x + ww >= 640:
             bar = lambda left: ('pic', left, y * sy, side, hh * sy, 0.0, 0.0, 1.0, 1.0, 4242)
             want = [('color', 0.0, 0.0, 0.0, 1.0), bar(0.0), bar(w - side), ('color',), ('pic', side, y * sy, w - 2 * side, hh * sy, 0.0, 0.0, 1.0, 1.0, 33)]
         check('menu picture', same(got[1], want, tol), tag, first(got[1], want, tol))
-    for sx in (1.0, 2.0):  # thin frame lines, a width given in real pixels
+    for sx in (1.0, 2.0):
         p.reset(); p.call(p.a(0x40018A50), 100.0, 10.0, sx, 50.0, 0.0, 0.0, 1.0, 1.0, 33)
         check('thin frame line', p.events[0][3] >= min(1.0, sx) and p.events[0][3] <= sx, tag, p.events)
     texts(p, o, side, tag)

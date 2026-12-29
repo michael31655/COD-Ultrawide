@@ -14,12 +14,9 @@ CAMPAIGN = 'h1_sp64_ship.exe'
 PAGE = 0x1000
 RATIOS = [('16:9', 0x3FE38E39), ('16:9 rounded down', 0x3FE38E38), ('16:9 rounded up', 0x3FE38E3A),
           ('21:9', 0x40155555), ('64:27', 0x4017B426), ('43:18', 0x4018E38E)]
-# What Steam offered on December 25, 2026, before the game was installed. Only a hint, never a constant.
 EXPECTED_SIZE, EXPECTED_BUILD = 20213128, '4038607'
-# The value the mod changes: 64:27, the likely limit of the game's own 21:9 support.
 TARGET = 0x4017B426
 DOUBLE = struct.pack('<Q', 0x3FFC71C71C71C71C)
-# Names to leave alone: ReShade and other graphics or controller mods use them, dxgi.dll on this project's test PC too.
 AVOID = re.compile(r'(dxgi|d3d\d+|opengl32|xinput.*)\.dll')
 PREFER = ['hid.dll', 'dsound.dll']
 
@@ -164,7 +161,6 @@ def samples(exe, name):
         if not pages:
             continue
         if name == '.text':
-            # Padding and some code are plain there, so the 256 bytes around a sample must all look encrypted.
             at = next((i for p in pages for i in range(p * PAGE + 0x200, p * PAGE + 0xE00, 16)
                        if entropy(data[i - 120:i + 136]) > 7 and b'\xCC\xCC' not in data[i - 120:i + 136]
                        and relocated.isdisjoint(range(va + i - 8, va + i + 16))), None)
@@ -219,7 +215,6 @@ def steam(path):
                 found.append((values.get('name', '?'), values.get('appid', '?'), values.get('buildid', '0'), int(values.get('StateFlags', 0))))
     for name, app, build, state in found:
         print(f'Steam: {name}, app {app}, build {build}, state {state}' + ('' if state & 4 else ' (NOT fully installed)') + (' (update pending)' if state & 6 == 6 else ''))
-    # Campaign and multiplayer can be separate apps in one folder. Use the campaign's.
     found = [f for f in found if 'multiplayer' not in f[0].lower()] or found
     return (found[0][2], bool(found[0][3] & 4)) if found else (None, None)
 
@@ -263,7 +258,6 @@ def show_ratios(exe):
             at = exe.data.find(pattern, at + 1)
         print(f'  {label}: {sum(map(len, hits.values()))}')
         for name, places in hits.items():
-            # Four unlikely bytes still turn up by chance in tens of megabytes. Real constants are aligned.
             print(f'    {name}: ' + ' '.join(f'0x{r:X}{"" if r % 4 == 0 else " (unaligned)"}' for r, _ in places[:12]) + (' ...' if len(places) > 12 else ''))
             if pattern == struct.pack('<I', RATIOS[0][1]) and name.startswith('.rdata'):
                 in_rdata += sum(r % 4 == 0 for r, _ in places)
@@ -396,9 +390,7 @@ def main():
         if problems:
             raise SystemExit('No profile written.')
         with open(a.write, 'w', encoding='utf-8', newline='\n') as f:
-            f.write(f'// GAME PROFILE. The only place for constants of one version of {CAMPAIGN}.\n'
-                    f'// Written by profile.py. Do not edit by hand. Read by mod/hid.rs and by build.ps1.\n'
-                    f'const PROFILED: bool = true;\nconst STEAM_BUILD: &str = "{build}";\nconst EXE_SIZE: usize = {len(exe.data)};\n'
+            f.write(f'const PROFILED: bool = true;\nconst STEAM_BUILD: &str = "{build}";\nconst EXE_SIZE: usize = {len(exe.data)};\n'
                     f'const EXE_SHA256: &str = "{digest}";\n{rust(c)}\n')
         print(f'\nProfile written to {os.path.basename(a.write)}.')
     sys.exit(status)

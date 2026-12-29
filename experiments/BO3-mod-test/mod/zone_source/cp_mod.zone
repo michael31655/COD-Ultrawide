@@ -5,7 +5,6 @@
 
 rawfile,dummy.cfg
 
-// Stock scripts with one line added, so the game loads ours. build.ps1 makes them from the Mod Tools.
 scriptparsetree,scripts/shared/clientids_shared.gsc
 scriptparsetree,scripts/shared/load_shared.csc
 

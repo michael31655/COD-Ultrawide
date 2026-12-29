@@ -1,5 +1,3 @@
-# Full width pictures in the patched DLLs: menu backgrounds, loading screens and briefings keep 4:3, fills do not.
-#   python test_image.py <build folder> <stock folder>
 import os, sys
 from emu import *
 B, O = sys.argv[1:3]; UO = os.path.exists(os.path.join(B, 'uo_uix86.dll'))
@@ -8,7 +6,7 @@ n = bad = 0
 def check(what, ok, extra=''):
     global n, bad; n += 1
     if not ok: bad += 1; print('FAIL', what, str(extra)[:500])
-FILES = {  # patched, symbols, stock, engine pointer, solid image, requests: config, name, color, picture, text
+FILES = {
  'menu': (('uo_uix86.dll', 'uo_uix86.sym', 'uo_uix86.dll', 0x4003aa58, 0x4020508c) if UO else ('uix86.patched.dll', 'uix86.sym', 'uix86.dll', 0x40034030, 0x401de76c)) + ((0x33, 0x1a, 0x22, 0x23, 0x39),),
  'cgame': (('uo_cgamex86.dll', 'uo_cgamex86.sym', 'uo_cgamex86.dll', 0x3006e980, 0x3024e4b0) if UO else ('cgamex86.patched.dll', 'cgamex86.sym', 'cgamex86.dll', 0x300657e8, 0x301016d0)) + ((0x50, 0x31, 0x4a, 0x4b, 0x37),)}
 class Game:
@@ -56,21 +54,20 @@ for which in FILES:
         for t in FILL[which]:
             k = g.name(t); g.paint((0, 0, 0, .7)); q = g.pic(k); check(at + 'fill ' + t, whole(g, q, k, 0, 480) and near(q[0][2], (0, 0, 0, .7)), q); q = g.pic(k, 445, 35); check(at + 'bar ' + t, whole(g, q, k, 445, 35), q)
         g.paint(None)
-        if wide:   # numbers handed out anew: the old meaning is gone
+        if wide:
             a, b = g.name(ART[which][0]), g.name(FILL[which][0]); g.names[ART[which][0].lower()], g.names[FILL[which][0].lower()] = b, a; g.name(ART[which][0]); g.name(FILL[which][0])
             check(at + 'numbers swapped: picture', len(g.pic(b)) == 3); check(at + 'numbers swapped: fill', len(g.pic(a)) == 1)
             if which == 'cgame':
                 for j in range(70): k = g.name('levelshots/x%d.tga' % j); check(at + 'many pictures', len(g.pic(k)) == 3)
             check(at + 'missing picture', len(g.pic(0)) == 1)
             lay = g.d.alloc(b'levelshots/zz.tga\0'); check(at + 'flags are passed on', (g.call(g.req[1], lay, 9), g.flags[-1])[1] == 9)
-# the menu DLL's own way to the picture of the mission that is loading: name from the setting "mapname", then the picture
 show, shared, xs, ys = (0x40009410, 0x401be428, 0x401e6d80, 0x401e6d7c) if UO else (0x40009190, 0x401bd354, 0x401c0460, 0x401c045c)
 for base in (None, 0x20000000):
     for w, h in SIZES:
         got = []
         for stock in (True, False):
             g = Game('menu', w, h, base, stock); d = g.d; d.wf(d.a(xs), w / 640); d.wf(d.a(ys), h / 480)
-            table = d.alloc(bytes(0x100)); d.w32(d.a(shared), table); d.w32(table + 0x60, d.alloc(bytes.fromhex('8b442408c70064616d00c3')))   # answers "dam"
+            table = d.alloc(bytes(0x100)); d.w32(d.a(shared), table); d.w32(table + 0x60, d.alloc(bytes.fromhex('8b442408c70064616d00c3')))
             g.pics = []; d.call(d.a(show), esi=d.alloc(struct.pack('<4f', 0, 0, 640, 480))); got.append((g, g.pics))
         at = 'loading picture %dx%d %s' % (w, h, base); check(at + ' name', all('levelshots/dam.tga' in g.names for g, q in got), got[0][0].names)
         k = got[0][0].names.get('levelshots/dam.tga'); check(at + ' original: whole width', whole(got[0][0], got[0][1], k, 0, 480), got[0][1])

@@ -1,5 +1,3 @@
-// COD Ultrawide test 3, server side. Compares the game's settings between the last two different maps,
-// so we can see what changes between a stretched scene and a correct one. Also tries one setting.
 #using scripts\codescripts\struct;
 
 #using scripts\shared\callbacks_shared;
@@ -29,7 +27,7 @@ function on_player_spawned()
 		return;
 	}
 	self.uw_started = true;
-	SetDvar( "logfile", 2 ); // asks the game to write its console log to the mod's folder
+	SetDvar( "logfile", 2 );
 	self thread run();
 }
 
@@ -51,7 +49,6 @@ function make_elem( x, y, size )
 	return elem;
 }
 
-// Shown as a normal game message, which may also reach the game's own log. PrintLn is for developers only.
 function note( text )
 {
 	IPrintLn( "CODUW " + text );
@@ -81,7 +78,7 @@ function run()
 	title SetText( "COD ULTRAWIDE TEST 3   " + map );
 	status = self make_elem( 20, 80, 1.5 );
 	status SetText( "Reading settings, please wait" );
-	wait 12; // let the level settle
+	wait 12;
 
 	previous = GetDvarString( "cod_uw_map" );
 	compare = ( previous != "" && previous != map );
@@ -98,7 +95,6 @@ function run()
 		for ( j = 0; j < names.size; j++ )
 		{
 			joined += second[ j ] + ";";
-			// Skip values that never sit still.
 			if ( compare && old.size == names.size && first[ j ] == second[ j ] && old[ j ] != second[ j ] )
 			{
 				different[ different.size ] = names[ j ] + ": " + old[ j ] + " > " + second[ j ];
@@ -134,7 +130,6 @@ function run()
 	}
 }
 
-// The first mission's own script changes this setting for a security camera. See if it matters here.
 function try_ratio( status )
 {
 	wait 12;

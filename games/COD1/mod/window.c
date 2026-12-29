@@ -1,9 +1,6 @@
-/* Runs inside the menu DLL each time the game loads it: writes down what screen the game really has,
-   and helps where the settings file could not. Shared by the COD1 and UO test builds; addresses are in ui.h. */
 #include "ui.h"
 extern int g_ret;
 
-/* Filled in by the installer: the chosen size, and 1 for a borderless window. All 0 = do nothing but log. */
 volatile struct { char tag[16]; int w, h, borderless; } uw_preset = { "COD-ULTRAWIDE-S", 0, 0, 0 };
 
 typedef struct { int l, t, r, b; } Rect;
@@ -20,7 +17,7 @@ static struct {
     int (__stdcall *EnumDisplaySettingsA)(const char *, unsigned, void *);
 } u;
 static int ready;
-enum { POOL = 256 }; /* MB, as in Settings.cs. Enough for the largest mission and 7680x2160. */
+enum { POOL = 256 };
 
 static int value(const char *name)
 {
@@ -56,9 +53,6 @@ static int functions(void)
     return 1;
 }
 
-/* Windows draws a program that does not declare itself DPI aware enlarged, so at 125% a 5120 pixel
-   window becomes 6400 and its right and bottom parts leave the screen. The installer's Windows setting
-   prevents that from the start. This is the second line of defence. Returns 0 = was being enlarged. */
 static int dpi(void)
 {
     void *m = h_GetModuleHandleA("user32.dll");
@@ -69,7 +63,7 @@ static int dpi(void)
     if (is()) return 1;
     width = u.GetSystemMetrics(0);
     make();
-    return width == u.GetSystemMetrics(0); /* at 100% nothing changes */
+    return width == u.GetSystemMetrics(0);
 }
 
 static int __stdcall each(void *window, void *arg)
@@ -90,7 +84,7 @@ static void *game_window(void)
 
 static void facts(void)
 {
-    static int mode[64];    /* DEVMODEA, 156 bytes */
+    static int mode[64];
     void *w = game_window(); Rect r;
     log_int("Desktop width", u.GetSystemMetrics(0));
     log_int("Desktop height", u.GetSystemMetrics(1));
@@ -106,7 +100,6 @@ static void facts(void)
     log_int("Window has a frame", (u.GetWindowLongA(w, -16) & 0x00c00000) == 0x00c00000);
 }
 
-/* Windowed mode at the full screen size: take the frame off and cover the screen. */
 static void borderless(int width, int height)
 {
     void *w; int style;
@@ -114,13 +107,10 @@ static void borderless(int width, int height)
     if (!(w = game_window())) return;
     style = u.GetWindowLongA(w, -16);
     u.SetWindowLongA(w, -16, (style & ~0x00cf0000) | (int)0x80000000);
-    u.SetWindowPos(w, 0, 0, 0, width, height, 0x0020 | 0x0004 | 0x0010 | 0x0200); /* frame changed, keep order and focus */
+    u.SetWindowPos(w, 0, 0, 0, width, height, 0x0020 | 0x0004 | 0x0010 | 0x0200);
     log_text("Frame removed");
 }
 
-/* The engine's memory pool in MB. The original 128 is too small for the picture it takes when the player
-   saves at a high resolution. It is made once, at the start, so a new value counts from the next start.
-   uw_pool keeps what this run really has; shot.c goes by that. */
 static void pool(void)
 {
     int now = value("com_hunkmegs");
@@ -131,7 +121,6 @@ static void pool(void)
     log_int("Memory pool from the next start", POOL);
 }
 
-/* Called once, right after the menu DLL asks for the screen size. */
 void window_start(int width, int height)
 {
     int aware = 1;
@@ -148,8 +137,6 @@ void window_start(int width, int height)
         borderless(width, height);
         facts();
     }
-    /* The settings file was missing or has been reset: the custom size is not ours. Set it and restart the
-       video once. A video mode the player picked in the menu leaves the custom size alone, so it is kept. */
     if (uw_preset.w > 0 && uw_preset.h > 0 && !value("uw_tried")
         && (value("r_customwidth") != uw_preset.w || value("r_customheight") != uw_preset.h)) {
         log_text("Settings were not in place. Setting them and restarting the video once.");
@@ -159,14 +146,12 @@ void window_start(int width, int height)
         set("r_ignorehwgamma", 1);
         g_sys(UI_EXEC, 2, "vid_restart;");
     } else if (!aware && uw_preset.w > 0 && value("r_mode") == -1 && !value("uw_tried")) {
-        /* The window was made while Windows was still enlarging it. Make it again. */
         log_text("Windows scaling was on. Restarting the video once.");
         set("uw_tried", 1);
         g_sys(UI_EXEC, 2, "vid_restart;");
     }
 }
 
-/* Called for menu pictures. Looks again after a few seconds, when the window has settled. */
 void window_later(void)
 {
     static unsigned first; static int done;

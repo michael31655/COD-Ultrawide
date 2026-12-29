@@ -1,4 +1,3 @@
-// Runs the HUD rules over recorded .hud files, each twice, as if two frames followed each other.
 #include <stdio.h>
 #include <stdlib.h>
 #include "../hud.h"

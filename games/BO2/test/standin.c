@@ -1,7 +1,3 @@
-/* Test program for the BO2 mod DLL. make-standin.py places this code in a scratch copy of the
-   game's memory layout, in place of the icons, with its own entry point and imports. None of
-   the game's code runs. The test plays the part of Steam's startup by replacing the stored code
-   bytes, and checks what the DLL does before and after. */
 #include <windows.h>
 
 #define L(a) ((volatile LONG *)(a))
@@ -24,8 +20,6 @@ static void replace(DWORD at) { int i; for (i = 0; i < 4; i++) L(at)[i] ^= 0x5A5
 static int close_to(float a, float b) { float d = a - b; return d < 0.06f && d > -0.06f; }
 static void pump(DWORD ms);
 
-/* Plays the part of the game's scripts: a movie, a mission movie and a mission title, each next
-   to things that look similar and must be left alone. Values follow the scripts' own formulas. */
 #define ROOT 0x03077B18
 #define E(n) (ROOT + (n) * 0x148)
 #define SETTING 0x02990000
@@ -49,15 +43,14 @@ static void play(void)
     int i, ok; DWORD e, before;
     L(SETTING)[0] = 0x2C93A4C; L(SETTING)[1] = 0xB1AD54; L(SETTING)[2] = 0x752B8F54; L(SETTING)[4] = 1;
     pump(2200);
-    /* a loading movie */
-    place(E(1), 0, 0, 0, 0); pixels(E(1), 0, 0, W, H);               /* its menu */
+    place(E(1), 0, 0, 0, 0); pixels(E(1), 0, 0, W, H);
     place(E(3), -640, -360, 640, 360); place(E(4), 0, off, 0, 0); place(E(5), 0, off, 0, -off + 1); place(E(6), 1, off, 0, -off);
-    place(E(2), 0, off, 0, -off);                                    /* a closed movie: no parent */
+    place(E(2), 0, off, 0, -off);
     for (i = 3; i < 7; i++) L(E(i))[50] = E(1);
     before = sum(E(0), 7 * 0x148);
     L(E(9))[50] = L(E(443))[50] = E(1);
     place(E(9), 0, off, 0, -off); pixels(E(9), 0, off * u, W, H - off * u);
-    place(E(443), 0, off2, 0, -off2);                                  /* not laid out yet */
+    place(E(443), 0, off2, 0, -off2);
     L(SETTING)[6] = 1; pump(1500);
     check(is(E(9), 5, wide ? side : 0, wide ? 0 : off, wide ? -side : 0, wide ? 0 : -off), wide ? "movie keeps its full height" : "movie left alone at 16:9");
     check(is(E(9), 68, wide ? side * u : 0, wide ? 0 : off * u, wide ? W - side * u : W, wide ? H : H - off * u), "movie pixels agree");
@@ -66,8 +59,7 @@ static void play(void)
     place(E(9), 0, off, 0, -off); pump(100);
     check(close_to(F(E(9))[5], wide ? side : 0), "movie is put right again after a reset");
     L(SETTING)[6] = 0; clear(E(1), 443 * 0x148); pump(100);
-    /* movies inside a mission, with both ways to store a size */
-    hud(HUD + 0x000, 0, 0, 640, 480, 0);                             /* black background */
+    hud(HUD + 0x000, 0, 0, 640, 480, 0);
     hud(HUD + 0x100, 0, (480 - tall) / 2.0f, 640, tall, 0);
     hud(HUD + 0x200, 0, (480 - tall) / 2.0f, 640, tall, 1);
     hud(HUD + 0x300, 5, (480 - tall) / 2.0f, 640, tall, 0);
@@ -84,7 +76,6 @@ static void play(void)
     else check(F(HUD + 0x100)[0] == 0 && L(HUD + 0x100)[22] == (640 | tall << 16), "mission movie left alone at 16:9");
     check(before == (sum(HUD, 0x100) ^ sum(HUD + 0x300, 0x200)), "similar HUD parts are left alone");
     L(SETTING)[6] = 0; clear(HUD, 0x500); pump(100);
-    /* the mission title */
     for (i = 0; i < 5; i++)
     {
         float y0 = line[i][0], y1 = line[i][1], w = a < 2 ? 512 * a : 1024, kx = a < 2 ? k0 : k;
@@ -93,7 +84,7 @@ static void play(void)
         F(e)[42] = 1.5f; F(e)[43] = y0; F(e)[44] = 1; F(e)[45] = y1;
         if (i == 1) { DWORD n; for (n = 0; n < 48; n++) L(STATE)[n] = L(e)[n]; L(e)[58] = STATE; L(e)[59] = STATE + 0x200; clear(STATE + 0x200, 0x100); L(e)[57] = 7; }
     }
-    place(E(30), 25, 40, 25 + 1024, 70);                             /* same width, but not a title */
+    place(E(30), 25, 40, 25 + 1024, 70);
     before = sum(E(30), 0x148); pump(600);
     for (i = 0, ok = 1; i < 5; i++)
     {
@@ -108,7 +99,6 @@ static void play(void)
     check(sum(STATE + 0x200, 0x100) == sum(0x1900000, 0x100), "an empty saved state is left alone");
     clear(STATE, 0x100);
     clear(E(20), 11 * 0x148);
-    /* a title and a movie that look different from what is expected: only the log says so */
     L(E(40))[4] = 4; L(E(40))[52] = E(41); F(E(41))[6] = -250; L(E(41))[53] = E(42); F(E(42))[5] = 33; pump(2200);
     clear(E(40), 3 * 0x148);
     L(E(50))[50] = E(0); F(E(50))[6] = -99; L(SETTING)[6] = 1; pump(4500); L(SETTING)[6] = 0; pump(100);
@@ -121,7 +111,7 @@ static void pump(DWORD ms)
     DWORD start = GetTickCount(); MSG m;
     while (GetTickCount() - start < ms) { while (PeekMessageA(&m, 0, 0, 0, PM_REMOVE)) DispatchMessageA(&m); Sleep(10); }
 }
-static void show(int w, int h) /* far outside every screen, so nobody sees it */
+static void show(int w, int h)
 {
     WNDCLASSA c; HWND window; char *z = (char *)&c; int i;
     for (i = 0; i < (int)sizeof c; i++) z[i] = 0;
@@ -139,7 +129,7 @@ void WINAPI Start(void)
     MEMORY_BASIC_INFORMATION m; DWORD before, after, r1, r2, d1, text, wait = 0; char *mode = GetCommandLineA();
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     while (*mode) mode++;
-    mode--; /* last character: n 32:9, u 21:9, s 16:9, x nothing may change, t never finishes starting */
+    mode--;
     before = *RATIO;
     if (*mode == 'x' || *mode == 't')
     {

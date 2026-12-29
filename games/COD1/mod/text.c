@@ -1,12 +1,8 @@
-/* Text for COD (2003) and United Offensive when the screen is wider than 4:3.
-   The engine draws text in 640x480 units and stretches it to the full width. This draws the same
-   glyphs through the picture call instead, with the same width and height scale.
-   No imports, no CRT, no static constructors. */
 extern int (*g_sys)(int, ...);
 extern float g_w, g_h, g_k, g_shift;
 
 typedef struct { int height, width; float top, left, xskip; int iw, ih; float s, t, s2, t2; int glyph; char shader[32]; } Glyph;
-typedef struct { Glyph g[256]; float scale, line; char name[64]; } Font; /* 20552 bytes */
+typedef struct { Glyph g[256]; float scale, line; char name[64]; } Font;
 
 enum { F_NORMAL, F_SMALL, F_BIG, F_EXTRA, F_BOLD, F_CONSOLE, F_MAX };
 static Font *fonts[F_MAX];
@@ -39,7 +35,6 @@ void text_font(const char *name, int size, void *info)
     if (i == F_MAX) return;
     fonts[i] = f;
     for (c = 0; c < 4; c++) pics[i][c] = 0;
-    /* Up to four images per font: remember each by the digit in fontImage_N_SIZE. */
     for (c = 32; c < 256; c++) {
         const char *s = f->g[c].shader;
         int k = s[16] - '0';
@@ -49,7 +44,6 @@ void text_font(const char *name, int size, void *info)
     }
 }
 
-/* Color codes take two characters and no space. */
 static int code(const char *s) { return s[0] == '^' && s[1] >= '0' && s[1] <= '9'; }
 
 static float width(const Font *f, const char *s, float scale, int limit)
@@ -64,7 +58,6 @@ static float width(const Font *f, const char *s, float scale, int limit)
     return w * scale * f->scale;
 }
 
-/* Same rule as the font picker in the game's own UI DLL, with its default sizes. */
 static int pick(int font, float s)
 {
     if (font == 2) return F_BIG;
@@ -75,7 +68,6 @@ static int pick(int font, float s)
     return s >= .55f ? F_EXTRA : s >= .4f ? F_BIG : F_NORMAL;
 }
 
-/* In 640x480 units, with the font the engine would take. */
 float text_width(int font, float scale, const char *s)
 {
     const Font *f = fonts[pick(font, scale * g_h / 480)];
@@ -129,7 +121,6 @@ static void line(int font, float x, float y, float scale, const float *color, co
     g_sys(n_color, 0);
 }
 
-/* 1 = drawn here, 0 = let the engine draw it. */
 int text_draw(float x, float y, int font, float scale, const float *color, const char *s, float adjust, int limit, int style)
 {
     static const float white[4] = { 1, 1, 1, 1 };
@@ -141,7 +132,6 @@ int text_draw(float x, float y, int font, float scale, const float *color, const
     f = find(font, scale, s, limit);
     if (f < 0) return 0;
     if (!color) color = white;
-    /* The console font gets a fixed cell width here: the game places such strings by count times width. */
     if (font == 5 && adjust > 0) { cell = adjust; adjust = 0; }
     if (style == 3 || style == 6) {
         float o = style == 3 ? 1 : 2;
@@ -151,7 +141,6 @@ int text_draw(float x, float y, int font, float scale, const float *color, const
     return 1;
 }
 
-/* The edit-field variant: the text, then the cursor character over it while blink is nonzero. */
 int text_draw_cursor(float x, float y, int font, float scale, const float *color, const char *s, int cursor, int ch, int limit, int style, int blink)
 {
     char one[2];

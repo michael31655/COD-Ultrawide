@@ -1,19 +1,10 @@
-# Runs the SYNTHETIC stand-in with the mod DLL, all chosen cases at the same time and without visible windows.
-# Usage: run.ps1 -Work <folder prepared by prepare.ps1> [-Cases n,c,...] [-Brief]
-#   n one 64:27 that code reads, in a 5120 x 1440 window     a the same at 3840 x 1080     b the same at 7680 x 2160
-#   c as n, check only     u one that no code reads (two minutes)     z none     d two
-#   w one at the wrong address      l read only by the code that unpacks last      h two samples never change
-#   x other timestamp   i other image size   o other program name   p the launcher's name   e DLL without a profile
-#   t code never unpacks (two minutes)
-#   g the graphics part: resolution list, display scaling, black edges and saved frames     k the same, check only
-# Two 16:9 values that code reads are present in every case and must never change.
 param([Parameter(Mandatory)][string]$Work, [string[]]$Cases = @('n', 'a', 'b', 'c', 'u', 'z', 'd', 'w', 'l', 'h', 'x', 'i', 'o', 'p', 'e', 't', 'g', 'k'), [switch]$Brief)
 $ErrorActionPreference = 'Stop'
-[Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal' # the stand-ins inherit it
+[Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
 $source = [IO.File]::ReadAllBytes("$Work\game\MW2CR.exe")
 $pe = [BitConverter]::ToInt32($source, 60)
 $A = '0x00252230'; $B = '0x00320FFC'; $16a = '0x00212994'; $16b = '0x002A0FFC'
-$rdata = [BitConverter]::ToInt32($source, $pe + 24 + 240 + 40 + 20) # where .rdata is in the file
+$rdata = [BitConverter]::ToInt32($source, $pe + 24 + 240 + 40 + 20)
 [byte[]]$limit = 0x26, 0xB4, 0x17, 0x40
 function Get-Size($case) { switch ($case) { 'a' { 3840, 1080 } 'b' { 7680, 2160 } default { 5120, 1440 } } }
 $runs = foreach ($v in $Cases) {
@@ -22,7 +13,7 @@ $runs = foreach ($v in $Cases) {
     $exe = "$dir\" + $(switch ($v) { 'o' { 'other.exe' } 'p' { 'MW2 Campaign Remastered Launcher.exe' } default { 'MW2CR.exe' } })
     $program = [byte[]]$source.Clone()
     if ($v -eq 'x') { $program[$pe + 8] = $program[$pe + 8] -bxor 1 }
-    if ($v -eq 'i') { # one page larger, in the last section and in the header
+    if ($v -eq 'i') {
         $last = $pe + 24 + 240 + 40 * 3 + 8
         [BitConverter]::GetBytes([BitConverter]::ToInt32($program, $last) + 4096).CopyTo($program, $last)
         [BitConverter]::GetBytes([BitConverter]::ToInt32($program, $pe + 80) + 4096).CopyTo($program, $pe + 80)
@@ -30,7 +21,6 @@ $runs = foreach ($v in $Cases) {
     if ($v -in 'z', 'w') { [Array]::Clear($program, $rdata + 0x51230, 4) }
     if ($v -in 'd', 'w') { $limit.CopyTo($program, $rdata + 0x11FFFC) }
     [IO.File]::WriteAllBytes($exe, $program)
-    # The installer writes the selected ratio after the tag. Do the same here.
     $mod = [IO.File]::ReadAllBytes("$Work\$(if ($v -eq 'e') { 'unprofiled' } else { 'synthetic' })\hid.dll")
     $at = [Text.Encoding]::GetEncoding(28591).GetString($mod).IndexOf('COD-ULTRAWIDE-H2') + 20
     if ($at -lt 20) { if ($v -ne 'e') { throw 'No settings tag in hid.dll.' } }
@@ -53,7 +43,6 @@ foreach ($r in $runs) {
     $idle = $r.Case -in 'o', 'p', 'e'
     $lines = if (Test-Path -LiteralPath $log) { [IO.File]::ReadAllText($log) } else { '' }
     if ($idle -and @(Get-ChildItem -LiteralPath $r.Dir -File).Count -ne 2) { $bad += 'a file was written although the mod must stay idle' }
-    # Normal runs at every size and check only must log the same details.
     $w, $h = Get-Size $r.Case; $narrow = [Math]::Floor($h * 64 / 27)
     $details = 'Changed samples 12 of 12', '64:27 values found: 1, code references: 2.', "code references to ${A}: 2 0x00101001 0x00110FFE", "code references to ${16a}: 1 0x00102001", "code references to ${16b}: 1 0x00103001",
         "16:9 found 2: $16a $16b", "Game window $w x $h, ratio 3.555556", 'Same window, second look:', 'window size, whole numbers: 1', "from 0x00321FF0: 0 0 0 0 $w $h 0 0 0 0 3.555556",
@@ -79,7 +68,7 @@ foreach ($r in $runs) {
     }
     foreach ($e in $expect) { if (!$lines.Contains($e)) { $bad += "log lacks: $e" } }
     if ($r.Case -eq 'g' -and $lines -notmatch 'Display scaling: (turned off for this program|the program already handles it)') { $bad += 'display scaling was not handled' }
-    if ($r.Case -in 'g', 'k') { # the first saved frame shows the scene with side bars, at a quarter of its size
+    if ($r.Case -in 'g', 'k') {
         $f = "$($r.Dir)\COD-Ultrawide-MW2CR-frame-01.bmp"
         if (!(Test-Path $f)) { $bad += 'no saved frame' } else {
             Add-Type -AssemblyName System.Drawing; $p = New-Object Drawing.Bitmap $f

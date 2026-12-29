@@ -1,6 +1,3 @@
-// Call of Duty 4 on Steam: the ratio is one number in the EXE, but the code that draws movies is
-// encrypted on disk. So Apply also adds a small mod file, ddraw.dll, that gives movies black sides.
-// Restore removes it. Source is in games/COD4/movies.
 using System;
 using System.IO;
 using System.Text;
@@ -9,7 +6,6 @@ internal static partial class Game
 {
     const string MovieTag = "COD-ULTRAWIDE-COD4-MOVIES";
     static string MoviePath { get { return Path.Combine(Folder, "ddraw.dll"); } }
-    // MoviesActive: this version's file is in place, or this game version has none.
     internal static bool MoviesActive { get; private set; }
     internal static bool MovieFile { get; private set; }
 
@@ -23,7 +19,6 @@ internal static partial class Game
         }
     }
 
-    // Only a file carrying our tag is ever replaced or removed.
     static void DetectMovies(bool steam)
     {
         MovieFile = false;
@@ -42,7 +37,7 @@ internal static partial class Game
 
     static void SetMovieFile(bool wanted)
     {
-        DetectMovies(true); // refuse a foreign file
+        DetectMovies(true);
         if (!wanted) { File.Delete(MoviePath); return; }
         if (MoviesActive) return;
         byte[] library = EmbeddedMovieFile();

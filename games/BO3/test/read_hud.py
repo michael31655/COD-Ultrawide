@@ -1,4 +1,3 @@
-# Reads a .hud file: what each HUD step was drawn with. Kinds: 1 vertices, 2 per-instance data, 3 indices, 4 vertex constants, 5 vertex shader resource.
 import struct, sys
 NAMES = {1: 'vertices', 2: 'instances', 3: 'indices', 4: 'constants', 5: 'resource'}
 def parts(path):

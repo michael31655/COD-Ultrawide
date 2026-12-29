@@ -1,36 +1,22 @@
-/* TEST BUILD, not released. Black Ops II (2012) campaign ultrawide mod file.
-   Built as a 32-bit faultrep.dll and placed beside t6sp.exe by the installer. The game loads
-   this name itself and uses only ReportFault, which is passed on to Windows. d3d11.dll and
-   dxgi.dll stay free for ReShade.
-
-   Only stored numbers are changed: the 16:9 ratio, and the position and size of two things the
-   game's scripts place wrongly on a wide screen, movies and the mission title. The EXE is not
-   edited and no game code is changed, in the file or in memory. */
 #include <windows.h>
 #include <timeapi.h>
 
-/* The installer finds this tag and stores the selected ratio directly after it. */
 __declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawide =
     { "COD-ULTRAWIDE-BO2", 16.0f / 9.0f };
 
-/* ---- Steam build 26246181 of t6sp.exe. Any other program is left alone. ---- */
 #define BASE   0x400000
 #define STAMP  0x6ADF0AE4
 #define IMAGE  0x3D50000
 #define DATA   0xB32000
 #define DATA_SIZE 0x35ABC64
-#define RATIO  ((volatile DWORD *)0xB26A60) /* followed by 16:10 and 4:3 */
-#define STOCK  0x3FE38E39                   /* exact bits of 16:9 */
+#define RATIO  ((volatile DWORD *)0xB26A60)
+#define STOCK  0x3FE38E39
 
-/* Code bytes as stored in the EXE: first, middle and last. Steam's startup replaces them with
-   the real code after its own checks. All must have changed before anything is written. */
 static const struct { DWORD at, stored[4]; } samples[3] = {
     { 0x401000, { 0x427BA5B3, 0x608478C3, 0xA9DABE22, 0x52057BD4 } },
     { 0x6F4000, { 0x979D909C, 0x83489C7A, 0x4FCD2468, 0xDE2A2EE7 } },
     { 0x9E7530, { 0x2D715F1C, 0x84A6B0FE, 0x50A7C3D7, 0x4DB912D1 } },
 };
-
-/* ---- Log ---- */
 
 static HANDLE logfile = INVALID_HANDLE_VALUE;
 static DWORD started;
@@ -40,7 +26,7 @@ static int used;
 static void add(const char *format, ...)
 {
     va_list args;
-    if (used > 1000) return; /* one piece never exceeds 200 characters */
+    if (used > 1000) return;
     va_start(args, format);
     used += wvsprintfA(line + used, format, args);
     va_end(args);
@@ -54,7 +40,6 @@ static void end(void)
 }
 static void say(const char *text) { begin(); add("%s", text); end(); }
 
-/* Small whole numbers are sizes or counts. Everything else is shown as a decimal number. */
 static void add_value(DWORD bits)
 {
     float v = *(float *)&bits;
@@ -77,30 +62,23 @@ static void open_log(HINSTANCE own)
     lstrcpyA(path + n, "COD-Ultrawide-BO2.log");
     logfile = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (logfile != INVALID_HANDLE_VALUE) return;
-    /* Steam can restart the game while the first process still holds the log. */
     wsprintfA(path + n, "COD-Ultrawide-BO2-%lu.log", GetCurrentProcessId());
     logfile = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
-/* ---- Reading and writing the game's own variables ----
-   Everything below looks at the game's writable data only, which is always readable. A value is
-   changed only when a whole group of numbers matches what the game's scripts calculate for the
-   selected ratio. At 16:9 nothing matches and nothing is changed. */
-
 #define D(a) ((volatile DWORD *)(a))
 #define V(a) ((volatile float *)(a))
-#define ROOT     0x03077B18 /* first of the game's screen elements */
-#define SIZE     0x148      /* bytes in one element */
+#define ROOT     0x03077B18
+#define SIZE     0x148
 #define ELEMENTS 2048
-#define LOADING_HASH 0x752B8F54 /* "r_loadingScreen", which the scripts set to 1 for a full-screen movie */
-/* Parts of an element, counted in numbers of 4 bytes */
+#define LOADING_HASH 0x752B8F54
 enum { WINDOW = 4, LEFT, TOP, RIGHT, BOTTOM, VECTORS, PARENT = 50, NEXT = 52, CHILD = 53, PIXELS = 68 };
 
-static float aspect, unit;        /* selected ratio, and screen pixels per script unit */
-static float movie_top, movie_low; /* where the scripts put the top of a movie: above the screen */
-static float width, height;       /* picture in pixels */
-static DWORD loading, loading_since; /* the setting's record, and when it was switched on */
-static BOOL movie_seen;           /* during this loading screen */
+static float aspect, unit;
+static float movie_top, movie_low;
+static float width, height;
+static DWORD loading, loading_since;
+static BOOL movie_seen;
 static int dumps, movie_writes;
 
 static BOOL same_place(float a, float b) { float d = a - b; return d < 0.05f && d > -0.05f; }
@@ -118,7 +96,6 @@ static void numbers(const char *label, DWORD at, int count)
 }
 static void dump(const char *label, DWORD at) { if (dumps++ < 150) numbers(label, at, SIZE / 4); }
 
-/* Elements that were changed are written to the log again later, to show whether it lasted. */
 static struct { DWORD at, next; int left; } follow[8];
 static void remember(DWORD at)
 {
@@ -134,8 +111,6 @@ static void follow_up(void)
         { follow[i].left--; follow[i].next += 2500; dump("later", follow[i].at); }
 }
 
-/* Movies before and between missions. The scripts keep the full width and let the top and bottom
-   run off the screen. This keeps the full height instead and centres the picture. */
 static void fix_movie(DWORD at)
 {
     volatile float *e = V(at), *p = e + PIXELS;
@@ -148,10 +123,7 @@ static void fix_movie(DWORD at)
     movie_seen = TRUE; movie_writes++;
 }
 
-/* Mission title at the bottom left: strips that copy lines of text from a hidden picture. Above a
-   ratio of 2 the game reads them at the wrong height and too narrow. While a strip is animated the
-   game keeps rebuilding it from two saved states, so those need the same change. */
-static int title_lines(volatile float *e) /* where the strip's top and bottom line numbers are, or 0 */
+static int title_lines(volatile float *e)
 {
     int i;
     for (i = VECTORS; i + 3 < PARENT; i++)
@@ -164,7 +136,7 @@ static BOOL fix_strip(volatile float *e)
     BOOL changed = FALSE;
     int i, at = title_lines(e);
     float y0, y1;
-    if (!at) return FALSE; /* not filled in yet, or not a title */
+    if (!at) return FALSE;
     y0 = e[at + 1]; y1 = e[at + 3];
     if (!same_place(e[TOP], y0 - 10)) return FALSE;
     for (i = VECTORS; i + 3 < PARENT; i++)
@@ -180,7 +152,7 @@ static void fix_title(DWORD at)
     int i;
     if (GetTickCount() - last > 20000) logged = 0;
     last = GetTickCount();
-    for (i = 58; i <= 59; i++) /* the saved states */
+    for (i = 58; i <= 59; i++)
     {
         DWORD state = D(at)[i];
         if (state >= DATA && state < DATA + DATA_SIZE - SIZE && !(state & 3) && V(state)[LEFT] == 25) fix_strip(V(state));
@@ -190,12 +162,11 @@ static void fix_title(DWORD at)
     if (logged++ < 8) { dump("title after", at); remember(at); }
 }
 
-/* Movies inside a mission use a script HUD element of 640 by (480 x ratio / 16:9) instead. */
 static struct { DWORD at; int size; } huds[8];
 static int hud_count;
-static DWORD tall; /* height the scripts calculate, in units of 480 to the screen */
+static DWORD tall;
 
-static int hud_size(DWORD at, DWORD end_of_data) /* finds width and height, stored as one number or as two */
+static int hud_size(DWORD at, DWORD end_of_data)
 {
     int i;
     for (i = 2; i < 33 && at + i * 4 + 8 <= end_of_data; i++)
@@ -215,7 +186,7 @@ static void fix_hud(DWORD at, int size)
 static void find_huds(void)
 {
     DWORD p, last = (DATA + DATA_SIZE) & ~3u, from;
-    float high = (480.0f - (float)(LONG)(tall - 1)) / 2 + 0.01f, low = high - 1.02f; /* one unit of rounding either way */
+    float high = (480.0f - (float)(LONG)(tall - 1)) / 2 + 0.01f, low = high - 1.02f;
     int size;
     for (p = DATA; p + 8 < last; p += 4)
     {
@@ -236,11 +207,10 @@ static void find_loading(void)
 {
     DWORD p;
     for (p = DATA; p < DATA + DATA_SIZE - 32 && !loading; p += 4)
-        if (D(p)[2] == LOADING_HASH && D(p)[1] > 0x9EF000 && D(p)[1] < DATA && D(p)[4] < 16) loading = p; /* its name is stored elsewhere */
+        if (D(p)[2] == LOADING_HASH && D(p)[1] > 0x9EF000 && D(p)[1] < DATA && D(p)[4] < 16) loading = p;
     if (loading) numbers("r_loadingScreen", loading, 12);
 }
 
-/* When a movie or title is on screen but not recognised, the log has to say what was there. */
 static void explain_movie(void)
 {
     DWORD at; int i, shown = 0;
@@ -252,7 +222,6 @@ static void explain_movie(void)
     }
 }
 
-/* One quick look, about a hundred times a second */
 static void look(void)
 {
     static const short tries[] = { 0, 100, 300, 700, 1200, 2000, 3000 };
@@ -266,7 +235,7 @@ static void look(void)
     {
         volatile float *e = V(at);
         if (movie_top < -2 && e[TOP] > movie_top - 0.05f && e[TOP] < movie_low + 0.05f && same_place(e[BOTTOM], -e[TOP]) && e[LEFT] == 0 && e[RIGHT] == 0
-            && element(D(at)[PARENT])) fix_movie(at); /* closed ones keep their numbers but have no parent */
+            && element(D(at)[PARENT])) fix_movie(at);
         if (aspect > 2.01f && e[LEFT] == 25 && (same_place(e[RIGHT], 25 + 1024) || same_place(e[RIGHT], 25 + 480 * aspect))) { title = at; fix_title(at); }
         if (D(at)[WINDOW] == 4 && element(child = D(at)[NEXT]) && V(child)[TOP] == -250) container = child;
     }
@@ -285,11 +254,9 @@ static void look(void)
     if (movie_top >= -2) return;
     if (tried < 7 && now - loading_since >= (DWORD)tries[tried] && (hud_count || !movie_seen)) { tried++; find_huds(); }
     for (i = 0; i < hud_count; i++)
-        if (hud_size(huds[i].at, DATA + DATA_SIZE) == huds[i].size) fix_hud(huds[i].at, huds[i].size); /* the scripts set the size a second time for some movies */
+        if (hud_size(huds[i].at, DATA + DATA_SIZE) == huds[i].size) fix_hud(huds[i].at, huds[i].size);
     if (!movie_seen && !explained && now - loading_since > 4000) { explained = TRUE; explain_movie(); }
 }
-
-/* ---- Game window ---- */
 
 typedef struct { LONG w, h, style; } View;
 
@@ -313,7 +280,6 @@ static void watch(DWORD wanted)
     BOOL warned = FALSE;
     DWORD last = GetTickCount();
     aspect = *(float *)&wanted;
-    /* 9/16 is what the game was seen to use. A public copy of the script shows it as 0.56. */
     movie_top = (720.0f - 720.0f * aspect * 0.5625f) / 2; movie_low = (720.0f - 720.0f * aspect * 0.56f) / 2;
     tall = (DWORD)(LONG)(480.0f * aspect * 0.5625f + 0.01f);
     for (;;)
@@ -325,7 +291,7 @@ static void watch(DWORD wanted)
         if (!warned && *RATIO != wanted) { warned = TRUE; say("The game put a different ratio back."); }
         now.w = now.h = now.style = 0;
         EnumWindows(each_window, (LPARAM)&now);
-        if (!same(&now, &pending)) { pending = now; continue; } /* wait until it has settled */
+        if (!same(&now, &pending)) { pending = now; continue; }
         if (now.w < 640 || now.h < 400) continue;
         if (!loading && searches < 30) { searches++; find_loading(); }
         width = (float)now.w; height = (float)now.h; unit = height / 720.0f;
@@ -336,8 +302,6 @@ static void watch(DWORD wanted)
         numbers("first element", ROOT, 13);
     }
 }
-
-/* ---- Main work ---- */
 
 static BOOL supported(void)
 {
@@ -375,10 +339,9 @@ static DWORD WINAPI work(void *own)
     BOOL ready;
     (void)own;
     begin(); add("Black Ops II ultrawide, DLL test build 4. Selected ratio"); add_value(wanted); end();
-    timeBeginPeriod(1); /* so that Sleep(1) is one millisecond, not sixteen */
+    timeBeginPeriod(1);
     while (!(ready = unpacked()) && GetTickCount() - started <= 120000) Sleep(1);
     if (!ready) { timeEndPeriod(1); say("The game did not finish starting within two minutes. Nothing was changed."); return 0; }
-    /* Write first, log afterwards. The renderer reads the ratio soon after this. */
     if (RATIO[0] != STOCK || RATIO[1] != 0x3FCCCCCD || RATIO[2] != 0x3FAAAAAB)
     {
         timeEndPeriod(1);
@@ -392,8 +355,6 @@ static DWORD WINAPI work(void *own)
     watch(wanted);
     return 0;
 }
-
-/* ---- Passed on to the Windows copy, loaded on first use ---- */
 
 static void *windows(const char *name)
 {
@@ -409,11 +370,9 @@ static void *windows(const char *name)
 int WINAPI ReportFault(void *exception, DWORD options)
 {
     int (WINAPI *report)(void *, DWORD) = windows("ReportFault");
-    return report ? report(exception, options) : 3; /* frrvErr */
+    return report ? report(exception, options) : 3;
 }
 
-/* The game does not use this one, but parts of Windows import it and would find this file.
-   Its arguments are undocumented, so the stack is handed over untouched. */
 static void *WINAPI __attribute__((used)) core_hang(void) { return windows("ReportCoreHang"); }
 __attribute__((naked)) void ReportCoreHang(void) { __asm__("call _core_hang@0\n\tjmp *%eax"); }
 
@@ -423,7 +382,7 @@ BOOL WINAPI DllEntry(HINSTANCE self, DWORD reason, void *process_exit)
     {
         started = GetTickCount();
         DisableThreadLibraryCalls(self);
-        if (supported()) /* otherwise only pass ReportFault on, without a log */
+        if (supported())
         {
             HANDLE thread;
             open_log(self);
@@ -433,7 +392,7 @@ BOOL WINAPI DllEntry(HINSTANCE self, DWORD reason, void *process_exit)
     }
     else if (reason == DLL_PROCESS_DETACH && process_exit && supported())
     {
-        char text[80]; /* the worker's line buffer may be half full */
+        char text[80];
         DWORD done, n = wsprintfA(text, "%lu ms  The game closed. Steam's log has the exit code.\r\n", GetTickCount() - started);
         if (logfile != INVALID_HANDLE_VALUE) WriteFile(logfile, text, n, &done, 0);
     }

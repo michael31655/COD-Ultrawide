@@ -1,7 +1,3 @@
-// Does the renderer come back to the same address on a video restart? A 32-bit process maps the original and the
-// patched copy the way Windows does for the game, with the game's usual address occupied by a 200 MB block, and
-// unloads and reloads each five times with new memory requested in between. No code in the DLL runs: it is mapped
-// and relocated only. Usage: reload.exe <original DLL> <patched copy>     Compile: csc /platform:x86 reload.cs
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -20,7 +16,7 @@ static class Reload
 
     static IntPtr Map(string file)
     {
-        IntPtr m = LoadLibraryExW(file, IntPtr.Zero, 1); // DONT_RESOLVE_DLL_REFERENCES
+        IntPtr m = LoadLibraryExW(file, IntPtr.Zero, 1);
         if (m == IntPtr.Zero) throw new Win32Exception();
         return m;
     }
@@ -31,7 +27,6 @@ static class Reload
         {
             IntPtr m = Map(file); seen.Add((uint)m.ToInt32());
             if (!FreeLibrary(m)) throw new Win32Exception();
-            // Something else takes memory while the renderer is gone, as the game's other parts do.
             if (VirtualAlloc(IntPtr.Zero, (UIntPtr)0x800000, 0x2000, 1) == IntPtr.Zero) throw new Win32Exception();
         }
         return seen;
@@ -48,7 +43,6 @@ static class Reload
         Check("original moves: " + Text(stock), new HashSet<uint>(stock).Count > 1);
         Check("patched stays: " + Text(patched), patched.TrueForAll(x => x == 0x40000000));
 
-        // What the game sees at 0x40000000 must equal what Windows itself makes of the original there.
         IntPtr p = Map(a[1]), s = Map(a[0]);
         byte[] was = Image(s), now = Image(p); uint delta = 0x40000000 - (uint)s.ToInt32();
         byte[] file = File.ReadAllBytes(a[0]); int table = 0x1AC000, end = table + 0x13694, places = 0;
@@ -63,7 +57,6 @@ static class Reload
             }
             table += length;
         }
-        // Windows puts a new random number in the DLL's stack-check cookie at every load. The load config says where.
         int cookie = BitConverter.ToInt32(file, 0x19C8D0 + 0x3C) - 0x10000000;
         Check("stack-check cookie at 0x" + cookie.ToString("X") + ", stock value 0xBB40E64E in the file", BitConverter.ToUInt32(file, cookie) == 0xBB40E64E);
         int other = 0;
@@ -71,7 +64,6 @@ static class Reload
             if (was[i] != now[i] && !(i >= Aspect && i < Aspect + 4) && !(i >= Detail && i < Detail + 8) && !(i >= Header && i < Header + 4) && !(i >= cookie && i < cookie + 4)) other++;
         Check("same image as Windows' own relocation (" + places + " places), apart from the two numbers and that cookie. Other differences: " + other, other == 0);
 
-        // The limit of the fix: if the new address is taken, Windows still loads the file, elsewhere, as it does now.
         FreeLibrary(p); FreeLibrary(s);
         VirtualAlloc((IntPtr)0x40000000, (UIntPtr)0x10000, 0x2000, 1);
         IntPtr q = Map(a[1]); Check("address taken: still loads, at 0x" + q.ToInt32().ToString("X8"), (uint)q.ToInt32() != 0x40000000);

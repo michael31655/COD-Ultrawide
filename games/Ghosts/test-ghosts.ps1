@@ -1,4 +1,3 @@
-# Run in a fresh PowerShell 7 process. This test never reads a Steam installation.
 param([switch]$Preview)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent

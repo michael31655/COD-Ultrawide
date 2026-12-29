@@ -1,12 +1,3 @@
-//! Infinite Warfare (2016) campaign mod file. Built as a 64-bit dsound.dll and
-//! placed beside iw7_ship.exe by the installer. The game imports this name itself. Every
-//! dsound.dll function is passed on to Windows, so sound keeps working. dxgi.dll stays free
-//! for ReShade. The EXE is never edited and no game code is changed.
-//!
-//! It corrects two of the four screen layouts the game keeps in its writable data. On a
-//! wide screen their horizontal scale is too large, which stretches the objective marker. The
-//! other two are right and are left alone, and so is the stored 16:9 value: test build 1
-//! changed that one and broke the main menu. The correction is always on. No key is read.
 #![no_std]
 #![allow(non_snake_case, static_mut_refs, dead_code)]
 
@@ -17,21 +8,16 @@ use core::sync::atomic::{AtomicUsize, Ordering::*};
 
 type H = *mut c_void;
 
-/// The patcher finds this tag and stores the selected ratio directly after it.
 #[repr(C)]
 pub struct Config { tag: [u8; 20], ratio: f32 }
 #[used]
 static mut CONFIG: Config = Config { tag: *b"COD-ULTRAWIDE-IW\0\0\0\0", ratio: 16.0 / 9.0 };
 
-// Steam build 2715288 of iw7_ship.exe. Any other EXE is left alone. Campaign, multiplayer
-// and Zombies share this EXE, so the mod cannot tell which of them is being played.
 const BASE: usize = 0x1_4000_0000;
 const STAMP: u32 = 0x5AD6_A265;
 const IMAGE: u32 = 0x0C30_1400;
-/// Four screen layouts of 28 numbers each. The first two are the stretched ones.
 const LAYOUTS: usize = 0x525_B1A0;
 const FIELDS: usize = 28;
-/// The renderer's scene size, window size and ratios. Only logged.
 const VIDCONFIG: usize = 0x8B9_D7A8;
 
 #[repr(C)] struct Rect { l: i32, t: i32, r: i32, b: i32 }
@@ -68,21 +54,16 @@ unsafe extern "C" {
     fn memset(d: *mut c_void, c: i32, n: usize) -> *mut c_void;
     fn memcmp(a: *const c_void, b: *const c_void, n: usize) -> i32;
 }
-// Symbols the compiler expects from a C runtime. Nothing here unwinds.
 #[unsafe(no_mangle)] pub static _fltused: i32 = 0;
 #[unsafe(no_mangle)] extern "C" fn __CxxFrameHandler3() -> i32 { 1 }
 #[panic_handler] fn panic(_: &core::panic::PanicInfo) -> ! { unsafe { ExitThread(1) } }
-
-// ---- Pass dsound.dll through to Windows -------------------------------------------------
 
 const COUNT: usize = 12;
 static REAL: [AtomicUsize; COUNT] = [const { AtomicUsize::new(0) }; COUNT];
 static SYSTEM: AtomicUsize = AtomicUsize::new(0);
 
-/// Stands in for a function Windows does not have. DSERR_NODRIVER, so the game sees a failure.
 extern "system" fn unavailable() -> usize { 0x8878_0078 }
 
-/// First use of a function. Loaded here, not in DllEntry, to stay clear of the loader lock.
 unsafe extern "system" fn resolve(index: usize) -> usize {
     unsafe {
         let mut module = SYSTEM.load(Acquire);
@@ -103,7 +84,6 @@ unsafe extern "system" fn resolve(index: usize) -> usize {
     }
 }
 
-/// eax holds the function number. All argument registers and the stack are preserved.
 #[unsafe(naked)]
 extern "system" fn pass_on() {
     naked_asm!(
@@ -135,7 +115,6 @@ macro_rules! forward {
           pub extern "system" fn $n() { naked_asm!("mov eax, {i}", "jmp {go}", i = const $i, go = sym pass_on) })*
     };
 }
-// In ordinal order, starting at 1. build.ps1 sets the ordinals, because the game uses them.
 forward! {
     0 DirectSoundCreate
     1 DirectSoundEnumerateA
@@ -150,8 +129,6 @@ forward! {
     10 DirectSoundCreate8
     11 DirectSoundCaptureCreate8
 }
-
-// ---- Log, written only by the worker thread ------------------------------------------
 
 static mut LOG: H = null_mut();
 static mut START: u64 = 0;
@@ -181,7 +158,6 @@ unsafe fn float(bits: u32) {
         while d > 0 { put(&[b'0' + (f / d) as u8]); f %= d; d /= 10; }
     }
 }
-/// Starts a line with the time since the DLL loaded.
 unsafe fn begin() { unsafe { USED = 0; num(GetTickCount64() - START); put(b" ms  "); } }
 unsafe fn end() {
     unsafe {
@@ -206,20 +182,15 @@ unsafe fn open_log(own: H) {
     }
 }
 
-// ---- Screen layouts ------------------------------------------------------------------
-
 unsafe fn field(layout: usize, i: usize) -> *mut f32 { (BASE + LAYOUTS + (layout * FIELDS + i) * 4) as *mut f32 }
 unsafe fn get(layout: usize, i: usize) -> f32 { unsafe { read_volatile(field(layout, i)) } }
 fn near(a: f32, b: f32) -> bool { let d = a - b; let m = b * 0.0001; d <= m && d >= -m }
 
-/// The numbers that differ: (place in the layout, the game's value, the right value).
-/// The game uses 3/4 of the screen width for 640 units. Square units need height / 480.
 fn plan(w: f32, h: f32) -> [(usize, f32, f32); 5] {
     let (game, right) = (w * 0.75 / 640.0, h / 480.0);
     [(0, game, right), (4, 1.0 / game, 1.0 / right), (12, w / game, w / right), (20, w / game, w / right),
      (26, (w - 640.0 * game) / 2.0, (w - 640.0 * right) / 2.0)]
 }
-/// The screen size a layout is made for, if it looks like a layout for a screen wider than 16:9.
 unsafe fn wide(layout: usize) -> Option<(f32, f32)> {
     unsafe {
         let (w, h) = (get(layout, 8), get(layout, 9));
@@ -227,7 +198,6 @@ unsafe fn wide(layout: usize) -> Option<(f32, f32)> {
         if near(get(layout, 1), h / 480.0) && near(get(layout, 2), w / 640.0) { Some((w, h)) } else { None }
     }
 }
-/// Replaces only numbers that hold exactly the expected value. Returns how many were replaced.
 unsafe fn correct(layout: usize) -> usize {
     unsafe {
         let Some((w, h)) = wide(layout) else { return 0 };
@@ -243,7 +213,6 @@ unsafe fn show(rva: usize, count: usize) {
         for i in 0..count {
             put(b" ");
             let v = read_volatile((BASE + rva + i * 4) as *const u32);
-            // Small whole numbers are sizes or counts. Everything else is shown as a float.
             if v < 0x1_0000 { num(v as u64) } else { float(v) }
         }
     }
@@ -254,8 +223,6 @@ unsafe fn describe() {
         for k in 0..4 { begin(); put(b"  layout "); num(k as u64); put(b":"); show(LAYOUTS + k * FIELDS * 4, FIELDS); end(); }
     }
 }
-
-// ---- Game window ---------------------------------------------------------------------
 
 #[derive(Clone, Copy, PartialEq)]
 struct View { w: i32, h: i32, style: i32 }
@@ -276,9 +243,7 @@ unsafe extern "system" fn each_window(h: H, _: isize) -> i32 {
 unsafe fn window() -> View {
     unsafe { SEEN = View { w: 0, h: 0, style: 0 }; EnumWindows(each_window, 0); SEEN }
 }
-// ---- Main work -----------------------------------------------------------------------
 
-/// True only when the running program is named iw7_ship.exe.
 unsafe fn game() -> bool {
     unsafe {
         let mut path = [0u16; 600];
@@ -302,7 +267,6 @@ unsafe fn supported() -> bool {
 }
 unsafe extern "system" fn work(own: H) -> u32 {
     unsafe {
-        // In any other EXE, only pass dsound.dll calls through.
         if !game() { return 0; }
         open_log(own);
         begin(); put(b"Infinite Warfare ultrawide, version 1.1. Selected ratio ");
@@ -310,8 +274,6 @@ unsafe extern "system" fn work(own: H) -> u32 {
         if !supported() { say(b"This game EXE is a different version. Nothing was changed."); return 0; }
         say(b"Loaded by the supported game EXE (Steam build 2715288). Waiting for its screen layouts.");
         let (mut logged, mut pending) = (SEEN, SEEN);
-        // Corrections: since the start, in this second, in this minute. quick: the game keeps
-        // overwriting them, so look all the time instead of about once a millisecond.
         let (mut total, mut now, mut minute, mut quick, mut calm) = (0u64, 0u64, 0u64, false, 0);
         let (mut second, mut lines) = (0u64, 0);
         loop {

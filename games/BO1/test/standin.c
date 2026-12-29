@@ -1,7 +1,3 @@
-/* Test program for the BO1 mod DLL. make-standin.py places this code in a scratch copy of the
-   game's memory layout, in place of the icons, with its own entry point and imports. None of
-   the game's startup, Steam or graphics code runs. It only calls the game's own HUD placement
-   function, which is plain arithmetic, and checks what the DLL does to the result. */
 #include <windows.h>
 
 #define F(a) ((volatile float *)(a))
@@ -29,7 +25,6 @@ static DWORD sum(DWORD from, DWORD bytes) { DWORD h = 2166136261u, i; for (i = 0
 
 static float now[WORDS * 3], stock[WORDS * 3];
 
-/* What the game does at startup, on level load and after a display change. */
 static void place(int w, int h)
 {
     float ratio = (float)w / (float)h;
@@ -39,11 +34,10 @@ static void place(int w, int h)
     F(0x2EE7530)[0] = h * ratio / w;
     ((void (__cdecl *)(void))0x481F70)();
 }
-/* The same numbers with the DLL unable to see them, for comparison. */
 static void reference(int w, int h)
 {
     int i;
-    for (i = 0; i < 200; i++) /* the watcher may run in between, so take a run it missed */
+    for (i = 0; i < 200; i++)
     {
         place(w, h);
         copy(stock, F(HUD), sizeof stock);
@@ -60,7 +54,7 @@ static int margin_ok(int w, int h, int m)
         if (!near_px(now[20 + 4 * k + i], real[i])) return 0;
         if (!near_px(now[6 + 4 * k + i], real[i] * (i & 1 ? sy : sx))) return 0;
     }
-    for (i = 0; i < WORDS * 3; i++) /* everything else must be exactly the game's */
+    for (i = 0; i < WORDS * 3; i++)
         if (!((i >= 6 && i < 14) || (i >= 20 && i < 28)) && *(DWORD *)&now[i] != *(DWORD *)&stock[i]) return 0;
     return 1;
 }
@@ -77,7 +71,7 @@ static void size(int w, int h, int m)
     check(margin_ok(w, h, m), t);
 }
 
-static int balanced(void) /* stack and saved registers around the three imported calls */
+static int balanced(void)
 {
     BYTE pad[64]; DWORD a, b; 
     __asm__ volatile ("movl %%esp,%0" : "=r"(a));
@@ -112,7 +106,7 @@ static void compare_with_windows(void)
 }
 
 static volatile LONG stop;
-static DWORD WINAPI reader(void *p) /* a second thread asking for the controller state */
+static DWORD WINAPI reader(void *p)
 {
     BYTE pad[64]; (void)p;
     while (!stop) XInputGetState(0, pad);
@@ -125,7 +119,7 @@ void WINAPI Start(void)
     HANDLE t; float want; char *mode = GetCommandLineA();
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     while (*mode) mode++;
-    mode--; /* last character: n normal, x nothing may change */
+    mode--;
     text = sum(0x401000, 0x5A1C00);
     if (*mode == 'x')
     {
@@ -138,7 +132,7 @@ void WINAPI Start(void)
         print("%d checks, %d failed\r\n", checks, failures);
         ExitProcess(failures);
     }
-    if (*mode == 'w') /* a record the mod does not understand: must be explained in the log */
+    if (*mode == 'w')
     {
         for (i = 0; i < 700; i++) { place(5120, 1440); F(HUD)[29] = 5; Sleep(16); }
         check(F(HUD)[20] == 0, "HUD record left alone");
@@ -157,7 +151,6 @@ void WINAPI Start(void)
     size(5120, 1440, 36); size(3840, 1080, 27); size(3440, 1440, 36); size(2560, 1080, 27);
     size(3840, 1600, 40); size(5120, 1600, 40); size(7680, 2160, 54); size(4096, 1152, 29); size(1920, 1080, 27); size(640, 480, 12);
 
-    /* Every mix of the game's and our edges must be completed. */
     reference(5120, 1440);
     for (ok = 1, i = 0; i < 65536; i += 257 - (i & 3))
     {
@@ -169,11 +162,10 @@ void WINAPI Start(void)
     }
     check(ok, "half-updated records are completed");
 
-    /* Anything unexpected must be left alone. */
     for (ok = 1, i = 0; i < WORDS; i++)
     {
         float bad;
-        if ((i >= 6 && i < 14) || (i >= 20 && i < 28)) continue; /* edges, tested below */
+        if ((i >= 6 && i < 14) || (i >= 20 && i < 28)) continue;
         place(5120, 1440); XInputGetState(0, pad);
         bad = F(HUD)[i] + 7.0f; F(HUD)[i] = bad;
         copy(now, F(HUD), sizeof now);
@@ -181,16 +173,14 @@ void WINAPI Start(void)
         if (!equal(F(HUD), now, sizeof now)) { ok = 0; print("      field %d was rewritten\r\n", i); }
     }
     check(ok, "a record that differs from the full-screen one is left alone");
-    F(HUD)[18] = stock[18]; F(HUD)[19] = stock[19]; /* the game never fills these two */
+    F(HUD)[18] = stock[18]; F(HUD)[19] = stock[19];
 
-    /* A write that crossed a resolution change: edges for the old size in the new record. */
     reference(3440, 1440); place(3440, 1440);
     for (i = 6; i < 14; i++) F(HUD)[i] = 1234.0f;
     for (i = 20; i < 28; i++) F(HUD)[i] = i & 1 ? 1404.0f : 5084.0f;
     XInputGetState(0, pad);
     check(margin_ok(3440, 1440, 36), "edges left over from another size are corrected");
 
-    /* The game swaps in another record while it draws an item, then puts the old one back. */
     reference(5120, 1440); place(5120, 1440);
     {
         float saved[WORDS], other[WORDS];
@@ -207,7 +197,6 @@ void WINAPI Start(void)
     XInputGetState(0, pad); Sleep(30);
     check(equal(F(HUD), now, sizeof now), "nothing written while the screen size is changing");
 
-    /* 24-bit floating point precision, as Direct3D 9 sets it. */
     __asm__ volatile ("fnstcw %0" : "=m"(cw)); cw &= ~0x300; __asm__ volatile ("fldcw %0" : : "m"(cw));
     size(5120, 1440, 36);
     XInputGetState(0, pad);
@@ -216,7 +205,6 @@ void WINAPI Start(void)
     check(ok, "100000 repeated calls change nothing further");
     check(balanced(), "stack is balanced after each imported call");
 
-    /* Recalculate as fast as possible while two threads adjust. */
     t = CreateThread(0, 0, reader, 0, 0, 0);
     for (i = 0; i < 300000; i++) place(i & 64 ? 5120 : 3440, 1440);
     place(5120, 1440);

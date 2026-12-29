@@ -1,11 +1,9 @@
-# Tests the installer on a made-up game folder. No game files are used and no window is shown.
 param([string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'bo3-layer-installer'))
 $ErrorActionPreference = 'Stop'
 if (Get-Process BlackOps3 -ErrorAction SilentlyContinue) { throw 'Close the game first. The installer refuses to work while it runs.' }
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }; New-Item -ItemType Directory "$Work\players" | Out-Null
 Set-Content "$Work\BlackOps3.exe" 'stand-in, never run'; Set-Content "$Work\players\save.cgp" 'save'
 $ini = "$Work\players\config.ini"; $rec = "$Work\COD-Ultrawide-BO3-FOV.txt"; $latin = [Text.Encoding]::GetEncoding(28591)
-# Same layout as the game's file, plus bytes and lines that must come through unchanged.
 function Ini($v) { [IO.File]::WriteAllBytes($ini, $latin.GetBytes("//Frame rate cap (0 for none)`r`nMaxFPS = `"100`" // 0 to 1000`r`n//FOV = `"70`"`r`nFOV = `"$v`" // 65 to 120`r`nMyFOV = `"66`"`r`nName = `"$([char]0xE9)$([char]0xFF)`"`n`r`nLast = `"1`"")) }
 function Is($v) { $a = [IO.File]::ReadAllBytes($ini); Ini $v; $same = (Compare-Object $a ([IO.File]::ReadAllBytes($ini)) -SyncWindow 0) -eq $null; [IO.File]::WriteAllBytes($ini, $a); $same }
 Ini 80

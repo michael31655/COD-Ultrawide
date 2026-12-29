@@ -1,7 +1,3 @@
-// TEST BUILD 4, movie and mission title fixes, confirmed in game and released December 25, 2026. Installs one mod file, faultrep.dll, beside t6sp.exe. The file sets
-// the ratio while the game runs, so t6sp.exe stays original. If t6sp.exe carries the edit made by
-// the older patcher in experiments/BO2-EXE-patcher, Install puts the original back first. Campaign only.
-// Compile with build.ps1 in this folder.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -23,13 +19,10 @@ internal static partial class Game
     static readonly string Target = Path.Combine(Folder, GameFile);
     static readonly string ModPath = Path.Combine(Folder, ModName);
 
-    // Read by the shared menu. OldPatch means t6sp.exe itself still has our older edit.
     internal static bool SteamMode { get { return true; } }
     internal static bool OldPatch { get; private set; }
     internal static bool RestoreOnly { get; private set; }
-    // Our mod file is there but is damaged or from another test build.
     internal static bool Outdated { get; private set; }
-    // The last change put t6sp.exe back to the original.
     internal static bool ExeRestored { get; private set; }
     internal static bool CheckBackup(int current) { return false; }
     internal static string BackupName { get { return ModName; } }
@@ -40,19 +33,15 @@ internal static partial class Game
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
     }
 
-    // The game's settings are not read. 32:9 is preselected.
     internal static int Preferred() { return Choices.Length - 1; }
 
-    // ---- t6sp.exe: read, and at most put back to the original ----
-
-    // Returns the original bytes when the file is original or has only our own edit. Otherwise null.
     static byte[] OriginalBytes(out int patched)
     {
         patched = -1;
         FileInfo info = new FileInfo(Target);
         if (!info.Exists)
         {
-            if (InstalledMod() >= 0) return null; // the campaign is gone, so only offer to remove the mod
+            if (InstalledMod() >= 0) return null;
             throw new IOException("Place BO2-DLL-test-installer.exe in the same folder as " + GameFile + ", then reopen it.");
         }
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
@@ -68,8 +57,6 @@ internal static partial class Game
         patched = index;
         return bytes;
     }
-
-    // ---- The mod file ----
 
     static byte[] EmbeddedMod()
     {
@@ -87,7 +74,6 @@ internal static partial class Game
         return found < 0 || found > library.Length - ModTag.Length - 4 ? -1 : found + ModTag.Length;
     }
 
-    // Only a file carrying our tag is ever replaced or removed.
     static int InstalledMod()
     {
         bool folder = Directory.Exists(ModPath);
@@ -96,7 +82,6 @@ internal static partial class Game
         int position = RatioPosition(library);
         if (position < 0)
             throw new IOException("Another mod is using " + ModName + " in this folder. Move that file, then reopen the installer.");
-        // A damaged ratio counts as 32:9. Detect then reports the file as damaged.
         int index = Array.FindIndex(Choices, p => p.Ratio == BitConverter.ToSingle(library, position));
         return index < 0 ? Choices.Length - 1 : index;
     }
@@ -110,12 +95,11 @@ internal static partial class Game
 
     static void SetMod(int selection)
     {
-        InstalledMod(); // refuse a file that is not ours
+        InstalledMod();
         if (selection < 0) Named(ModPath, delegate { File.Delete(ModPath); });
         else Publish(ModFor(selection), ModPath);
     }
 
-    // Windows' own messages for these two cases do not say which file is meant.
     static void Named(string path, Action action)
     {
         try { action(); }
@@ -123,7 +107,7 @@ internal static partial class Game
         catch (IOException ex)
         {
             int code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-            if (code == 32 || code == 33) throw Blocked(path); // in use, or locked
+            if (code == 32 || code == 33) throw Blocked(path);
             throw;
         }
     }
@@ -133,8 +117,6 @@ internal static partial class Game
         return new IOException("Windows would not change " + Path.GetFileName(path) +
             ". It may be in use or read-only, or this folder may not allow changes. Close the game, then try again.");
     }
-
-    // ---- Menu actions ----
 
     internal static int Detect()
     {
@@ -168,7 +150,7 @@ internal static partial class Game
             int patched;
             byte[] original = OriginalBytes(out patched);
             if (original == null) throw new IOException("The game file changed. Reopen the installer.");
-            Publish(original, Target); // the .bak file is left as it is
+            Publish(original, Target);
             ExeRestored = true;
         }
         SetMod(selection);
@@ -176,7 +158,6 @@ internal static partial class Game
             throw new IOException("The change did not verify. Reopen the installer.");
     }
 
-    // Writes a complete, verified file beside the target, then swaps it in.
     static void Publish(byte[] bytes, string path)
     {
         string wanted = Hash(bytes), temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -198,9 +179,8 @@ internal static partial class Game
                     try { File.Replace(temp, path, null); }
                     catch (IOException)
                     {
-                        // Windows can fail after taking the old file away. Finish the swap in that case.
                         if (File.Exists(path)) throw;
-                        keep = true; // the only complete copy now
+                        keep = true;
                         try { File.Move(temp, path); }
                         catch (Exception)
                         {

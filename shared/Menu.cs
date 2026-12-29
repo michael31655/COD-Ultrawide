@@ -196,7 +196,6 @@ internal sealed class MenuWindow : Form
         if (current == -1 && Game.MovieFile) restore.Enabled = true;
 #endif
 #if WAW || AW || BO1
-        // Steam installs a mod file. Restore wording is only for an EXE edited by an older patcher.
         if (Game.SteamMode)
         {
             bool installed = current >= 0 && !Game.OldPatch;
@@ -221,7 +220,6 @@ internal sealed class MenuWindow : Form
         {
             current = Game.Detect();
 #if BO1
-            // Antivirus could remove the file right after a successful install.
             if (result != null && current >= 0 != result.StartsWith("Mod installed", StringComparison.Ordinal)) result = null;
 #endif
 #if WAW

@@ -1,4 +1,3 @@
-# Makes shaders.h, exports.h, stubs.s and d3d11.def for build.ps1.
 import ctypes as C, sys, os
 out, names = sys.argv[1], [n for n in open(sys.argv[2]).read().split()]
 d = C.WinDLL('d3dcompiler_47.dll')
@@ -11,14 +10,12 @@ def compile(src, entry, target):
     return C.string_at(vt(b, 3, C.c_void_p), vt(b, 4, C.c_size_t))
 src = b'''struct V { float4 p : SV_Position; float2 u : TEXCOORD; };
 V vs(uint i : SV_VertexID) { V o; o.u = float2((i << 1) & 2, i & 2); o.p = float4(o.u * float2(2, -2) + float2(-1, 1), 0, 1); return o; }
-// A white arrow with a black edge, tip at the top left.
 bool arrow(float2 p, float e) { return p.x >= e && p.x <= p.y - e * 1.6 && p.y <= 0.96 - 0.42 * p.x - e * 1.2; }
 float4 ps(V v) : SV_Target { if (!arrow(v.u, 0)) discard; return arrow(v.u, 0.07) ? float4(1, 1, 1, 1) : float4(0, 0, 0, 1); }'''
 arr = lambda n, b: 'static const unsigned char %s[] = {%s};\n' % (n, ','.join(map(str, b)))
 box = b'struct V { float4 p : SV_Position; float2 u : TEXCOORD; }; Texture2D t : register(t0); SamplerState s : register(s0); V vs(uint i : SV_VertexID) { V o; o.u = float2((i << 1) & 2, i & 2); o.p = float4(o.u * float2(2, -2) + float2(-1, 1), 0, 1); return o; } float4 ps(V v) : SV_Target { return float4(t.SampleLevel(s, v.u, 0).rgb, 1); }'
 open(os.path.join(out, 'shaders.h'), 'w').write(arr('vs_code', compile(src, b'vs', b'vs_5_0')) + arr('ps_code', compile(src, b'ps', b'ps_5_0')) + arr('box_vs', compile(box, b'vs', b'vs_5_0')) + arr('box_ps', compile(box, b'ps', b'ps_5_0')))
 sprites = b'''struct S { uint4 m, t; }; StructuredBuffer<S> from : register(t127); RWStructuredBuffer<S> to : register(u0); cbuffer P : register(b1) { float4 a[189]; } cbuffer K : register(b13) { float4 k; }
-// a[44].xy is the size of the picture in pixels, where the game's own shader looks it up. See sprites.h.
 [numthreads(64, 1, 1)] void cs(uint3 i : SV_DispatchThreadID) { S s = from[i.x]; float4 m = asfloat(s.m); float2 away = a[44].xy * .5 * (1 - k.xy); s.m = asuint(m * k.xyxy); s.t.xy = asuint(asfloat(s.t.xy) + float2(dot(m.xy, away), dot(m.zw, away))); to[i.x] = s; }'''
 open(os.path.join(out, 'shaders.h'), 'a').write(arr('sprite_code', compile(sprites, b'cs', b'cs_5_0')))
 white = b'float4 ps() : SV_Target { return float4(1,1,1,1); }'; black = b'float4 ps() : SV_Target { return float4(0,0,0.5,1); }'
@@ -57,7 +54,6 @@ s += '''slow:
 2: movl $0x80004005, %eax
  ret
 '''
-# Context methods we do not record: jump to the entry that is current in the original table, kept just before ours.
 s += ''.join(f'ctx_{i}:\n movq (%rcx), %rax\n movq -8(%rax), %rax\n jmp *{8*i}(%rax)\n' for i in range(256))
 s += '.section .rdata,"dr"\n.globl ctx_thunks\n.balign 8\nctx_thunks:\n' + ''.join(f' .quad ctx_{i}\n' for i in range(256))
 open(os.path.join(out, 'stubs.s'), 'w').write(s)

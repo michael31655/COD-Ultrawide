@@ -1,5 +1,3 @@
-# Builds the stand-in and runs all cases at the same time in hidden consoles.
-# Usage: run.ps1 -Stock <original t6sp.exe> [-Work <folder>] [-Timeout]   (-Timeout adds the two-minute case)
 param([Parameter(Mandatory)][string]$Stock, [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'bo2-dll-standin'), [string]$Tools = 'C:\msys64\mingw64\bin', [switch]$Timeout)
 $ErrorActionPreference = 'Stop'
 $env:PATH = "$Tools;$env:PATH"
@@ -27,7 +25,6 @@ $runs = foreach ($v in $cases) {
     $extra = @(); if ($v -in 'stamp', 'ratio') { $extra = @($v) }
     $letter = switch ($v) { '' { 'n' } '21x9' { 'u' } '16x9' { 's' } 'timeout' { 't' } default { 'x' } }
     Invoke-Tool python -I "$PSScriptRoot\make-standin.py" $Stock "$Work\code.bin" $symbol['_Start@0'] $symbol['_import_start'] $size "$dir\standin.exe" @extra
-    # The installer writes the selected ratio after the tag. Do the same here.
     $mod = [IO.File]::ReadAllBytes("$PSScriptRoot\..\mod\faultrep.dll")
     $at = [Text.Encoding]::GetEncoding(28591).GetString($mod).IndexOf('COD-ULTRAWIDE-BO2') + 20
     $ratio = switch ($v) { '21x9' { 3440 / 1440 } '16x9' { 16 / 9 } default { 5120 / 1440 } }

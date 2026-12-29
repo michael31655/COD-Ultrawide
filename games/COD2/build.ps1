@@ -1,9 +1,7 @@
-# Builds the Call of Duty 2 installer. Not part of build.ps1 or release.ps1 in the project root.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $out = Join-Path $PSScriptRoot 'bin'
 New-Item -ItemType Directory -Force $out | Out-Null
-# Use the shared menu with this build's wording. The shared file is not changed.
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
 $edits = @(
   @('internal static readonly Preset[] Choices', 'internal static Preset[] Choices'),

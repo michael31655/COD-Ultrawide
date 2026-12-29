@@ -1,8 +1,3 @@
-/* Game messages, bold messages and subtitles for COD (2003) and United Offensive.
-   The game DLL hands each finished text to the engine (requests 2, 3, 4) and asks the engine every
-   frame to draw the three lists (0x1c, 0x1d, 0x1f). The engine stretches them to the full width.
-   Here the texts are kept and drawn with the game's own fonts at the right shape instead.
-   Places, sizes and line breaks were measured in screenshots of the stock drawing. */
 extern int (*g_sys)(int, ...);
 extern float g_w, g_k, g_shift;
 int text_draw(float x, float y, int font, float scale, const float *color, const char *s, float adjust, int limit, int style);
@@ -12,15 +7,14 @@ enum { MILLISECONDS = 5, TEXT = 0x37, TRANSLATE = 0x39, ROWS = 8, LONGEST = 120,
 typedef struct { int start, time; char s[LONGEST + 8]; } Row;
 typedef struct { Row row[ROWS]; int newest; } List;
 
-static List lists[3];                                   /* messages, bold messages, subtitles */
-static const int show[3] = { 4, 4, ROWS };              /* lines on the screen at most */
+static List lists[3];
+static const int show[3] = { 4, 4, ROWS };
 static const int font[3] = { 0, 4, 0 };
-static const float size[3] = { .25f, 1.0f / 3, .25f };  /* a line is 48 times this high */
+static const float size[3] = { .25f, 1.0f / 3, .25f };
 
 static int bits(float f) { union { float f; int i; } u; u.f = f; return u.i; }
 static int code(const char *s) { return s[0] == '^' && s[1] >= '0' && s[1] <= '9'; }
 
-/* Subtitles can arrive as the name of a text, such as SUBTITLE_SPOTTER_LINE66. */
 static int is_name(const char *s)
 {
     int n = 0, line = 0;
@@ -43,7 +37,6 @@ static void add(List *l, const char *s, int from, int to, char color, int now, i
     r->time = time;
 }
 
-/* 1 = kept here, 0 = let the engine deal with it. */
 int msg_add(int kind, const char *s, int time, int width)
 {
     List *l = &lists[kind];
@@ -62,7 +55,7 @@ int msg_add(int kind, const char *s, int time, int width)
     for (;;) {
         int slash = s[at] == '\\' && s[at + 1] == 'n';
         if (!s[at] || s[at] == '\n' || slash) {
-            if (s[at] || at > from || !at) add(l, s, from, at, color, now, time);   /* no empty line after a last line break */
+            if (s[at] || at > from || !at) add(l, s, from, at, color, now, time);
             if (!s[at]) return 1;
             from = at += 1 + slash;
             if (!s[at]) return 1;
@@ -92,7 +85,7 @@ void msg_draw(int kind, int x, int y, float alpha)
     int now = g_sys(MILLISECONDS), k, shown = 0;
     float color[4] = { 1, 1, 1, 0 }, old = g_shift, left = (float)x, base = (float)y;
     if (kind == 1) base -= 4;
-    if (kind == 0) g_shift = -(g_w - g_w / g_k) / 2;        /* stays above the compass, at the left edge */
+    if (kind == 0) g_shift = -(g_w - g_w / g_k) / 2;
     for (k = 0; k < ROWS && shown < show[kind]; k++) {
         Row *r = &l->row[(l->newest - k + ROWS) % ROWS];
         int rest = r->time - (now - r->start);

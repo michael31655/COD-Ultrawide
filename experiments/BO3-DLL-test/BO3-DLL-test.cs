@@ -1,7 +1,3 @@
-// TEST BUILD, not released. Installs one mod file, hid.dll, beside BlackOps3.exe. The file sets
-// the ratio while the game runs. BlackOps3.exe is only read, to check its version. Campaign, multiplayer
-// and Zombies share that EXE, so the mod must be removed before playing online.
-// Compile with build.ps1 in this folder.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -23,11 +19,9 @@ internal static partial class Game
     static readonly string Target = Path.Combine(Folder, GameFile);
     static readonly string ModPath = Path.Combine(Folder, ModName);
 
-    // Read by the shared menu. No older patcher exists for this game.
     internal static bool SteamMode { get { return true; } }
     internal static bool OldPatch { get { return false; } }
     internal static bool RestoreOnly { get; private set; }
-    // Our mod file is there but is damaged or from another test build.
     internal static bool Outdated { get; private set; }
     internal static bool CheckBackup(int current) { return false; }
     internal static string BackupName { get { return ModName; } }
@@ -38,26 +32,21 @@ internal static partial class Game
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
     }
 
-    // The game's settings are not read. 32:9 is preselected. The entry after it is "check only".
     internal static int Preferred() { return Choices.Length - 2; }
     internal static bool CheckOnly(int selection) { return selection == Choices.Length - 1; }
-
-    // ---- BlackOps3.exe: only read ----
 
     static bool Supported()
     {
         FileInfo info = new FileInfo(Target);
         if (!info.Exists)
         {
-            if (InstalledMod() >= 0) return false; // the game is gone, so only offer to remove the mod
+            if (InstalledMod() >= 0) return false;
             throw new IOException("Place BO3-DLL-test-installer.exe in the same folder as " + GameFile + ", then reopen it.");
         }
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Use the actual game files in this folder. File links are unsupported.");
         return info.Length == Size && Hash(File.ReadAllBytes(Target)) == Original;
     }
-
-    // ---- The mod file ----
 
     static byte[] EmbeddedMod()
     {
@@ -75,7 +64,6 @@ internal static partial class Game
         return found < 0 || found > library.Length - ModTag.Length - 4 ? -1 : found + ModTag.Length;
     }
 
-    // Only a file carrying our tag is ever replaced or removed.
     static int InstalledMod()
     {
         bool folder = Directory.Exists(ModPath);
@@ -84,7 +72,6 @@ internal static partial class Game
         int position = RatioPosition(library);
         if (position < 0)
             throw new IOException("Another mod is using " + ModName + " in this folder. Move that file, then reopen the installer.");
-        // A damaged ratio counts as 32:9. Detect then reports the file as damaged.
         int index = Array.FindIndex(Choices, p => p.Ratio == BitConverter.ToSingle(library, position));
         return index < 0 ? Preferred() : index;
     }
@@ -98,12 +85,11 @@ internal static partial class Game
 
     static void SetMod(int selection)
     {
-        InstalledMod(); // refuse a file that is not ours
+        InstalledMod();
         if (selection < 0) Named(ModPath, delegate { File.Delete(ModPath); });
         else Publish(ModFor(selection), ModPath);
     }
 
-    // Windows' own messages for these two cases do not say which file is meant.
     static void Named(string path, Action action)
     {
         try { action(); }
@@ -111,7 +97,7 @@ internal static partial class Game
         catch (IOException ex)
         {
             int code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-            if (code == 32 || code == 33) throw Blocked(path); // in use, or locked
+            if (code == 32 || code == 33) throw Blocked(path);
             throw;
         }
     }
@@ -121,8 +107,6 @@ internal static partial class Game
         return new IOException("Windows would not change " + Path.GetFileName(path) +
             ". It may be in use or read-only, or this folder may not allow changes. Close the game, then try again.");
     }
-
-    // ---- Menu actions ----
 
     internal static int Detect()
     {
@@ -152,7 +136,6 @@ internal static partial class Game
             throw new IOException("The change did not verify. Reopen the installer.");
     }
 
-    // Writes a complete, verified file beside the target, then swaps it in.
     static void Publish(byte[] bytes, string path)
     {
         string wanted = Hash(bytes), temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -174,9 +157,8 @@ internal static partial class Game
                     try { File.Replace(temp, path, null); }
                     catch (IOException)
                     {
-                        // Windows can fail after taking the old file away. Finish the swap in that case.
                         if (File.Exists(path)) throw;
-                        keep = true; // the only complete copy now
+                        keep = true;
                         try { File.Move(temp, path); }
                         catch (Exception)
                         {

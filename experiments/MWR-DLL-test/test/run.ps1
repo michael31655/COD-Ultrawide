@@ -1,24 +1,17 @@
-# Runs the SYNTHETIC stand-in with the mod DLL, all chosen cases at the same time and without visible windows.
-# Usage: run.ps1 -Work <folder prepared by prepare.ps1> [-Cases n,c,...] [-Brief]
-#   n one 64:27 that code reads     c the same, check only     u one that no code reads (two minutes)     z none     d two
-#   w one at the wrong address      l read only by the code that unpacks last      h two samples never change
-#   x other timestamp   i other image size   o other program name   p multiplayer's name   e DLL without a profile
-#   t code never unpacks (two minutes)
-# Two 16:9 values that code reads are present in every case and must never change.
 param([Parameter(Mandatory)][string]$Work, [string[]]$Cases = @('n', 'c', 'u', 'z', 'd', 'w', 'l', 'h', 'x', 'i', 'o', 'p', 'e', 't'), [switch]$Brief)
 $ErrorActionPreference = 'Stop'
-[Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal' # the stand-ins inherit it
+[Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
 $source = [IO.File]::ReadAllBytes("$Work\game\h1_sp64_ship.exe")
 $pe = [BitConverter]::ToInt32($source, 60)
 $A = '0x00252230'; $B = '0x00320FFC'; $16a = '0x00212994'; $16b = '0x002A0FFC'
-$rdata = [BitConverter]::ToInt32($source, $pe + 24 + 240 + 40 + 20) # where .rdata is in the file
+$rdata = [BitConverter]::ToInt32($source, $pe + 24 + 240 + 40 + 20)
 [byte[]]$limit = 0x26, 0xB4, 0x17, 0x40
 $runs = foreach ($v in $Cases) {
     $dir = "$Work\case-$v"; New-Item -ItemType Directory -Force $dir | Out-Null
     $exe = "$dir\" + $(switch ($v) { 'o' { 'other.exe' } 'p' { 'h1_mp64_ship.exe' } default { 'h1_sp64_ship.exe' } })
     $program = [byte[]]$source.Clone()
     if ($v -eq 'x') { $program[$pe + 8] = $program[$pe + 8] -bxor 1 }
-    if ($v -eq 'i') { # one page larger, in the last section and in the header
+    if ($v -eq 'i') {
         $last = $pe + 24 + 240 + 40 * 3 + 8
         [BitConverter]::GetBytes([BitConverter]::ToInt32($program, $last) + 4096).CopyTo($program, $last)
         [BitConverter]::GetBytes([BitConverter]::ToInt32($program, $pe + 80) + 4096).CopyTo($program, $pe + 80)
@@ -26,7 +19,6 @@ $runs = foreach ($v in $Cases) {
     if ($v -in 'z', 'w') { [Array]::Clear($program, $rdata + 0x51230, 4) }
     if ($v -in 'd', 'w') { $limit.CopyTo($program, $rdata + 0x11FFFC) }
     [IO.File]::WriteAllBytes($exe, $program)
-    # The installer writes the selected ratio after the tag. Do the same here.
     $mod = [IO.File]::ReadAllBytes("$Work\$(if ($v -eq 'e') { 'unprofiled' } else { 'synthetic' })\hid.dll")
     $at = [Text.Encoding]::GetEncoding(28591).GetString($mod).IndexOf('COD-ULTRAWIDE-H1') + 20
     if ($at -lt 20) { if ($v -ne 'e') { throw 'No settings tag in hid.dll.' } }
@@ -49,7 +41,6 @@ foreach ($r in $runs) {
     $idle = $r.Case -in 'o', 'p', 'e'
     $lines = if (Test-Path -LiteralPath $log) { [IO.File]::ReadAllText($log) } else { '' }
     if ($idle -and @(Get-ChildItem -LiteralPath $r.Dir -File).Count -ne 2) { $bad += 'a file was written although the mod must stay idle' }
-    # A normal run and check only must log the same details.
     $details = 'Changed samples 12 of 12', '64:27 values found: 1, code references: 2.', "code references to ${A}: 2 0x00101001 0x00110FFE", "code references to ${16a}: 1 0x00102001", "code references to ${16b}: 1 0x00103001",
         "16:9 found 2: $16a $16b", 'Game window 5120 x 1440, ratio 3.555556', 'Same window 20 seconds later:', 'window size, whole numbers: 1', 'from 0x00321FF0: 0 0 0 0 5120 1440 0 0 0 0 3.555556',
         'window size, fractions: 1', 'from 0x01221000: 6.000000 3.000000', '1280 x 720, fractions: 1', 'in game data, window ratio: 1', 'in game data, 16:9: 0', 'in game data, 64:27: 1'

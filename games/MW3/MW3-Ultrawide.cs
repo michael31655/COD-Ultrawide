@@ -1,5 +1,3 @@
-// Compile together with the shared sources and /define:MW3.
-// Verified build profile with fixed offsets and a known hash, like the MW2 target.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -13,24 +11,13 @@ using System.Text.RegularExpressions;
 
 internal static partial class Game
 {
-    // Resolve from this assembly, never from a shortcut's working directory.
     static readonly string Folder = Path.GetDirectoryName(typeof(Game).Assembly.Location);
     static readonly string Target = Path.Combine(Folder, "iw5sp.exe");
     const string SteamBuild = "24615914";
     const string Original = "A97D2BBC7E495E4CF1A3B7E9A021E25B2C7B461D63F2B88D3CFE8782E8DC1023";
     const int Size = 5625400;
-    // The aspect selector (x64 function at RVA 0x1BDA40) stores the chosen ratio
-    // into [rbx+0x18] of a mode struct. Two branches write 16/9 as an immediate
-    // ("mov dword ptr [rbx+0x18], 0x3FE38E39"): the explicit 16:9 setting and the
-    // Auto branch (floor(16*height/width+0.5) < 10). Every ultrawide preset lands
-    // in the Auto branch, so both immediates must be patched together.
     const int OffsetExplicit = 0x1BCEF3, OffsetAuto = 0x1BCFDC;
-    // Two further 16/9 copies live in .rdata: a cvar default table at 0x3F6CC8
-    // and a descending ratio table at 0x45C2D0. Leave them untouched, like the
-    // MW2 numeric table at 0x3661D0. A global byte replacement would hit both.
 
-    // MW3 single-player settings live in players2, not players. Best effort only:
-    // an unreadable or unusual config falls back to the last preset.
     internal static int Preferred()
     {
         try
@@ -70,7 +57,6 @@ internal static partial class Game
         return File.ReadAllBytes(file);
     }
 
-    // Only the two renderer immediates. Leave the .rdata tables alone.
     static void SetRatio(byte[] bytes, float ratio)
     {
         byte[] value = BitConverter.GetBytes(ratio);
@@ -78,33 +64,27 @@ internal static partial class Game
         Buffer.BlockCopy(value, 0, bytes, OffsetAuto, 4);
     }
 
-    // Steam 24615914 only. The wide placement path already checks the active
-    // aspect at RVA 0x64FE6C. Use that same value for width / aspect, keeping
-    // the original viewport, centering, 4:3 multiplier and Y scale intact.
-    // divss xmm1,[rip+disp32] ends at RVA 0x8DB13. Only its operand changes.
     const int HudOperand = 0x8CF0F;
     const int StockDivisor = 0x3F7EC8 - 0x8DB13;
     const int ActiveDivisor = 0x64FE6C - 0x8DB13;
     internal static bool HudActive { get; private set; }
 
-    // The movie function at RVA 0x1A16F0.
-    // File offset, original bytes, new bytes.
     static readonly string[] MovieEdits =
     {
-        "1A0AFB 8b05776f6e01 8b057b6f6e01", // mov eax, dword ptr [rip + 0x16e6f7b]
-        "1A0B35 8b05416f6e01 8b053d6f6e01", // mov eax, dword ptr [rip + 0x16e6f3d]
-        "1A0B6D f30f59052b6f6e01 f30f590553672500", // mulss xmm0, dword ptr [rip + 0x256753]
-        "1A0B8E f30f5e0532672500 f30f5e050a6f6e01", // divss xmm0, dword ptr [rip + 0x16e6f0a]
-        "1A0B75 410f28d2 410f28da", // movaps xmm3, xmm10
-        "1A0BC2 410f28d9 410f28d1", // movaps xmm2, xmm9
-        "1A0BDC 410f28d9 410f28d1", // movaps xmm2, xmm9
-        "1A0BE5 410f28d2 410f28da", // movaps xmm3, xmm10
-        "1A0BEE 0f57c0 0f57c9", // xorps xmm1, xmm1
-        "1A0BFF 0f28ce 0f28c6", // movaps xmm0, xmm6
-        "1A0C1E 410f28db 410f28d3", // movaps xmm2, xmm11
-        "1A0C27 410f28d2 410f28da", // movaps xmm3, xmm10
-        "1A0C32 410f28c9 410f28c1", // movaps xmm0, xmm9
-        "1A0C3B 0f57c0 0f57c9", // xorps xmm1, xmm1
+        "1A0AFB 8b05776f6e01 8b057b6f6e01",
+        "1A0B35 8b05416f6e01 8b053d6f6e01",
+        "1A0B6D f30f59052b6f6e01 f30f590553672500",
+        "1A0B8E f30f5e0532672500 f30f5e050a6f6e01",
+        "1A0B75 410f28d2 410f28da",
+        "1A0BC2 410f28d9 410f28d1",
+        "1A0BDC 410f28d9 410f28d1",
+        "1A0BE5 410f28d2 410f28da",
+        "1A0BEE 0f57c0 0f57c9",
+        "1A0BFF 0f28ce 0f28c6",
+        "1A0C1E 410f28db 410f28d3",
+        "1A0C27 410f28d2 410f28da",
+        "1A0C32 410f28c9 410f28c1",
+        "1A0C3B 0f57c0 0f57c9",
     };
 
     static int Inspect(out bool hud, out bool movies)
@@ -149,8 +129,6 @@ internal static partial class Game
         };
         if (!unchanged()) throw new IOException("The game file changed. Reopen the patcher.");
         if (selection == -1 && expected == -1) return;
-        // At the active preset, only toggle HUD correction. A new preset, or a patch from
-        // before the movie fix, gets everything.
         bool enableHud = selection >= 0 && (selection != expected || !hadMovies || !wasHud);
         ChangeFromBackup(expected, Original, delegate(byte[] output)
         {

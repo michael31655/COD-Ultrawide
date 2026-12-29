@@ -1,4 +1,3 @@
-# Test actual Steam files without opening a game or writing to the installation.
 param(
     [Parameter(Mandatory)][ValidateSet('WaW','COD4','BO2','Ghosts')][string]$Game,
     [Parameter(Mandatory)][string]$OriginalFile,
@@ -84,7 +83,6 @@ try {
         Confirm-Blocked { Get-State } 'unrecognized ratio'
         Assert-Check (!(Test-Path -LiteralPath $backup)) 'rejected inputs leave no backup'
     }
-    # Same-size changes must fail before a backup is created.
     $changed = $bytes.Clone()
     $changed[100] = $changed[100] -bxor 1
     [IO.File]::WriteAllBytes($target,$changed)
@@ -101,7 +99,6 @@ try {
         (Get-FileHash -LiteralPath $target).Hash -eq $stock) 'stock detection without writes'
     $library = Join-Path $dir 'faultrep.dll'
     if ($Game -eq 'WaW') {
-        # The Steam EXE must stay original. Apply adds faultrep.dll and restore removes it.
         [IO.File]::WriteAllBytes($library,[byte[]](1,2,3))
         Confirm-Blocked { Set-Preset -1 4 } 'another mod using faultrep.dll'
         Assert-Check ((Get-Item -LiteralPath $library).Length -eq 3) 'other faultrep.dll preserved'
@@ -127,7 +124,6 @@ try {
         $expected = $bytes.Clone()
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected,$offset)
         if ($Game -eq 'WaW') {
-            # Reproduce the file edit left by an older patcher.
             [IO.File]::WriteAllBytes($target,$expected)
             [IO.File]::WriteAllBytes($backup,$bytes)
         } else { Set-Preset ($i-1) $i }

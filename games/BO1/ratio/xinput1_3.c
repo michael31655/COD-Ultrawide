@@ -1,34 +1,23 @@
-/* Black Ops (2010) campaign ultrawide mod file.
-   Built as a 32-bit XINPUT1_3.dll and placed beside BlackOps.exe by the patcher. The game
-   loads this name itself. Every XInput call is passed on to Windows, so controllers keep
-   working. d3d9.dll and dxgi.dll stay free for ReShade.
-
-   Only stored values are changed: the 16:9 ratio, the edges the game keeps for placing HUD
-   items, and the layout of the "Press Any Key" screen. The EXE is not edited and no game code is changed, in the file or in memory. */
 #include <windows.h>
 #include <stddef.h>
 
-/* The installer finds this tag and stores the selected ratio directly after it. */
 __declspec(dllexport) volatile struct { char tag[20]; float ratio; } CodUltrawide =
     { "COD-ULTRAWIDE-BO1", 16.0f / 9.0f };
 
-/* ---- Steam build 87954 of BlackOps.exe. Any other program is left alone. ---- */
 #define BASE   0x400000
 #define STAMP  0x4E601011
 #define IMAGE  0x4277000
 #define RATIO  ((volatile DWORD *)0xB613CC)
-#define STOCK  0x3FE38E39               /* exact bits of 16:9 */
-#define SCREEN ((volatile LONG *)0x2EE7514) /* width, height in pixels */
-#define READY  ((volatile LONG *)0x2B10C98)  /* not zero while the renderer is running */
-#define HUD    ((volatile float *)0xC78DA0)  /* placement record for HUD items and menus */
-#define FULL   ((volatile float *)0xC78E18)  /* same record for full-screen drawing, never changed here */
+#define STOCK  0x3FE38E39
+#define SCREEN ((volatile LONG *)0x2EE7514)
+#define READY  ((volatile LONG *)0x2B10C98)
+#define HUD    ((volatile float *)0xC78DA0)
+#define FULL   ((volatile float *)0xC78E18)
 #ifndef MENUS
-#define MENUS  ((BYTE *)0xC84B8C)  /* the loaded menus, 850 places of 400 bytes */
+#define MENUS  ((BYTE *)0xC84B8C)
 #endif
 
-/* Fields of a placement record, as indexes into its 30 floats. */
 enum { INV_X = 4, INV_Y = 5, VIRTUAL_A = 6, VIRTUAL_B = 10, VIEW = 16, REAL_A = 20, REAL_B = 24, FIELDS = 30 };
-/* Each edge group is left, top, right, bottom. */
 
 static HANDLE logfile = INVALID_HANDLE_VALUE;
 static DWORD started;
@@ -42,7 +31,7 @@ static void say(const char *format, ...)
     if (logfile == INVALID_HANDLE_VALUE) return;
     n = wsprintfA(line, "%lu ms  ", GetTickCount() - started);
     va_start(args, format);
-    n += wvsprintfA(line + n, format, args); /* callers keep lines well under the buffer */
+    n += wvsprintfA(line + n, format, args);
     va_end(args);
     line[n++] = '\r'; line[n++] = '\n';
     WriteFile(logfile, line, n, &done, 0);
@@ -60,25 +49,13 @@ static void open_log(void)
     logfile = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
-/* ---- HUD margin ---- */
-
-static volatile LONG active; /* set once the ratio is in place */
-static volatile LONG moved;  /* set once the HUD edges have been in place */
-static volatile LONG frames; /* set once the game has asked for the controller state */
+static volatile LONG active;
+static volatile LONG moved;
+static volatile LONG frames;
 static LONG lines;
 
 static BOOL near_px(float a, float b) { float d = a - b; return d < 0.05f && d > -0.05f; }
 
-/* The game fills the record at startup, on level loads and after display changes, with edges
-   exactly on the screen border. This moves them in by 2.5% of the height, the same number of
-   pixels on all four sides. The compass is laid out 10 units past the right edge, which is why
-   it was cut off.
-
-   The game also swaps in other records for a moment while it draws some items, and a new
-   record can be half written. So nothing is written unless every field that is not an edge
-   matches the full-screen record bit for bit, and that record fits the current screen. The
-   edges themselves are always corrected, whatever they hold, so a write that crosses a
-   resolution change is put right on the next call. Repeated calls are harmless. */
 static void adjust_hud(const char *caller)
 {
     static const BYTE groups[4] = { VIRTUAL_A, VIRTUAL_B, REAL_A, REAL_B };
@@ -117,25 +94,23 @@ static void adjust_hud(const char *caller)
     }
 }
 
-/* ---- "Press Any Key" screen ---- */
-
 typedef struct
 {
     const char *name;
     float rect[4]; LONG align[2];
     float client[4]; LONG client_align[2];
     DWORD unused;
-    LONG style;       /* 1 filled, 3 picture */
+    LONG style;
     DWORD unused2;
     float back[4];
     DWORD unused3[3];
     float fore[4];
     DWORD unused4[13];
-    void *picture;    /* at 0xA0 */
+    void *picture;
     DWORD unused5[3];
-    LONG items;       /* 0xB0, menus only */
+    LONG items;
     DWORD unused6[5];
-    void *motion;     /* 0xC8, items only: slides the fog sideways */
+    void *motion;
 } Window;
 typedef char window_layout[offsetof(Window, style) == 0x38 && offsetof(Window, fore) == 0x5C && offsetof(Window, picture) == 0xA0 && offsetof(Window, items) == 0xB0 && offsetof(Window, motion) == 0xC8 ? 1 : -1];
 
@@ -147,10 +122,6 @@ static BOOL copy(const void *from, void *to, DWORD size)
 
 static BOOL is_rect(const float *r, float x, float y, float w, float h) { return r[0] == x && r[1] == y && r[2] == w && r[3] == h; }
 
-/* The menu "main_lockout" stretches its picture over the whole screen, with fog sliding over it.
-   The fog item becomes the picture, in 16:9 and drawn first, and the menu itself becomes a
-   plain black screen, as many of the game's own menus are. So the fog is gone. Nothing is
-   written unless the menu and all four of its items are exactly the expected ones. */
 static void fix_start_screen(void)
 {
     int i, k;
@@ -186,16 +157,14 @@ static void fix_start_screen(void)
     }
 }
 
-/* The game asks for the controller state once a frame on its main thread, connected or not. */
 DWORD WINAPI XInputGetState(DWORD index, void *state)
 {
     if (!frames) { frames = 1; say("First controller check by the game."); }
     adjust_hud("frame");
-    if (active && *READY) fix_start_screen(); /* here only, on the thread that draws the menus */
+    if (active && *READY) fix_start_screen();
     return pass_get_state(index, state);
 }
 
-/* Written once if the HUD has not been moved 10 seconds after the renderer started. */
 static void explain(void)
 {
     int i;
@@ -208,7 +177,6 @@ static void explain(void)
     }
 }
 
-/* Covers loading screens and times when the game window is not in front. */
 static DWORD WINAPI watch(void *unused)
 {
     DWORD ready = 0;
@@ -224,8 +192,6 @@ static DWORD WINAPI watch(void *unused)
     }
     return 0;
 }
-
-/* ---- Startup ---- */
 
 static BOOL supported(void)
 {
@@ -253,7 +219,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *process_exit)
         own = self;
         started = GetTickCount();
         DisableThreadLibraryCalls(self);
-        if (!supported()) return TRUE; /* only pass calls on, without a log */
+        if (!supported()) return TRUE;
         open_log();
         say("Black Ops ultrawide, version 1.1. Ratio x 1000 = %d", (int)(CodUltrawide.ratio * 1000.0f));
         if (*RATIO != STOCK)
@@ -274,5 +240,4 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *process_exit)
     return TRUE;
 }
 
-/* The Windows copy exports its own DllMain as number 1. Nothing calls it. */
 BOOL WINAPI Unused1(void *a, DWORD b, void *c) { (void)a; (void)b; (void)c; return TRUE; }

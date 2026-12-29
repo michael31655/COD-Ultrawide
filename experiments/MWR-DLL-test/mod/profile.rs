@@ -1,5 +1,3 @@
-// GAME PROFILE. The only place for constants of one version of h1_sp64_ship.exe.
-// Written by profile.py. Do not edit by hand. Read by mod/hid.rs and by build.ps1.
 const PROFILED: bool = true;
 const STEAM_BUILD: &str = "4038607";
 const EXE_SIZE: usize = 20213128;

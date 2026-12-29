@@ -1,12 +1,8 @@
 using System;
 using System.IO;
 
-// Movie shape for MW2 and MW3. The game keeps the full width and puts bars above and
-// below. The edits swap width and height in that one drawing function, so a movie gets
-// the full height, 16:9, and black at both sides. Every edit keeps its instruction length.
 internal static partial class Game
 {
-    // False with a ratio set means a patch from before the movie fix.
     internal static bool MoviesActive { get; private set; }
 
     static byte[] FromHex(string hex)
@@ -32,7 +28,6 @@ internal static partial class Game
         }
     }
 
-    // All edits or none. The caller still checks the whole file afterwards.
     static bool HasMovies(byte[] file)
     {
         int stock = 0, changed = 0;

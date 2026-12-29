@@ -1,5 +1,3 @@
-# Movies in the patched menu DLL, with a model of the engine: pictures wait and are drawn together, a movie is drawn at once.
-#   python test_movie.py <build folder>
 import os, sys
 from emu import *
 UO = os.path.exists(os.path.join(sys.argv[1], 'uo_uix86.dll'))
@@ -44,7 +42,6 @@ class Game:
             if what[0] == 'black' and what[1] <= x < what[1] + what[3]: v = 0
         return v
     def flushq(s, last=False):
-        # what the source shows: collected while the image stays the same, drawn when it changes or at the end of the picture
         k = len(s.queue)
         if not last:
             while k and s.queue[k - 1][0] == s.queue[-1][0]: k -= 1
@@ -71,7 +68,6 @@ sizes = [(5120, 1440), (3840, 1080), (7680, 2160), (5120, 2160), (3440, 1440), (
 for base in (None, 0x42000000):
     for w, h in sizes:
         at = '%dx%d %s ' % (w, h, base); g = Game(w, h, base)
-        # the fault: without our part the black lands on the movie
         g.screen = []; g.queue = [(WHITE, (0, 0, 0, 0), (0, 0, w, h))]; g.extents[0] = (0, 0, 640, 480); g.draw(0); g.flushq(True); g.front['p'] = g.screen
         check(at + 'model shows the fault', not g.seen())
         g.extents[0] = (0, 0, 640, 480); g.slot('video/atvi.roq', 1, 500)
@@ -83,16 +79,13 @@ for base in (None, 0x42000000):
         for k in range(8): g.clock += 100; g.frame()
         log = g.log.decode(); check(at + 'log: name and seen', 'video/atvi.roq\r\n' in log and 'Movie seen after milliseconds = 300' in log and 'left side = 0' in log and 'right side = 0' in log, log)
         reads = g.reads; g.clock += 5000; g.frame(); check(at + 'screen no longer read once seen', g.reads == reads)
-        # the next one follows at once: name replaced before anything is asked
         g.keys[27] ^= 1; g.slot('video/IW_logo.roq', 1, 313); g.vm(7, 0); log = g.log.decode()
         check(at + 'second: cleared', g.d.r32(SLOT + 0x14c)[0] == 0); check(at + 'first noted as over, with a key', 'over after milliseconds = 5800' in log and 'pressed meanwhile = 1' in log and 'video/IW_logo.roq' in log, log)
         g.frame(); g.d.w32(SLOT + 0x14c, 40); g.frame(); check(at + 'a running movie keeps its position', g.d.r32(SLOT + 0x14c)[0] == 40)
         g.clock += 700; g.end(); g.d.w32(SLOT + 0x14c, 175); g.frame(False); check(at + 'finished: cleared too', g.d.r32(SLOT + 0x14c)[0] == 0)
         check(at + 'over without a key', g.log.decode().endswith('over after milliseconds = 700\r\nA key or button was pressed meanwhile = 0\r\n'), g.log.decode()[-200:])
-        # nothing of this in a mission or in the menus
         g.extents = {}; g.frame(False, True); check(at + 'mission: no movie placed', not g.extents and g.queue == [] and not g.screen, g.extents)
         g.slot('video/duo.bik', 0, 9); g.frame(False, True); check(at + 'menu movie is not moved by the engine part', not g.extents); check(at + 'newer format untouched', g.d.r32(SLOT + 0x14c)[0] == 9)
-        # a movie shown by a menu
         g.front = {}; g.screen = []; g.queue = [(WHITE, (0, 0, 0, 0), (0, 0, w, h))]; r = g.call(0x50, 3, 0, 0, 640, 480); check(at + 'result of place kept', r == 77, r); check(at + 'result of draw kept', g.call(0x4f, 3) == 78)
         check(at + 'color set back', g.color == (1, 1, 1, 1), g.color); g.flushq(True); g.front['p'] = g.screen
         m = [q for q in g.screen if q[0] == 'movie'][0]; check(at + 'menu movie 4:3 and seen', g.seen() and abs(m[3] / m[4] - 4 / 3) < .012 and abs(m[1] * 2 + m[3] - w) < .01, g.screen)
@@ -102,7 +95,6 @@ for base in (None, 0x42000000):
         at = '%dx%d %s ' % (w, h, base); g = Game(w, h, base); g.extents[0] = (0, 0, 640, 480); g.slot('video/atvi.roq', 1, 5); g.vm(7, 0); g.calls = []; g.frame()
         check(at + 'shape and drawing untouched', g.extents[0] == (0, 0, 640, 480) and not {0x23, 0x50} & set(g.calls) and g.seen(), g.calls); check(at + 'position still cleared', g.d.r32(SLOT + 0x14c)[0] == 0)
         g.call(0x50, 1, 0, 0, 640, 480); check(at + 'menu movie untouched', g.extents[1] == (0, 0, 640, 480))
-    # the engine's data is not what we expect: nothing is written, the movie is still seen
     junk = [None, 'video/atvi', 'music/atvi.roq', 'video/' + 'a' * 80 + '.roq', 'v', 'vid.roq', 'VIDEO\\x.wav']
     for name in junk:
         g = Game(5120, 1440, base); g.d.w32(SLOT + 0x14c, 123); g.extents[0] = (0, 0, 640, 480); g.slot(name)
@@ -111,11 +103,9 @@ for base in (None, 0x42000000):
     g = Game(5120, 1440, base, slot=False); g.slot('video/atvi.roq', 1, 123); g.extents[0] = (0, 0, 640, 480); g.vm(7, 0); g.frame(); check('memory not usable: left alone, seen', g.d.r32(SLOT + 0x14c)[0] == 123 and g.seen() and not g.log)
     g = Game(5120, 1440, base); g.slot('VIDEO/ATVI.ROQ', 1, 7); g.vm(7, 0); check('capital letters', g.d.r32(SLOT + 0x14c)[0] == 0)
     g = Game(5120, 1440, base); g.slot('video/a.roq', 1, 7); g.vm(7, 0); g.d.w32(SLOT + 0x14c, 7); g.vm(7, 1); check('another menu: position kept', g.d.r32(SLOT + 0x14c)[0] == 7)
-    # never seen: said so once
     g = Game(5120, 1440, base); g.slot('video/a.bik'); g.vm(7, 0)
     for k in range(60): g.clock += 260; g.front = {}; g.vm(6)
     check('not seen: noted once', g.log.decode().count('Movie not seen on the screen') == 1, g.log)
-# the DLL's own answers and requests stay the same as in the original
 if STOCK:
     count, menus, flags, full = (0x401be440, 0x401e5140, 0x4c, 0xc0) if UO else (0x401bd36c, 0x4021a460, 0x48, 0xbc)
     for base in (None, 0x42000000):

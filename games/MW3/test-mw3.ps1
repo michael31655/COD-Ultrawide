@@ -1,5 +1,3 @@
-# Run in a new PowerShell 7 process on Windows. The supplied file is read-only input.
-# Mirrors tests/test-single.ps1 for the MW3 target: two aspect operands and the HUD divisor, players2 config, build 24615914.
 param([Parameter(Mandatory=$true)][string]$OriginalFile, [switch]$UseRelease)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -39,7 +37,6 @@ try {
     $other = Join-Path $decoy 'iw5sp.exe'
     Copy-Item -LiteralPath $inputFile -Destination $other
     [Environment]::CurrentDirectory = $decoy
-    # Load from a physical path so the production same-folder check runs.
     $assembly = [Reflection.Assembly]::LoadFrom($tool)
     if ($assembly.Location -ne $tool) { throw 'Run test-mw3.ps1 in a fresh process.' }
     $game = $assembly.GetType('Game', $true)
@@ -64,7 +61,6 @@ try {
         Invoke-TestChange ($i - 1) $i
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected, 0x1BCEF3)
         [BitConverter]::GetBytes([single]$ratios[$i]).CopyTo($expected, 0x1BCFDC)
-        # Independently encode the new RIP-relative address of the mode aspect.
         [byte[]]$disp = 0x59,0x23,0x5C,0
         $disp.CopyTo($expected,0x8CF0F)
         $hash = [BitConverter]::ToString($sha.ComputeHash($expected)).Replace('-', '')
@@ -97,7 +93,6 @@ try {
     Copy-Item -LiteralPath $inputFile -Destination $backup
     Invoke-TestChange 4 -1
     Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $stock) 'byte-for-byte restoration'
-    # Half-patched file (one offset only, e.g. a manual hex edit) must fail closed.
     $half = [IO.File]::ReadAllBytes($inputFile)
     [BitConverter]::GetBytes([single]$ratios[4]).CopyTo($half, 0x1BCEF3)
     [IO.File]::WriteAllBytes($target, $half)
@@ -123,7 +118,6 @@ try {
     foreach ($folder in @($players, $decoy)) {
         if ($folder -and [IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder) }
     }
-    # Windows PowerShell keeps the loaded assembly open until the process exits.
     try { [IO.File]::Delete($tool); [IO.Directory]::Delete($work) }
     catch { Write-Verbose "Temporary patcher may remain at $tool" }
 }

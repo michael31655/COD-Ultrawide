@@ -1,6 +1,3 @@
-// The campaign's display settings in main\players\<profile>\config.cfg. Only the lines below are changed.
-// The former values go to COD-Ultrawide-COD2.txt beside the game, so undo can put back those lines alone and
-// keep everything the player or the game changed since. config_mp.cfg, used by multiplayer, is never opened.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,15 +8,13 @@ using System.Text.RegularExpressions;
 
 internal static partial class Game
 {
-    static readonly Encoding Bytes = Encoding.GetEncoding(28591); // every byte survives
+    static readonly Encoding Bytes = Encoding.GetEncoding(28591);
     static string Players { get { return Path.Combine(Folder, "main", "players"); } }
     static string RecordPath { get { return Path.Combine(Folder, "COD-Ultrawide-COD2.txt"); } }
     const string RecordTitle = "COD Ultrawide, Call of Duty 2: former settings. Needed by Restore original.";
 
     sealed class Mode { public int Width, Height, Rate; }
-    // For the message in the window.
     internal static string Report = "";
-    // Tests replace these two: width, height, rate per mode, and for the desktop.
     static int[][] testModes = null; static int[] testDesktop = null;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -36,7 +31,6 @@ internal static partial class Game
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     static extern bool EnumDisplaySettingsW(string device, int mode, ref DevMode result);
 
-    // The modes in Windows' order without repeats, which is what Direct3D 9 gives the game. It keeps 256.
     static List<Mode> Modes()
     {
         List<Mode> modes = new List<Mode>();
@@ -55,19 +49,17 @@ internal static partial class Game
         return modes.Take(256).ToList();
     }
 
-    static int[] Desktop() // real pixels, whatever the display scaling is
+    static int[] Desktop()
     {
         if (testDesktop != null) return testDesktop;
         DevMode d = new DevMode(); d.StructSize = (ushort)Marshal.SizeOf(typeof(DevMode));
         return EnumDisplaySettingsW(null, -1, ref d) ? new[] { (int)d.Width, (int)d.Height, (int)d.Frequency } : new[] { 0, 0, 0 };
     }
 
-    // The chosen size at its highest rate. Null if Windows does not list it for this display.
     static Mode Pick(int preset)
     {
         int[] desk = Desktop();
         List<Mode> modes = Modes();
-        // With the monitor asleep or switched off, Windows lists only common sizes. The desktop's own mode is still valid.
         if (!modes.Any(m => m.Width == desk[0] && m.Height == desk[1]))
             modes.Add(new Mode { Width = desk[0], Height = desk[1], Rate = desk[2] });
         return modes.Where(m => m.Width == Choices[preset].Width && m.Height == Choices[preset].Height)
@@ -76,7 +68,6 @@ internal static partial class Game
 
     internal static int Preferred() { return ScreenChoice(); }
 
-    // The file holds only the ratio. The size comes from the config, else from the screen, else the usual size.
     static int SizeFor(float ratio)
     {
         foreach (string config in Configs())
@@ -87,19 +78,14 @@ internal static partial class Game
             int i = AddSize(w, h, "");
             if (i >= 0) return i;
         }
-        int screen = ScreenChoice(); // 5120 x 1440 if the screen has no wide size
+        int screen = ScreenChoice();
         return Choices[screen].Ratio == ratio ? screen : Array.FindIndex(Choices, c => c.Ratio == ratio);
     }
 
-    // The game starts every subtitle line 120 units from the left edge of the screen, at any screen shape. A unit is
-    // 1/480 of the screen height, so a 4:3 screen is 640 wide and the text sits near its middle. This is the same
-    // place on a wider screen: 120 units into a 4:3 area in the middle. The game accepts 640 at most and changes a
-    // larger number to that, which at 32:9 is 13 units from the ideal place. Test build 3 wrote 653 there.
     const string Subtitles = "cg_subtitlePosX";
     const int SubtitleLimit = 640;
     static string SubtitleX(double ratio) { return Math.Min(SubtitleLimit, (int)Math.Round(120 + (480 * ratio - 640) / 2)).ToString(); }
 
-    // Is this the value we set? For the subtitles also after the game has cut it to its limit.
     static bool Same(string name, string value, string ours)
     {
         int a, b;
@@ -118,7 +104,7 @@ internal static partial class Game
         }
         want["r_aspectRatio"] = "auto";
         want[Subtitles] = SubtitleX(mode != null ? (double)mode.Width / mode.Height : Choices[preset].Ratio);
-        want["logfile"] = "2"; // the game then writes its own start-up messages to main\console.log
+        want["logfile"] = "2";
         return want;
     }
 
@@ -137,7 +123,6 @@ internal static partial class Game
         return new Regex("^([ \\t]*seta?[ \\t]+" + Regex.Escape(name) + "[ \\t]+)(\"[^\"\\r\\n]*\"|[^\\s\"]+)([ \\t]*)(\\r?\\n|\\r?$)",
             RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.CultureInvariant);
     }
-    // The game uses the last line for a setting. Null means it has none.
     static string Value(string text, string name)
     {
         MatchCollection found = Line(name).Matches(text);
@@ -160,8 +145,6 @@ internal static partial class Game
         Match last = found[found.Count - 1];
         return text.Remove(last.Index, last.Length);
     }
-
-    // ---- The record of former values: profile, setting, former value or nothing, value set ----
 
     static readonly string[] Recorded = { "r_mode", "r_displayRefresh", "r_fullscreen", "r_aspectRatio", "logfile", Subtitles };
     sealed class Entry { public string Profile, Name, Was, Now; }
@@ -225,23 +208,20 @@ internal static partial class Game
             {
                 string now = Value(text, w.Key);
                 Entry known = record.Find(e => e.Profile == profile && e.Name == w.Key);
-                if (Same(w.Key, now, w.Value)) continue; // already right: keep what is recorded, if anything
+                if (Same(w.Key, now, w.Value)) continue;
                 if (known == null) record.Add(known = new Entry { Profile = profile, Name = w.Key, Was = now });
-                else if (!Same(w.Key, now, known.Now)) known.Was = now; // the player changed it since
+                else if (!Same(w.Key, now, known.Now)) known.Was = now;
                 known.Now = w.Value;
                 text = SetValue(text, w.Key, w.Value);
             }
             if (text == before) continue;
-            WriteRecord(record); // first, so undo always knows
+            WriteRecord(record);
             Named("config.cfg of profile " + profile, delegate
             {
-                // A full copy too, in case the file is ever lost. Undo does not use it.
                 if (first) Swap(config + ".before-ultrawide", Bytes.GetBytes(before));
                 Swap(config, Bytes.GetBytes(text));
             });
         }
-        // After a crash the game finds this file, which holds the number of its old process, and offers Safe Mode.
-        // Safe Mode sets 640 x 480. The game is not running here, so the file is only a leftover.
         string marker = Path.Combine(Folder, "__CoD2SP_s");
         if (File.Exists(marker) && new FileInfo(marker).Length == 4)
             try { File.Delete(marker); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -263,7 +243,7 @@ internal static partial class Game
             {
                 string now = Value(text, e.Name);
                 if (now == null) continue;
-                if (!Same(e.Name, now, e.Now)) { if (now != e.Was) kept++; continue; } // changed since, so it is the player's own choice
+                if (!Same(e.Name, now, e.Now)) { if (now != e.Was) kept++; continue; }
                 text = e.Was == null ? RemoveLine(text, e.Name) : SetValue(text, e.Name, e.Was);
             }
             if (text != before) Named("config.cfg of profile " + profile, delegate { Swap(config, Bytes.GetBytes(text)); });
@@ -273,19 +253,16 @@ internal static partial class Game
             (kept > 0 ? " Settings you changed yourself were kept." : "") + " Key binds and other settings were not touched.";
     }
 
-    // Settings left to undo although the game file is already original.
     internal static bool HasRecord { get { return File.Exists(RecordPath); } }
 
-    // Empty when every profile has the settings for this preset, otherwise the text for the button.
     internal static string SettingsToDo(int preset)
     {
         List<string> configs = Configs();
         if (configs.Count == 0) return "";
         Dictionary<string, string> want = Wanted(Pick(preset), preset);
-        foreach (KeyValuePair<string, string> w in want.Where(x => x.Key != "logfile" && x.Key != "r_displayRefresh" && x.Key != Subtitles)) // the rate can be chosen in the game
+        foreach (KeyValuePair<string, string> w in want.Where(x => x.Key != "logfile" && x.Key != "r_displayRefresh" && x.Key != Subtitles))
             foreach (string config in configs)
                 if (Value(Bytes.GetString(File.ReadAllBytes(config)), w.Key) != w.Value) return "Set resolution";
-        // Test build 2 did not set the subtitles. Once set, a different number is the player's choice, or the game's.
         List<Entry> record = ReadRecord();
         foreach (string config in configs)
             if (!Same(Subtitles, Value(Bytes.GetString(File.ReadAllBytes(config)), Subtitles), want[Subtitles]) &&

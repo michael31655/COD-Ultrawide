@@ -1,5 +1,3 @@
-# Builds the United Offensive installer. Not part of build.ps1 or release.ps1 in the project root.
-# -Stock <folder with the original uo_cgamex86.dll and uo_uix86.dll> also rebuilds the patch data (needs Python and MSYS2 GCC).
 param([string]$Stock, [string]$Gcc = 'C:\msys64\mingw64\bin')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
@@ -9,9 +7,8 @@ if ($Stock) {
   $work = Join-Path ([IO.Path]::GetTempPath()) ('uo-' + [guid]::NewGuid().ToString('N'))
   python "$PSScriptRoot\mod\build.py" $Stock $Gcc $work
   if ($LASTEXITCODE) { throw 'Patch data failed' }
-  Remove-Item -Recurse -Force $work   # it held patched DLLs, and those contain game code
+  Remove-Item -Recurse -Force $work
 }
-# Use the shared menu in its mod-file form with this build's wording. The shared file is not changed.
 $menu = [IO.File]::ReadAllText("$root\shared\Menu.cs").Replace("`r`n", "`n")
 $edits = @(
   @('internal static readonly Preset[] Choices', 'internal static Preset[] Choices'),

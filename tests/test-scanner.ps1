@@ -1,4 +1,3 @@
-# PowerShell 7. All test game files are synthetic, with no executable code.
 param([switch]$UseRelease, [switch]$COD4, [switch]$Menu, [switch]$Preview)
 $ErrorActionPreference = 'Stop'
 $toolName = if ($COD4) { 'COD4-Ultrawide-patcher.exe' } else { 'WaW-Ultrawide-patcher.exe' }
@@ -36,7 +35,7 @@ function New-WawFixture {
     Set-Number 1024 ([single](4/3))
     Set-Number 1040 ([single](16/10))
     Set-Number 1060 ([single](16/9))
-    Set-Number 7000 ([single](16/9)) # unrelated constant
+    Set-Number 7000 ([single](16/9))
     return ,$bytes
 }
 function Assert-Waw($ok, $description) {
@@ -68,7 +67,6 @@ try {
     [IO.File]::WriteAllBytes($other,$stock)
     [IO.File]::WriteAllBytes($mw,$stock)
     Confirm-Refusal { Get-Detected } $(if ($COD4) { 'beside iw3sp.exe' } else { 'same folder' })
-    # A multiplayer filename and the game's display title alone are ambiguous.
     $ambiguous = $stock.Clone()
     [Array]::Clear($ambiguous,544,16)
     [Text.Encoding]::ASCII.GetBytes($mpFile).CopyTo($ambiguous,544)
@@ -150,7 +148,6 @@ try {
         ((Get-FileHash -LiteralPath $mw).Hash -eq $hash)) 'other games and multiplayer untouched'
     Assert-Waw ((Get-ChildItem -LiteralPath $work -Filter '*.tmp').Count -eq 0) 'no staging file left behind'
     if ($Menu) {
-        # The restored fixture can exercise the full menu without a Steam installation.
         $opts = @('-Game',$id,'-OriginalFile',$target)
         if ($UseRelease) { $opts += '-UseRelease' }
         if ($Preview) { $opts += '-Preview' }

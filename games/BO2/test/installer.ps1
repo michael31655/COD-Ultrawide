@@ -1,5 +1,3 @@
-# Tests the installer's file handling on copies, without opening its window.
-# Usage: installer.ps1 -Stock <original t6sp.exe> [-Work <empty scratch folder>]
 param([Parameter(Mandatory)][string]$Stock, [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'bo2-dll-installer'))
 $ErrorActionPreference = 'Stop'
 $exp = Split-Path (Split-Path $PSScriptRoot); $root = Split-Path $exp
@@ -21,7 +19,7 @@ function Check($name, $ok) { $script:count++; if (!$ok) { $script:fail++ }; "{0}
 $orig = '6ECB35C2EBA856A63F70F2DB110A42F0BCCAF3B87A7A5FFF6AC39628321B9858'
 $dll = [IO.File]::ReadAllBytes("$PSScriptRoot\..\mod\faultrep.dll")
 $at = [Text.Encoding]::GetEncoding(28591).GetString($dll).IndexOf('COD-ULTRAWIDE-BO2') + 20
-function Mod-Ok($ratio) { # the installed file is the built DLL with only the ratio changed
+function Mod-Ok($ratio) {
   $b = [IO.File]::ReadAllBytes("$Work\faultrep.dll"); $x = $dll.Clone(); [BitConverter]::GetBytes([float]$ratio).CopyTo($x, $at)
   [Convert]::ToBase64String($b) -ceq [Convert]::ToBase64String($x) }
 $ratios = (2560/1080), (3440/1440), (3840/1600), (3840/1200), (3840/1080)
@@ -35,7 +33,6 @@ Check 'installing the same preset again is fine' ($null -eq (Call $N Change @([i
 Call $N Change @([int]3,[int]-1) | Out-Null
 Check 'remove mod' ((Hash faultrep.dll) -eq 'none' -and (Hash t6sp.exe) -eq $orig -and (Call $N Detect) -eq -1)
 
-# The older patcher edited the EXE and left its backup.
 Call $C Detect | Out-Null; Call $C Change @([int]-1,[int]4) | Out-Null
 $regular = Hash t6sp.exe; $bak = Hash t6sp.exe.bak
 Check 'regular 32:9 patch is recognised' ((Call $N Detect) -eq 4 -and (Prop OldPatch))
@@ -55,12 +52,10 @@ Call $N Change @([int]4,[int]-1) | Out-Null
 Check 'Restore original on a patched EXE gives the original, no mod' ((Hash t6sp.exe) -eq $orig -and (Hash faultrep.dll) -eq 'none')
 Check 'the backup file was never changed' ((Hash t6sp.exe.bak) -eq $bak -and $bak -eq $orig)
 
-# Mod and regular patch together, as when the regular patcher is used while the mod is installed.
 Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null; Call $C Detect | Out-Null; Call $C Change @([int]-1,[int]4) | Out-Null
 Check 'both at once is reported as a patched EXE' ((Call $N Detect) -eq 4 -and (Prop OldPatch))
 Call $N Change @([int]4,[int]4) | Out-Null; Check 'and Install mod sorts it out' ((Hash t6sp.exe) -eq $orig -and (Mod-Ok $ratios[4]))
 
-# Unknown game version.
 $b = $source.Clone(); $b[0x100000] = $b[0x100000] -bxor 1; [IO.File]::WriteAllBytes("$Work\t6sp.exe", $b); $odd = Hash t6sp.exe
 Check 'unknown EXE with our mod offers removal only' ((Call $N Detect) -eq 4 -and (Prop RestoreOnly))
 Check 'and refuses to install' ("$(Call $N Change @([int]4,[int]0))" -like 'ERR Only Remove*' -and (Hash t6sp.exe) -eq $odd)
@@ -76,7 +71,6 @@ Check 'a file changed since the window opened is caught' ("$(Call $N Change @([i
 Reset-Exe
 Check 'no temporary files left' (!(Get-ChildItem $Work -Filter *.tmp))
 
-# Damaged or older mod file.
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 $good = [IO.File]::ReadAllBytes("$Work\faultrep.dll")
 $x = $good.Clone(); $x[0x700] = $x[0x700] -bxor 1; [IO.File]::WriteAllBytes("$Work\faultrep.dll", $x)
@@ -94,7 +88,6 @@ Check 'and the mod is removed' ((Hash faultrep.dll) -eq 'none')
 Check 'no EXE and no mod asks for the right folder' ("$(Call $N Detect)" -like 'ERR Place BO2*')
 Reset-Exe; Call $N Detect | Out-Null; Call $N Change @([int]-1,[int]4) | Out-Null
 
-# Files that Windows will not let go of. The EXE must end up original or as it was.
 $lock = [IO.File]::Open("$Work\faultrep.dll", 'Open', 'Read', 'Read')
 $e = "$(Call $N Change @([int]4,[int]0))"; $lock.Close()
 Check "locked mod file: $e" ($e -like 'ERR Windows would not change faultrep.dll*' -and (Mod-Ok $ratios[4]))
@@ -105,7 +98,6 @@ $e = "$(Call $N Change @([int]4,[int]4))"; $lock.Close()
 Check "locked EXE: nothing changed" ($e -like 'ERR Windows would not change t6sp.exe*' -and (Hash t6sp.exe) -eq $was -and (Hash faultrep.dll) -eq 'none')
 Check 'no temporary files after failures' (!(Get-ChildItem $Work -Filter *.tmp))
 
-# The real window, built but never shown: buttons, texts and whether every text fits.
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $W = $N.Assembly.GetType('MenuWindow'); $any = [Reflection.BindingFlags]'NonPublic,Public,Instance'
 function Field($o, $f) { $W.GetField($f, $any).GetValue($o) }
@@ -116,7 +108,7 @@ function Screen($o, $label, $left, $leftOn, $right, $rightOn, $status, $msg) {
   if ([Windows.Forms.TextRenderer]::MeasureText($m.Text, $m.Font, (New-Object Drawing.Size ($m.Width - 6), 0), 'WordBreak').Height -gt $m.Height) { $fits = $false }
   Check "screen, $label [$($s.Text)] [$($b.Text)]" ($fits -and $r.Text -like $left -and $r.Enabled -eq $leftOn -and $a.Text -like $right -and $a.Enabled -eq $rightOn -and $b.Text -like $status -and $m.Text -like $msg) }
 function Window { [Activator]::CreateInstance($W, $any, $null, @(), $null) }
-function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null } # only used where it succeeds, so no message box
+function Click($o, $sel) { $W.GetMethod('RunChange', $any).Invoke($o, @([int]$sel)) | Out-Null }
 $o = Window; Screen $o 'opened on the older patch' 'Restore original' $true 'Install mod' $true '*earlier patch' 'Click Install mod*'
 Click $o 4; Screen $o 'after Install mod' 'Remove mod' $true 'Installed' $false 'Mod installed*' 'Mod installed and t6sp.exe is original*'
 Check 'and the files agree' ((Hash t6sp.exe) -eq $orig -and (Mod-Ok $ratios[4]))

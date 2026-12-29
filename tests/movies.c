@@ -1,10 +1,8 @@
-/* Runs the wrappers with the game's own binkw32.dll on a real movie, outside the game. No C library.
-   test.exe binkw32.dll|movie|ratio x 1000|frames|out.gray */
 #include <windows.h>
 #define RATIO (*(volatile float *)&test_ratio)
 static float test_ratio;
 #ifndef MOVIE_GAP
-#define MOVIE_GAP 11 /* Call of Duty 4. Build with -DMOVIE_GAP=12 for World at War. */
+#define MOVIE_GAP 11
 #endif
 static void *slots[6];
 #define SLOT_INFO (slots)
@@ -37,12 +35,11 @@ void __stdcall start(void)
     next = (void *)GetProcAddress(b, "_BinkNextFrame@4"); track = (void *)GetProcAddress(b, "_BinkSetSoundTrack@8");
     if (!watch_movies()) ExitProcess(1);
     track(0, &none);
-    /* From here on only through the slots, like the game. */
     m = ((Movie *(WINAPI *)(const char *, DWORD))slots[4])(v[1], 0x400 | 0x4000); if (!m) { say("open failed"); ExitProcess(1); }
     ((void (WINAPI *)(Movie *, Buffers *))slots[0])(m, &info);
     say("game buffers %d x %d, %d x %d, total %d", info.yw, info.yh, info.cw, info.ch, info.total);
     for (f = 0; f < 2; f++) for (p = 0; p < 3; p++)
-    {   /* guard bytes around each plane, and a pitch wider than the picture like a real texture */
+    {
         DWORD w = p ? info.cw : info.yw, h = p ? info.ch : info.yh, pitch = w + 64; size[p] = pitch * h;
         raw[f][p] = VirtualAlloc(0, size[p] + 128, 0x3000, 4); memset(raw[f][p], 0xAA, size[p] + 128);
         info.plane[f][p].data = raw[f][p] + 64; info.plane[f][p].pitch = pitch; info.plane[f][p].allocate = 0;

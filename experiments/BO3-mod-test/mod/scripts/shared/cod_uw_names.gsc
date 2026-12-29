@@ -1,4 +1,3 @@
-// Names of game settings that the test reads and compares. It never changes them.
 #namespace cod_uw_names;
 
 function groups()

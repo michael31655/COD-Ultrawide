@@ -1,9 +1,5 @@
-# Exercise the Advanced Warfare mod installer on an isolated copy, never in the game folder.
-# Works in Windows PowerShell 5.1 and PowerShell 7. -StandIn takes any program that keeps running
-# without a window when renamed to the game's EXE. It checks that changes are refused meanwhile.
 param([Parameter(Mandatory)][string]$OriginalFile, [string]$StandIn, [switch]$UseRelease, [switch]$Preview)
 $ErrorActionPreference = 'Stop'
-# A running game makes the installer show a warning box, so never start or click in that state.
 function Assert-Idle { if (Get-Process s1_sp64_ship, s1_mp64_ship -ErrorAction SilentlyContinue) { throw 'Close Advanced Warfare before testing.' } }
 Assert-Idle
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -23,7 +19,6 @@ $fields = [Reflection.BindingFlags]'Instance,NonPublic'
 $statics = [Reflection.BindingFlags]'Static,NonPublic'
 function Control($name) { $form.GetType().GetField($name, $fields).GetValue($form) }
 function Reload { [void]$form.GetType().GetMethod('LoadState', $fields).Invoke($form, [object[]]@($null)) }
-# A warning box would wait for a click forever. Close it at once and fail the test with its text.
 Add-Type @'
 using System; using System.Text; using System.Runtime.InteropServices;
 public static class WarningBox {
@@ -114,7 +109,6 @@ try {
     $form.ShowInTaskbar = $false; $form.Opacity = 0; $form.Show()
     $apply = Control apply; $restore = Control restore; $list = Control list; $status = Control backupStatus; $message = Control message
     Check ($list.SelectedIndex -eq 4 -and $apply.Text -eq 'Installed' -and $restore.Enabled) 'reopening finds the installed ratio'
-    # A game update must not trap the mod in the folder.
     [IO.File]::WriteAllBytes($game, [byte[]](0x4D, 0x5A)); Reload
     Check (!$apply.Enabled -and !$list.Enabled -and $restore.Enabled -and $message.Text.Contains('Click Remove mod') -and (Refused 4 1)) 'an updated game allows removal only'
     Press $restore
@@ -138,6 +132,5 @@ try {
     Check (!(Get-ChildItem -LiteralPath $folder -File | Where-Object { $_.Name -notin 's1_sp64_ship.exe', 'AW-Ultrawide-patcher.exe' })) 'no leftover files'
 } finally {
     if ($form) { $form.Dispose() }
-    # The loaded patcher stays locked until PowerShell exits, so only its copy can remain.
     Get-ChildItem -LiteralPath $folder -Recurse -File | ForEach-Object { try { $_.Delete() } catch { } }
 }

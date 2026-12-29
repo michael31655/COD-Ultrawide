@@ -1,4 +1,3 @@
-# Build selected tools or the seven released ones built here. BO2 is the retired EXE patcher in experiments\BO2-EXE-patcher and builds only when named. The other six released ones have their own build script in games\<ID>. Outputs stay under bin until explicitly promoted.
 param([ValidateSet('MW2','MW3','BO1','BO2','Ghosts','WaW','COD4','AW')][string[]]$Game = @('MW2','MW3','BO1','Ghosts','WaW','COD4','AW'))
 $ErrorActionPreference = 'Stop'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'

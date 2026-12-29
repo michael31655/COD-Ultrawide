@@ -1,7 +1,3 @@
-# Runs every test. Builds first, then runs the parts at the same time, at low priority and without windows. Takes a little
-# over two minutes, because two cases wait for the DLL to give up. -Fast leaves those out.
-# Usage: all.ps1 [-Work <scratch folder>] [-Real <h1_sp64_ship.exe>] [-Fast]
-# -Real also tests the finished installer in bin on a scratch copy of the real EXE. The EXE is only read, never started.
 param([string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'mwr-dll-test'), [string]$Real, [switch]$Fast)
 $ErrorActionPreference = 'Stop'
 [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
@@ -14,7 +10,6 @@ if ($Real) {
     $parts.real = "installer.ps1`" -Real `"$Work\real\h1_sp64_ship.exe`""
 }
 $jobs = foreach ($name in $parts.Keys) {
-    # An encoded command, because -File passes a list of cases as one text.
     $command = "`$ProgressPreference = 'SilentlyContinue'; & `"$PSScriptRoot\$($parts[$name]) -Work `"$Work`"; exit `$LASTEXITCODE"
     $p = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', ('-NoProfile -ExecutionPolicy Bypass -EncodedCommand ' + [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command)))
     $p.UseShellExecute = $false; $p.CreateNoWindow = $true; $p.RedirectStandardOutput = $true; $p.RedirectStandardError = $true

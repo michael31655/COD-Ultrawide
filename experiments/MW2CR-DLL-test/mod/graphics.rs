@@ -1,14 +1,3 @@
-// The part of the mod that works on Windows' own graphics objects (DXGI and Direct3D 11). Included by hid.rs.
-// It replaces entries in their method tables, as the Black Ops III mod does. Game code and game files stay as they are.
-//
-// 1. Resolution list. Windows can report hundreds of modes, sorted from small to large, and can leave out the one in
-//    use. Games keep a fixed number of them, so the largest can be lost. The game gets a short list instead:
-//    each size and refresh rate once, the 16 largest sizes, always with the desktop's current size.
-// 2. Measuring. Every two seconds one finished frame is copied and its black edges are measured. That shows in the
-//    log whether the bars are gone. A few small pictures are saved, so shapes can be checked without another start.
-//
-// These functions run on the game's threads. They leave notes, and the worker thread writes them to the log.
-
 #[repr(C)] #[derive(Clone, Copy)]
 struct Mode { w: u32, h: u32, num: u32, den: u32, format: u32, scan: u32, scaling: u32 }
 #[repr(C)] struct OutputDesc { name: [u16; 32], area: Rect, attached: i32, turned: i32, monitor: H }
@@ -21,7 +10,6 @@ const MORE_DATA: i32 = 0x887A0003u32 as i32;
 const MOST_SIZES: usize = 16;
 const MOST_MODES: usize = 128;
 
-/// Calls method `slot` of a COM object.
 macro_rules! com {
     ($o:expr, $slot:expr $(, $a:expr => $t:ty)*) => {{
         let o: H = $o;
@@ -29,8 +17,6 @@ macro_rules! com {
     }};
 }
 unsafe fn release(o: H) { unsafe { if !o.is_null() { com!(o, 2); } } }
-
-// ---- Method tables -------------------------------------------------------------------
 
 #[derive(Clone, Copy)] struct Hook { table: usize, slot: usize, old: usize }
 static mut HOOKS: [Hook; 32] = [Hook { table: 0, slot: 0, old: 0 }; 32];
@@ -63,7 +49,6 @@ unsafe fn hook(o: H, slot: usize, mine: usize) -> bool {
         ok
     }
 }
-/// What was in the table before. Another mod may have copied the table, so any entry for the slot will do.
 unsafe fn original(o: H, slot: usize) -> usize {
     unsafe {
         let table = *(o as *const usize);
@@ -74,8 +59,6 @@ unsafe fn original(o: H, slot: usize) -> usize {
         any
     }
 }
-
-// ---- Notes for the log ---------------------------------------------------------------
 
 const NOTES: usize = 256;
 #[derive(Clone, Copy)] struct Note { kind: u32, time: u64, v: [i32; 8] }
@@ -95,7 +78,6 @@ unsafe fn note(kind: u32, v: [i32; 8]) {
     }
 }
 unsafe fn size(w: i32, h: i32) { unsafe { int(w as i64); put(b" x "); int(h as i64); } }
-/// Worker thread only.
 unsafe fn flush() {
     unsafe {
         while PRINTED < NOTES && read_volatile(addr_of!(NOTED[PRINTED].kind)) != 0 {
@@ -129,8 +111,6 @@ unsafe fn flush() {
     }
 }
 
-// ---- Resolution list -----------------------------------------------------------------
-
 const RAW: usize = 4096;
 const EMPTY: Mode = Mode { w: 0, h: 0, num: 0, den: 0, format: 0, scan: 0, scaling: 0 };
 static mut FROM: [Mode; RAW] = [EMPTY; RAW];
@@ -144,18 +124,16 @@ unsafe fn sizes(n: usize) -> usize {
         count
     }
 }
-/// The desktop's current mode on this output: width, height, whole refresh rate.
 unsafe fn desktop(o: H) -> (u32, u32, u32) {
     unsafe {
         let mut d: OutputDesc = core::mem::zeroed();
         if com!(o, 7, &mut d => *mut OutputDesc) < 0 { return (0, 0, 0); }
-        let mut m = [0u32; 56]; // DEVMODEW, 220 bytes. The size field is at 68, the picture size at 172, the rate at 184.
+        let mut m = [0u32; 56];
         m[17] = 220;
         if EnumDisplaySettingsW(d.name.as_ptr(), u32::MAX, m.as_mut_ptr()) == 0 { return (0, 0, 0); }
         (m[43], m[44], m[46])
     }
 }
-/// Fills KEPT and returns how many, or 0 to leave everything to Windows.
 unsafe fn shorten(n: usize, format: u32, now: (u32, u32, u32)) -> usize {
     unsafe {
         let mut kept = 0;
@@ -206,7 +184,6 @@ unsafe extern "system" fn mode_list(o: H, format: u32, flags: u32, count: *mut u
         };
         let distinct = if kept > 0 { sizes(kept) } else { 0 };
         if kept > 0 { unlock(&LISTING); }
-        // Only the calls that fetch the list, not the ones that ask for its length.
         if !list.is_null() {
             let given = if kept > 0 { kept as i32 } else { n as i32 };
             let state = if place > 0 { 0 } else if kept > 0 { 1 } else { 2 };
@@ -215,8 +192,6 @@ unsafe extern "system" fn mode_list(o: H, format: u32, flags: u32, count: *mut u
         result
     }
 }
-
-// ---- Picture buffer ------------------------------------------------------------------
 
 unsafe extern "system" fn create_chain(o: H, device: H, desc: *mut u32, out: *mut H) -> i32 {
     unsafe {
@@ -268,20 +243,18 @@ unsafe extern "system" fn present(o: H, sync: u32, flags: u32) -> i32 {
     }
 }
 
-// ---- Measuring. Everything below runs under MEASURING. --------------------------------
-
 static MEASURING: AtomicUsize = AtomicUsize::new(0);
 struct Eye { copy: H, w: u32, h: u32, format: u32, waiting: bool, frames: u32, next: u64, picture: u64, saved: i32, auto: i32, key: bool, asked: bool,
     seen: [i32; 4], looks: i32, told: [i32; 6], tells: i32, refused: bool }
 static mut EYE: Eye = Eye { copy: null_mut(), w: 0, h: 0, format: 0, waiting: false, frames: 0, next: 0, picture: 25_000, saved: 0, auto: 0, key: false, asked: false,
     seen: [i32::MAX; 4], looks: 0, told: [-9; 6], tells: 0, refused: false };
-const LOOKS: i32 = 8; // one line in the log covers this many looks, so a dark moment does not count as bars
+const LOOKS: i32 = 8;
 
 unsafe fn measure(chain: H) {
     unsafe {
         let e = &mut *addr_of_mut!(EYE);
         let now = GetTickCount64() - START;
-        if pressed(0x79, &mut e.key) { e.asked = true; } // F10
+        if pressed(0x79, &mut e.key) { e.asked = true; }
         if e.waiting {
             e.frames += 1;
             if e.frames >= 3 { look(e, now); }
@@ -324,14 +297,13 @@ unsafe fn copy(e: &mut Eye, chain: H) {
         release(context); release(device); release(texture);
     }
 }
-/// 1 RGBA, 2 BGRA, 3 ten bits, 4 half floats, 0 unknown.
 fn kind(format: u32) -> u32 { match format { 27..=29 => 1, 87 | 88 | 90..=93 => 2, 23 | 24 => 3, 9 | 10 => 4, _ => 0 } }
 unsafe fn pixel(m: &Mapped, k: u32, x: u32, y: u32) -> [u32; 3] {
     unsafe {
         let row = m.data.add(m.row as usize * y as usize);
         if k == 4 {
             let p = row.add(x as usize * 8) as *const u16;
-            let half = |i: usize| { // rough is enough for a small picture
+            let half = |i: usize| {
                 let v = *p.add(i) as u32;
                 if v & 0x8000 != 0 { 0 } else if v >= 0x3C00 { 255 } else { (f32::from_bits((v << 13) + 0x3800_0000) * 255.0) as u32 }
             };
@@ -351,7 +323,6 @@ unsafe fn look(e: &mut Eye, now: u64) {
         com!(e.copy, 3, &mut device => *mut H);
         com!(device, 40, &mut context => *mut H);
         let mut m = Mapped { data: null(), row: 0, depth: 0 };
-        // 0x100000: do not wait. The next frame tries again.
         let r = com!(context, 14, e.copy => H, 0 => u32, 1 => u32, 0x10_0000 => u32, &mut m => *mut Mapped);
         if r >= 0 && !m.data.is_null() {
             let (w, h, k) = (e.w, e.h, kind(e.format));
@@ -383,12 +354,11 @@ unsafe fn look(e: &mut Eye, now: u64) {
                 }
                 e.seen = [i32::MAX; 4]; e.looks = 0;
             }
-        } else if r as u32 != 0x887A_000A { e.waiting = false; } // anything but "still drawing"
+        } else if r as u32 != 0x887A_000A { e.waiting = false; }
         release(context); release(device);
     }
 }
 static mut ROW: [u8; 8192] = [0; 8192];
-/// A small BMP, about 1280 wide, beside the game.
 unsafe fn save(m: &Mapped, k: u32, w: u32, h: u32, number: i32) -> bool {
     unsafe {
         let step = (w / 1280).max(1);
@@ -411,7 +381,7 @@ unsafe fn save(m: &Mapped, k: u32, w: u32, h: u32, number: i32) -> bool {
         let row = &mut *addr_of_mut!(ROW);
         for y in (0..oh).rev() {
             for x in 0..ow {
-                let mut sum = [2u32; 3]; // four points of each block
+                let mut sum = [2u32; 3];
                 for (dx, dy) in [(0, 0), (step / 2, 0), (0, step / 2), (step / 2, step / 2)] {
                     let p = pixel(m, k, x * step + dx, y * step + dy);
                     for c in 0..3 { sum[c] += p[c]; }
@@ -425,7 +395,6 @@ unsafe fn save(m: &Mapped, k: u32, w: u32, h: u32, number: i32) -> bool {
     }
 }
 
-/// Runs first, so that the game's first look at the display already gets the short list.
 unsafe fn graphics() {
     unsafe {
         let mut name = [0u16; 10];

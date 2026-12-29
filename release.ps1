@@ -1,18 +1,12 @@
-# Prepares and publishes a release. The default run is local only.
-# Every publish makes a new release with all patchers and never changes an old one.
-# Before each release, update "What's new" and "Known issues" in the notes below.
-# The table of games is only in README.md. New check marks in it are listed under "What's new".
 param(
     [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+$')][string]$Tag,
     [switch]$Publish,
-    [switch]$DryRun # with -Publish: every check, but no release
+    [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'michael31655/COD-Ultrawide'
 $games = @('COD4','WaW','MW2','BO1','MW3','Ghosts','AW')
 $assets = @()
-# Preparation builds under bin. Publishing must use the exact tested, committed
-# copies under games, since rebuilding changes their checksums.
 $assetRoot = Join-Path $PSScriptRoot 'games'
 if (!$Publish) {
     & (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
@@ -27,14 +21,12 @@ foreach ($id in $games) {
     $assets += $asset
     Get-FileHash -LiteralPath $asset
 }
-# Built with the script in their own games/<ID> folder, not by build.ps1, so both modes use the committed copies.
 foreach ($name in 'COD1/COD1-Ultrawide-patcher.exe','UO/UO-Ultrawide-patcher.exe','COD2/COD2-Ultrawide-patcher.exe','BO2/BO2-Ultrawide-patcher.exe','BO3/BO3-Ultrawide-patcher.exe','IW/IW-Ultrawide-patcher.exe') {
     $asset = Join-Path $PSScriptRoot "games/$name"
     if (!(Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing release asset $name" }
     $assets += $asset
     Get-FileHash -LiteralPath $asset
 }
-# Every release has the patcher of every game, also those that did not change.
 foreach ($folder in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'games') -Directory) {
     if (!($assets | Where-Object { (Split-Path $_ -Leaf) -eq "$($folder.Name)-Ultrawide-patcher.exe" })) { throw "The release has no patcher for $($folder.Name)." }
 }
@@ -56,18 +48,15 @@ try {
         $local = git hash-object --no-filters -- $name
         if ($LASTEXITCODE -ne 0 -or $local -ne $committed) { throw "Asset differs from commit $name" }
     }
-    # The checksum page has to list exactly these files.
     $listed = @{}
     Select-String -Path 'docs/CHECKSUMS.md' -Pattern '`(\w+-Ultrawide-patcher\.exe)` \| `(\w{64})`' | ForEach-Object { $listed[$_.Matches[0].Groups[1].Value] = $_.Matches[0].Groups[2].Value }
     if ($listed.Count -ne $assets.Count) { throw 'docs/CHECKSUMS.md does not list every patcher.' }
     foreach ($asset in $assets) {
         if ((Get-FileHash -LiteralPath $asset).Hash -ne $listed[(Split-Path $asset -Leaf)]) { throw "docs/CHECKSUMS.md is wrong for $asset" }
     }
-    # Always a new and higher number.
     $old = gh api "repos/$repo/releases/latest" | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw 'Cannot read the latest release.' }
     if ([version]$Tag.TrimStart('v') -le [version]$old.tag_name.TrimStart('v')) { throw "$Tag is not higher than $($old.tag_name)." }
-    # The exact text of the release page.
     $notes = @'
 Play classic Call of Duty campaigns on ultrawide monitors from 21:9 to 32:9. **64-bit Windows, campaign only.**
 

@@ -1,4 +1,3 @@
-// Checks sprites.h with a made-up sprite: painted by a calculation step that reads finished places, as the game does it. Turned cameras must move and grow it, and the game's own settings must come back.
 #define COBJMACROS
 #include <stdio.h>
 #include <math.h>
@@ -18,7 +17,6 @@ int main(void) {
     D3D11_TEXTURE2D_DESC td = { W, H, 1, 1, DXGI_FORMAT_R8G8B8A8_UNORM, { 1, 0 }, D3D11_USAGE_DEFAULT, D3D11_BIND_UNORDERED_ACCESS }; ID3D11Texture2D *t, *rd; ID3D11Device_CreateTexture2D(d, &td, NULL, &t); td.Usage = D3D11_USAGE_STAGING; td.BindFlags = 0; td.CPUAccessFlags = D3D11_CPU_ACCESS_READ; ID3D11Device_CreateTexture2D(d, &td, NULL, &rd); ID3D11UnorderedAccessView *u; ID3D11Device_CreateUnorderedAccessView(d, (ID3D11Resource *)t, NULL, &u);
     ID3D11Buffer *cam, *pos, *other, *ex; ID3D11ShaderResourceView *exv; D3D11_BUFFER_DESC bd = { 3024, D3D11_USAGE_DYNAMIC, D3D11_BIND_CONSTANT_BUFFER, D3D11_CPU_ACCESS_WRITE }; ID3D11Device_CreateBuffer(d, &bd, NULL, &cam); bd.ByteWidth = 8192; ID3D11Device_CreateBuffer(d, &bd, NULL, &other); bd = (D3D11_BUFFER_DESC){ 65536, D3D11_USAGE_DYNAMIC, D3D11_BIND_SHADER_RESOURCE, D3D11_CPU_ACCESS_WRITE, D3D11_RESOURCE_MISC_BUFFER_STRUCTURED, 32 }; ID3D11Device_CreateBuffer(d, &bd, NULL, &pos); ID3D11ShaderResourceView *v; ID3D11Device_CreateShaderResourceView(d, (ID3D11Resource *)pos, NULL, &v);
     bd.ByteWidth = 4800; bd.StructureByteStride = 48; ID3D11Device_CreateBuffer(d, &bd, NULL, &ex); ID3D11Device_CreateShaderResourceView(d, (ID3D11Resource *)ex, NULL, &exv);
-    // name, sideways scale and shape of the game's camera, and how much the layer turns it
     struct { const char *name; double x, shape, kx, ky; } T[] = { { "mission, normal view", .3267, 32 / 9., 0, 0 }, { "safehouse", .6533, 16 / 9., 0, 0 }, { "mission, aiming: nothing to move", 1.1917, 32 / 9., 1, 1 } };
     for (int n = 0; n < 3; n++) for (int turned = 0; turned < 2; turned++) for (int frame = 0; frame < 20; frame++) {
         float vals[756] = {0}, k[16] = { (float)T[n].x, 0, 0, 0, 0, (float)(T[n].x * T[n].shape), 0, 0, 0, 0, 0, 1, 0, 0, 3, 4 }; memcpy(vals + 32, k, 64); vals[176] = W; vals[177] = H; ((UINT *)vals)[328] = 2; D3D11_MAPPED_SUBRESOURCE q; ID3D11DeviceContext_Map(c, (ID3D11Resource *)cam, 0, D3D11_MAP_WRITE_DISCARD, 0, &q); memcpy(q.pData, vals, 3024); ID3D11DeviceContext_Unmap(c, (ID3D11Resource *)cam, 0);
