@@ -1,6 +1,6 @@
 # Advanced Warfare campaign at 32:9
 
-**In release 0.5.2, December 29, 2026:** `8D93AF25`. Patcher 1.4. Centered cutscenes were confirmed with 1.3. **1.3 crashed once while quitting, on December 29, 2026 at 2:48 PM Eastern,** and 1.4 only adds the fix for that. The [quit fix](../HANDOFF.md#notes-on-the-shared-code) was only tested outside the game. The FOV slider is only in the build in the player's game folder and is not confirmed.
+**In release 0.5.2, December 29, 2026:** `8D93AF25`. Patcher 1.4. Centered cutscenes were confirmed with 1.3. **1.3 crashed once while quitting, on December 29, 2026 at 2:48 PM Eastern,** and 1.4 only adds the fix for that. With the [quit fix](../HANDOFF.md#notes-on-the-shared-code) the player started and closed the game once on December 29, 2026 at 3:42 PM Eastern, exit code 0. The FOV slider is only in the build in the player's game folder and is not confirmed.
 
 **Confirmed in game on December 24, 2026.** With the mod installed, the player reported that the game recognizes 5120 x 1440 and that the picture and HUD look right in gameplay. It is released. The aspect ratio setting stays on **Auto**, because the menu has no 32:9 option.
 

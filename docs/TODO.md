@@ -13,10 +13,10 @@ The only task list of this project, last checked on December 29, 2026, about 4 P
 **First results from the player, December 29, 2026, 2:38 PM.** Confirmed, and only this far: Call of Duty 4 loads missions, Black Ops II has black sides on the start screen, the water in Ghosts is right, the "Press Any Key" screen in Black Ops is right, cutscenes in Advanced Warfare are centered. Everything else is not confirmed. The player goes through the rest with a [checklist](#combined-test) when they have time.
 
 - [ ] [Call of Duty 4](COD4.md#known-issues) 1.4: F12 inside a mission (COD4-2). COD4-1 and COD4-3 are done.
-- [ ] [Advanced Warfare](AW.md#known-issues) 1.4: quitting without a crash, AW-2 to AW-8, and the button against stutter (AW-9). AW-1 is done.
+- [ ] [Advanced Warfare](AW.md#known-issues) 1.4: AW-2 to AW-8, and the button against stutter (AW-9). AW-1 is done.
 - [x] [Black Ops](BO1.md#known-issues) 2.3: start screen.
-- [ ] [Ghosts](Ghosts.md#pictures-made-for-169-patcher-13) 1.4: quitting, Ghosts-1, 2, 4 and 5. Ghosts-3 is done.
-- [ ] [Black Ops II](BO2.md#known-issues) 1.2: quitting, BO2-2 to BO2-4. BO2-1 is done.
+- [ ] [Ghosts](Ghosts.md#pictures-made-for-169-patcher-13) 1.4: Ghosts-1, 2, 4 and 5. Ghosts-3 is done.
+- [ ] [Black Ops II](BO2.md#known-issues) 1.2: BO2-2 to BO2-4. BO2-1 is done.
 
 Black Ops III is skipped by the player until it gives a better experience.
 
@@ -73,9 +73,9 @@ One line per game.
 | Game | Do this | Look at |
 | --- | --- | --- |
 | Call of Duty 4 1.4 | **Update patch** | Menu and missions confirmed. F12 in a mission is still open |
-| Advanced Warfare 1.4 | **Update mod**, quit once from the main menu, continue the campaign | Intro movies, main menu, upgrade screen with the mouse, pop-up feeds. Turret, launcher and healing edge when they come up. Fullscreen once |
-| Ghosts 1.4 | **Update patch**, quit once, load the kept save `skyway` | Main menu picture, water after the glass breaks, beach. The helmet needs a mission in space |
-| Black Ops II 1.2 | **Update mod**, quit once | Start screen, HUD in a modern mission |
+| Advanced Warfare 1.4 | Continue the campaign | Intro movies, main menu, upgrade screen with the mouse, pop-up feeds. Turret, launcher and healing edge when they come up. Fullscreen once |
+| Ghosts 1.4 | Load the kept save `skyway` | Main menu picture, water after the glass breaks, beach. The helmet needs a mission in space |
+| Black Ops II 1.2 | Start a mission | Start screen, HUD in a modern mission |
 | Black Ops 2.3 | **Update mod** if shown | "Press Any Key" screen |
 | Modern Warfare 3 1.2 | Open the patcher | Same buttons as the others |
 | Infinite Warfare | Nothing to install | Opening movie: stretched or 16:9? |

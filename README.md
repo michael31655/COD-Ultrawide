@@ -51,16 +51,16 @@ All tests in the games were done by one person at 5120 x 1440.
 | Modern Warfare 2 | No new fixes | | Yes |
 | Black Ops | "Press Any Key" screen in 16:9 with black sides | | **No** |
 | Modern Warfare 3 | | The HUD fix is part of the patch, without its own button | **No** |
-| Black Ops II | Black sides on the start screen | Black sides beside all movies, HUD of modern-day missions out to the edges, credits in 16:9 | **No** |
-| Ghosts | Movies in 16:9 with black sides, water effect over the whole screen. The setting that ReShade needs, tried by hand and now done by the patcher | Main menu picture, space helmet, ending on the beach | **No** |
+| Black Ops II | Black sides on the start screen | Black sides beside all movies, HUD of modern-day missions out to the edges, credits in 16:9 | Yes |
+| Ghosts | Movies in 16:9 with black sides, water effect over the whole screen. The setting that ReShade needs, tried by hand and now done by the patcher | Main menu picture, space helmet, ending on the beach | Yes |
 | Advanced Warfare | Cutscenes centered, in 16:9 | Menu backgrounds, pop-up messages, turret HUD, upgrade screen, homing launcher, green healing edge, Fullscreen size, the button for high vram GPUs | Yes |
 | Black Ops III | No new fixes | The icon, fire and smoke fixes from 0.5.1 are still not seen in the game | **No** |
 | Infinite Warfare | No new fixes | | **No** |
 
-**Changed after those tests, and since then only tested on copies of the games:**
+**Changed after those tests:**
 
-- **All installers except World at War:** the resolution list and the FOV slider in the window.
-- **Black Ops II, Ghosts and Advanced Warfare:** the mod itself, too. Advanced Warfare crashed once while quitting, because of the mod. The other two had the same fault. The fix has not been seen in the games yet.
+- **All installers except World at War:** the resolution list and the FOV slider in the window. Except for Black Ops II, the exact files you download were only tested on copies of the games.
+- **Black Ops II, Ghosts and Advanced Warfare:** the mod itself, too. Advanced Warfare crashed once while quitting, because of the mod. The other two had the same fault. With the fix, each of the three was started and closed once without a crash. Longer play was not tested.
 
 ### Known issues
 

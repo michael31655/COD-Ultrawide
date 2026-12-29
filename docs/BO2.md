@@ -1,6 +1,6 @@
 # Black Ops II (2012) campaign handoff
 
-**In release 0.5.2, December 29, 2026:** `55076082`. Installer 1.2, mod build 6. Build 5 was seen by the player, start screen confirmed. Build 6 only adds the quit fix. The [quit fix](../HANDOFF.md#notes-on-the-shared-code) was only tested outside the game.
+**In release 0.5.2, December 29, 2026:** `55076082`. Installer 1.2, mod build 6. Build 5 was seen by the player, start screen confirmed. Build 6 only adds the quit fix. With the [quit fix](../HANDOFF.md#notes-on-the-shared-code) the player started and closed the game once on December 29, 2026 at 3:44 PM Eastern, exit code 0.
 
 **Released and confirmed in game at 5120 x 1440. The player finished the full campaign on December 27, 2026.** Some bugs remain, see [known issues](#known-issues). **Patcher 1.1 (build 5) with fixes for all four known issues is in the game folder. The player confirmed the black sides on the start screen (BO2-1) on December 29, 2026. The other three have not been seen.**
 
