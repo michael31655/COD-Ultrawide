@@ -15,21 +15,23 @@ The older Call of Duty games were made for normal 16:9 screens. On an ultrawide 
 
 Click a game to download its mod. Every game still has bugs or parts that nobody has checked, so look at the list first.
 
-| Game | Known problems in version 0.5.2 |
+The number after each name is the Steam build of the game that the mod was tested with.
+
+| Game and Steam build | Known problems in version 0.5.2 |
 | --- | --- |
-| [Call of Duty (2003)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | A few rare messages may be stretched. Later cutscenes not checked. |
-| [United Offensive (2004)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | A few rare messages may be stretched. Later cutscenes not checked. |
-| [Call of Duty 2 (2005)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | Nothing found in short tests. Later cutscenes not checked. |
-| [Call of Duty 4: Modern Warfare (2007)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | **Can crash** when you press F12 (Steam screenshot) in a mission. Gas mask and Javelin views stop short of the screen edges. |
-| [World at War (2008)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | Main menu smoke and the black bars in menus stop short of the screen edges. |
-| [Modern Warfare 2 (2009)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | Main menu, gas mask and Javelin views stop short of the screen edges. |
-| [Black Ops (2010)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | White sides beside a couple of cutscenes. |
-| [Modern Warfare 3 (2011)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | Main menu and Javelin view stop short of the screen edges. |
-| [Black Ops II (2012)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | Tinted box in the middle of the screen in modern-day missions\*. White sides beside some cutscenes\*. Stretched credits\*. |
-| [Ghosts (2013)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | Stretched main menu and space helmet\*. Dark box in the middle of the screen in the ending\*. |
-| [Advanced Warfare (2014)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | Stretched menus, pop-ups and turret view\*. Upgrade screen out of place\*. Box in the middle of the screen with the homing launcher and healing effect\*. Stretched picture in Fullscreen\*. Borderless menus zoomed in too far. Stutter, and it can get slower over time. |
-| [Black Ops III (2015)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | **The least finished.** Icons jump around\*. Fire, smoke and dust move out of place\*. Some lights and details only appear up close. Most of the campaign not checked. |
-| [Infinite Warfare (2016)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | Nothing found in short tests. Cutscenes not checked. |
+| [Call of Duty (2003)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) `60145` | A few rare messages may be stretched. Later cutscenes not checked. |
+| [United Offensive (2004)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) `1024` | A few rare messages may be stretched. Later cutscenes not checked. |
+| [Call of Duty 2 (2005)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) `76657` | Nothing found in short tests. Later cutscenes not checked. |
+| [Call of Duty 4: Modern Warfare (2007)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) `2737681` | **Can crash** when you press F12 (Steam screenshot) in a mission. Gas mask and Javelin views stop short of the screen edges. |
+| [World at War (2008)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) `252004` | Main menu smoke and the black bars in menus stop short of the screen edges. |
+| [Modern Warfare 2 (2009)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) `25374375` | Main menu, gas mask and Javelin views stop short of the screen edges. |
+| [Black Ops (2010)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) `87954` | White sides beside a couple of cutscenes. |
+| [Modern Warfare 3 (2011)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) `24615914` | Main menu and Javelin view stop short of the screen edges. |
+| [Black Ops II (2012)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) `26246181` | Tinted box in the middle of the screen in modern-day missions\*. White sides beside some cutscenes\*. Stretched credits\*. |
+| [Ghosts (2013)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) `24723416` | Stretched main menu and space helmet\*. Dark box in the middle of the screen in the ending\*. |
+| [Advanced Warfare (2014)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) `24781812` | Stretched menus, pop-ups and turret view\*. Upgrade screen out of place\*. Box in the middle of the screen with the homing launcher and healing effect\*. Stretched picture in Fullscreen\*. Borderless menus zoomed in too far. Stutter, and it can get slower over time. |
+| [Black Ops III (2015)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) `24784313` | **The least finished.** Icons jump around\*. Fire, smoke and dust move out of place\*. Some lights and details only appear up close. Most of the campaign not checked. |
+| [Infinite Warfare (2016)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) `2715288` | Nothing found in short tests. Cutscenes not checked. |
 
 \* A fix is included, but nobody has seen it work in the game yet.
 
