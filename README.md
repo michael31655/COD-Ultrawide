@@ -13,27 +13,29 @@ The older Call of Duty games were made for normal 16:9 screens. On an ultrawide 
 > [!WARNING]
 > **Remove the mod before you play multiplayer or Zombies.** Many of these games would load it there too. In Black Ops III and Infinite Warfare **it could get you banned**. The patcher does not warn you about this.
 
-Click a game to download its mod. The current version is 0.5.2, see [what's new](https://github.com/michael31655/COD-Ultrawide/releases/latest).
+Click a game to download its mod. Every game still has bugs or parts that nobody has checked, so look at the list first.
 
-| Game | Year | Campaign tested |
-| --- | --- | --- |
-| [Call of Duty](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | 2003 | Briefly |
-| [United Offensive](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | 2004 | Briefly |
-| [Call of Duty 2](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | 2005 | Briefly |
-| [Call of Duty 4: Modern Warfare](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | 2007 | Briefly |
-| [World at War](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | 2008 | Briefly |
-| [Modern Warfare 2](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | 2009 | **Start to finish** |
-| [Black Ops](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | 2010 | **Start to finish** |
-| [Modern Warfare 3](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | 2011 | **Start to finish** |
-| [Black Ops II](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | 2012 | **Start to finish** |
-| [Ghosts](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | 2013 | **Start to finish** |
-| [Advanced Warfare](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | 2014 | Partly |
-| [Black Ops III](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | 2015 | Briefly |
-| [Infinite Warfare](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | 2016 | Briefly |
+| Game | Known problems in version 0.5.2 |
+| --- | --- |
+| [Call of Duty (2003)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | A few rare messages may be stretched. Later cutscenes not checked. |
+| [United Offensive (2004)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | A few rare messages may be stretched. Later cutscenes not checked. |
+| [Call of Duty 2 (2005)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | Nothing found in short tests. Later cutscenes not checked. |
+| [Call of Duty 4: Modern Warfare (2007)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | **Can crash** when you press F12 (Steam screenshot) in a mission. Gas mask and Javelin views stop short of the screen edges. |
+| [World at War (2008)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | Main menu smoke and the black bars in menus stop short of the screen edges. |
+| [Modern Warfare 2 (2009)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | Main menu, gas mask and Javelin views stop short of the screen edges. |
+| [Black Ops (2010)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | White sides beside a couple of cutscenes. |
+| [Modern Warfare 3 (2011)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | Main menu and Javelin view stop short of the screen edges. |
+| [Black Ops II (2012)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | Tinted box in the middle of the screen in modern-day missions\*. White sides beside some cutscenes\*. Stretched credits\*. |
+| [Ghosts (2013)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | Stretched main menu and space helmet\*. Dark box in the middle of the screen in the ending\*. |
+| [Advanced Warfare (2014)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | Stretched menus, pop-ups and turret view\*. Upgrade screen out of place\*. Box in the middle of the screen with the homing launcher and healing effect\*. Stretched picture in Fullscreen\*. Borderless menus zoomed in too far. Stutter, and it can get slower over time. |
+| [Black Ops III (2015)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | **The least finished.** Icons jump around\*. Fire, smoke and dust move out of place\*. Some lights and details only appear up close. Most of the campaign not checked. |
+| [Infinite Warfare (2016)](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | Nothing found in short tests. Cutscenes not checked. |
 
-**Start to finish** means the whole campaign was played, though not always with this exact version. In the other games, later missions may have problems nobody has seen yet.
+\* A fix is included, but nobody has seen it work in the game yet.
 
-Call of Duty 4 can still crash, and Black Ops III is the least finished. See the [known issues](#known-issues).
+A short list doesn't mean a better mod. Only Modern Warfare 2, Black Ops, Modern Warfare 3, Black Ops II and Ghosts were played through to the end, so the other games probably have more bugs than we know.
+
+**Found a bug, or have another screen size?** [Open an issue](https://github.com/michael31655/COD-Ultrawide/issues) with the game, your resolution and what you saw. For what is new, see the [release notes](https://github.com/michael31655/COD-Ultrawide/releases/latest).
 
 ## Installation
 
@@ -100,21 +102,6 @@ Ten games have a field of view slider from 65 to 105. It changes nothing until y
 - **Not checked in any game:** aiming, scopes, vehicles and cutscenes.
 
 In Call of Duty (2003) and United Offensive, start a mission once before you use the slider. In Modern Warfare 2 and 3, a new value should count from the next mission. If something looks wrong, move the slider back to the game's own value and apply it.
-
-## Known issues
-
-**Fix not confirmed** means that version 0.5.2 includes a fix, but nobody has seen it work in the game yet.
-
-- **Call of Duty (2003) and United Offensive:** a few rare messages may be stretched.
-- **Call of Duty 4:** crashed during missions in earlier tests, and only short tests were made since. Pressing F12, the Steam screenshot key, in a mission can still crash it.
-- **Black Ops:** a couple of movies have bright white sides.
-- **Black Ops II:** a slightly tinted box in the middle of the screen in modern-day missions, white sides beside some movies, and stretched credits. **Fix not confirmed.**
-- **Ghosts:** a stretched main menu picture, stretched edges on the space helmet, and a 16:9 box in the ending. **Fix not confirmed.**
-- **Advanced Warfare:** stretched menus, pop-up messages, turret HUD and Fullscreen picture. The upgrade screen is out of place and the mouse does not match it. A 16:9 box with the homing launcher and the healing effect. **Fix not confirmed.** Borderless menus can also be zoomed in too far, and there is some stutter.
-- **Black Ops III:** objective icons may jump around, and fire, smoke and dust may not stay in place. **Fix not confirmed.** Some lights and details only appear up close.
-- **Cutscenes:** mostly unchecked in the first three games and Black Ops III, and not checked at all in Infinite Warfare.
-
-Found something else, or have another screen size? [Open an issue](https://github.com/michael31655/COD-Ultrawide/issues) with the game, your resolution and what you saw.
 
 ## Supported screens
 
