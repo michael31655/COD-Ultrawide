@@ -13,26 +13,27 @@ The older Call of Duty games were made for normal 16:9 screens. On an ultrawide 
 > [!WARNING]
 > **Remove the mod before you play multiplayer or Zombies.** Many of these games would load it there too. In Black Ops III and Infinite Warfare **it could get you banned**. The patcher does not warn you about this.
 
-| Game | Version 0.5.2 | Tested so far |
+Click a game to download its mod. The current version is 0.5.2, see [what's new](https://github.com/michael31655/COD-Ultrawide/releases/latest).
+
+| Game | Year | Campaign tested |
 | --- | --- | --- |
-| Call of Duty (2003) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | :yellow_circle: Short tests |
-| United Offensive (2004) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | :yellow_circle: Short tests |
-| Call of Duty 2 (2005) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | :yellow_circle: Short tests |
-| Call of Duty 4: Modern Warfare (2007) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | :yellow_circle: Short tests, [can crash](#known-issues) |
-| World at War (2008) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | :yellow_circle: Short tests |
-| Modern Warfare 2 (2009) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | :white_check_mark: Full campaign |
-| Black Ops (2010) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | :white_check_mark: Full campaign |
-| Modern Warfare 3 (2011) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | :white_check_mark: Full campaign |
-| Black Ops II (2012) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | :white_check_mark: Full campaign, [some bugs](#known-issues) |
-| Ghosts (2013) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | :white_check_mark: Full campaign, [some bugs](#known-issues) |
-| Advanced Warfare (2014) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | :yellow_circle: Part of the campaign, [some bugs](#known-issues) |
-| Black Ops III (2015) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | :yellow_circle: Part of the first mission, the least finished mod |
-| Infinite Warfare (2016) | [Download](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | :yellow_circle: Short tests |
+| [Call of Duty](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD1-Ultrawide-patcher.exe) | 2003 | Briefly |
+| [United Offensive](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/UO-Ultrawide-patcher.exe) | 2004 | Briefly |
+| [Call of Duty 2](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD2-Ultrawide-patcher.exe) | 2005 | Briefly |
+| [Call of Duty 4: Modern Warfare](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/COD4-Ultrawide-patcher.exe) | 2007 | Briefly |
+| [World at War](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/WaW-Ultrawide-patcher.exe) | 2008 | Briefly |
+| [Modern Warfare 2](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW2-Ultrawide-patcher.exe) | 2009 | **Start to finish** |
+| [Black Ops](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO1-Ultrawide-patcher.exe) | 2010 | **Start to finish** |
+| [Modern Warfare 3](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/MW3-Ultrawide-patcher.exe) | 2011 | **Start to finish** |
+| [Black Ops II](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO2-Ultrawide-patcher.exe) | 2012 | **Start to finish** |
+| [Ghosts](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/Ghosts-Ultrawide-patcher.exe) | 2013 | **Start to finish** |
+| [Advanced Warfare](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/AW-Ultrawide-patcher.exe) | 2014 | Partly |
+| [Black Ops III](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/BO3-Ultrawide-patcher.exe) | 2015 | Briefly |
+| [Infinite Warfare](https://github.com/michael31655/COD-Ultrawide/releases/latest/download/IW-Ultrawide-patcher.exe) | 2016 | Briefly |
 
-- :white_check_mark: Played from start to finish, but not always with the version you download now. Smaller bugs may remain.
-- :yellow_circle: Later missions may have problems that nobody has seen yet.
+**Start to finish** means the whole campaign was played, though not always with this exact version. In the other games, later missions may have problems nobody has seen yet.
 
-The [release notes](https://github.com/michael31655/COD-Ultrawide/releases/latest) say what is new and how each fix was tested.
+Call of Duty 4 can still crash, and Black Ops III is the least finished. See the [known issues](#known-issues).
 
 ## Installation
 
