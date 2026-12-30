@@ -6,4 +6,4 @@
 
 **Remove the mod before playing multiplayer or Zombies.** They use the same EXE, so it could get you banned.
 
-How it works and what is still open: [Black Ops III page](../../docs/BO3.md). Source, build steps and tests: [notes](NOTES.md).
+How it works, what is still open, build steps and tests: [Black Ops III page](../../docs/BO3.md).

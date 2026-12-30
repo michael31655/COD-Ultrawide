@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 [assembly: System.Reflection.AssemblyTitle("Call of Duty 2 Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Call of Duty 2 (2005)")]
 [assembly: System.Reflection.AssemblyDescription("Build 5 for Steam build 76657, campaign only.")]
-[assembly: System.Reflection.AssemblyVersion("0.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.6.0.0")]
 
 internal static partial class Game
 {
@@ -57,6 +57,11 @@ internal static partial class Game
         BitConverter.GetBytes(on ? NewMovieCall : StockMovieCall).CopyTo(bytes, MovieCallOffset);
         if (on) Movie.CopyTo(bytes, MovieOffset); else Array.Clear(bytes, MovieOffset, Movie.Length);
     }
+
+    const int FrameOffset = 0x12B17;
+    const uint StockFrame = 0x00C80000, NoFrame = 0x80000000;
+    internal static bool Borderless { get; private set; }
+    internal static bool? BorderlessWanted;
 
     internal static bool Outdated { get; private set; }
 
@@ -110,6 +115,7 @@ internal static partial class Game
     {
         Outdated = false;
         FovInstalled = FovOff;
+        Borderless = false;
         int screen = ScreenChoice();
         byte[] bytes = Read(Target);
         if (Hash(bytes) == Original) return -1;
@@ -118,6 +124,8 @@ internal static partial class Game
         uint address = BitConverter.ToUInt32(bytes, BaseOffset);
         bool movie = HasMovie(bytes);
         if (movie) SetMovie(bytes, false);
+        bool frameless = BitConverter.ToUInt32(bytes, FrameOffset) == NoFrame;
+        if (frameless) BitConverter.GetBytes(StockFrame).CopyTo(bytes, FrameOffset);
         Set(bytes, 16f / 9f, StockDetail);
         bool moved = Rebase(bytes, StockBase);
         int fov = moved ? ReadFov(bytes) : FovOff;
@@ -126,6 +134,7 @@ internal static partial class Game
             !moved || Hash(bytes) != Original)
             throw new IOException("Unknown version or modification of " + GameFile + ". Only Steam build " + SteamBuild + " is supported.");
         FovInstalled = fov;
+        Borderless = frameless;
         Outdated = address == StockBase || !movie || (!Title.FovReady && fov != FovOff);
         int index = SizeFor(ratio);
         if (index >= 0) return index;
@@ -141,9 +150,9 @@ internal static partial class Game
             throw new IOException("Close Call of Duty 2 before making changes.");
         if (Detect() != expected) throw new IOException("The game file changed. Reopen the installer.");
         CheckSettingsWritable();
-        bool old = Outdated;
+        bool old = Outdated, frameless = BorderlessWanted ?? Borderless;
         int fov = !Title.FovReady ? FovOff : Fov == FovKeep ? FovInstalled : Fov;
-        if (selection != expected || old || (selection >= 0 && fov != FovInstalled))
+        if (selection != expected || old || (selection >= 0 && (fov != FovInstalled || frameless != Borderless)))
             Named(GameFile, delegate
             {
                 ChangeFromBackup(expected, Original, delegate(byte[] output)
@@ -152,6 +161,7 @@ internal static partial class Game
                     Set(output, Choices[selection].Ratio, DetailFor(Choices[selection].Ratio));
                     SetMovie(output, true);
                     SetFov(output, fov);
+                    if (frameless) BitConverter.GetBytes(NoFrame).CopyTo(output, FrameOffset);
                     if (!Rebase(output, FreeBase)) throw new IOException("Unexpected relocation table. No changes made.");
                 }, delegate { return Detect() == expected; });
             });

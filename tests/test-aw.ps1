@@ -139,9 +139,9 @@ try {
     Press $apply; Press $restore
     Check ([IO.File]::ReadAllText($config, $latin) -ceq $stockText -and @(Get-ChildItem -LiteralPath $players).Count -eq 1) 'installing leaves the settings alone'
     Press $vram
-    $fixed = $stockText.Replace('in_mouse "1"', 'in_mouse "2"').Replace('Scale "1"', 'Scale "0"').Replace('Enabled', 'Disabled')
+    $fixed = $stockText.Replace('Scale "1"', 'Scale "0"').Replace('Enabled', 'Disabled')
     Check ([IO.File]::ReadAllText($config, $latin) -ceq $fixed -and [IO.File]::ReadAllText("$config.before-high-vram.bak", $latin) -ceq $stockText -and
-        $vram.Text -eq 'Undo fixes for high vram gpus' -and !(Test-Path -LiteralPath $mod)) 'the button changes four settings and nothing else'
+        $vram.Text -eq 'Undo fixes for high vram gpus' -and !(Test-Path -LiteralPath $mod)) 'the button changes three settings and nothing else'
     Save 'vram'
     [IO.File]::WriteAllText($config, $fixed.Replace('name "x"', 'name "y"'), $latin); Reload
     Press $vram
@@ -160,6 +160,25 @@ try {
     Press $restore
     Remove-Item -LiteralPath $config
     Reload
+    $fov = Control fov
+    if ($fov) {
+        $note = Join-Path $folder 'COD-Ultrawide-FOV-2014.txt'
+        $number = $fov.GetType().GetProperty('Value', $fields)
+        function Slide($to) { $number.SetValue($fov, [int]$to, $null) }
+        function Slid { $number.GetValue($fov, $null) }
+        function ModFov { [BitConverter]::ToSingle([IO.File]::ReadAllBytes($mod), $at + 4) }
+        Slide 90; Press $apply
+        Check ((ModFov) -eq 90 -and !(Test-Path -LiteralPath $note)) 'the slider sets the FOV'
+        [IO.File]::WriteAllText($note, '80'); Reload
+        Check ((Slid) -eq 80 -and $apply.Text -eq 'Installed') 'a choice made in the game is shown'
+        $list.SelectedIndex = 3; Press $apply
+        Check ((Slid) -eq 80 -and (ModFov) -eq 80 -and !(Test-Path -LiteralPath $note)) 'changing the ratio keeps the choice made in the game'
+        [IO.File]::WriteAllText($note, '75'); Reload; Slide 100; Press $apply
+        Check ((ModFov) -eq 100 -and !(Test-Path -LiteralPath $note) -and (Slid) -eq 100) 'the slider wins over an older choice'
+        [IO.File]::WriteAllText($note, '80'); Reload; Press $restore
+        Check ((Slid) -eq 80 -and [IO.File]::ReadAllText($note) -eq '80') 'removing the mod keeps the number'
+        Remove-Item -LiteralPath $note; Reload; $list.SelectedIndex = 4
+    }
     Press $apply; Press $restore
     Check (!(Test-Path -LiteralPath $mod) -and $apply.Enabled -and (Hash $game) -eq $stock) 'install and remove leave the folder as it was'
     Check (!(Get-ChildItem -LiteralPath $folder -File | Where-Object { $_.Name -notin 's1_sp64_ship.exe', 'AW-Ultrawide-patcher.exe' })) 'no leftover files'

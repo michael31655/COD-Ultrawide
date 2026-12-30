@@ -159,12 +159,14 @@ function Screen($o, $label, $leftOn, $right, $rightOn, $msg) {
   Check "screen, $label [$($b.Text)]" ($fits -and $r.Enabled -eq $leftOn -and $a.Text -eq $right -and $a.Enabled -eq $rightOn -and $m.Text -like $msg) }
 Reset; $o = Window; Screen $o 'original game' $false 'Install mod' $true ''
 Check '5120 x 1440 is preselected' ((Field $o list).SelectedIndex -eq $last)
-Click $o $last; Screen $o 'after install' $true 'Installed' $false 'Mod installed: 5120 x 1440, fullscreen. Windows display scaling is now off for CoDSP.exe. FOV is set to 90.'
+Click $o $last; Screen $o 'after install' $true 'Installed' $false 'Mod installed: 5120 x 1440, fullscreen. Windows display scaling is now off for CoDSP.exe.'
 $o = Window; Screen $o 'reopened' $true 'Installed' $false ''
 (Field $o list).SelectedIndex = 1; Screen $o 'another preset picked' $true 'Change preset' $true '*'
 Click $o 1; Screen $o 'preset changed' $true 'Installed' $false 'Mod installed: 5120 x 2160*'
-(Field $o borderless).Checked = $true; Screen $o 'borderless ticked' $true 'Change preset' $true '*'; Click $o 1; Screen $o 'borderless installed' $true 'Installed' $false 'Mod installed: 5120 x 2160, borderless*'
-$o = Window; Check 'borderless is still ticked after reopening' ((Field $o borderless).Checked)
+Check 'borderless is closed for a size that is not the screen' (!(Field $o borderless).Enabled -and (Field $o borderless).Text -like "*only at this screen's size*")
+$script:desk = [int[]]@(5120, 2160); (Field $o list).SelectedIndex = 0; (Field $o list).SelectedIndex = 1
+(Field $o borderless).Checked = $true; Screen $o 'borderless ticked' $true 'Set screen mode' $true '*'; Click $o 1; Screen $o 'borderless installed' $true 'Installed' $false 'Mod installed: 5120 x 2160, borderless*'
+$o = Window; Check 'borderless is still ticked after reopening' ((Field $o borderless).Checked); $script:desk = [int[]]@(5120, 1440)
 PutCfg ((Cfg) -replace 'seta r_mode "-1"', 'seta r_mode "8"'); $o = Window; Screen $o 'other mode picked in the game' $true 'Set size again' $true 'The game is set to another*'; Click $o 1
 [IO.File]::WriteAllBytes("$Work\$C", $sc); $o = Window; Screen $o 'half installed' $true 'Update mod' $true '*incomplete*'
 Click $o -1; Screen $o 'after Remove mod' $false 'Install mod' $true 'Mod removed*'; Check 'and the files are original' (Original)

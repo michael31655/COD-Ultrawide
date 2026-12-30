@@ -62,7 +62,7 @@ It has one 32:9 setting for 3840 x 1080, 5120 x 1440 and 7680 x 2160, as the pla
 2. **Do not ask them to change the high DPI setting in Windows.** They ruled that out. Look at the compatibility entry for `MW2CR.exe` under `HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers` yourself, without changing it. If it is gone, scaling becomes the first suspect.
 3. **Resolution missing or bars during a mission:** check which resolutions Windows reports while the monitor is on, before anything is restarted.
 4. If a mod is needed, start with test build 3. Its README has the test plan and explains the log. First compare the EXE with the SHA-256 above. After a game update, run `profile.py` again.
-5. **HUD stretched:** see the [HUD scaling notes](HUD-STRETCH-METHOD.md). **Cutscene stretched:** see the [cutscene notes](CUTSCENES.md).
+5. **HUD stretched:** see the [HUD scaling notes](SHARED-CODE.md#diagnosing-a-stretched-hud). **Cutscene stretched:** see the [cutscene notes](CUTSCENES.md).
 6. If a fix is made, put the game back in the README, the to-do list, the status table and the release text.
 
 ## Notes on the code

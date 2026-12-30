@@ -69,10 +69,11 @@ internal static partial class Game
 #endif
         SetRatio(bytes, 16f / 9f);
 #if MW2
-        bool movies = HasMovies(bytes);
-        if (movies && index < 0)
+        bool movies = HasEdits(bytes, MovieEdits), edges = HasEdits(bytes, EdgeEdits);
+        if ((movies || edges) && index < 0)
             throw new IOException("Unknown version or incomplete patch. No changes made.");
-        SetMovies(bytes, false);
+        SetEdits(bytes, MovieEdits, false);
+        SetEdits(bytes, EdgeEdits, false);
         int fov = ReadFov(bytes);
         if (fov != 0 && index < 0)
             throw new IOException("Unknown version or incomplete patch. No changes made.");
@@ -82,6 +83,7 @@ internal static partial class Game
             throw new IOException("Unknown version or modification. Only Steam build " + SteamBuild + " is supported.");
 #if MW2
         MoviesActive = movies;
+        EdgesActive = edges;
         FovActive = fov;
 #elif GHOSTS && !GHOSTS_TEST
         StackActive = stack >= 1048576;
@@ -135,9 +137,9 @@ internal static partial class Game
     }
 #else
 #if MW2
-        bool hadMovies = MoviesActive;
+        bool hadMovies = MoviesActive, hadEdges = EdgesActive;
         int hadFov = FovActive;
-        if (selection == expected && (selection < 0 || hadMovies && fov == hadFov)) return;
+        if (selection == expected && (selection < 0 || hadMovies && hadEdges && fov == hadFov)) return;
 #else
         if (selection == expected) return;
 #endif
@@ -146,10 +148,14 @@ internal static partial class Game
         {
             if (selection >= 0) SetRatio(output, Choices[selection].Ratio);
 #if MW2
-            if (selection >= 0) SetMovies(output, true);
+            if (selection >= 0)
+            {
+                SetEdits(output, MovieEdits, true);
+                SetEdits(output, EdgeEdits, true);
+            }
             SetFov(output, fov);
-        }, () => Detect() == expected && MoviesActive == hadMovies && FovActive == hadFov);
-        MoviesActive = selection >= 0;
+        }, () => Detect() == expected && MoviesActive == hadMovies && EdgesActive == hadEdges && FovActive == hadFov);
+        MoviesActive = EdgesActive = selection >= 0;
         FovActive = fov;
 #else
         }, () => Detect() == expected);

@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 [assembly: System.Reflection.AssemblyTitle("Black Ops III Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops III (2015)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign only. Remove the mod before playing multiplayer or Zombies.")]
-[assembly: System.Reflection.AssemblyVersion("1.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
 
 internal static partial class Game
 {

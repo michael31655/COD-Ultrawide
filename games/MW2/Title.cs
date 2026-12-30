@@ -7,7 +7,7 @@ internal sealed class ThisTitle : ExeTitle
         ModFov(65);
     }
 
-    internal override bool Outdated { get { return !Game.MoviesActive; } }
+    internal override bool Outdated { get { return !Game.MoviesActive || !Game.EdgesActive; } }
 
     protected override string Hint { get { return OnAuto; } }
     internal override string Message(int current)

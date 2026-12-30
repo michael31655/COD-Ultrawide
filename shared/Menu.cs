@@ -7,6 +7,7 @@ using System.Windows.Forms;
 
 internal sealed class MenuWindow : Form
 {
+    const string BorderlessName = "Borderless fullscreen";
     const int Wide = 640, Side = 32, Inner = Wide - 2 * Side;
     readonly Title title = new ThisTitle();
     readonly DropList list = new DropList();
@@ -55,7 +56,7 @@ internal sealed class MenuWindow : Form
 
         if (title.HasBorderless)
         {
-            borderless = new TickBox { Text = "Borderless window" };
+            borderless = new TickBox { Text = BorderlessName };
             borderless.CheckedChanged += delegate { Touched(); };
             all.Add(borderless);
         }
@@ -122,8 +123,8 @@ internal sealed class MenuWindow : Form
         list.ItemHeight = S(32);
 
         const float top = HeaderHeight + 20, box = 116;
-        Put(listTitle, Side, top, 320, 24);
-        if (borderless != null) { borderless.Font = body; borderless.Unit = unit; Put(borderless, Wide - Side - 186, top, 190, 24); }
+        Put(listTitle, Side, top, borderless == null ? 320 : 204, 24);
+        if (borderless != null) { borderless.Font = body; borderless.Unit = unit; Put(borderless, Side + 210, top, Inner - 206, 24); }
         Put(preview, Side, top + 32, Inner, box);
         list.SetBounds(S(Side), S(top + 40 + box), S(Wide - Side) - S(Side), list.Height);
         float y = top + 40 + box + (only == null ? 38 : 24);
@@ -237,13 +238,18 @@ internal sealed class MenuWindow : Form
     {
         bool open = current >= -1 && !title.RestoreOnly, on;
         list.Enabled = open;
-        if (borderless != null) borderless.Enabled = open;
+        if (borderless != null)
+        {
+            string closed = current == -2 ? null : title.BorderlessClosed(list.SelectedIndex);
+            borderless.Enabled = open && closed == null;
+            borderless.Text = BorderlessName + (closed == null ? "" : " (" + closed + ")");
+        }
         Choice choice = new Choice { Current = current, Selected = list.SelectedIndex,
-            FovMoved = fov != null && title.FovOpen && fov.Value != fovShown, Borderless = borderless != null && borderless.Checked };
+            FovMoved = fov != null && title.FovOpen && fov.Value != fovShown, Borderless = WantsBorderless };
         apply.Text = title.ApplyText(choice, out on);
         apply.Enabled = on;
-        restore.Text = title.RestoreText;
-        restore.Enabled = current >= -1 && title.RestoreOn(current);
+        restore.Text = OnlyModeLeft ? "Undo screen mode" : title.RestoreText;
+        restore.Enabled = OnlyModeLeft || current >= -1 && title.RestoreOn(current);
         if (vram != null)
         {
             vram.Text = title.ExtraText;
@@ -267,6 +273,10 @@ internal sealed class MenuWindow : Form
         return (int)Math.Round(2 * Math.Atan(ratio * .75 * Math.Tan(number * Math.PI / 360)) * 180 / Math.PI);
     }
 
+    bool WantsBorderless { get { return borderless != null && borderless.Enabled && borderless.Checked; } }
+
+    bool OnlyModeLeft { get { return current < 0 && title.BorderlessLeft && (current == -2 || !title.RestoreOn(current)); } }
+
     void LoadState(string result)
     {
         int wanted = asked;
@@ -283,7 +293,9 @@ internal sealed class MenuWindow : Form
             list.SelectedIndex = current >= 0 ? current : Game.Preferred();
             if (borderless != null) borderless.Checked = title.Borderless;
             if (fov != null) { fovShown = title.FovNow(current >= 0); int kept = current >= 0 ? 0 : title.FovKept; fov.Value = kept == 0 ? fovShown : kept; }
-            Say(title.RestoreOnly ? title.RestoreOnlyMessage(current) : result ?? title.Message(current),
+            string hint = title.Message(current);
+            if (hint == "" && OnlyModeLeft) hint = "The mod is gone, but the screen mode it set is still there. Click Undo screen mode.";
+            Say(title.RestoreOnly ? title.RestoreOnlyMessage(current) : result ?? hint,
                 alert ? Theme.Alert : Theme.Text, alert ? Theme.Alert : Theme.Accent, result != null && !alert);
         }
         catch (Exception ex)
@@ -316,26 +328,45 @@ internal sealed class MenuWindow : Form
     {
         try
         {
+            if (selection < 0 && OnlyModeLeft)
+            {
+                title.UndoBorderless();
+                LoadState(null);
+                Say("The former screen settings are back.", Theme.Text, Theme.Accent, true);
+                return;
+            }
             int number = fov == null || !title.FovOpen || selection < 0 || fov.Value == fovShown ? 0 : fov.Value;
-            bool only = number != 0 && selection == current && !title.Outdated && !title.OldPatch;
-            bool window = borderless != null && borderless.Checked;
+            bool same = selection == current && !title.Attention(current);
+            bool window = WantsBorderless, mode = borderless != null && selection >= 0 && window != title.Borderless;
+            if (mode || selection < 0 && title.BorderlessLeft) title.CheckBorderless();
             int had = fov == null || selection >= 0 ? 0 : title.FovSet;
             title.Change(current, selection, number, window);
             if (had != 0 || fov != null && selection >= 0) title.KeepFov(had);
+            string screen = mode ? title.SetBorderless(window) : null;
+            if (selection < 0) title.UndoBorderless();
             string done = title.Done(selection, window);
-            if (number != 0) done = only ? title.FovDone(number) : done + " " + title.FovDone(number);
+            string extra = number == 0 ? screen : screen == null ? title.FovDone(number) : title.FovDone(number) + " " + screen;
+            if (extra != null)
+            {
+                done = same ? extra : done + " " + extra;
+                if (TooTall(done)) done = (title.ModMode ? "Mod installed. " : "Patch installed. ") + extra;
+            }
             asked = selection;
             LoadState(done);
         }
         catch (Exception ex) { Refused(ex); }
     }
 
+    bool TooTall(string text)
+    {
+        return TextRenderer.MeasureText(text, message.Font, new Size(message.Width - message.Padding.Left, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height > message.Height;
+    }
+
     void Refused(Exception ex)
     {
         LoadState(null);
         Say(ex.Message, Theme.Alert, Theme.Alert, current != -2);
-        int needed = TextRenderer.MeasureText(ex.Message, message.Font, new Size(message.Width - message.Padding.Left, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
-        if (needed > message.Height) MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        if (TooTall(ex.Message)) MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     [STAThread]

@@ -11,16 +11,16 @@ $window = 'Running','Presets','Title','Theme','FovSlider','Menu'
 $games = @{
     COD1   = @{ Define = 'SIZES'; Shared = 'ConfigTitle'; Own = 'Settings','Sizes'; Data = @{ 'cgamex86.patch' = 'mod\cgamex86.patch'; 'uix86.patch' = 'mod\uix86.patch' } }
     UO     = @{ Define = 'SIZES'; Shared = 'ConfigTitle'; Own = 'Settings','Sizes'; Data = @{ 'uo_cgamex86.patch' = 'mod\uo_cgamex86.patch'; 'uo_uix86.patch' = 'mod\uo_uix86.patch' } }
-    COD2   = @{ Define = 'SIZES','FOV'; Shared = 'Backup'; Own = 'Settings','Sizes','Fov' }
-    COD4   = @{ Define = 'FOV'; Shared = 'Backup','Scanner','MovieFile','ModFov','ModFovTitle'; Data = @{ 'movies.dll' = 'movies\ddraw.dll' } }
-    WaW    = @{ Define = 'FOV'; Shared = 'Backup','Scanner','RatioFile','ModFov','ModFovTitle'; Data = @{ 'ratio.dll' = 'ratio\faultrep.dll' } }
-    MW2    = @{ Define = 'FOV'; Shared = 'Backup','SingleOffset','Movies','ExeFov','ExeTitle'; Own = @('Fov') }
-    BO1    = @{ Define = 'FOV'; Shared = 'ModFov','ModFovTitle'; Data = @{ 'ratio.dll' = 'ratio\xinput1_3.dll' } }
-    MW3    = @{ Define = 'FOV'; Shared = 'Backup','Movies','ExeFov','ExeTitle'; Own = @('Fov') }
+    COD2   = @{ Define = 'SIZES','FOV'; Shared = 'Scaling','Backup'; Own = 'Settings','Sizes','Fov' }
+    COD4   = @{ Define = 'FOV','BORDERLESS'; Shared = 'WindowMode','Scaling','Backup','Scanner','MovieFile','ModFov','ModFovTitle'; Data = @{ 'movies.dll' = 'movies\ddraw.dll' } }
+    WaW    = @{ Define = 'FOV','BORDERLESS'; Shared = 'WindowMode','Scaling','Backup','Scanner','RatioFile','ModFov','ModFovTitle'; Data = @{ 'ratio.dll' = 'ratio\faultrep.dll' } }
+    MW2    = @{ Define = 'FOV','BORDERLESS'; Shared = 'WindowMode','Scaling','Backup','SingleOffset','Movies','ExeFov','ExeTitle'; Own = @('Fov') }
+    BO1    = @{ Define = 'FOV','BORDERLESS'; Shared = 'WindowMode','Scaling','ModFov','ModFovTitle'; Data = @{ 'ratio.dll' = 'ratio\xinput1_3.dll' } }
+    MW3    = @{ Define = 'FOV','BORDERLESS'; Shared = 'WindowMode','Scaling','Backup','Movies','ExeFov','ExeTitle'; Own = @('Fov') }
     BO2    = @{ Data = @{ 'mod.dll' = 'mod\faultrep.dll' } }
-    Ghosts = @{ Define = 'FOV'; Shared = 'Backup','SingleOffset','MovieFile','ModFov','ModFovTitle'; Data = @{ 'movies.dll' = 'movies\hid.dll' } }
-    AW     = @{ Define = 'FOV'; Shared = 'RatioFile','ModFov','ModFovTitle'; Own = @('HighVram'); Data = @{ 'ratio.dll' = 'ratio\hid.dll' } }
-    BO3    = @{ Define = 'AUTO'; Data = @{ 'mod.dll' = 'bin\d3d11.dll' } }
+    Ghosts = @{ Define = 'FOV','BORDERLESS'; Shared = 'WindowMode','Scaling','Backup','SingleOffset','MovieFile','ModFov','ModFovTitle'; Data = @{ 'movies.dll' = 'movies\hid.dll' } }
+    AW     = @{ Define = 'FOV','BORDERLESS'; Shared = 'WindowMode','Scaling','RatioFile','ModFov','ModFovTitle'; Own = @('HighVram'); Data = @{ 'ratio.dll' = 'ratio\hid.dll' } }
+    BO3    = @{ Define = 'AUTO','BORDERLESS'; Shared = 'WindowMode','Scaling'; Data = @{ 'mod.dll' = 'bin\d3d11.dll' } }
     IW     = @{ Define = 'AUTO'; Data = @{ 'mod.dll' = 'mod\dsound.dll' } }
 }
 foreach ($id in $Game) {

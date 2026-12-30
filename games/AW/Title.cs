@@ -21,8 +21,8 @@ internal sealed class ThisTitle : ModFovTitle
         bool turnOn = !Game.VramApplied;
         Game.ChangeVram(turnOn);
         return turnOn
-            ? "High vram fixes on: video memory scale 0, raw mouse input, no sun and spot shadow caching. Your old settings file is saved in players2."
-            : "High vram fixes undone. The four settings are back to what they were.";
+            ? "High vram fixes on: video memory scale 0, no sun and spot shadow caching. Your old settings file is saved in players2."
+            : "High vram fixes undone. The settings are back to what they were.";
     }
 
     internal override string Status(int current, out bool good)
@@ -33,6 +33,13 @@ internal sealed class ThisTitle : ModFovTitle
 
     internal override string RestoreOnlyMessage(int current) { return "The game was updated, so the mod does nothing. Click Remove mod."; }
 
+    int InGame { get { return System.IO.File.Exists(Game.RatioPath) ? FovKept : 0; } }
+    internal override int FovSet { get { return InGame != 0 ? InGame : base.FovSet; } }
+    internal override void Change(int current, int selection, int fov, bool borderless)
+    {
+        base.Change(current, selection, fov == 0 && selection >= 0 ? InGame : fov, borderless);
+    }
+
     protected override string Hint { get { return OnAuto; } }
     internal override string Message(int current)
     {
@@ -42,7 +49,7 @@ internal sealed class ThisTitle : ModFovTitle
     internal override string Done(int selection, bool borderless)
     {
         return selection < 0
-            ? "Mod removed. You can delete COD-Ultrawide-AW.log too."
+            ? "Mod removed. You can delete the COD-Ultrawide-AW logs too."
             : "Mod installed. " + Hint + (Game.Fullscreen == null ? "" : " Fullscreen now uses " + Game.Fullscreen + ".");
     }
 }

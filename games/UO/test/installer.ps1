@@ -161,8 +161,8 @@ Reset; $o = Window; Screen $o 'original game' $false 'Install mod' $true ''
 (Field $o list).SelectedIndex = $last; Check 'borderless is off by default' (!(Field $o borderless).Checked)
 Click $o $last; Screen $o 'after install' $true 'Installed' $false 'Mod installed: 5120 x 1440, fullscreen*'
 $o = Window; Screen $o 'reopened' $true 'Installed' $false ''
-(Field $o borderless).Checked = $true; Screen $o 'borderless ticked' $true 'Change preset' $true '*'
-Click $o $last; Screen $o 'borderless installed' $true 'Installed' $false 'Mod installed: 5120 x 1440, borderless window*'; Check 'and set' ((Cfg) -match 'seta r_fullscreen "0"' -and (Prop Borderless))
+(Field $o borderless).Checked = $true; Screen $o 'borderless ticked' $true 'Set screen mode' $true '*'
+Click $o $last; Screen $o 'borderless installed' $true 'Installed' $false 'Mod installed: 5120 x 1440, borderless fullscreen*'; Check 'and set' ((Cfg) -match 'seta r_fullscreen "0"' -and (Prop Borderless))
 (Field $o borderless).Checked = $false; (Field $o list).SelectedIndex = 1; Screen $o 'another preset picked' $true 'Change preset' $true '*'
 Click $o 1; Screen $o 'preset changed' $true 'Installed' $false 'Mod installed: 5120 x 2160, fullscreen*'
 SetCfg ((Cfg).Replace('seta r_mode "-1"', 'seta r_mode "6"')); $o = Window; Screen $o 'mode changed in the game' $true 'Set size again' $true 'The game is set to another*'

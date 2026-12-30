@@ -31,8 +31,8 @@ internal sealed class ThisTitle : Title
     internal override string ApplyText(Choice c, out bool on)
     {
         bool installed = c.Current >= 0;
-        on = c.Current >= -1 && !RestoreOnly && (!installed || Outdated || Game.ViewLow);
-        return !installed ? Install : !on ? "Installed" : Outdated ? Update : "Set view to 120";
+        on = c.Current >= -1 && !RestoreOnly && (!installed || Outdated || Game.ViewLow || c.Borderless != Borderless);
+        return !installed ? Install : !on ? "Installed" : Outdated ? Update : Game.ViewLow ? "Set view to 120" : "Set screen mode";
     }
 
     internal override string RestoreOnlyMessage(int current) { return "BlackOps3.exe is not in this folder. Only Remove mod is available."; }

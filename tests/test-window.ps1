@@ -17,6 +17,8 @@ function Open-Installer([string]$File = "$root\bin\$Game\$Game-Ultrawide-patcher
     $copy = Join-Path $Work $(if ($File -eq $Old) { 'old.exe' } elseif ($script:made) { 'again.exe' } else { Split-Path $File -Leaf }); Copy-Item -LiteralPath $file -Destination $copy -Force
     $script:made = $made = [Reflection.Assembly]::LoadFile($copy)
     $settings = $made.GetType('Settings'); if ($settings -and $settings.GetField('ScalingInUse', $windowFlags)) { $settings.GetField('ScalingInUse', $windowFlags).SetValue($null, [Func[bool]] { $false }) }
+    $scaling = $made.GetType('Scaling'); if ($scaling) { $scaling.GetField('InUse', $windowFlags).SetValue($null, [Func[bool]] { $false }) }
+    $mode = $made.GetType('WindowMode'); if ($mode -and $mode.GetField('Profiles', $windowFlags)) { $mode.GetField('Profiles', $windowFlags).SetValue($null, "$Work\profiles") }
     $made.GetType('Running').GetField('Named', $windowFlags).SetValue($null, $free)
     return $made
 }
@@ -64,7 +66,7 @@ $form = Get-Window
 Test-Look 'not installed'
 Check 'title follows the one pattern' ($form.Text -eq "$($names[$Game]) Ultrawide")
 $focus = @($form.Controls | Where-Object { $_.TabStop -and $_.CanSelect } | Sort-Object TabIndex)
-$expected = @('DropList'); if ($Game -in 'BO3', 'IW') { $expected = @() }; if ($Game -in 'COD1', 'UO') { $expected += 'TickBox' }; if ($slider) { $expected += 'FovSlider' }; $expected += 'ActionButton'; if ($Game -eq 'AW') { $expected += 'ActionButton' }
+$expected = @('DropList'); if ($Game -in 'BO3', 'IW') { $expected = @() }; if ($Game -in 'COD1', 'UO', 'COD2') { $expected += 'TickBox' }; if ($slider) { $expected += 'FovSlider' }; $expected += 'ActionButton'; if ($Game -eq 'AW') { $expected += 'ActionButton' }
 Check "tab order: $(@($focus | ForEach-Object { $_.GetType().Name }) -join ', ')" ((@($focus | ForEach-Object { $_.GetType().Name }) -join ',') -eq ($expected -join ','))
 if ('DropList' -in $expected) { Test-List $form (Get-Part $form list) }
 Check 'every control that takes the focus has a name for screen readers' (!@($focus | Where-Object { !($_.AccessibilityObject.Name) }).Count)

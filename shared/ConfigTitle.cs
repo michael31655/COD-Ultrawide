@@ -9,6 +9,11 @@ internal abstract class ConfigTitle : Title
     internal override bool Outdated { get { return Game.Outdated; } }
     internal override bool HasBorderless { get { return true; } }
     internal override bool Borderless { get { return Game.Borderless; } }
+    internal override string BorderlessClosed(int selected)
+    {
+        int[] s = Game.Screen();
+        return selected < 0 || Game.Choices[selected].Width == s[0] && Game.Choices[selected].Height == s[1] ? null : "only at this screen's size";
+    }
     internal override bool FovOpen { get { return Game.ConfigExists; } }
     internal override string FovClosed { get { return "Start a mission first"; } }
     internal override int FovOwn { get { return FovOpen ? Game.FovFormer : FovStock; } }
@@ -29,8 +34,9 @@ internal abstract class ConfigTitle : Title
         if (c.Current < 0) return "Install mod";
         if (RestoreOnly) return "Installed";
         if (Outdated) return "Update mod";
-        if (!c.Same || c.Borderless != Game.Borderless) return "Change preset";
+        if (!c.Same) return "Change preset";
         if (Game.SettingsChanged) return "Set size again";
+        if (c.Borderless != Game.Borderless) return c.FovMoved ? "Apply changes" : "Set screen mode";
         if (c.FovMoved) return "Set FOV";
         on = false;
         return "Installed";
@@ -58,6 +64,6 @@ internal abstract class ConfigTitle : Title
     {
         return selection < 0
             ? "Mod removed. The original files and your former video settings are back."
-            : "Mod installed: " + Game.Size(selection) + (borderless ? ", borderless window." : ", fullscreen.") + (Settings.ScalingInUse() ? " Windows display scaling is now off for " + Program + "." : "") + (Game.ConfigExists ? "" : " The first start restarts the picture once.");
+            : "Mod installed: " + Game.Size(selection) + (borderless ? ", borderless fullscreen." : ", fullscreen.") + (Settings.ScalingInUse() ? " Windows display scaling is now off for " + Program + "." : "") + (Game.ConfigExists ? "" : " The first start restarts the picture once.");
     }
 }

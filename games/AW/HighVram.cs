@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 internal static partial class Game
 {
     static readonly string[,] VramFixes = {
-        { "r_videoMemoryScale", "0" }, { "in_mouse", "2" },
+        { "r_videoMemoryScale", "0" },
         { "sm_cacheSunShadow", "Disabled" }, { "sm_cacheSpotShadows", "Disabled" }
     };
     static readonly Encoding ConfigText = Encoding.GetEncoding(28591);

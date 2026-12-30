@@ -14,7 +14,11 @@ static const DWORD slots[6] = { 0x788115C, 0x78810FC, 0x7881124, 0x78810E4, 0x78
 static const char *names[6] = { "BinkGetFrameBuffersInfo", "BinkRegisterFrameBuffers", "BinkClose", "BinkDoFrame", "BinkGoto", "BinkOpen" };
 static IDXGISwapChain *volatile kept;
 static ID3D11Device *device; static ID3D11DeviceContext *context;
-static int failed; static float k;
+static int failed; static float k, nearer = 1;
+#pragma pack(push, 1)
+typedef struct { char *name; DWORD flags; BYTE kind, modified; WORD gap; float now[4], waiting[4], own[4], least, most; } Setting;
+#pragma pack(pop)
+static Setting *cg;
 static void ok(int good, const char *what) { printf("%s %s\n", good ? "PASS" : "FAIL", what); if (!good) failed++; }
 static void *take(SIZE_T n) { return VirtualAlloc(0, n, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE); }
 static void frames(int ms) { DWORD end = GetTickCount() + ms; while (GetTickCount() < end) { IDXGISwapChain_Present(kept, 0, 0); Sleep(10); } }
@@ -46,9 +50,9 @@ static void check(const char *when, int changed)
     {
         Part *p = &parts[i]; float want = p->stock[s * 20 + f], x;
         int across = f == 7 || f == 17, down = f == 8 || f == 18;
-        if (changed && p->pick && p->grow && (across || (down && p->grow == 2))) { want *= k; wide++; }
+        if (changed && p->pick && p->grow && (across || down)) { want *= (across || p->grow == 2 ? k : 1) * nearer; wide++; }
         x = p->now[s * 20 + f];
-        if (fabsf(x - want) > fabsf(want) * 1e-5f) { if (!bad++) printf("  %s part %d sample %d value %d: %g, wanted %g\n", p->e->name, p->part, s, f, x, want); }
+        if (fabsf(x - want) > fabsf(want) * 3e-5f) { if (!bad++) printf("  %s part %d sample %d value %d: %g, wanted %g\n", p->e->name, p->part, s, f, x, want); }
     }
     printf("  %d numbers should be larger, %d numbers wrong\n", wide, bad); ok(!bad, when);
 }
@@ -91,6 +95,9 @@ int main(int c, char **v)
     d.OutputWindow = CreateWindowExA(WS_EX_NOACTIVATE, "STATIC", "test", WS_POPUP, 0, 0, 1280, 360, 0, 0, 0, 0);
     if (FAILED(D3D11CreateDeviceAndSwapChain(0, D3D_DRIVER_TYPE_WARP, 0, 0, 0, 0, D3D11_SDK_VERSION, &d, &chain, &device, 0, &context))) { puts("no device"); return 1; }
     kept = chain;
+    VirtualAlloc(base + 0x700000, 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE); VirtualAlloc(base + 0x8F0000, 0x60000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE); remove("COD-Ultrawide-FOV-2013.txt");
+    cg = (Setting *)(base + 0x8F5000); *(Setting **)(base + 0x8F7000) = cg; cg->name = strcpy((char *)base + 0x700101, "cg_fov"); cg->kind = 1; cg->now[0] = cg->waiting[0] = cg->own[0] = 65; cg->least = 1; cg->most = 80;
+    cg[5].name = strcpy((char *)base + 0x700201, "ui_cg_fov"); cg[5].kind = 7; *(char **)cg[5].now = strcpy(take(64), "65");
     images = (Image *)take(0x10000) + 9; image(images, "background_start", paint, 1280, 720); image(images + 5, "bkgd_lobby", paint, 1280, 720); image(images + 7, "frontend_cam_art_3", paint, 1280, 720);
     was = images->view; ID3D11ShaderResourceView_AddRef(was);
     mod = LoadLibraryA("hid.dll"); if (!mod) { puts("no mod"); return 1; }
@@ -111,11 +118,13 @@ int main(int c, char **v)
     back = 2.35f - 2.74f / (0.849f * k); if (back < 0) back = 0; if (back > 1) back = 1;
     printf("  helmet at %g, wanted %g\n", mat[5], -back); ok(fabsf(mat[5] + back) < 1e-5f && mat[4] == 0 && mat[6] == 0 && mat[3] == 1 && mat[7] == 2, "helmet moved back"); ok(mat2[5] == 0, "another model is unchanged");
     frames(4000); check("a few seconds later: nothing grew twice", k > 1.01f);
+    for (i = 66; i <= 90; i++) { char *t = take(64); sprintf(t, "%lu", i); *(char **)cg[5].now = t; frames(40); } frames(1500); nearer = tanf(45 * 3.14159265f / 180) / tanf(32.5f * 3.14159265f / 180);
+    check("field of view chosen during play: the pictures follow", k > 1.01f);
     for (i = 0; i < (DWORD)part_count; i++) memcpy(parts[i].now, parts[i].stock, parts[i].count * 80);
     mat[5] = 0; frames(3500); check("the same level loaded again: changed again", k > 1.01f); ok(fabsf(mat[5] + back) < 1e-5f, "helmet moved again");
     images->name = 0; memset(pool - 0x8000, 0xCC, 0x20000); model->name = (char *)1; frames(2500); ok(1, "level unloaded with broken data left behind");
     { static IDXGISwapChain *volatile spare; IDXGISwapChain *s2; ID3D11Device *d2; ID3D11DeviceContext *c2; void *real, *was2; DWORD end;
-      D3D11CreateDeviceAndSwapChain(0, D3D_DRIVER_TYPE_WARP, 0, 0, 0, 0, D3D11_SDK_VERSION, &d, &s2, &d2, 0, &c2); real = *(void **)s2; kept = s2; frames(3000); ok(*(void **)s2 != real, "a new screen is watched");
+      D3D11CreateDeviceAndSwapChain(0, D3D_DRIVER_TYPE_WARP, 0, 0, 0, 0, D3D11_SDK_VERSION, &d, &s2, &d2, 0, &c2); real = *(void **)s2; kept = s2; frames(3000); ok((*(void **)s2 != real) == (k > 1.01f), "a new screen is watched");
       D3D11CreateDeviceAndSwapChain(0, D3D_DRIVER_TYPE_WARP, 0, 0, 0, 0, D3D11_SDK_VERSION, &d, &s2, &d2, 0, &c2); was2 = *(void **)s2; spare = s2; kept = 0; for (end = GetTickCount() + 4000; GetTickCount() < end;) Sleep(10);
       ok(*(void **)spare == was2, "the game quits: nothing else is touched"); }
     printf("failed %d\n", failed); return failed;

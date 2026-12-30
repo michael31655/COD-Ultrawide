@@ -38,6 +38,8 @@ static BOOL smoke_writable(void *at, DWORD bytes)
         && (BYTE *)m.BaseAddress + m.RegionSize >= (BYTE *)at + bytes;
 }
 
+#include "frames.h"
+
 static BOOL smoke_area(const Area *a, BOOL done)
 {
     return a->x == SMOKE_LEFT && a->y == (done ? -SMOKE_HIGH / 2 : 0) && a->wide == (done ? SMOKE_WIDE * 2 : SMOKE_WIDE)
@@ -86,7 +88,7 @@ static BOOL smoke_change(Smoke *at)
     return TRUE;
 }
 
-static int smoke_scan(int count)
+static int smoke_scan(int count, int *tints)
 {
     MEMORY_BASIC_INFORMATION m;
     BYTE *at = (BYTE *)0x10000;
@@ -103,7 +105,9 @@ static int smoke_scan(int count)
             for (i = 0; i + reach <= size; i += 4)
             {
                 Smoke *item = (Smoke *)(from + i - sizeof(Area));
-                if (*(DWORD *)(smoke_buffer + i) != 0xC2D60000 || !smoke_area((Area *)(smoke_buffer + i), FALSE)) continue;
+                DWORD value = *(DWORD *)(smoke_buffer + i);
+                if (frame_mark(value)) *tints += frame_check(from + i, value);
+                if (value != 0xC2D60000 || !smoke_area((Area *)(smoke_buffer + i), FALSE)) continue;
                 if (count < SMOKE_ITEMS && smoke_change(item)) smoke_found[count++] = item;
             }
         }
@@ -113,7 +117,7 @@ static int smoke_scan(int count)
 
 static DWORD WINAPI smoke_work(void *unused)
 {
-    int count = 0, lines = 0, tries = 0;
+    int count = 0, lines = 0, tries = 0, tints = 0, told = 0;
     DWORD pause = 1000;
     BOOL settled = FALSE;
     (void)unused;
@@ -129,7 +133,9 @@ static DWORD WINAPI smoke_work(void *unused)
         before = count = kept;
         pause = 1000;
         if (settled) continue;
-        count = smoke_scan(count);
+        count = smoke_scan(count, &tints);
+        if (tints != told && lines < 10) say("Menu shades: %d more now cover the screen", tints - told);
+        told = tints;
         settled = count && count == before;
         begin = GetTickCount() - begin;
         if (begin > 50) pause = begin * 20;

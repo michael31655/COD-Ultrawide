@@ -68,6 +68,7 @@ unsafe extern "system" {
     fn GetSystemDirectoryW(b: *mut u16, n: u32) -> u32;
     fn GetTickCount64() -> u64;
     fn LoadLibraryW(n: *const u16) -> H;
+    fn MoveFileExW(a: *const u16, b: *const u16, f: u32) -> i32;
     fn ReadProcessMemory(p: H, a: *const c_void, b: *mut c_void, n: usize, r: *mut usize) -> i32;
     fn Sleep(ms: u32);
     fn VirtualAlloc(a: *mut c_void, n: usize, t: u32, p: u32) -> H;
@@ -98,13 +99,14 @@ include!("../../../shared/hid_forward.rs");
 include!("../../../shared/movies.rs");
 include!("../../../shared/scene.rs");
 include!("fov.rs");
+include!("../../../shared/pace.rs");
 unsafe fn near_scale() -> f32 { 1.0 }
 
 const PART: usize = 0x140;
 const SAMPLE: usize = 112;
 const SAMPLE_SIZE: usize = 36;
 
-static EFFECTS: &[Effect] = &[Effect { name: b"vfx/ui/ui_exo_health_overlay_sp", size: 0x700, flags: 0x190, grow: Some(Grow::Across) }];
+static EFFECTS: &[Effect] = &[Effect { name: b"vfx/ui/ui_exo_health_overlay_sp", size: 0x700, flags: 0x190, grow: Some(Grow::Across), once: Some((1200, 4000)) }];
 
 static PAINTINGS: &[Painting] = &[
     turret(b"bls_ui_turret_overlay"), turret(b"bls_ui_turret_overlay_alt"), turret(b"bls_ui_turret_overlay_alt_emp"),
@@ -117,21 +119,26 @@ struct Script {
     name: &'static [u8], size: u32, sum: u64,
     moved: &'static [(usize, f32, f32)],
     count_at: usize, count: u32, end_at: usize, new: &'static [f32], users: &'static [(usize, u8)],
+    swap: &'static [(usize, u32, u32)],
 }
 static SCRIPTS: &[Script] = &[
     Script { name: b"ui/lui/sp_hud/stingerm7hud.lua", size: 1768, sum: 0x7F19_63C3_370E_EE27,
-        moved: &[(0x61A, -640.0, -1.0), (0x643, 640.0, 1.0)], count_at: 0, count: 0, end_at: 0, new: &[], users: &[] },
+        moved: &[(0x61A, -640.0, -1.0), (0x643, 640.0, 1.0)], count_at: 0, count: 0, end_at: 0, new: &[], users: &[], swap: &[] },
+    menu(b"ui/lui/cod.lua", 81_272, 0xF2BA_374D_8BEE_A760, &[(0xF249, 0x42B4_0000, 0x42D2_0000)]),
+    menu(b"ui/lui/advancedvideo.lua", 39_191, 0x1F87_6A3D_096F_7361, &[(0x41AC, 0x3900_3C00, 0x38FF_FF00)]),
+    menu(b"ui/lui/pcoptions.lua", 48_078, 0x4692_2B70_6AAD_9FCF, &[(0x1AD4, 0x3900_0700, 0x38FF_FF00), (0x2688, 0x39000A00, 0x38FF_FF00)]),
     Script { name: b"ui/lui/sp_menus/upgrades.lua", size: 61_966, sum: 0xBF59_5CDD_3B07_FF74,
         moved: &[(0xD47D, 900.0, 1.0)], count_at: 0xDE0, count: 244, end_at: 0x1EB2,
         new: &[180.0, 80.0, 310.0, 280.0, 170.0, 70.0, 700.0, 730.0, 850.0, 950.0, 320.0, 710.0],
         users: &[(0x250, 0), (0x260, 1), (0x348, 2), (0x358, 3), (0x454, 4), (0x464, 5), (0x538, 6), (0x548, 7), (0x630, 2), (0x640, 3), (0x728, 4),
-            (0x738, 5), (0x80C, 6), (0x81C, 7), (0x8F0, 8), (0x900, 9), (0x9D4, 8), (0x9E4, 9), (0xAB8, 2), (0xAC8, 10), (0xB68, 6), (0xB78, 11)] },
+            (0x738, 5), (0x80C, 6), (0x81C, 7), (0x8F0, 8), (0x900, 9), (0x9D4, 8), (0x9E4, 9), (0xAB8, 2), (0xAC8, 10), (0xB68, 6), (0xB78, 11)], swap: &[] },
 ];
-const EXTRA: &[u64] = &[1768 | 2 << 32, 61_966 | 2 << 32];
+const fn menu(name: &'static [u8], size: u32, sum: u64, swap: &'static [(usize, u32, u32)]) -> Script { Script { name, size, sum, moved: &[], count_at: 0, count: 0, end_at: 0, new: &[], users: &[], swap } }
+const EXTRA: &[u64] = &[1768 | 2 << 32, 61_966 | 2 << 32, 81_272 | 2 << 32, 39_191 | 2 << 32, 48_078 | 2 << 32];
 const EXTRA_REACH: usize = 0x4000;
 const EARLY: bool = true;
 
-static mut KNOWN: [usize; 8] = [0; 8];
+static mut KNOWN: [usize; 16] = [0; 16];
 static mut KNOWN_NEXT: usize = 0;
 unsafe fn missing(_: bool) -> bool { unsafe { LISTS[0][0] == 0 || LISTS[1][0] == 0 || LISTS[2][0] == 0 } }
 
@@ -139,8 +146,9 @@ unsafe fn change_extra(at: usize) -> bool {
     unsafe {
         let Some(s) = SCRIPTS.iter().find(|s| is_text(word(at), s.name)) else { return false };
         let (n, from) = (s.size as usize, word(at + 16));
-        for i in 0..8 { if KNOWN[i] == from { return true; } }
-        let know = |text: usize| { KNOWN[KNOWN_NEXT] = text; KNOWN_NEXT = (KNOWN_NEXT + 1) & 7; };
+        if !s.swap.is_empty() { match MENU_FOV.load(Acquire) { 0 => return false, 1 => {} _ => return true } }
+        for i in 0..16 { if KNOWN[i] == from { return true; } }
+        let know = |text: usize| { KNOWN[KNOWN_NEXT] = text; KNOWN_NEXT = (KNOWN_NEXT + 1) & 15; };
         let grown = n + s.new.len() * 5;
         let copy = VirtualAlloc(null_mut(), grown, 0x3000, 4) as *mut u8;
         if copy.is_null() { return true; }
@@ -153,6 +161,10 @@ unsafe fn change_extra(at: usize) -> bool {
         let shift = 640.0 * (wider() - 1.0);
         let store = |place: usize, bytes: &[u8]| for (i, b) in bytes.iter().enumerate() { *copy.add(place + i) = *b; };
         for (place, number, way) in s.moved { store(*place, &(number + way * shift).to_le_bytes()); }
+        for (place, old, new) in s.swap {
+            if (copy.add(*place) as *const u32).read_unaligned() != *old { l.put(b" is not as expected, unchanged."); l.write(); know(from); VirtualFree(copy as H, 0, 0x8000); return true; }
+            store(*place, &new.to_le_bytes());
+        }
         if !s.new.is_empty() {
             for (place, which) in s.users {
                 let old = (copy.add(*place) as *const u32).read_unaligned();
@@ -165,13 +177,14 @@ unsafe fn change_extra(at: usize) -> bool {
         }
         know(copy as usize);
         let head = [grown as u64 | 2 << 32, copy as u64];
-        l.put(if poke(at + 8, head.as_ptr() as *const u8, 16) { b" fitted to the screen." } else { b" could not be changed." }); l.write();
+        l.put(if poke(at + 8, head.as_ptr() as *const u8, 16) { if s.swap.is_empty() { &b" fitted to the screen."[..] } else { b" shows the field of view." } } else { b" could not be changed." }); l.put(b" Entry at 0x"); let rva = at.wrapping_sub(BASE); for i in (0..8).rev() { l.put(&[b"0123456789ABCDEF"[(rva >> (i * 4)) & 15]]); } l.write();
         true
     }
 }
 
 static mut LOG: H = null_mut();
 static mut START: u64 = 0;
+static mut OWN_MODULE: usize = 0;
 static mut LINE: [u8; 1024] = [0; 1024];
 static mut USED: usize = 0;
 
@@ -215,8 +228,10 @@ unsafe fn open_log(own: H) {
         if n == 0 || n >= 520 { return; }
         let mut cut = n;
         while cut > 0 && path[cut - 1] != b'\\' as u16 { cut -= 1; }
-        let name = b"COD-Ultrawide-AW.log\0";
-        for (i, c) in name.iter().enumerate() { path[cut + i] = *c as u16; }
+        let mut former = path;
+        for (i, c) in b"COD-Ultrawide-AW-previous.log\0".iter().enumerate() { former[cut + i] = *c as u16; }
+        for (i, c) in b"COD-Ultrawide-AW.log\0".iter().enumerate() { path[cut + i] = *c as u16; }
+        MoveFileExW(path.as_ptr(), former.as_ptr(), 1);
         let h = CreateFileW(path.as_ptr(), 0x4000_0000, 3, null(), 2, 0x80, null_mut());
         if h as isize != -1 { LOG = h; }
     }
@@ -242,8 +257,9 @@ unsafe fn walk(area: (usize, usize), step: usize, f: &mut dyn FnMut(usize, u32, 
         let (mut p, stop, mut skipped) = (area.0, area.0 + area.1, 0);
         while p < stop {
             let body = if stop - p < CHUNK { stop - p } else { CHUNK };
-            let tail = if stop - p - body < KEEP { stop - p - body } else { KEEP };
+            let tail = if area.0 >= DATA.0 { 0 } else if stop - p - body < KEEP { stop - p - body } else { KEEP };
             memset(addr_of_mut!(BUFFER) as H, 0, CHUNK + KEEP);
+            if area.0 >= DATA.0 && untouched(BASE + p, body + tail) { p += body; continue; }
             if read(p, addr_of_mut!(BUFFER) as *mut u8, body + tail) || (tail > 0 && read(p, addr_of_mut!(BUFFER) as *mut u8, body)) {
                 let mut i = 0;
                 while i < body { f(p + i, at(i), at(i + 4)); i += step; }
@@ -318,7 +334,7 @@ unsafe extern "system" fn work(own: H) -> u32 {
         if !campaign() { return 0; }
         open_log(own);
         let wanted = read_volatile(addr_of!(CONFIG.ratio)).to_bits();
-        begin(); put(b"Advanced Warfare ultrawide, version 1.4. Selected ratio "); float(wanted); end();
+        begin(); put(b"Advanced Warfare ultrawide, version 0.5.0. Selected ratio "); float(wanted); end();
         if !supported() { say(b"This campaign EXE is a different version. Nothing was changed."); return 0; }
         say(b"Loaded by the supported campaign EXE (Steam build 24781812). Waiting for the game to unpack.");
         let mut ready = false;
@@ -343,7 +359,7 @@ unsafe extern "system" fn work(own: H) -> u32 {
             begin(); put(b"16:9 values found: "); num(main.total as u64); put(b". Nothing was changed."); end();
         }
 
-        if ready { watch_fov(); }
+        if ready { watch_settings(); }
         if ready { watch_movies(BINK_SLOTS); }
 
         if ready && wider() > 1.01 { watch_scene(own) }
@@ -356,6 +372,7 @@ pub unsafe extern "system" fn DllEntry(own: H, reason: u32, _: H) -> i32 {
     unsafe {
         if reason == 1 {
             START = GetTickCount64();
+            OWN_MODULE = own as usize;
             DisableThreadLibraryCalls(own);
             let t = CreateThread(null(), 0, work, own, 0, null_mut());
             if !t.is_null() { CloseHandle(t); }

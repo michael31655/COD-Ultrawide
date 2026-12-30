@@ -44,6 +44,8 @@ static void say(const char *format, ...)
 
 #include "../../../shared/movies.h"
 #include "fov.h"
+#include "menus.h"
+#include "../../../shared/borderless.h"
 
 static void open_log(void)
 {
@@ -75,6 +77,7 @@ static DWORD WINAPI wait_and_set(void *unused)
     if (*RATIO_BITS != STOCK || !VirtualProtect((void *)RATIO_BITS, 4, PAGE_READWRITE, &old)) { say("The ratio could not be set. Nothing was changed."); return 0; }
     *RATIO_BITS = *(volatile DWORD *)&CodUltrawide.ratio;
     VirtualProtect((void *)RATIO_BITS, 4, old, &old);
+    watch_menus();
     watch_movies();
     watch_fov(CodUltrawide.fov);
     return 0;
@@ -116,7 +119,9 @@ BOOL WINAPI DllEntry(HINSTANCE self, DWORD reason, void *reserved)
             own = self;
             started = GetTickCount();
             open_log();
-            say("World at War ratio, movies and field of view, version 1.3");
+            say("World at War ratio, movies and field of view, version 0.6.0");
+            read_borderless();
+            watch_borderless();
             thread = CreateThread(0, 0, wait_and_set, 0, 0, 0);
             if (thread) CloseHandle(thread);
         }

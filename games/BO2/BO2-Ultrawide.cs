@@ -6,7 +6,7 @@ using System.Text;
 [assembly: System.Reflection.AssemblyTitle("Black Ops II Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Black Ops II (2012)")]
 [assembly: System.Reflection.AssemblyDescription("Unofficial ultrawide mod installer for Steam build 26246181, campaign only.")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.8.0.0")]
 
 internal static partial class Game
 {

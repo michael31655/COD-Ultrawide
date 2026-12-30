@@ -3,7 +3,7 @@ using System;
 [assembly: System.Reflection.AssemblyTitle("Call of Duty 4 Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Modern Warfare (2007)")]
 [assembly: System.Reflection.AssemblyDescription("Single-player campaign patcher for iw3sp.exe. File-tested on Steam build 2737681.")]
-[assembly: System.Reflection.AssemblyVersion("1.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.5.1.0")]
 
 internal static partial class Game
 {

@@ -8,8 +8,8 @@ function Invoke-Tool { $tool, $rest = $args; & $tool @rest; if ($LASTEXITCODE) {
 Push-Location $PSScriptRoot
 try {
     $imports = @{
-        kernel32 = 'CloseHandle@4 CreateFileA@28 CreateThread@24 DisableThreadLibraryCalls@4 GetModuleFileNameA@12 GetModuleHandleA@4 GetProcAddress@8 GetSystemDirectoryA@8 GetTickCount@0 LoadLibraryA@4 ReadProcessMemory@20 Sleep@4 VirtualProtect@16 VirtualQuery@12 WriteFile@20 lstrcpyA@8'
-        user32 = 'wsprintfA wvsprintfA@12'
+        kernel32 = 'CloseHandle@4 CreateFileA@28 CreateThread@24 DisableThreadLibraryCalls@4 GetCurrentProcessId@0 GetFileAttributesA@4 GetModuleFileNameA@12 GetModuleHandleA@4 GetProcAddress@8 GetSystemDirectoryA@8 GetSystemInfo@4 GetTickCount@0 LoadLibraryA@4 ReadProcessMemory@20 Sleep@4 VirtualProtect@16 VirtualQuery@12 WriteFile@20 lstrcpyA@8'
+        user32 = 'EnumWindows@8 GetClientRect@8 GetMonitorInfoA@8 GetWindowLongA@8 GetWindowThreadProcessId@8 IsWindowVisible@4 MonitorFromWindow@8 SetWindowLongA@12 SetWindowPos@28 wsprintfA wvsprintfA@12'
     }
     $libs = foreach ($dll in $imports.Keys) {
         "LIBRARY $dll.dll`nEXPORTS`n" + ($imports[$dll] -replace ' ', "`n") | Set-Content "$work\$dll.def" -Encoding ascii

@@ -6,7 +6,7 @@ using System.Text;
 [assembly: System.Reflection.AssemblyTitle("Infinite Warfare Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Infinite Warfare (2016)")]
 [assembly: System.Reflection.AssemblyDescription("HUD fix for Steam build 2715288, campaign only.")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.6.0.0")]
 
 internal static partial class Game
 {

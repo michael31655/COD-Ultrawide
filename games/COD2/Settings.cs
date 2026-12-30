@@ -100,7 +100,8 @@ internal static partial class Game
         {
             want["r_mode"] = mode.Width + "x" + mode.Height;
             want["r_displayRefresh"] = mode.Rate + " Hz";
-            want["r_fullscreen"] = "1";
+            want["r_fullscreen"] = Borderless ? "0" : "1";
+            if (Borderless) want["vid_xpos"] = want["vid_ypos"] = "0";
         }
         want["r_aspectRatio"] = "auto";
         want[Subtitles] = SubtitleX(mode != null ? (double)mode.Width / mode.Height : Choices[preset].Ratio);
@@ -146,7 +147,8 @@ internal static partial class Game
         return text.Remove(last.Index, last.Length);
     }
 
-    static readonly string[] Recorded = { "r_mode", "r_displayRefresh", "r_fullscreen", "r_aspectRatio", "logfile", Subtitles };
+    static readonly string[] Recorded = { "r_mode", "r_displayRefresh", "r_fullscreen", "r_aspectRatio", "logfile", Subtitles, "vid_xpos", "vid_ypos", Layer };
+    const string Layer = "display scaling";
     sealed class Entry { public string Profile, Name, Was, Now; }
     static List<Entry> ReadRecord()
     {
@@ -200,6 +202,7 @@ internal static partial class Game
         Dictionary<string, string> want = Wanted(mode, preset);
         List<string> configs = Configs();
         List<Entry> record = ReadRecord();
+        if (mode == null && !Borderless && record.Exists(e => e.Name == "r_fullscreen" && e.Now == "0")) want["r_fullscreen"] = "1";
         foreach (string path in configs)
         {
             string config = path, profile = Profile(path), text = Bytes.GetString(File.ReadAllBytes(path)), before = text;
@@ -222,6 +225,21 @@ internal static partial class Game
                 Swap(config, Bytes.GetBytes(text));
             });
         }
+        bool scaled = Borderless && Scaling.ToDo;
+        Entry layer = record.Find(e => e.Name == Layer);
+        if (scaled)
+        {
+            record.Remove(layer);
+            record.Add(layer = new Entry { Profile = "-", Name = Layer, Was = Scaling.Now, Now = Scaling.Wanted });
+            WriteRecord(record);
+            Scaling.Set(layer.Now);
+        }
+        else if (!Borderless && layer != null)
+        {
+            Scaling.PutBack(layer.Was, layer.Now);
+            record.Remove(layer);
+            WriteRecord(record);
+        }
         string marker = Path.Combine(Folder, "__CoD2SP_s");
         if (File.Exists(marker) && new FileInfo(marker).Length == 4)
             try { File.Delete(marker); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -229,7 +247,7 @@ internal static partial class Game
             ? "File patched. Start the game once, create your profile and close it. Then reopen this window and click Set resolution."
             : mode == null
                 ? "File patched, but Windows lists no such resolution for this display. Pick the size of your screen."
-                : "Done. The game will start at " + mode.Width + " x " + mode.Height + ", " + mode.Rate + " Hz. If the game offers Safe Mode or optimal settings, choose No.";
+                : "Done. The game will start at " + mode.Width + " x " + mode.Height + (Borderless ? ", borderless fullscreen" : ", " + mode.Rate + " Hz") + "." + (scaled ? Scaling.Done : " If the game offers Safe Mode or optimal settings, choose No.");
     }
 
     static void UndoSettings()
@@ -248,6 +266,7 @@ internal static partial class Game
             }
             if (text != before) Named("config.cfg of profile " + profile, delegate { Swap(config, Bytes.GetBytes(text)); });
         }
+        foreach (Entry e in record.Where(x => x.Name == Layer)) Scaling.PutBack(e.Was, e.Now);
         WriteRecord(new List<Entry>());
         Report = "Original file restored. Display settings are back to their former values." +
             (kept > 0 ? " Settings you changed yourself were kept." : "");
@@ -259,8 +278,9 @@ internal static partial class Game
     {
         List<string> configs = Configs();
         if (configs.Count == 0) return "";
+        if (Borderless && Scaling.ToDo) return "Set resolution";
         Dictionary<string, string> want = Wanted(Pick(preset), preset);
-        foreach (KeyValuePair<string, string> w in want.Where(x => x.Key != "logfile" && x.Key != "r_displayRefresh" && x.Key != Subtitles))
+        foreach (KeyValuePair<string, string> w in want.Where(x => x.Key != "logfile" && x.Key != "r_displayRefresh" && !x.Key.StartsWith("vid_") && x.Key != Subtitles))
             foreach (string config in configs)
                 if (Value(Bytes.GetString(File.ReadAllBytes(config)), w.Key) != w.Value) return "Set resolution";
         List<Entry> record = ReadRecord();

@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 [assembly: System.Reflection.AssemblyTitle("Advanced Warfare Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Advanced Warfare (2014)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign mod installer. Steam build 24781812. s1_sp64_ship.exe stays original.")]
-[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.5.0.0")]
 
 internal static partial class Game
 {

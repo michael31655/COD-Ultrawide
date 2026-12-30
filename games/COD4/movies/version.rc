@@ -1,7 +1,7 @@
 #include <winver.h>
 1 VERSIONINFO
-FILEVERSION 1,4,0,0
-PRODUCTVERSION 1,4,0,0
+FILEVERSION 0,5,1,0
+PRODUCTVERSION 0,5,1,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_DLL
 {
@@ -11,10 +11,10 @@ FILETYPE VFT_DLL
     {
       VALUE "CompanyName", "COD Ultrawide (unofficial mod)"
       VALUE "FileDescription", "Call of Duty 4 campaign movie fix"
-      VALUE "FileVersion", "1.4.0.0"
+      VALUE "FileVersion", "0.5.1.0"
       VALUE "OriginalFilename", "ddraw.dll"
       VALUE "ProductName", "COD Ultrawide"
-      VALUE "ProductVersion", "1.4.0.0"
+      VALUE "ProductVersion", "0.5.1.0"
     }
   }
   BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }

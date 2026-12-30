@@ -64,8 +64,27 @@ internal abstract class Title
 
     internal virtual string FovDone(int fov) { return fov == FovStock ? "FOV is back at the game's " + fov + "." : "FOV is set to " + fov + "."; }
 
+#if BORDERLESS
+    internal virtual bool HasBorderless { get { return true; } }
+    internal virtual bool Borderless { get { return WindowMode.On; } }
+    internal virtual string BorderlessClosed(int selected) { return !FovOpen ? FovClosed : WindowMode.Ready ? null : "start the game once first"; }
+    internal virtual void CheckBorderless() { WindowMode.Check(); }
+    internal virtual string SetBorderless(bool on)
+    {
+        bool scaled = WindowMode.Set(on);
+        return on ? "Borderless fullscreen is on." + (scaled ? Scaling.Done : "") : "Borderless fullscreen is off.";
+    }
+    internal virtual bool BorderlessLeft { get { return WindowMode.Left; } }
+    internal virtual void UndoBorderless() { WindowMode.Undo(); }
+#else
     internal virtual bool HasBorderless { get { return false; } }
     internal virtual bool Borderless { get { return false; } }
+    internal virtual string BorderlessClosed(int selected) { return null; }
+    internal virtual void CheckBorderless() { }
+    internal virtual string SetBorderless(bool on) { return null; }
+    internal virtual bool BorderlessLeft { get { return false; } }
+    internal virtual void UndoBorderless() { }
+#endif
 
     internal virtual string ExtraText { get { return null; } }
     internal virtual bool ExtraOn { get { return false; } }
@@ -96,7 +115,8 @@ internal abstract class Title
         if (c.Current < 0 || (ModMode && OldPatch)) return ModMode ? "Install mod" : "Apply patch";
         if (!c.Same) return ModMode ? "Change ratio" : "Apply patch";
         if (Outdated && open) return ModMode ? "Update mod" : "Update patch";
-        if (c.FovMoved && open) return "Set FOV";
+        bool mode = HasBorderless && c.Borderless != Borderless;
+        if (open && (c.FovMoved || mode)) return c.FovMoved && mode ? "Apply changes" : mode ? "Set screen mode" : "Set FOV";
         on = false;
         return ModMode ? "Installed" : "Already applied";
     }

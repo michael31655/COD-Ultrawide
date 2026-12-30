@@ -11,11 +11,20 @@ internal sealed class ThisTitle : Title
     internal override bool RestoreOn(int current) { return current >= 0 || current == -1 && Game.HasRecord; }
     internal override int FovSet { get { return Game.FovInstalled; } }
 
+    internal override bool HasBorderless { get { return true; } }
+    internal override bool Borderless { get { return Game.Borderless; } }
+    internal override string BorderlessClosed(int selected)
+    {
+        int[] s = Game.Screen();
+        return selected < 0 || Game.Choices[selected].Width == s[0] && Game.Choices[selected].Height == s[1] ? null : "only at this screen's size";
+    }
+
     internal override void Change(int current, int selection, int fov, bool borderless)
     {
         Game.Fov = fov == 0 ? Game.FovKeep : fov == FovStock && Game.FovInstalled == Game.FovOff ? Game.FovOff : fov;
+        Game.BorderlessWanted = borderless;
         try { Game.Change(current, selection); }
-        finally { Game.Fov = Game.FovKeep; }
+        finally { Game.Fov = Game.FovKeep; Game.BorderlessWanted = null; }
     }
 
     internal override string ApplyText(Choice c, out bool on)

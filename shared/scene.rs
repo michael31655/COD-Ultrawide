@@ -1,5 +1,5 @@
 #[derive(Clone, Copy, PartialEq)] enum Grow { Both, Across }
-struct Effect { name: &'static [u8], size: u32, flags: u32, grow: Option<Grow> }
+struct Effect { name: &'static [u8], size: u32, flags: u32, grow: Option<Grow>, once: Option<(u32, u32)> }
 struct Painting { name: &'static [u8], w: u32, h: u32, bytes: u32, side: u32 }
 impl Painting { const fn key(&self) -> u64 { self.bytes as u64 | (self.w as u64) << 32 | (self.h as u64) << 48 } }
 
@@ -11,6 +11,7 @@ unsafe extern "system" {
     fn K32EnumProcessModules(p: H, m: *mut usize, n: u32, need: *mut u32) -> i32;
     fn GetCurrentThread() -> H;
     fn SetThreadPriority(t: H, p: i32) -> i32;
+    fn K32QueryWorkingSetEx(p: H, v: *mut [usize; 2], n: u32) -> i32;
 }
 
 const BLOCK: usize = 0x4_0000;
@@ -22,6 +23,16 @@ unsafe fn poke(to: usize, from: *const u8, count: usize) -> bool {
 }
 unsafe fn word(at: usize) -> usize {
     unsafe { let mut v = 0usize; if peek(at, &mut v as *mut usize as *mut u8, 8) { v } else { 0 } }
+}
+unsafe fn untouched(from: usize, count: usize) -> bool {
+    unsafe {
+        let mut pages = [[0usize; 2]; 66];
+        let first = from & !4095;
+        let n = (from + count - first).div_ceil(4096);
+        if n == 0 || n > pages.len() { return false; }
+        for i in 0..n { pages[i][0] = first + i * 4096; }
+        K32QueryWorkingSetEx(GetCurrentProcess(), pages.as_mut_ptr(), (n * 16) as u32) != 0 && pages[..n].iter().all(|p| p[1] & 1 == 0)
+    }
 }
 unsafe fn sweep(from: usize, to: usize, game_only: bool, mut f: impl FnMut(usize, u64)) -> usize {
     unsafe {
@@ -37,7 +48,7 @@ unsafe fn sweep(from: usize, to: usize, game_only: bool, mut f: impl FnMut(usize
                 while p < stop {
                     let n = (stop - p).min(BLOCK) & !7;
                     if n == 0 { break; }
-                    if peek(p, addr_of_mut!(PAGE) as *mut u8, n) {
+                    if !untouched(p, n) && peek(p, addr_of_mut!(PAGE) as *mut u8, n) {
                         let words = addr_of!(PAGE) as *const u64;
                         for i in 0..n / 8 { f(p + i * 8, *words.add(i)); }
                         total += n;
@@ -84,6 +95,20 @@ unsafe fn sizes(at: usize, count: usize, out: &mut [[f32; 4]; 64]) -> Option<u64
     }
 }
 
+unsafe fn end_loop(e: &Effect, i: usize, part: usize, samples: usize, count: usize, old: u32, new: u32) {
+    unsafe {
+        let (mut timing, mut life) = ([0u32; 2], [0u32; 2]);
+        if !peek(part + 8, timing.as_mut_ptr() as *mut u8, 8) || !peek(part + 52, life.as_mut_ptr() as *mut u8, 8) || timing != [old, 0x7FFF_FFFF] || life != [old, 0] { return; }
+        let last = samples + (count - 1) * SAMPLE;
+        let (once, zero) = (1u32, 0u32);
+        let good = poke(last + 12, &zero as *const u32 as *const u8, 4) && poke(last + SAMPLE / 2 + 12, &zero as *const u32 as *const u8, 4)
+            && poke(part + 52, &new as *const u32 as *const u8, 4) && poke(part + 12, &once as *const u32 as *const u8, 4);
+        let mut l = Line::new(); l.put(e.name); l.put(b", part "); l.num(i as u64);
+        if good { l.put(b": repeated without end, now fades out after "); l.num(new as u64); l.put(b" ms."); } else { l.put(b": still repeats."); }
+        l.write();
+    }
+}
+
 unsafe fn change_effect(at: usize, e: &Effect) -> bool {
     unsafe {
         let mut head = [0u32; 16];
@@ -100,6 +125,7 @@ unsafe fn change_effect(at: usize, e: &Effect) -> bool {
             if flags & 0x1000_0000 == 0 || kind[0] > 2 || !still(place[1]) || !still(place[2]) || !still(place[3]) || !still(place[5]) { continue; }
             let (samples, count) = (word(part + 200), kind[4] as usize + 1);
             if samples == 0 || count > 64 { continue; }
+            if let Some((old, new)) = e.once { end_loop(e, i, part, samples, count, old, new); }
             let mut now = [[0f32; 4]; 64];
             let Some(sum) = sizes(samples, count, &mut now) else { continue };
             let mut free = None;
@@ -132,7 +158,7 @@ unsafe fn change_effect(at: usize, e: &Effect) -> bool {
 
 type Com = *mut *const usize;
 unsafe fn method(o: Com, n: usize) -> usize { unsafe { *(*o).add(n) } }
-unsafe fn release(o: Com) { unsafe { if !o.is_null() { let f: unsafe extern "system" fn(Com) -> u32 = core::mem::transmute(method(o, 2)); f(o); } } }
+unsafe fn release(o: Com) -> u32 { unsafe { if o.is_null() { return 0; } let f: unsafe extern "system" fn(Com) -> u32 = core::mem::transmute(method(o, 2)); f(o) } }
 unsafe fn ask(o: Com, id: &[u32; 4]) -> Com {
     unsafe {
         let mut out: Com = null_mut();
@@ -145,8 +171,20 @@ const SWAP_CHAIN: [u32; 4] = [0x310D_36A0, 0x4C0A_D2E7, 0x9D6A_04AA, 0x6A88_B823
 static mut WANTED: [usize; 8] = [0; 8];
 static WAITING: AtomicUsize = AtomicUsize::new(0);
 static mut MADE: [(usize, usize); 8] = [(0, 0); 8];
+static mut MADE_NEXT: usize = 0;
 static mut OLD: [(usize, u32); 32] = [(0, 0); 32];
 static OLD_LEFT: AtomicUsize = AtomicUsize::new(0);
+
+unsafe fn remember(at: usize, view: usize) {
+    unsafe {
+        let made = &mut *addr_of_mut!(MADE);
+        let slot = made.iter().position(|m| m.0 == at).or_else(|| made.iter().position(|m| m.0 == 0 || word(m.0 + 8) != m.1));
+        let slot = slot.unwrap_or_else(|| { MADE_NEXT = (MADE_NEXT + 1) & 7; MADE_NEXT });
+        made[slot] = (at, view);
+    }
+}
+fn width_for(p: &Painting, wider: f32) -> u32 { if p.side == 0 { (p.w as f32 * wider) as u32 & !1 } else { p.w + ((p.w as f32 * (wider - 1.0) / 8.0 + 0.5) as u32) * 8 } }
+const ALREADY: i32 = i32::MIN;
 
 unsafe fn widen_picture(at: usize, p: &Painting) -> i32 {
     unsafe {
@@ -168,8 +206,9 @@ unsafe fn widen_picture(at: usize, p: &Painting) -> i32 {
             let get: unsafe extern "system" fn(Com, *mut u32) = core::mem::transmute(method(view, 8));
             get(view, seen.as_mut_ptr());
             let (w, h) = (shape[0], shape[1]);
-            let new = if p.side == 0 { (w as f32 * wider()) as u32 & !1 } else { w + ((w as f32 * (wider() - 1.0) / 8.0 + 0.5) as u32) * 8 };
+            let new = width_for(p, wider());
             let fits = if p.side == 0 { matches!(shape[4], 27 | 28 | 29 | 87) } else { matches!(shape[4], 70..=72 | 76..=78) };
+            if w == new && w != p.w && h == p.h { result = ALREADY; }
             if w == p.w && h == p.h && fits && new > w && new <= 8192 {
                 shape[0] = new; shape[2] = 1; shape[3] = 1; shape[7] = 0; shape[8] = 8; shape[9] = 0; shape[10] = 0;
                 let make: unsafe extern "system" fn(Com, *const u32, *const c_void, *mut Com) -> i32 = core::mem::transmute(method(device, 5));
@@ -199,11 +238,18 @@ unsafe fn widen_picture(at: usize, p: &Painting) -> i32 {
                     }
                     let ours = wide_view as usize;
                     let second = word(at + 16) == view as usize;
+                    add_ref(view);
+                    let held = release(view);
                     if poke(at + 8, &ours as *const usize as *const u8, 8) {
-                        if second { add_ref(wide_view); add_ref(view); poke(at + 16, &ours as *const usize as *const u8, 8); }
-                        for m in addr_of_mut!(MADE).as_mut().unwrap() { if m.0 == at || m.0 == 0 { *m = (at, ours); break; } }
-                        for o in addr_of_mut!(OLD).as_mut().unwrap() { if o.0 == 0 { *o = (view as usize, 30); OLD_LEFT.fetch_add(1, Relaxed); break; } }
+                        if second {
+                            if held != 1 { add_ref(wide_view); }
+                            poke(at + 16, &ours as *const usize as *const u8, 8);
+                        }
+                        for _ in 0..if second && held == 2 { 2 } else { 1 } {
+                            for o in addr_of_mut!(OLD).as_mut().unwrap() { if o.0 == 0 { *o = (view as usize, 30); OLD_LEFT.fetch_add(1, Relaxed); break; } }
+                        }
                         wide_view = null_mut();
+                        result = (held.min(999) * 2 + second as u32) as i32;
                     } else { result = -4; }
                 }
             }
@@ -225,9 +271,13 @@ unsafe fn on_frame() {
             if at == 0 { continue; }
             if let Some(p) = painting(at) {
                 let r = widen_picture(at, p);
-                let mut l = Line::new(); l.put(b"Picture "); l.put(p.name); l.put(b" ");
-                if r >= 0 { l.put(b"made wider."); } else { l.put(b"unchanged, reason "); l.num(r.unsigned_abs() as u64); }
-                l.write();
+                remember(at, word(at + 8));
+                if r != ALREADY {
+                    let mut l = Line::new(); l.put(b"Picture "); l.put(p.name); l.put(b" ");
+                    if r >= 0 { l.put(b"made wider. The old one was held "); l.num(r as u64 / 2); l.put(if r & 1 != 0 { b" times, in both places." } else { b" times, in one place." }); }
+                    else { l.put(b"unchanged, reason "); l.num(r.unsigned_abs() as u64); l.put(b"."); }
+                    l.write();
+                }
             }
             write_volatile(addr_of_mut!(WANTED[i]), 0);
         }
@@ -254,6 +304,8 @@ static mut PRESENT: usize = 0;
 static mut KEPT_AT: usize = 0;
 static mut SCREEN: usize = 0;
 static mut SEARCHES: u32 = 0;
+static mut STOCK_TABLE: usize = 0;
+static mut UNWATCHED: u32 = 0;
 static mut GRAPHICS: [(usize, usize); 8] = [(0, 0); 8];
 
 unsafe fn in_graphics(at: usize) -> bool { unsafe { at != 0 && (0..8).any(|i| at >= GRAPHICS[i].0 && at < GRAPHICS[i].1) } }
@@ -276,7 +328,7 @@ unsafe fn list_graphics() {
 }
 unsafe extern "system" fn on_present(chain: Com, interval: u32, flags: u32) -> i32 {
     unsafe {
-        if flags & 1 == 0 { on_frame(); }
+        if flags & 1 == 0 { on_shown(interval); on_frame(); }
         let real: unsafe extern "system" fn(Com, u32, u32) -> i32 = core::mem::transmute(PRESENT);
         real(chain, interval, flags)
     }
@@ -294,13 +346,20 @@ unsafe fn is_screen(at: usize) -> bool {
 unsafe fn watch_screen() {
     unsafe {
         let now = if KEPT_AT != 0 { word(KEPT_AT) } else { 0 };
-        if KEPT_AT != 0 && (now == 0 || now == SCREEN) { return; }
+        if KEPT_AT != 0 && now == 0 { return; }
+        let mut same = false;
+        if KEPT_AT != 0 && now == SCREEN {
+            if STOCK_TABLE == 0 || word(now) != STOCK_TABLE { UNWATCHED = 0; return; }
+            UNWATCHED += 1;
+            if UNWATCHED < 3 { return; }
+            UNWATCHED = 0; same = true;
+        }
         if SEARCHES >= 60 { return; }
         list_graphics();
         let (mut place, mut object, mut last) = (KEPT_AT, 0, 0);
         if KEPT_AT != 0 {
             SCREEN = now;
-            if !is_screen(now) { return; }
+            if !same && !is_screen(now) { return; }
             object = now;
             say(b"The game made a new screen.");
         } else { sweep(BASE, BASE + IMAGE as usize, true, |p, v| {
@@ -315,6 +374,7 @@ unsafe fn watch_screen() {
             let mut n = SLOTS;
             while n >= 18 && !peek(functions - 8, addr_of_mut!(TABLE) as *mut u8, (n + 1) * 8) { n -= 1; }
             if n < 18 { return; }
+            STOCK_TABLE = functions;
             PRESENT = TABLE[1 + 8];
             TABLE[1 + 8] = on_present as *const () as usize;
             let ours = addr_of!(TABLE[1]) as usize;
@@ -361,15 +421,18 @@ unsafe fn watch_scene(own: H) -> ! {
         for v in EXTRA { MARK[mark(*v)] = true; }
         const TIMES: [u64; 9] = [2, 5, 9, 14, 20, 28, 40, 60, 90];
         let (mut since, mut step, mut beat, mut menu) = (START, 0, 0u32, true);
+        let mut pace = Pace { minute: 0, lines: 0, minutes: 0 };
         loop {
-            Sleep(250); beat += 1;
+            Sleep(250); beat += 1; pace.tick();
             let began = LOADING.swap(0, AcqRel) as u64;
             if began != 0 { since = began; step = 0; menu = false; }
             if EARLY && LISTS[2][0] == 0 && GetTickCount64() - START < 60_000 { sweep(BASE, BASE + IMAGE as usize, true, |p, v| if MARK[mark(v)] { check(p, v); }); }
-            if missing(menu) && step < TIMES.len() && GetTickCount64() - since > TIMES[step] * 1000 { look_everywhere(); step += 1; }
+            if missing(menu) && step < TIMES.len() && GetTickCount64() - since > TIMES[step] * 1000 { SEARCHING.store(1, Relaxed); look_everywhere(); SEARCHING.store(0, Relaxed); step += 1; }
             if beat % 4 == 0 {
+                SEARCHING.store(1, Relaxed);
                 watch_screen();
                 for k in 0..3 { for i in 0..4 { let c = LISTS[k][i]; if c != 0 { look(c - REACH[k], c + REACH[k]); } } }
+                SEARCHING.store(0, Relaxed);
             }
         }
     }

@@ -79,12 +79,17 @@ include!("../../../shared/hid_forward.rs");
 include!("../../../shared/movies.rs");
 include!("../../../shared/scene.rs");
 include!("fov.rs");
+include!("menu.rs");
+static SEARCHING: AtomicUsize = AtomicUsize::new(0);
+struct Pace { minute: u64, lines: u32, minutes: u32 }
+impl Pace { fn tick(&mut self) { unsafe { fov_rescale() } } }
+fn on_shown(_: u32) {}
 
 
 const PART: usize = 0x138;
 const SAMPLE: usize = 80;
 const SAMPLE_SIZE: usize = 28;
-const fn effect(name: &'static [u8], size: u32, flags: u32, grow: Option<Grow>) -> Effect { Effect { name, size, flags, grow } }
+const fn effect(name: &'static [u8], size: u32, flags: u32, grow: Option<Grow>) -> Effect { Effect { name, size, flags, grow, once: None } }
 static EFFECTS: &[Effect] = &[
     effect(b"vfx/moments/flood/water_waterline_emerge_01", 0x04E4, 0, Some(Grow::Both)),
     effect(b"vfx/moments/flood/water_waterline_plunge_a", 0x2623, 1, Some(Grow::Both)),
@@ -106,7 +111,7 @@ static EFFECTS: &[Effect] = &[
 static PAINTINGS: &[Painting] = &[menu(b"background_start"), menu(b"frontend_cam_art_1"), menu(b"frontend_cam_art_2"), menu(b"frontend_cam_art_3"), menu(b"frontend_cam_art_4")];
 const fn menu(name: &'static [u8]) -> Painting { Painting { name, w: 1280, h: 720, bytes: 1280 * 720 * 4, side: 0 } }
 
-const EXTRA: &[u64] = &[0x3F80_0000_0002_0101];
+const EXTRA: &[u64] = &[0x3F80_0000_0002_0101, PAGE_KEYS[0], PAGE_KEYS[1]];
 const EXTRA_REACH: usize = 0x20_0000;
 const EARLY: bool = false;
 static MODEL_WAITS: AtomicUsize = AtomicUsize::new(0);
@@ -116,6 +121,7 @@ unsafe fn missing(menu: bool) -> bool {
 
 unsafe fn change_extra(at: usize) -> bool {
     unsafe {
+        for i in 0..2 { if word(at + 8) as u64 == PAGE_KEYS[i] { PAGE_SEEN[i].store(at + 8, Release); return false; } }
         if !is_text(word(at), b"viewmodel_us_space_helmet") { return false; }
         let bone = word(at + 88);
         let mut b = [0f32; 8];
@@ -187,7 +193,8 @@ unsafe extern "system" fn work(own: H) -> u32 {
     unsafe {
         if !campaign() { return 0; }
         open_log(own);
-        let mut l = Line::new(); l.put(b"Ghosts ultrawide, movies and pictures, version 1.2. Ratio x 1000 = ");
+        OWN_MODULE = own as usize;
+        let mut l = Line::new(); l.put(b"Ghosts ultrawide, movies, pictures and field of view, version 0.8.0. Ratio x 1000 = ");
         l.num((read_volatile(addr_of!(CONFIG.ratio)) * 1000.0) as u64); l.write();
         if !supported() { say(b"This campaign EXE is a different version. Movies are unchanged."); return 0; }
         while unpacked() < STORED.len() {

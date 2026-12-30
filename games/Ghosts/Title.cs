@@ -23,6 +23,13 @@ internal sealed class ThisTitle : ModFovTitle
     }
 
     internal override bool Outdated { get { return !Game.MoviesActive || !Game.StackActive; } }
+    int InGame { get { return Game.MovieFile ? FovKept : 0; } }
+    internal override int FovSet { get { return InGame != 0 ? InGame : base.FovSet; } }
+    internal override void Change(int current, int selection, int fov, bool borderless)
+    {
+        base.Change(current, selection, fov == 0 && selection >= 0 ? InGame : fov, borderless);
+    }
+
     internal override bool RestoreOn(int current) { return current >= 0 || current == -1 && (Game.MovieFile || Game.StackChanged); }
 
     internal override string Message(int current)

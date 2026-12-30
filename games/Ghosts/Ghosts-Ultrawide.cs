@@ -1,7 +1,7 @@
 [assembly: System.Reflection.AssemblyTitle("Ghosts Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Ghosts (2013)")]
 [assembly: System.Reflection.AssemblyDescription("Campaign patcher for iw6sp64_ship.exe.")]
-[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.8.0.0")]
 
 internal static partial class Game
 {

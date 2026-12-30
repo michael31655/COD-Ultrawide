@@ -133,7 +133,7 @@ try {
         (Get-FileHash -LiteralPath $backup).Hash -eq $stock -and (Get-FileHash -LiteralPath $target).Hash -ne $stock) 'apply saves the original and confirms its name'
     Save-BackupPreview 'active'
     if ($Game -eq 'MW3') {
-        $activeHash = 'A1547C8B61EF3C40A309DB38BBC6EBF20726121C5D1FCC06C91ECD0D2CC82F8B'
+        $activeHash = 'F24970D8DCD18081EE2C8EFB550B96283C90BFCAE1DED18416C2ECA4E405CB7D'
         $oldHash = '52CE866ED5830853CD4204ADB807B7713A5BD60A795EB62FE87F1E84326C8109'
         Assert-Backup (!$apply.Enabled -and $apply.Text -eq 'Already applied' -and (Get-FileHash -LiteralPath $target).Hash -eq $activeHash) 'new patch includes the HUD and movie fixes'
         $bytes = [IO.File]::ReadAllBytes($OriginalFile)

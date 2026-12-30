@@ -12,6 +12,7 @@
 #define SLOT_OPEN     ((void **)0x65D354)
 #define SLOT_RECTS    ((void **)0x65D360)
 #define SLOT_ALLOC    ((void **)0x65D150)
+#define SLOT_FREE     ((void **)0x65D154)
 #define VARS       ((BYTE *)0x6E1000)
 #define VARS_BYTES 0x1A1D860
 #define FOV_NAME 0x688530
@@ -45,6 +46,7 @@ static void say(const char *format, ...)
 #include "../../../shared/memory.h"
 #include "smoke.h"
 #include "fov.h"
+#include "../../../shared/borderless.h"
 
 #include "forward.h"
 
@@ -102,7 +104,9 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *process_exit)
         {
             HANDLE thread;
             open_log();
-            say("Call of Duty 4 movies, version 1.4");
+            say("Call of Duty 4 movies, version 0.5.1");
+            read_borderless();
+            watch_borderless();
             watch_alloc();
             thread = CreateThread(0, 0, wait_and_set, 0, 0, 0);
             if (thread) CloseHandle(thread);

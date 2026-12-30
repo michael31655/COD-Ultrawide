@@ -55,6 +55,14 @@ try {
     Set-Content -LiteralPath $config -Encoding Ascii -Value 'seta r_mode "5120x1440"'
     Assert-PatchTest ($preferred.Invoke($null, $null) -eq 4) '5120x1440 preference'
     $ratios = @((2560/1080), (3440/1440), (3840/1600), (3840/1200), (5120/1440))
+    $edges = @([regex]::Matches(((Get-Content -Raw -LiteralPath (Join-Path $root 'games\MW3\MW3-Ultrawide.cs')) -split 'EdgeEdits =')[1], '"([0-9A-F]{6}) ([0-9a-f]+) ([0-9a-f]+)"'))
+    function Set-Edges([byte[]]$data, [int]$group) {
+        foreach ($edit in $edges) {
+            $at = [Convert]::ToInt32($edit.Groups[1].Value, 16)
+            for ($k = 0; $k -lt $edit.Groups[$group].Length / 2; $k++) { $data[$at + $k] = [Convert]::ToByte($edit.Groups[$group].Value.Substring(2 * $k, 2), 16) }
+        }
+    }
+    Assert-PatchTest ($edges.Count -eq 5) 'edge edits found'
     $expected = [IO.File]::ReadAllBytes($target)
     $sha = [Security.Cryptography.SHA256]::Create()
     foreach ($edit in [regex]::Matches((Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'MW3-Ultrawide.cs')), '"([0-9A-F]{6}) ([0-9a-f]+) ([0-9a-f]+)"')) {
@@ -73,7 +81,18 @@ try {
             ((Get-FileHash -LiteralPath $backup).Hash -eq $stock)) "preset $i and backup"
     }
     $hudHash = 'A1547C8B61EF3C40A309DB38BBC6EBF20726121C5D1FCC06C91ECD0D2CC82F8B'
-    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $hudHash) 'known 32:9 hash with HUD and movies'
+    $new = (Get-FileHash -LiteralPath $target).Hash
+    $plain = [IO.File]::ReadAllBytes($target)
+    Set-Edges $plain 2
+    [IO.File]::WriteAllBytes($target, $plain)
+    Assert-PatchTest ((Get-FileHash -LiteralPath $target).Hash -eq $hudHash) 'known 32:9 hash with HUD and movies, below the edges'
+    Assert-PatchTest (($detect.Invoke($null, $null) -eq 4) -and !$game.GetProperty('EdgesActive', $flags).GetValue($null)) 'release 0.5.2 patch recognised, edges missing'
+    Invoke-TestChange 4 4
+    Assert-PatchTest (((Get-FileHash -LiteralPath $target).Hash -eq $new) -and $game.GetProperty('EdgesActive', $flags).GetValue($null)) 'update from release 0.5.2 adds the edges'
+    $hudHash = $new
+    $broken = [IO.File]::ReadAllBytes($target); $broken[[Convert]::ToInt32($edges[1].Groups[1].Value, 16) + 2] = 0x9d
+    [IO.File]::WriteAllBytes($target, $broken)
+    Confirm-Rejection 4 4 'incomplete'
     $aspect = [IO.File]::ReadAllBytes($inputFile)
     [BitConverter]::GetBytes([single](32/9)).CopyTo($aspect, 0x1BCEF3)
     [BitConverter]::GetBytes([single](32/9)).CopyTo($aspect, 0x1BCFDC)

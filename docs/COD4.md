@@ -1,82 +1,81 @@
-# Call of Duty 4 Modern Warfare (2007) campaign handoff
+# COD4: Call of Duty 4 Modern Warfare (2007)
 
-**In release 0.5.2, December 29, 2026:** patcher 1.4 (`A6142497`) with the FOV slider. The player confirmed that missions load, that the menu smoke covers the screen (COD4-3) and that FOV works. F12 in a mission (COD4-2) is still open. The installer was rebuilt after that for its window, `ddraw.dll` stayed the same.
+Builds, hashes and what the player confirmed: `docs/TODO.md`. Evidence words: `AGENTS.md`.
 
-**Patcher 1.4, December 29, 2026.** New in 1.4: the menu smoke covers the whole screen, see [the menu smoke](#the-menu-smoke). Confirmed by the player on December 29, 2026. **The crash fix of 1.3 is confirmed by the player on December 29, 2026.** It sets the "large address aware" mark in the header of `iw3sp.exe` (byte `0x10E`, from `03` to `23`), so that the game may use 4 GB instead of 2 GB. **Update patch** brings any older patch to it, **Restore original** gives the original file back. The movie fix of 1.1 is confirmed and unchanged. Never release 1.2.
+## Identity
+- EXE `iw3sp.exe`, Steam app 7940, build 2737681, 3,035,136 bytes, 32-bit. Its code is encrypted on disk. `iw3mp.exe` has the same engine and is not protected: read engine rules there.
+- Stock SHA-256 `7AEC4E2E3FA9ED188809D09FC08149C9024F6208E2F296149FFD0FC90757A2ED`, 32:9 ratio edit alone `5A640E6FA29CAE513941937ABA3BFEA00DD5E872C20335FAF112AD69D6232F2D`, ratio and memory mark together (what the patcher writes) `FE6189F88B50B67778C8DB5164962660ECC74E2DFB5636BF0F718D4DF7325005`.
+- Files we change: `iw3sp.exe` (backup `iw3sp.exe.bak`, keep an older `iw3sp.exe.ultrawide.bak`) and an added `ddraw.dll`. Log `COD-Ultrawide-COD4.log`.
+- `iw3mp.exe` would load `ddraw.dll` too. It does nothing there, but restore before playing online.
 
-**Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides, through a new `ddraw.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+## Method
+- **EXE:** ratio at file `0x2C7E14` in `.rdata`, `39 8E E3 3F` to `39 8E 63 40`; and the "large address aware" mark in the header, byte `0x10E` from `03` to `23`, so the game may use 4 GB instead of 2. Steam's wrapper accepts both.
+- **`ddraw.dll`:** movies (`shared/movies.h`), F12 (`shared/memory.h`), menu smoke (`smoke.h`), hard lines (`frames.h`), FOV (`fov.h`), borderless. It changes stored numbers, no game code. It never sets the ratio: that is in the EXE, unlike WaW, so its own ratio field is 0.
+- SEEN at 5120 x 1440 in short tests: picture right, intro movies and the cutscenes met so far in 16:9 with black sides, missions load, menu smoke, FOV. The player does not recall HUD problems and will check in a full playthrough, planned towards the end of all testing: do not wait for it. (They finished it at 16:9 without the mod the day before the project began; does not count.)
 
-**Confirmed working in game. The player did not specify the resolution or exact build.**
+## Never
+- **Never release patcher 1.2.** It reserved 64 MB instead of 10 for an F12 fix that never applied and made the 2 GB shortage worse (COD4-1).
+- Do not look for the work memory's size near its address: 1.2 searched within 256 bytes, it stands far away.
+- Do not add smoke layers of the old size: finer look, but needs new objects in the game's lists.
+- Do not put a border on the Javelin frame's own item: with a border the picture moves by the size, so it cannot carry both bars.
 
-**Still open:** a full playthrough, which the player plans to do at some point. They do not recall any HUD issues and will check again then. The game was reinstalled on December 26, 2026, with the original `iw3sp.exe`. The current patcher is in its folder and had not been applied when this was written. The logged run with the current patch was about 2 minutes and closed normally. The EXE patch stays the method for this game. See [EXE patch or DLL](../HANDOFF.md#exe-patch-or-dll).
+## Open issues
+Player's screenshots: Steam folder of app 7940. An item leaves only when the player has seen the fix.
 
-[Game profile](../games/COD4/COD4-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
+| Id | Symptom | Cause and fix | Confirms it |
+| --- | --- | --- | --- |
+| COD4-2 | F12 inside a mission stops the game: `Hunk_AllocateTempMemory: failed on 22118416 bytes` | Below. TESTED with the multiplayer EXE's code, not SEEN. The released build still crashes | F12 once after a checkpoint in Crew Expendable; "Work memory" log lines |
+| COD4-4 | Hard lines where 16:9 ends: gas mask, Javelin sight, dark layer behind options (CODE, never reported by the player) | Below. TESTED, not SEEN | Crew Expendable: mask edge. Aim the Javelin once: dark sides, locks and icons in place. Options screen |
+| COD4-1 | **Closed**, SEEN 2026-12-29 ("cod 4 works now"). Crash at mission load: `Create2DTexture( sas_ct_bodies_sp_col, 2048, 1024, 0, 827611204 ) failed: 8007000e = Ran out of memory` | Very likely, not proven: 2 GB address space shared with textures at 5120 x 1440 and 4x antialiasing. `iw3sp.exe` and `CoDWaW.exe` lack the mark that `iw4sp.exe`, `iw5sp.exe`, `BlackOps.exe`, `t6sp.exe` have. Not only 1.2: 1.1 ended with `c0000005` at `0x18E9A4` seconds after an autosave. It came and went: with 1.2 one mission loaded and the next start, minutes later, failed. The mark fixed it: 4095 MB, 2,059 MB free after `killhouse`. TESTED: a stand-in reserved 59 blocks of 32 MB without it, 123 with it | |
+| COD4-3 | **Closed**, SEEN 2026-12-29. Black element moving left across the main menu, a faint seam moving right | Below, menu smoke | |
 
-Place `COD4-Ultrawide-patcher.exe` beside `iw3sp.exe`. The game must be closed before changes. The automatic backup is `iw3sp.exe.bak`. Keep the older `iw3sp.exe.ultrawide.bak` if present. When the new backup is absent, the next change copies the verified original to the new name and preserves the old file.
+Not checked: later movies, HUD and menus in a full playthrough, the start of the AC-130 mission with another FOV.
 
-## Known issues
+## Movies
+Kinds and method: `docs/CUTSCENES.md`. 1280 x 720. Launch: `IW_logo`, `atvi`, `cod_intro`. One loading movie per mission, 21 from `killhouse_load`, `cargoship_load` to `jeepride_load`, `airplane_load`. To check: 19 named `_fade` (1 to 5 s, at mission start), `zakhaev_escape` in `launchfacility_b`. Leave alone: `asad_speech_180`, `Killhouse_monitor1`. Live scenes whose scripts lock the view: `cargoship`, `coup`, `hunted`, `scoutsniper`, `sniperescape`, `village_assault`, `ambush`, `icbm`, `jeepride`, `airplane` (where to look, not how long).
 
-Reported by the player on December 26 and 27, 2026, at 5120 x 1440. Screenshots are named by date and time and are in Steam's folder for app 7940. An item leaves this list only when the player has seen the fix work.
+## F12 in a mission
+F12 is the game's own screenshot key. The crash is the game's own fault, not ours, but the player wants it fixed. A picture needs width x height x 3 + 16 bytes in one piece: 22,118,416 at 5120 x 1440. The work memory is 10 MB.
+- **Engine start code** (CODE, `iw3mp.exe` `0x55E060`): stores the size, reserves it with `VirtualAlloc`, stores the address, passes the size to `VirtualFree` with `MEM_DECOMMIT`. `iw3sp.exe` shows the same 10 MB reserve in our log.
+- **`shared/memory.h`:** (1) at that reserve take 64 MB instead, 32 MB if only 2 GB are allowed; address space only, RAM is used while a picture is made. (2) Every place in the game's data that holds 10 MB then gets its own slightly different larger number. (3) The size passed to `VirtualFree` tells which place is right; it stays, the others get 10 MB back. (4) Not found: everything stays at 10 MB and F12 crashes as before.
+- `watch_alloc` must run in `DllMain`: the game reserves early.
 
-| Id | Problem | State |
-| --- | --- | --- |
-| COD4-1 | **Crash when a mission loads**, with patcher 1.2: `Create2DTexture( sas_ct_bodies_sp_col, 2048, 1024, 0, 827611204 ) failed: 8007000e = Ran out of memory`. No screenshot. Log `COD-Ultrawide-COD4.log` of December 26, 5:00 PM: last line is `killhouse_load`. | Patcher 1.3. The player started it on December 29, 2026, 12:56 AM. The log says "The game may use 4095 MB", loads `killhouse` and goes on, 2,059 MB stay free, and Windows recorded no crash. **Confirmed by the player that afternoon: "cod 4 works now".** |
-| COD4-2 | F12 inside a mission stops the game with a memory error (seen with patcher 1.1). | The log shows that the fix in 1.2 never applied: "Work memory not recognized (first use at 0). Unchanged." **Still open in 1.3,** which only writes down what a fix needs. |
-| COD4-3 | **Main menu:** a black element moves to the left across the menu items, reported by the player on December 29, 2026. Its right edge stands at pixel 343, 282 and 186 of 5120 in Steam screenshots `20261229005727_1`, `005728_1` and `005730_1`. A faint upright seam moves to the right at the same time. | Built into 1.4, not seen in the game. See [the menu smoke](#the-menu-smoke). |
+## Menu smoke
+`zone/english/ui.ff`, unprotected. `animbg_fogscroll` drifts left, `animbg_fogscrollthin` right. Each layer is 1708 units wide and slides by 854 (the picture holds the smoke twice), so it always covers 854, a 16:9 screen; 32:9 needs 1706.7. Fix: 14 layers (two in each of seven menus) become 3416 x 960, slide 1708 and take twice as long: same speed, smoke twice as large and softer. Found by their numbers in memory, searched again when a menu is loaded anew. Left: the 16:9 painting in the middle has a faint hard edge, because it is 16:9.
 
-**Findings on COD4-1, December 28, 2026.** From the logs of Windows, Steam and the mod. The cause is very likely, not proven:
+## Hard lines beside the middle
+Parts in `zone/english/common.ff` and `ui.ff`. `frames.h` runs inside the smoke's memory search, no second one.
 
-- The game may use only 2 GB of address space in total. `iw3sp.exe` lacks the "large address aware" mark that `iw4sp.exe`, `iw5sp.exe`, `BlackOps.exe` and `t6sp.exe` have. `CoDWaW.exe` lacks it too. Textures at 5120 x 1440 with 4x antialiasing share that space.
-- Mod 1.2 made it worse: it kept 64 MB reserved instead of 10 MB, although its F12 change did not apply.
-- It is not only 1.2. At 3:21 PM on December 26, with patcher 1.1, the game ended with `c0000005` at offset `0x18E9A4`, seconds after its autosave. With 1.2, a mission loaded at 4:57 PM and the next start failed at 5:00 PM.
-- **1.3 does this:** the 64 MB are out, the mark is set, and the free address space is in the log.
-- **Checked outside the game:** a stand-in program could reserve 59 blocks of 32 MB without the mark and 123 with it. The patcher passes every update and restore path on copies (`ptest.ps1`, `test-backup.ps1`).
-- **Not known:** whether Steam's wrapper in the EXE accepts the changed header. It accepts the changed ratio. If the game does not start, click **Restore original** and go back to the 1.1 patcher in `bin/archive/before-f12-2026-12-26`. Do not work around the wrapper.
-- **After the next start, read the log:** "The game may use 4095 MB" means that the mark works. "Free" lines show each new low. "Address noted" and "size noted" lines are what a real F12 fix needs (COD4-2). They change nothing.
+| Part | Where | Was | Now |
+| --- | --- | --- | --- |
+| Gas mask `FacemaskOverlayBG` (soft black edge) | `cargoship` (Crew Expendable), `airplane` (Mile High Club) | 854 x 480, align center | Align 4/4, 640 x 480: whole screen, as the engine's own night vision edge. This one part is stretched |
+| Javelin frame `WeaponJavelinBG` in menu `weaponjavelinhud` | `bog_a`, `launchfacility_a`, `launchfacility_b`, `village_assault`, `village_defend` | 854 x 480 | Frame and content stay; two dark panels in its edge color carry it on |
+| Dark layer | Options (0.75), pop-ups (0.275) | 880 or 2000 wide | 1000 wider on both sides |
 
-### The menu smoke
+- **Javelin panels:** the menu's window gets border kind 3, two upright bars. A menu with a border moves its parts by the border's size: window x -1427, bars 1000, each part's own x +427, sum unchanged for all 13 parts (lamps, locks, targets, text). Rule read in `iw3mp.exe` (`0x545C70` window paint, `0x5532C0` item placer, called every frame) and the same in `iw5sp.exe` (`0x1402B2270`); not read in `iw3sp.exe`. Other places in `iw3mp.exe`: scope fill to the screen edges `0x42E730`, night vision picture `0x42E8D0`, border bars `0x53D1F0`, item placer also `0x5533A0`, settings created at `0x5667F0` to `0x5669EB` and used at `0x565C80`, view blend while aiming `0x44D180`.
+- **Already fine (CODE):** blood edge, fades, white flashes, night vision, AC-130 grain, the hole in the airplane cover the whole screen (stretched, no line). Sniper scopes are round, the engine fills all four sides with black. AC-130 crosshairs, jeep ride smoke, red glow at the compass: no line at 16:9.
 
-Two smoke layers drift behind the menu, `animbg_fogscroll` to the left and `animbg_fogscrollthin` to the right. The menus stand unprotected in `zone/english/ui.ff`. Each layer is 1708 units wide and slides by 854, half its width, because the picture holds the same smoke twice. That always covers 854 units, a 16:9 screen. 32:9 needs 1706.7, so an end of each layer comes into view. A drawing made from these numbers and the game's pictures matches the player's screenshot, with the black edge and the seam.
+## FOV
+`fov.h`, own thread, only when an FOV is set. SEEN to work.
+- The setting is made at run time by encrypted code. The mod checks the name `cg_fov` at `0x688530` and its description at `0x68850C`, then searches the unstored part of `.data` once a second for the one record that points to both. Record, `0x4C` bytes: name 0, text 4, flags 8, type `0xA` (1 = number), modified `0xB`, now `0xC`, waiting `0x1C`, own value `0x2C`, least `0x3C`, most `0x40`, check `0x44`, next `0x48` (read in `iw3mp.exe`). Anything unexpected: unchanged, numbers in the log.
+- Every 5 ms **only exactly 65 is replaced**; other values belong to scripts. The value written is 95.002, not 95: the mark survives in saves, so an old save follows a new choice; a marked value must stand still for 1 s first.
+- **Not in `config.cfg`:** the game does not keep the line and scripts set 65.
+- **Watch for (CODE):** the AC-130 mission starts at our number instead of 65 until the first weapon switch (`_ac130.gsc` sets 55, 25, 10). `jeepride` and the end of `coup` move the view; after a move back to 65 it jumps to ours.
+- After removal a save can keep the wide view until the next mission; to undo it first install 65, load, reach a checkpoint, remove (not tried in the game).
+- Aiming blends from `cg_fov` to the weapon's own zoom, so the step gets bigger; mounted guns use a fixed 55 (CODE in `iw3mp.exe`, GUESS for the campaign).
 
-**The fix (`games/COD4/movies/smoke.h`)** changes only numbers in the loaded menus: both layers are 3416 x 960 units, slide by 1708 and take twice as long, so they drift at the old speed. There are 14 such layers, two in each of seven menus. The smoke looks twice as large and softer. Adding more layers of the old size would keep it finer, but means new objects in the game's lists. The layers are found by their numbers in the game's memory, and the mod looks again when a menu was loaded anew. Log line: "Menu smoke: 14 layers now cover the screen".
+## Code facts
+- `first` and `last` in `ddraw.c`: encrypted code bytes as stored at `0x401000` and `0x65C000`. Both must have changed before anything is written, because Steam's startup makes its own checks first. It waits up to two minutes.
+- `SLOT_...`: places in the import table (`SLOT_ALLOC` is `VirtualAlloc`, `SLOT_FREE` `VirtualFree`, the others Bink). `VARS`: the part of `.data` not stored in the EXE.
+- `forward.h`: each stub jumps to Windows with the caller's stack untouched, so no argument lists. The numbers in `STUB` must follow the order of `names`.
+- `IsRatioTable` in `COD4-Ultrawide.cs`: a table of closely spaced ratios can hold 4:3, 16:10 and 16:9 without controlling the picture; refused even when it is the only match.
+- Other EXE sizes: `shared/Scanner.cs`, see `docs/SHARED-CODE.md`.
 
-`tests/test-smoke.py` builds the layers from the installed game, runs the real code on them and checks every quarter second of 400 seconds: no gap, no jump, old speed, 140 numbers changed and nothing else.
+## Build, test, log
+- `games/COD4/movies/build.ps1`, then `.\build.ps1 -Game COD4`.
+- `tests/test-screenshot.ps1 [-Game <iw3mp.exe>]`: runs the engine's own start and screenshot code from the installed `iw3mp.exe` in a stand-in. Without the fix the exact error above; with it 1920 x 1080, 5120 x 1440 and 7680 x 2160 are saved. Also `tests/memory.c`, 13 cases. The campaign EXE is not part of it.
+- `tests/test-smoke.py`: layers from the installed game, real code, every quarter second of 400 s: no gap, no jump, old speed, 140 numbers changed and nothing else.
+- `tests/test-frames.py [game] [ddraw.dll] [--borderless]`: parts from the installed game, works out where the engine draws each; second argument loads the finished DLL in a stand-in.
+- Real EXE: `tests/test-steam.ps1 -Game COD4 -OriginalFile <stock>`, `tests/test-backup.ps1 -Game COD4 -OriginalFile <stock> -Preview`. Without it: `tests/test-scanner.ps1 -COD4 -Menu`. Add `-UseRelease` for the file in `games/COD4`. The original is the verified `iw3sp.exe.bak` in the game folder. Last, 2026-12-29: 24 real-file checks (build 0.5.1), 19 backup checks (FOV test build), 0 failed. Only the full run in `docs/SHARED-CODE.md` had no `iw3sp.exe`.
 
-**Left as it is:** the middle 16:9 painting has a faint hard edge on both sides, because the painting itself is 16:9.
-
-## Steam reference
-
-| Property | Value |
-| --- | --- |
-| Steam app / build | 7940 / 2737681 |
-| File size | 3,035,136 bytes |
-| File offset in `.rdata` | `0x2C7E14` |
-| Stock to 32:9 | `39 8E E3 3F` to `39 8E 63 40` |
-| Original SHA-256 | `7AEC4E2E3FA9ED188809D09FC08149C9024F6208E2F296149FFD0FC90757A2ED` |
-| 32:9 SHA-256 | `5A640E6FA29CAE513941937ABA3BFEA00DD5E872C20335FAF112AD69D6232F2D` |
-
-[Scanner.cs](../shared/Scanner.cs) checks the hash of the original or saved backup for either game's tested size, then requires the scanner to agree on the offset. It requires a 32-bit x86 PE, game and aspect-setting markers and one aligned 16:9 float in initialized non-executable data with 4:3 and 16:10 within 512 bytes. COD4 additionally rejects dense ratio tables. For other sizes require the single-player executable name marker. Reject a match at the Steam offset or with the last raw section ending at the Steam file size, since a length change could otherwise skip hash validation. The regression suites cover appended data, missing single-player markers and older patches. For an ambiguous older patch with a matching backup, allow restoration only. Disable further patching after restoration. Other scanner matches show an unverified-version warning. A scanner match alone cannot authenticate a build.
-
-Keep the synthetic checks for ambiguous files, appended bytes and modified files. The original Steam file passed earlier tests. The latest release checks used simulated files for this game because the Steam original was unavailable. Rerun the two real-file commands below when the original is available.
-
-## Reproduce the checks
-
-Run from the project root in PowerShell 7. Supply a clean original or its verified backup. Omit `-UseRelease` to test a fresh build. The tests work on disposable copies.
-
-```powershell
-.\build.ps1 -Game COD4
-$stock = 'C:\path\to\iw3sp.exe'
-pwsh -NoProfile -File tests/test-steam.ps1 -Game COD4 -OriginalFile $stock -UseRelease
-pwsh -NoProfile -File tests/test-backup.ps1 -Game COD4 -OriginalFile $stock -UseRelease -Preview
-# Synthetic input only
-pwsh -NoProfile -File tests/test-scanner.ps1 -COD4 -Menu -UseRelease
-```
-
-## Notes on the code
-
-- **`first` and `last` in `movies/ddraw.c`** are encrypted code bytes as stored in the EXE, at `0x401000` and `0x65C000`. Both must have changed before anything is written, because Steam's startup makes its own checks first.
-- **`SLOT_...`** are places in the game's import table: `SLOT_ALLOC` is `VirtualAlloc`, the others are functions of the Bink movie library. `VARS` is the part of `.data` that is not stored in the EXE.
-- **`RATIO`** is only read here. The patcher sets it in the EXE, unlike in World at War, where the mod file does it.
-- **`CodUltrawide` in `ddraw.c`** holds no ratio. The patcher only uses it to recognize its own file.
-- **`movies/forward.h`:** each stub jumps to Windows with the caller's stack untouched, so no argument lists are needed. The numbers in `STUB` must follow the order of `names`.
-- **`IsRatioTable` in `COD4-Ultrawide.cs`:** a table of closely spaced ratios can hold 4:3, 16:10 and 16:9 without controlling the picture. Such a table is refused even when it is the only match.
+Log: `The game may use 4095 MB of address space` = the mark works. `Free: ... MB, largest piece ...` = each new low. `Work memory is now 65536 KB, size kept at ...` or `size found later at ...` = F12 fix on; `Work memory stays at 10 MB: ...` = off, with the reason; `Large piece of work memory: ...` comes with each screenshot (first 10). `Movie ...` per movie. `Menu smoke: 14 layers now cover the screen`. `Gas mask: the edge now follows the whole screen`. `Javelin sight: 13 parts kept in place, the frame goes on to both sides`. `Menu shades: ... more now cover the screen`. `Field of view: setting found ...`, `not the expected structure ... Unchanged.` = FOV off. `The game got no memory: ... bytes` = address space ran out (COD4-1). `The movie library is not where it should be (...)` = movies unchanged. `Field of view x 1000: 65000, now 95002` = FOV works.

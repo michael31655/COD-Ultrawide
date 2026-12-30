@@ -9,7 +9,7 @@ internal static partial class Game
 #else
     const string RatioTag = "COD-ULTRAWIDE-WAW\0\0\0", RatioName = "faultrep.dll";
 #endif
-    static string RatioPath { get { return Path.Combine(Folder, RatioName); } }
+    internal static string RatioPath { get { return Path.Combine(Folder, RatioName); } }
     internal static bool SteamMode { get; private set; }
     internal static bool OldPatch { get; private set; }
     internal static bool Outdated { get; private set; }

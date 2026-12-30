@@ -5,8 +5,8 @@ using System.Security.Cryptography;
 
 [assembly: System.Reflection.AssemblyTitle("United Offensive Ultrawide")]
 [assembly: System.Reflection.AssemblyProduct("COD Ultrawide - Call of Duty: United Offensive (2004)")]
-[assembly: System.Reflection.AssemblyDescription("Build 8 for the Steam version, campaign only.")]
-[assembly: System.Reflection.AssemblyVersion("0.8.0.0")]
+[assembly: System.Reflection.AssemblyDescription("For the Steam version, campaign only.")]
+[assembly: System.Reflection.AssemblyVersion("0.6.0.0")]
 
 internal static partial class Game
 {

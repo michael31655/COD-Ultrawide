@@ -49,6 +49,8 @@ static void open_log(void)
     logfile = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
+#include "../../../shared/borderless.h"
+
 static volatile LONG active;
 static volatile LONG moved;
 static volatile LONG frames;
@@ -264,7 +266,7 @@ typedef char setting_layout[sizeof(Setting) == 0x70 && offsetof(Setting, now) ==
 #define SETTING_LIST  ((Setting *volatile *)0x261CBE8)
 #define SETTING_MAX   0x1000
 
-enum { SWITCH = 0, NUMBER = 1, STRING = 7 };
+enum { SWITCH = 0, NUMBER = 1, STRING = 7, COLOR = 8 };
 
 static float wanted_fov(void)
 {
@@ -274,7 +276,7 @@ static float wanted_fov(void)
 
 static BOOL is_setting(const Setting *s, const char *name, DWORD type, float low, float high)
 {
-    char text[24];
+    char text[32];
     int n = lstrlenA(name) + 1;
     if (s < SETTINGS || s >= SETTINGS + SETTING_MAX || ((DWORD)s - (DWORD)SETTINGS) % sizeof(Setting)) return FALSE;
     if (s->type != type || !copy(s->name, text, n) || text[n - 1] || lstrcmpA(text, name)) return FALSE;
@@ -320,6 +322,45 @@ static BOOL in_campaign(void)
     for (n = 0; n < 63; n++) if (!copy(name + n, map + n, 1)) return FALSE; else if (!map[n]) break;
     map[n] = 0;
     return n && (n < 8 || lstrcmpA(map + n - 8, "frontend"));
+}
+
+#define SIDES      ((Setting *volatile *)0x2FF67E8)
+#define STATE      ((volatile DWORD *)0x2910164)
+#define IN_LEVEL   10
+#define ANY_COLOR  0x00FFFFFF
+#define NEAR_BLACK 0x00010000
+
+static void darken_sides(void)
+{
+    static Setting *known;
+    static LONG own_color;
+    static BOOL changed;
+    static int notes;
+    Setting *s = *SIDES;
+    volatile LONG *color;
+    LONG seen;
+    if (!s) return;
+    if (s != known)
+    {
+        if (!is_setting(s, "cg_defaultFadeScreenColor", COLOR, 0, 0)) return;
+        known = s;
+        changed = FALSE;
+    }
+    color = (volatile LONG *)&s->now.raw[0];
+    seen = *color;
+    if (*STATE < IN_LEVEL)
+    {
+        if (!(seen & ANY_COLOR) || (seen & ANY_COLOR) == NEAR_BLACK) return;
+        if (InterlockedCompareExchange(color, (seen & ~ANY_COLOR) | NEAR_BLACK, seen) != seen) return;
+        own_color = seen;
+        changed = TRUE;
+        if (notes < 50) { notes++; say("Loading movie: the sides had color %02X%02X%02X, now black.", seen & 255, seen >> 8 & 255, seen >> 16 & 255); }
+    }
+    else if (changed)
+    {
+        changed = FALSE;
+        if ((seen & ANY_COLOR) == NEAR_BLACK) InterlockedCompareExchange(color, own_color, seen);
+    }
 }
 
 static float widened(float number, float fov)
@@ -413,6 +454,7 @@ static DWORD WINAPI watch(void *unused)
     {
         Sleep(8);
         adjust_hud("watch");
+        darken_sides();
         if (*READY) fix_start_screen();
         if (moved || explained || !*READY) continue;
         if (!ready) ready = GetTickCount() | 1;
@@ -460,7 +502,9 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void *process_exit)
         DisableThreadLibraryCalls(self);
         if (!supported()) return TRUE;
         open_log();
-        say("Black Ops ultrawide, version 1.4. Ratio x 1000 = %d, FOV %d", (int)(CodUltrawide.ratio * 1000.0f), (int)(wanted_fov() + 0.5f));
+        say("Black Ops ultrawide, version 0.8.1. Ratio x 1000 = %d, FOV %d", (int)(CodUltrawide.ratio * 1000.0f), (int)(wanted_fov() + 0.5f));
+        read_borderless();
+        watch_borderless();
         if (*RATIO != STOCK)
             say("BlackOps.exe is already edited (0x%08lX). Nothing was changed. Reopen the installer.", *RATIO);
         else if (!set_ratio(wanted))

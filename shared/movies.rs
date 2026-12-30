@@ -199,6 +199,7 @@ unsafe extern "system" fn on_register(movie: *mut u32, info: *mut Buffers) {
 }
 
 const MENU_LEFT: u8 = 1;
+static SIDES_COST: AtomicUsize = AtomicUsize::new(0);
 const MENU_CENTER: u8 = 2;
 
 unsafe fn soft_sides(w: &Wide) {
@@ -290,7 +291,9 @@ unsafe extern "system" fn on_doframe(movie: *mut u32) -> i32 {
         if w.game.is_null() { return run(movie); }
         place(w);
         let result = run(movie);
+        let began = core::arch::x86_64::_rdtsc();
         blacken(w);
+        SIDES_COST.fetch_add((core::arch::x86_64::_rdtsc() - began) as usize, Relaxed);
         (*w.game).current = w.inner.current;
         result
     }

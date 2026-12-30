@@ -1,112 +1,65 @@
-# World at War (2008) campaign handoff
+# WaW: World at War (2008)
 
-**In release 0.5.2, December 29, 2026:** mod 1.3 (`0D55BFE5`) with the FOV slider. The player ran this exact file on December 29, 2026 at 3:30 PM Eastern: a mission loaded, FOV was 105, the log is clean, and the game closed with code 0. It was a run of 90 seconds. 1.3 leaves out the F12 change of 1.2, which never applied and only took memory, see [shared code](../HANDOFF.md#notes-on-the-shared-code).
+Builds, hashes and what the player confirmed: `docs/TODO.md`. Evidence words: `AGENTS.md`.
 
-**Patcher 1.2, December 26, 2026, evening:** the player had no issues, F12 included. The movie fix of 1.1 is confirmed. 1.2 was meant to give the game more memory for its own screenshot key, F12. See [CUTSCENES.md](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon) and the "Work memory" line in `COD-Ultrawide-WaW.log`.
+## Identity
+- EXE `CoDWaW.exe`, Steam app 10090, build 252004, 5,902,336 bytes, 32-bit, stamp `0x4AEA1F46`, image `0x4B11000`. Starts in Steam's `.bind` wrapper, code encrypted on disk.
+- Stock SHA-256 `732900D158982C33E3121F0B86D22230BE79839BBCBFE3BDFC1238F408A7D64D`. With the old 32:9 EXE edit `BFA44D0497DC5BAD57C86693B07B93A0CCAC15BD085F0DC3CC136DC6E2548B91`.
+- Mod: `faultrep.dll` beside the EXE, which stays original; no backup. Log `COD-Ultrawide-WaW.log`. Any other EXE, `CoDWaWmp.exe` included, is left alone.
+- ReShade is `d3d9.dll` in this game. SEEN working together with the mod 2026-12-25. The patcher never touches that file, and never replaces or removes a `faultrep.dll` from another mod.
 
-**Released in 0.5.1, confirmed by the player on December 26, 2026:** movies in 16:9 with black sides, inside `faultrep.dll`. See [movie builds](CUTSCENES.md#movie-builds-of-december-26-2026-afternoon).
+## Method
+- `CoDWaW.exe` imports only `ReportFault` from `faultrep.dll`; the call is forwarded to the Windows copy. The player approved a DLL on the condition that it does not conflict with ReShade.
+- A thread waits until the first and last code bytes (`0x401000`, `0x7EA9BF`) differ from those stored in the EXE: Steam's startup has finished its checks and unpacked. It gives up after two minutes. Then it needs the exact stock 16:9 bytes at VA `0x8AFAC0` (file `0x4AFAC0`, `.rdata`, `39 8E E3 3F`, 32:9 `39 8E 63 40`) and writes the ratio. The game has no setting wider than 16:9.
+- The same DLL does movies (`shared/movies.h`), FOV (`fov.h`), menu parts (`menus.h`) and borderless.
+- SEEN at 5120 x 1440: picture, intro movies and cutscenes met so far in 16:9 with black sides, FOV 105 (90-second run of the released file, clean log, exit code 0), F12 works ("No issues with f12", the player did not say where). The player does not recall HUD issues and will check in a full playthrough. No separate notes on aiming.
 
-**Confirmed working in game on Steam build 252004. The Steam version will not start with an edited EXE, so the tool installs a small mod file, `faultrep.dll`, instead.**
+## Never
+- **Never edit `CoDWaW.exe`:** with the 32:9 edit Steam shows `Application load error 3:0000065432` and the game does not start; with the original it does (confirmed 2026-12-24). PCGamingWiki lists error 3 as a tampered file ([Steam DRM notes](https://www.pcgamingwiki.com/wiki/User:Cyanic/Steam_DRM)); [another project](https://github.com/arastella625/DAORework/pull/14) got the same code from editing a wrapped EXE, and removing the edit cured it. Do not strip the wrapper or defeat its check.
+- The wrapper alone does not block edits: `iw5sp.exe` (MW3) starts in `.bind` too, but its code is not encrypted and it runs with our edit. `t6sp.exe` (BO2) has this game's layout: an edited one would probably fail too, but that was never tried. `iw6sp64_ship.exe` (Ghosts) and `BlackOps.exe` have no `.bind`.
+- Methods tried: **Play** button that starts the game and writes its memory: rejected by the player, never confirmed (`bin/archive/LivePatch.cs`). Mod named `d3d9.dll`: ReShade needs that name (`bin/archive/d3d9-ratio`).
+- No F12 fix here: the one in patcher 1.2 never applied ("Work memory not recognized") and only took memory; F12 works without it.
+- The EXE lacks the "large address aware" mark (2 GB limit), as COD4's did.
 
-[Game profile](../games/WaW/WaW-Ultrawide.cs) / [Shared behavior and release steps](../HANDOFF.md)
+## Open issues
+Player's screenshots: Steam folder of app 10090.
 
-Place `WaW-Ultrawide-patcher.exe` beside `CoDWaW.exe`. For the known Steam build:
+| Id | Symptom | Cause and fix | Confirms it |
+| --- | --- | --- | --- |
+| WaW-2 | Hard lines where 16:9 ends: menu smoke, black bars of the objectives and pause screen, dark layer behind pop-ups (CODE, never reported by the player) | Below. TESTED, not SEEN | Main menu for a minute: smoke covers the screen. Objectives screen in a mission: bars reach both edges. No new hitches |
 
-- **Install mod** writes `faultrep.dll` beside the game with the chosen ratio. The EXE is not changed, so no backup is made. **Change ratio** appears when another preset is selected. Start the campaign from Steam as usual.
-- **Remove mod** deletes that file. Nothing else needs restoring.
-- If an older patch edited the EXE, the left button reads **Restore original**, and either button first restores the EXE from `CoDWaW.exe.bak` or `CoDWaW.exe.ultrawide.bak`.
-- ReShade can be installed as `d3d9.dll` as usual. The player has used both together and reported on December 25, 2026 that they work. The patcher never touches that file. A `faultrep.dll` from another mod is never replaced or removed.
+Not checked: full campaign, HUD, menus, later movies. If the game starts but stays stretched, the write probably came after the renderer read the ratio. If it does not start, remove `faultrep.dll` and record the exact error.
 
-## Current state
+## Hard lines in the menus
+`menus.h` looks through memory every 2 seconds or slower (at most a twentieth of the time, below normal priority) and changes numbers in loaded menus. Text, buttons and paintings stay.
 
-| Item | State |
-| --- | --- |
-| Current build | `games/WaW/WaW-Ultrawide-patcher.exe`, SHA-256 `0D55BFE5C160C9CAB5D26CA0679736971F1D6449239D262451A5CDCBCBBD10D3` |
-| Checks passed on that build | On Windows: 67 window checks, 33 real-file (`test-steam.ps1`), 31 synthetic (`test-scanner.ps1`) |
-| In-game result | The player confirmed the patch in game on December 24, 2026. The logged run was about 1 minute and closed normally. They do not recall any HUD issues and will check again during a full playthrough at some point. They have also used it with ReShade, and both work. No separate notes on aiming. |
-| Released | Yes. The download is this build. |
-| Player's PC | The current mod is installed, FOV 105. |
+| Part | Files | Was | Now |
+| --- | --- | --- | --- |
+| Smoke `animbg_fogscrollthin`, 12 layers | `ui.ff` 8, `patch.ff` 4 | 1708 x 480, moves 854 in 50 s: one side always bare at 32:9 | 3416 x 960, moves 1708 in 100 s, same speed (COD4's method) |
+| Black bars `menu_black_line`, top and bottom | `common.ff` (objectives and pause screen, menu `objectiveinfo`), Zombies patch files, `ui.ff`, `patch.ff` | 854 wide | 1000 wider on both sides, same height |
+| Dark layer behind pop-ups, 0.275 | `ui.ff`, `patch.ff` | 854 wide | 1000 wider on both sides |
 
-## Known issues
+Already fine (CODE): every overlay of the mission scripts (blood, grain, fades) covers the screen; no mission menu has a 16:9 frame; sniper scopes are round with black sides; menu paintings end in black.
 
-Reported by the player on December 26 and 27, 2026, at 5120 x 1440. Screenshots are named by date and time and are in Steam's folder for app 10090. An item leaves this list only when the player has seen the fix work.
+## Movies
+Method: `docs/CUTSCENES.md`. 1280 x 720. Launch: `Treyarch`. 15 loading movies from `mak_load` to `ber3b_load`, `intro_pac_load` before the first, `outro_load` after the last. No others. The settings on the PC have all 15 missions unlocked. Live scenes that lock the view: `pby_fly`, `sniper`.
 
-| Id | Problem | State |
-| --- | --- | --- |
-| WaW-1 | None reported. The player had no issues with F12 on December 26. | Note that the F12 change in patcher 1.2 did not apply here either ("Work memory not recognized"), so F12 works in this game without it. |
+## FOV
+`games/WaW/ratio/fov.h`, as COD4's (`docs/COD4.md`, FOV: only 65 is replaced, mark 0.002, saves). SEEN to work. Differences:
+- Record, `0x5C` bytes: name 0, text 4, flags 8, type `0xA`, modified `0xB`, now `0x10`, waiting `0x20`, own value `0x30`, least `0x50`, most `0x54`, next `0x58` (from public sources). Eight settings are checked together, all whole steps of `0x5C` apart; ten misses: raw numbers in the log, stopped for good.
+- **Zombies and co-op use the campaign EXE:** the mod keeps 65 there (`zombiemode`, `onlinegame`, `systemlink`, map name `nazi_zombie...`); if these cannot be read it refuses everywhere. TESTED in a stand-in only. Open: start Zombies once, the view must be as without the mod.
+- After a scripted view 65 must stand still for 150 ms. Scripts: `mak` opening goes to 30 and 22 and back; `_collectibles_game.gsc` 85. `_banzai.gsc` 307 uses `cg_fov` to decide if the player can see a charging enemy, so a higher FOV counts a wider part (CODE).
+- Each search reads about 70 MB, every 2 s until found (10 minutes, then every 5 s).
+- Rejected: `config.cfg` (a script writes 65 when the player connects), `cg_fovScale` (scopes).
 
-## Launch failure
+## Code facts
+- `SLOT_...` in `faultrep.c`: places in the import table, all Bink: `SLOT_CLOSE` `0x7EB418`, `SLOT_RECTS` `0x7EB41C`, `SLOT_REGISTER` `0x7EB424`, `SLOT_OPEN` `0x7EB42C`, `SLOT_INFO` `0x7EB434`, `SLOT_DOFRAME` `0x7EB444`. `VARS`: the part of `.data` not stored in the EXE.
+- `shared/RatioFile.cs` embeds the DLL, stores ratio and FOV after the `COD-ULTRAWIDE-WAW` tag, handles install, detection, removal. **Install mod**, **Change ratio** (another preset), **Remove mod**. If an older patch edited the EXE, the left button reads **Restore original**, and either button first restores it from `CoDWaW.exe.bak` or `CoDWaW.exe.ultrawide.bak`.
+- Files of other sizes use the scanner and an EXE edit (`docs/SHARED-CODE.md`); another size with a `.bind` section is refused.
 
-**Confirmed on December 24, 2026.** With the 32:9 EXE edit applied, Steam shows `Application load error 3:0000065432` and the game does not start. With the original EXE it starts.
+## Build, test, log
+- After a change in `faultrep.c`, its headers, `shared/movies.h` or `shared/borderless.h`: `games/WaW/ratio/build.ps1`, then `.\build.ps1 -Game WaW`.
+- `tests/test-menus.py [game] [faultrep.dll] [--borderless]`: parts from the installed game, real code; the second argument loads the finished DLL in a stand-in.
+- `tests/test-steam.ps1 -Game WaW -OriginalFile <stock>`, `tests/test-backup.ps1 -Game WaW -OriginalFile <stock> -Preview`, synthetic `tests/test-scanner.ps1 -Menu`. Add `-UseRelease` for the file in `games/WaW`. Last: 67 window, 33 real-file, 31 synthetic checks.
 
-- PCGamingWiki's [Steam DRM notes](https://www.pcgamingwiki.com/wiki/User:Cyanic/Steam_DRM) list error 3 as a tampered Steam file or game executable. [Another project](https://github.com/arastella625/DAORework/pull/14) got the same code after editing a wrapped EXE, and removing its edit fixed it.
-- `CoDWaW.exe` starts in Steam's `.bind` wrapper and its code is encrypted on disk.
-- The wrapper alone does not block edits. `iw5sp.exe` (MW3) also starts in `.bind`, but its code is not encrypted and it runs with our edit.
-- `t6sp.exe` (Black Ops II) has the same layout as WaW: `.bind` with encrypted code. An edited EXE would probably fail in the same way, but that was never tried. Its [released mod](BO2.md) uses this game's method and works.
-- `iw6sp64_ship.exe` (Ghosts) and `BlackOps.exe` have no `.bind` section.
-
-Do not strip the wrapper or defeat its check.
-
-## Methods already tried
-
-| Method | Result |
-| --- | --- |
-| Edit the ratio in `CoDWaW.exe` | Refused by Steam with the error above |
-| Start the game from the patcher with a **Play** button and write to its memory | Rejected by the player. Never confirmed in game. Archived locally in `bin/archive/LivePatch.cs`. |
-| Mod file named `d3d9.dll` | Replaced because ReShade needs that name. Archived locally in `bin/archive/d3d9-ratio`. |
-| Mod file named `faultrep.dll` | Current method |
-
-The game has no setting for ratios wider than 16:9.
-
-## How the ratio file works
-
-The player approved a DLL on the condition that it does not conflict with ReShade, which uses `d3d9.dll` for this game. `faultrep.dll` was chosen because `CoDWaW.exe` already imports it, uses only `ReportFault` from it, and ReShade does not use that name.
-
-Source is in [games/WaW/ratio](../games/WaW/ratio). [RatioFile.cs](../shared/RatioFile.cs) embeds the compiled DLL, stores the preset after its `COD-ULTRAWIDE-WAW` tag and handles install, detection and removal.
-
-1. The game loads `faultrep.dll` from its own folder. `ReportFault` is forwarded to the Windows copy.
-2. The DLL checks the PE timestamp `0x4AEA1F46` and image size `0x4B11000`. Any other EXE, including `CoDWaWmp.exe`, is left alone.
-3. A thread waits until the first and last code bytes differ from the ones stored in the EXE. That means Steam's startup has finished its own checks and unpacked the game code. It gives up after two minutes.
-4. It then requires the exact stock 16:9 bytes at `0x8AFAC0` and writes the preset there.
-
-If the game starts but stays stretched, the write probably lands after the renderer reads the ratio. If it does not start, remove `faultrep.dll` and record the exact error.
-
-`build.ps1` embeds the committed `games/WaW/ratio/faultrep.dll`. After changing `faultrep.c` or `shared/movies.h`, rebuild it with `games/WaW/ratio/build.ps1`. The older command was:
-
-```
-i686-w64-mingw32-gcc -Os -s -shared -nostdlib -ffreestanding -fno-strict-aliasing faultrep.c faultrep.def -o faultrep.dll -Wl,-e,_DllEntry@12,--kill-at,--enable-stdcall-fixup,--dynamicbase,--nxcompat,--major-subsystem-version,5,--major-os-version,5 -lkernel32
-```
-
-Files of other sizes still use the scanner and EXE edit below. A file of another size with a `.bind` section is refused.
-
-## Steam reference
-
-| Property | Value |
-| --- | --- |
-| Steam app / build | 10090 / 252004 |
-| File size | 5,902,336 bytes |
-| File offset in `.rdata` | `0x4AFAC0` |
-| Stock to 32:9 (memory, or older EXE edit) | `39 8E E3 3F` to `39 8E 63 40` |
-| Original SHA-256 | `732900D158982C33E3121F0B86D22230BE79839BBCBFE3BDFC1238F408A7D64D` |
-| SHA-256 with the older 32:9 EXE edit | `BFA44D0497DC5BAD57C86693B07B93A0CCAC15BD085F0DC3CC136DC6E2548B91` |
-
-[Scanner.cs](../shared/Scanner.cs) checks the hash of the original or saved backup for either game's tested size, then requires the scanner to agree on the offset. It requires a 32-bit x86 PE, game and aspect-setting markers and one aligned 16:9 float in initialized non-executable data with 4:3 and 16:10 within 512 bytes. COD4 additionally rejects dense ratio tables. For other sizes require the single-player executable name marker. Reject a match at the Steam offset or with the last raw section ending at the Steam file size, since a length change could otherwise skip hash validation. The regression suites cover appended data, missing single-player markers and older patches. For an ambiguous older patch with a matching backup, allow restoration only. Disable further patching after restoration. Other scanner matches show an unverified-version warning. A scanner match alone cannot authenticate a build.
-
-Keep the synthetic checks for ambiguous files, appended bytes and modified files.
-
-## Reproduce the checks
-
-Run from the project root in PowerShell 7. Supply a clean original or its verified backup. Omit `-UseRelease` to test a fresh build. The tests work on disposable copies.
-
-```powershell
-.\build.ps1 -Game WaW
-$stock = 'C:\path\to\CoDWaW.exe'
-pwsh -NoProfile -File tests/test-steam.ps1 -Game WaW -OriginalFile $stock -UseRelease
-pwsh -NoProfile -File tests/test-backup.ps1 -Game WaW -OriginalFile $stock -UseRelease -Preview
-# Synthetic input only
-pwsh -NoProfile -File tests/test-scanner.ps1 -Menu -UseRelease
-```
-
-## Notes on the code
-
-- **`SLOT_...` in `ratio/faultrep.c`** are places in the game's import table: `SLOT_ALLOC` is `VirtualAlloc`, the others are functions of the Bink movie library. `VARS` is the part of `.data` that is not stored in the EXE.
+Log: `World at War ratio, movies and field of view, version ...`. `The game did not start up. Nothing was changed.` = never unpacked in two minutes. `The ratio could not be set.` = no stock bytes there. `Movie ...` per movie. `Menus: ... smoke layers and ... black bars or shades now cover the screen, search took ... ms`. `Field of view setting found at ...`; `not the expected structure` or `the names are not where they should be. Unchanged.` = FOV off.

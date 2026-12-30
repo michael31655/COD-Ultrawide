@@ -80,8 +80,18 @@ try {
             for ($k = 0; $k -lt $part[$column].Length; $k += 2) { $data[$at + $k / 2] = [Convert]::ToByte($part[$column].Substring($k, 2), 16) }
         }
     }
+    $root = Split-Path $PSScriptRoot -Parent
+    $edges = @([regex]::Matches(((Get-Content -Raw -LiteralPath (Join-Path $root 'games\MW2\MW2-Ultrawide.cs')) -split 'EdgeEdits =')[1], '"([0-9A-F]{6}) ([0-9a-f]+) ([0-9a-f]+)"'))
+    function Set-Edges([byte[]]$data, [int]$group) {
+        foreach ($edit in $edges) {
+            $at = [Convert]::ToInt32($edit.Groups[1].Value, 16)
+            for ($k = 0; $k -lt $edit.Groups[$group].Length / 2; $k++) { $data[$at + $k] = [Convert]::ToByte($edit.Groups[$group].Value.Substring(2 * $k, 2), 16) }
+        }
+    }
+    Assert-PatchTest ($edges.Count -eq 5) 'edge edits found'
     $expected = [IO.File]::ReadAllBytes($target)
     Set-Movies $expected 2
+    Set-Edges $expected 3
     $sha = [Security.Cryptography.SHA256]::Create()
     for ($i = 0; $i -lt $ratios.Count; $i++) {
         Invoke-TestChange ($i - 1) $i
@@ -91,7 +101,17 @@ try {
             ((Get-FileHash -LiteralPath $target).Hash -eq $hash) -and
             ((Get-FileHash -LiteralPath $backup).Hash -eq $stock)) "preset $i and backup"
     }
+    $new = (Get-FileHash -LiteralPath $target).Hash
     $plain = [IO.File]::ReadAllBytes($target)
+    Set-Edges $plain 2
+    [IO.File]::WriteAllBytes($target, $plain)
+    Assert-PatchTest (($detect.Invoke($null, $null) -eq 4) -and !$game.GetProperty('EdgesActive', $flags).GetValue($null)) 'release 0.5.2 patch recognised, edges missing'
+    Invoke-TestChange 4 4
+    Assert-PatchTest (((Get-FileHash -LiteralPath $target).Hash -eq $new) -and $game.GetProperty('EdgesActive', $flags).GetValue($null)) 'update from release 0.5.2 adds the edges'
+    $broken = [IO.File]::ReadAllBytes($target); $edit = $edges[1]; $broken[[Convert]::ToInt32($edit.Groups[1].Value, 16) + 2] = 0x9d
+    [IO.File]::WriteAllBytes($target, $broken)
+    Confirm-Rejection 4 4 'incomplete patch'
+    [IO.File]::WriteAllBytes($target, $expected)
     Set-Movies $plain 1
     Assert-PatchTest ([BitConverter]::ToString($sha.ComputeHash($plain)).Replace('-', '') -eq $wide) 'known 32:9 output below the movie fix'
     Confirm-Rejection -1 1 'game file changed'

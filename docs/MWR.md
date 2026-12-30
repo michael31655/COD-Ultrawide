@@ -51,7 +51,7 @@ The full log of the first start is in `experiments/MWR-DLL-test/archive/2026-12-
 1. Ask for a screenshot, the mission, and the Aspect Ratio and render resolution settings. Set Aspect Ratio to **Auto** first.
 2. **Picture blurry or blocky:** check the render resolution setting before anything else, because of the low scene size at the first start.
 3. **Picture narrower than the screen:** install **Check only**, start the game once and compare its log with the table above. The stored ratio should be 3.555556.
-4. **HUD stretched:** compare the two scale numbers at `0x0255CD30`. They should be equal. See the [HUD scaling notes](HUD-STRETCH-METHOD.md).
+4. **HUD stretched:** compare the two scale numbers at `0x0255CD30`. They should be equal. See the [HUD scaling notes](SHARED-CODE.md#diagnosing-a-stretched-hud).
 5. **Cutscene stretched:** see the [cutscene notes](CUTSCENES.md). The game uses Bink 2, like Ghosts and Advanced Warfare.
 6. Do not install the test build's 32:9 setting. It changes the value that should be left alone. A real fix needs a new target.
 7. If a fix is made, put the game back in the README, the to-do list, the status table and the release text.

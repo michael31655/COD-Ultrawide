@@ -123,7 +123,7 @@ They are made for the Steam versions of the games. With other versions they may 
 
 ## For developers
 
-How each fix works is in the [game notes](docs). To build and test, see the [maintainer guide](HANDOFF.md).
+How each fix works is in the [game notes](docs). To build and test, see the [maintainer guide](AGENTS.md).
 
 ## License
 
